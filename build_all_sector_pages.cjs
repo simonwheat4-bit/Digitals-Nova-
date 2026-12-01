@@ -1383,9 +1383,9 @@ function generateSectorPageHtml(data) {
   <header class="site-header">
     <div class="container nav-wrapper">
       <a href="index.html" class="brand-logo" aria-label="DigitalSnove Home">
-        <div class="logo-badge"><div class="logo-inner">DS</div></div>
+        <div class="logo-badge"><img src="assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
         <div class="brand-text">
-          <div class="brand-title">DigitalSnove</div>
+          <div class="brand-title">Digital<em class="brand-snove">Snove</em></div>
           <span>Think Digital. Go Global.</span>
         </div>
       </a>
@@ -1531,8 +1531,8 @@ function generateSectorPageHtml(data) {
     <div>
       <div class="drawer-header">
         <a href="index.html" class="brand-logo">
-          <div class="logo-badge"><div class="logo-inner">DS</div></div>
-          <div class="brand-text"><div class="brand-title" style="font-size: 16px;">DigitalSnove</div></div>
+          <div class="logo-badge"><img src="assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
+          <div class="brand-text"><div class="brand-title" style="font-size: 16px;">Digital<em class="brand-snove">Snove</em></div></div>
         </a>
         <button class="drawer-close-btn" aria-label="Close menu">&times;</button>
       </div>
@@ -1972,9 +1972,9 @@ function generateSectorPageHtml(data) {
     <div class="container footer-grid-wrap">
       <div class="footer-col-brand">
         <a href="index.html" class="brand-logo">
-          <div class="logo-badge"><div class="logo-inner">DS</div></div>
+          <div class="logo-badge"><img src="assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
           <div class="brand-text">
-            <h2 style="font-size: 15px; margin: 0; color: #fff;">DigitalSnove</h2>
+            <h2 style="font-size: 15px; margin: 0; color: #fff;">Digital<em class="brand-snove">Snove</em></h2>
             <span style="font-size: 8px;">Think Digital. Go Global.</span>
           </div>
         </a>

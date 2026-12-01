@@ -1,18 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#041975"/>
-      <stop offset="55%" stop-color="#03145E"/>
-      <stop offset="100%" stop-color="#02092E"/>
+    <linearGradient id="dsBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#091A45"/>
+      <stop offset="55%" stop-color="#040B22"/>
+      <stop offset="100%" stop-color="#020511"/>
     </linearGradient>
-    <linearGradient id="goldCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00E5FF"/>
-      <stop offset="50%" stop-color="#DFB131"/>
-      <stop offset="100%" stop-color="#FACC15"/>
+    <linearGradient id="dsFrame" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.95"/>
     </linearGradient>
+    <linearGradient id="dsCyanArc" x1="15" y1="17" x2="43" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="45%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="dsNovaWave" x1="25" y1="22" x2="39" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="dsOrbitTrail" x1="11" y1="46" x2="50" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+    </linearGradient>
+    <radialGradient id="dsGlow" cx="42%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="128" height="128" rx="27" fill="url(#bg)"/>
-  <circle cx="64" cy="64" r="47" fill="none" stroke="rgba(0,229,255,0.22)" stroke-width="2"/>
-  <path d="M64 24 V104 M24 64 H104" stroke="url(#goldCyan)" stroke-width="18" stroke-linecap="round"/>
-  <circle cx="64" cy="64" r="12" fill="#DAE9F7" stroke="#03145E" stroke-width="2"/>
+
+  <!-- Outer Precision Obsidian-Cobalt Squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#dsBg)" stroke="url(#dsFrame)" stroke-width="1.8"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="14.5" fill="url(#dsGlow)"/>
+
+  <!-- Continuous Tapered Orbital Arc Sweeping Toward the Nova Star -->
+  <path d="M12.5 41.5C9.5 34.2 15.5 23.5 26.8 18.2C35.2 14.2 43.2 14.4 47.6 17.6" stroke="url(#dsOrbitTrail)" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Single Seamless Architectural 'D' Chamber -->
+  <path d="M41.8 25.4C39.6 20.8 34.8 18.2 28.4 18.2H18.5C17.4 18.2 16.5 19.1 16.5 20.2V43.8C16.5 44.9 17.4 45.8 18.5 45.8H28.4C35.2 45.8 40.3 43 42.4 37.8" stroke="url(#dsCyanArc)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Centered Kinetic 'S' Ribbon Nested Cleanly Inside -->
+  <path d="M36.8 25.4C31.6 24.4 26.6 26.2 26.6 29.2C26.6 32.6 37.4 32.1 37.4 35.8C37.4 38.9 32.2 40.1 26.2 38.7" stroke="url(#dsNovaWave)" stroke-width="3.9" stroke-linecap="round"/>
+
+  <!-- Silky Curved 4-Point 'Nova' Spark at Apex -->
+  <path d="M47.2 10.2Q47.8 16.4 53.8 17Q47.8 17.6 47.2 23.8Q46.6 17.6 40.6 17Q46.6 16.4 47.2 10.2Z" fill="#FFFFFF"/>
+  <circle cx="47.2" cy="17" r="1.9" fill="#00E5FF"/>
 </svg>
