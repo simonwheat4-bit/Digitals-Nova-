@@ -327,7 +327,23 @@ section.ds-slate-section {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) strong {
-  color: var(--ds-ink-900);
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card a:not(.btn-saas-primary):not(.btn-saas-secondary) {
+  color: #0369a1 !important;
+  font-weight: 700 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card:hover a:not(.btn-saas-primary):not(.btn-saas-secondary) {
+  color: #00e5ff !important;
+}
+
+.btn-primary,
+.screen-cta,
+.phone-btn {
+  background: linear-gradient(90deg, #0369a1 0%, #2563eb 52%, #6d28d9 100%) !important;
+  color: #ffffff !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) a:not(.btn-primary):not(.btn-whatsapp):not(.btn-saas-primary):not(.btn-outline):not(.tag-pill):not(.card-link) {
@@ -843,9 +859,36 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-content-box {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel {
   background: #ffffff !important;
   border: 1px solid var(--ds-light-border) !important;
   box-shadow: var(--ds-light-shadow) !important;
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:first-child > span {
+  color: var(--ds-accent-sky) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:first-child h3,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:first-child .industry-checklist li strong {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:first-child p,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:first-child .industry-checklist li {
+  color: var(--ds-ink-700) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel .check-icon-green {
+  background: #ecfdf5 !important;
+  border-color: #10b981 !important;
+  color: #047857 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn {
@@ -859,10 +902,6 @@ section.process-section.ds-light-section .step-num {
   background: #0284c7 !important;
   border-color: #0284c7 !important;
   color: #ffffff !important;
-}
-
-:is(section.ds-light-section, section.ds-slate-section) .industry-checklist li {
-  color: var(--ds-ink-700) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel .btn-saas-secondary {
@@ -879,6 +918,8 @@ section.process-section.ds-light-section .step-num {
 
 /* Keep the mock terminal preview card inside Industry panel crisp Dark Navy */
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child {
+  background: #06102c !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
   color: #e2e8f0 !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child h4,
@@ -887,6 +928,33 @@ section.process-section.ds-light-section .step-num {
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child span {
   color: #cbd5e1 !important;
+}
+
+/* Dark Cosmic Hover on .industry-tab-panel matching sitewide card hover */
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover {
+  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
+  border-color: rgba(0, 229, 255, 0.6) !important;
+  box-shadow: 0 22px 48px rgba(3, 7, 20, 0.34), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child > span {
+  color: #00e5ff !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child h3,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child .industry-checklist li strong {
+  color: #ffffff !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child p,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child .industry-checklist li {
+  color: #cbd5e1 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover .check-icon-green {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover .btn-saas-secondary {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(0, 229, 255, 0.5) !important;
+  color: #ffffff !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card {
