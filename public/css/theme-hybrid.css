@@ -497,12 +497,39 @@ section.ds-slate-section {
   color: #ffffff !important;
 }
 
-/* Process Section Light Timeline */
+/* Process Section Light Timeline — stream connects cleanly circle-to-circle in front of card track */
 section.process-section.ds-light-section .wave-background-svg {
-  opacity: 0.14 !important;
+  opacity: 0.12 !important;
+}
+
+section.process-section.ds-light-section .process-timeline::before {
+  top: 60px !important;
+  left: 10% !important;
+  right: 10% !important;
+  z-index: 1 !important;
+  opacity: 0.9 !important;
+}
+
+section.process-section.ds-light-section .process-timeline::after {
+  top: 58px !important;
+  z-index: 2 !important;
+}
+
+section.process-section.ds-light-section .process-step {
+  position: relative !important;
+  z-index: auto !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+section.process-section.ds-light-section .process-step:hover {
+  z-index: 6 !important;
 }
 
 section.process-section.ds-light-section .step-circle {
+  position: relative !important;
+  z-index: 5 !important;
   background: #ffffff !important;
   border: 2px solid #cbd5e1 !important;
   color: #0284c7 !important;
@@ -511,6 +538,63 @@ section.process-section.ds-light-section .step-circle {
 
 section.process-section.ds-light-section .step-num {
   color: #0284c7 !important;
+}
+
+/* Light Testimonials Section + White-to-Dark Card Hover */
+:is(section.ds-light-section, section.ds-slate-section) .testimonial-card {
+  background: #ffffff !important;
+  border: 1px solid var(--ds-light-border) !important;
+  box-shadow: var(--ds-light-shadow) !important;
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .testimonial-text {
+  color: var(--ds-ink-700) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .author-name {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .author-role {
+  color: var(--ds-ink-500) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover {
+  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
+  border-color: rgba(0, 229, 255, 0.6) !important;
+  box-shadow: 0 22px 48px rgba(3, 7, 20, 0.34), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+  transform: translateY(-4px) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .testimonial-text,
+:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .author-role {
+  color: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .author-name {
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .slider-nav-btn {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: var(--ds-accent-sky) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .slider-nav-btn:hover {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .slider-dots .dot {
+  background: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .slider-dots .dot.active {
+  background: linear-gradient(90deg, #0284c7, #2563eb) !important;
 }
 
 /* Accordion & Billing Toggle on Light */
@@ -1104,11 +1188,35 @@ section.process-section.ds-light-section .step-num {
   border-color: #10b981 !important;
 }
 
-/* Keep Dark Comparison Section High-Contrast */
+/* Keep Dark Comparison & Why Choose Us (3D Cubes) High-Contrast */
 section.ds-dark-section,
 section.projects-section,
-section.testimonials-section {
-  background: #040818 !important;
+section.why-section.ds-dark-section {
+  background: radial-gradient(circle at 65% 50%, rgba(0, 229, 255, 0.08) 0%, transparent 55%), #040818 !important;
+  color: #e2e8f0 !important;
+}
+
+section.why-section.ds-dark-section h2,
+section.why-section.ds-dark-section h4 {
+  color: #ffffff !important;
+}
+
+section.why-section.ds-dark-section p {
+  color: #94a3b8 !important;
+}
+
+section.why-section.ds-dark-section .benefit-row {
+  background: rgba(8, 16, 42, 0.85) !important;
+  border: 1px solid #1a3875 !important;
+  border-radius: 16px;
+  padding: 15px 18px;
+  transition: all 0.28s ease;
+}
+
+section.why-section.ds-dark-section .benefit-row:hover {
+  border-color: rgba(0, 229, 255, 0.55) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 229, 255, 0.15) !important;
+  transform: translateY(-2px);
 }
 
 section.ds-dark-section .section-heading-center h2 {
