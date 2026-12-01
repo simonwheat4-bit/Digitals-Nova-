@@ -500,6 +500,18 @@ section.process-section.ds-light-section .step-num {
   box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14) !important;
 }
 
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:hover,
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:has(input:checked):hover {
+  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
+  border-color: rgba(0, 229, 255, 0.65) !important;
+  box-shadow: 0 18px 36px rgba(3, 7, 20, 0.3), 0 0 18px rgba(0, 229, 255, 0.2) !important;
+  transform: translateY(-3px) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:hover span {
+  color: #ffffff !important;
+}
+
 :is(section.ds-light-section, section.ds-slate-section) .contact-icon-box + div a,
 :is(section.ds-light-section, section.ds-slate-section) .contact-icon-box + div > p {
   color: var(--ds-ink-900) !important;
@@ -643,6 +655,93 @@ section.process-section.ds-light-section .step-num {
   color: var(--ds-ink-600) !important;
 }
 
+:is(section.ds-light-section, section.ds-slate-section) .section-eyebrow {
+  color: var(--ds-accent-sky) !important;
+}
+
+/* cloud-pos-saas.html Industry Showcase & Pricing Cards on Light */
+:is(section.ds-light-section, section.ds-slate-section) .feature-icon-badge {
+  background: #e0f2fe !important;
+  color: #0284c7 !important;
+  border: 1px solid rgba(2, 132, 199, 0.25) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-content-box {
+  background: #ffffff !important;
+  border: 1px solid var(--ds-light-border) !important;
+  box-shadow: var(--ds-light-shadow) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn:hover,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn.active {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-checklist li {
+  color: var(--ds-ink-700) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel .btn-saas-secondary {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel .btn-saas-secondary:hover {
+  background: #f0f9ff !important;
+  border-color: var(--ds-accent-sky) !important;
+  color: var(--ds-accent-sky) !important;
+}
+
+/* Keep the mock terminal preview card inside Industry panel crisp Dark Navy */
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child {
+  color: #e2e8f0 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child h4,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child strong {
+  color: #ffffff !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child span {
+  color: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card {
+  background: #ffffff !important;
+  border: 1px solid var(--ds-light-border) !important;
+  box-shadow: var(--ds-light-shadow) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card.popular {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  border: 2px solid var(--ds-accent-sky) !important;
+  box-shadow: 0 22px 48px rgba(2, 132, 199, 0.16) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .price-number,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .price-currency {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .price-period,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .price-yearly-subtext,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .plan-features-list li {
+  color: var(--ds-ink-700) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .btn-saas-secondary {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: var(--ds-ink-900) !important;
+}
+
 :is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box {
   background: linear-gradient(135deg, #06102c 0%, #0d1f54 100%) !important;
   border: 1px solid rgba(56, 189, 248, 0.35) !important;
@@ -662,6 +761,255 @@ section.process-section.ds-light-section .step-num {
 
 :is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box .eyebrow {
   color: #34d399 !important;
+}
+
+/* ==========================================================================
+   4. UNIFIED DARK HOVER INTERACTION ON EVERY WHITE / LIGHT BOX SITEWIDE
+   Smoothly elevates any white/light card into deep cosmic navy + cyan glow
+   ========================================================================== */
+:is(section.ds-light-section, section.ds-slate-section) .benefit-row {
+  background: #ffffff;
+  border: 1px solid var(--ds-light-border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--ds-light-shadow);
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .stat-item {
+  background: #ffffff;
+  border: 1px solid var(--ds-light-border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: var(--ds-light-shadow);
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .process-step {
+  background: #ffffff;
+  border: 1px solid var(--ds-light-border);
+  border-radius: 18px;
+  padding: 22px 14px;
+  box-shadow: var(--ds-light-shadow);
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .contact-grid > div:last-child > div:not(.ds-dark-card) {
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+
+/* Smooth transitions on all cards */
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .saas-feature-card,
+  .industry-card,
+  .pricing-card,
+  .pricing-plan-card,
+  .feature-card-saas,
+  .hardware-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .value-card,
+  .portfolio-item-card,
+  .quote-option-label
+) {
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease !important;
+}
+
+/* DARK COSMIC HOVER SURFACE */
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .saas-feature-card,
+  .industry-card,
+  .pricing-card,
+  .pricing-plan-card,
+  .feature-card-saas,
+  .hardware-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .value-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item,
+  .process-step,
+  .quote-option-label,
+  .contact-grid > div:last-child > div:not(.ds-dark-card)
+):hover {
+  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
+  border-color: rgba(0, 229, 255, 0.6) !important;
+  box-shadow: 0 22px 48px rgba(3, 7, 20, 0.34), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+  transform: translateY(-4px) !important;
+  color: #e2e8f0 !important;
+}
+
+/* Flip headings, titles, values & trigger labels to crisp white on dark hover */
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .saas-feature-card,
+  .industry-card,
+  .pricing-card,
+  .pricing-plan-card,
+  .feature-card-saas,
+  .hardware-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .value-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item,
+  .process-step,
+  .quote-option-label,
+  .contact-grid > div:last-child > div:not(.ds-dark-card)
+):hover :is(h2, h3, h4, h5, strong, .accordion-trigger, .price-amount, .price-value, .price-number, .price-currency, #cardPriceMonthly) {
+  color: #ffffff !important;
+}
+
+/* Flip body paragraphs, bullets, spans & contact links to crisp slate-200 on dark hover */
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .saas-feature-card,
+  .industry-card,
+  .pricing-card,
+  .pricing-plan-card,
+  .feature-card-saas,
+  .hardware-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .value-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item,
+  .process-step,
+  .quote-option-label,
+  .contact-grid > div:last-child > div:not(.ds-dark-card)
+):hover :is(p, li, .card-desc, .subservice-list li, .accordion-content, .price-period, .price-yearly-subtext, .plan-features-list li, .blog-date span) {
+  color: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .stat-item:hover span {
+  color: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .software-switch-card:hover > span {
+  color: #00e5ff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .hardware-card:hover div {
+  color: #e2e8f0 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .hardware-card:hover > div:first-child {
+  color: #00e5ff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .contact-grid > div:last-child > div:not(.ds-dark-card):hover :is(a, p) {
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:hover span {
+  color: #ffffff !important;
+}
+
+/* Accents, Links & Featured Prices turn glowing Electric Cyan on dark hover */
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .pricing-plan-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .blog-card,
+  .portfolio-item-card,
+  .process-step
+):hover :is(.card-link, .eyebrow, .step-num, #cardPriceYearly, #cardAnnualMeta) {
+  color: #00e5ff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card:hover :is(#cardPrice3Yr, #cardThreeYearMeta) {
+  color: #fbbf24 !important;
+}
+
+/* Badges, Number Pills, Icon Circles & Dividers glow Cyan on dark hover */
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .feature-card-saas,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item,
+  .contact-grid > div:last-child > div:not(.ds-dark-card)
+):hover :is(.card-num-badge, .ds-eeat-badge, .ds-step-num, .tag-pill, .feature-pill, .check-icon, .trigger-icon, .stat-icon, .benefit-icon, .perk-icon, .contact-icon-box, .feature-icon-badge, .saas-feature-icon) {
+  background: rgba(0, 229, 255, 0.16) !important;
+  color: #00e5ff !important;
+  border-color: rgba(0, 229, 255, 0.45) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .feature-card-saas:hover .feature-pill-stat {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  color: #34d399 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .process-step:hover .step-circle {
+  background: #06102c !important;
+  border-color: #00e5ff !important;
+  color: #00e5ff !important;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.45) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) :is(.service-card, .service-slide-card, .accordion-item, .portfolio-item-card):hover :is(.card-footer, .accordion-content, div[style*="border-top"]) {
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) :is(.sector-plan-card, .pricing-plan-card, .faq-support-card):hover :is(.btn-apk-install, .btn-saas-secondary, .btn-outline) {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(0, 229, 255, 0.5) !important;
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .faq-support-card:hover .btn-whatsapp {
+  background: #10b981 !important;
+  color: #030714 !important;
+  border-color: #10b981 !important;
 }
 
 /* Keep Dark Comparison Section High-Contrast */
