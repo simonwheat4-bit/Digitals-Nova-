@@ -1,0 +1,680 @@
+/* ==========================================================================
+   DIGITALSNOVE — HYBRID DARK + LIGHT DESIGN SYSTEM & RESPONSIVE HARDENING
+   Balanced Enterprise SaaS + Agency Aesthetic (Dark Hero/Showcase + Crisp Light Content)
+   ========================================================================== */
+
+:root {
+  --ds-light-bg: #ffffff;
+  --ds-slate-bg: #f4f7fb;
+  --ds-light-card: #ffffff;
+  --ds-light-card-alt: #f8fafc;
+  --ds-light-border: #e2e8f0;
+  --ds-light-border-strong: #cbd5e1;
+  --ds-ink-900: #0f172a;
+  --ds-ink-700: #334155;
+  --ds-ink-600: #475569;
+  --ds-ink-500: #64748b;
+  --ds-accent-sky: #0284c7;
+  --ds-accent-blue: #2563eb;
+  --ds-light-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  --ds-light-shadow-hover: 0 18px 40px rgba(2, 132, 199, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   1. DESKTOP, LAPTOP & TABLET CONTAINMENT (ZERO RIGHT-EDGE CLIPPING)
+   -------------------------------------------------------------------------- */
+.hero-grid {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+  gap: clamp(24px, 3vw, 44px) !important;
+}
+
+.about-grid {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr) !important;
+}
+
+.why-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) !important;
+}
+
+.faq-grid {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
+}
+
+.contact-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+}
+
+.sector-hero-grid,
+.saas-hero-grid {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr) !important;
+}
+
+.hero-3d-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 460px !important;
+  overflow: visible !important;
+}
+
+.devices-3d-stage,
+.devices-3d-scene {
+  width: 100% !important;
+  max-width: 520px !important;
+  height: 410px !important;
+  margin: 0 auto !important;
+}
+
+.laptop-3d {
+  left: 14px !important;
+  bottom: 34px !important;
+  width: min(355px, 74%) !important;
+}
+
+.phone-3d {
+  right: 18px !important;
+  bottom: 16px !important;
+  width: 128px !important;
+  height: 248px !important;
+}
+
+/* Keep ALL 5 hero floating chips comfortably INSIDE stage bounds across every desktop screen */
+.floating-badge {
+  max-width: calc(100% - 16px);
+  padding: 7px 12px !important;
+  font-size: 11px !important;
+}
+
+.floating-badge.badge-marketing {
+  top: 14px !important;
+  left: 6px !important;
+}
+
+.floating-badge.badge-web {
+  top: 22px !important;
+  right: 6px !important;
+}
+
+.floating-badge.badge-design {
+  top: 124px !important;
+  left: 4px !important;
+}
+
+.floating-badge.badge-ai {
+  bottom: 18px !important;
+  left: 8px !important;
+}
+
+.floating-badge.badge-services {
+  bottom: 38px !important;
+  right: 6px !important;
+}
+
+@media (max-width: 1360px) and (min-width: 1025px) {
+  .laptop-3d {
+    width: 315px !important;
+    left: 10px !important;
+  }
+  .laptop-screen {
+    height: 205px !important;
+  }
+  .phone-3d {
+    width: 118px !important;
+    height: 228px !important;
+    right: 12px !important;
+  }
+}
+
+@media (max-width: 1200px) and (min-width: 1025px) {
+  .hero-content h2.hero-title {
+    font-size: clamp(32px, 3.6vw, 44px) !important;
+  }
+  .hero-badges-row {
+    gap: 10px !important;
+  }
+  .floating-badge {
+    padding: 6px 10px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+/* Dropdown Software Mega Menu containment */
+.dropdown-menu-software {
+  max-width: min(680px, calc(100vw - 32px)) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. DARK HERO & FOOTER CONSISTENCY
+   -------------------------------------------------------------------------- */
+.hero-section,
+.page-hero,
+.saas-hero,
+.sector-hero {
+  background: radial-gradient(circle at 18% 15%, rgba(0, 229, 255, 0.14) 0%, transparent 48%),
+              radial-gradient(circle at 82% 25%, rgba(37, 99, 235, 0.20) 0%, transparent 52%),
+              linear-gradient(180deg, #030714 0%, #07122e 100%) !important;
+}
+
+/* Dark outer section keeping CTA box floating neatly in center */
+section.cta-banner-section {
+  background: var(--ds-slate-bg) !important;
+  border-bottom: 1px solid var(--ds-light-border) !important;
+  padding: 68px 0 !important;
+}
+
+section.cta-banner-section .cta-banner-box {
+  background: linear-gradient(125deg, #09183f 0%, #06102c 55%, #030714 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. LIGHT SURFACE SYSTEM (.ds-light-section & .ds-slate-section)
+   Crisp daylight contrast alternating cleanly between dark signature anchors
+   -------------------------------------------------------------------------- */
+section.ds-light-section {
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --border-blue: #e2e8f0;
+  --border-divider: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-cyan: #0284c7;
+  background: var(--ds-light-bg) !important;
+  color: var(--ds-ink-700) !important;
+  border-bottom: 1px solid var(--ds-light-border) !important;
+  border-top: none !important;
+}
+
+section.ds-slate-section {
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --border-blue: #e2e8f0;
+  --border-divider: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-cyan: #0284c7;
+  background: var(--ds-slate-bg) !important;
+  color: var(--ds-ink-700) !important;
+  border-bottom: 1px solid var(--ds-light-border) !important;
+  border-top: none !important;
+}
+
+/* Typography inside Light Sections */
+:is(section.ds-light-section, section.ds-slate-section) h2,
+:is(section.ds-light-section, section.ds-slate-section) h3,
+:is(section.ds-light-section, section.ds-slate-section) h4,
+:is(section.ds-light-section, section.ds-slate-section) h5,
+:is(section.ds-light-section, section.ds-slate-section) .section-title,
+:is(section.ds-light-section, section.ds-slate-section) .stat-item h3,
+:is(section.ds-light-section, section.ds-slate-section) .process-step h4,
+:is(section.ds-light-section, section.ds-slate-section) .benefit-row h4,
+:is(section.ds-light-section, section.ds-slate-section) .ds-eeat-card h3 {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) p,
+:is(section.ds-light-section, section.ds-slate-section) .card-desc,
+:is(section.ds-light-section, section.ds-slate-section) .stat-item span,
+:is(section.ds-light-section, section.ds-slate-section) .process-step p,
+:is(section.ds-light-section, section.ds-slate-section) .benefit-row p,
+:is(section.ds-light-section, section.ds-slate-section) .ds-eeat-card p,
+:is(section.ds-light-section, section.ds-slate-section) .ds-eeat-head p,
+:is(section.ds-light-section, section.ds-slate-section) .subservice-list li,
+:is(section.ds-light-section, section.ds-slate-section) .accordion-content {
+  color: var(--ds-ink-600) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .eyebrow {
+  color: var(--ds-accent-sky) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .text-cyan {
+  color: var(--ds-accent-sky) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) strong {
+  color: var(--ds-ink-900);
+}
+
+:is(section.ds-light-section, section.ds-slate-section) a:not(.btn-primary):not(.btn-whatsapp):not(.btn-saas-primary):not(.btn-outline):not(.tag-pill):not(.card-link) {
+  color: var(--ds-accent-blue);
+}
+
+/* Buttons on Light Surfaces */
+:is(section.ds-light-section, section.ds-slate-section) .btn-outline {
+  background: #ffffff !important;
+  border: 1.5px solid var(--ds-light-border-strong) !important;
+  color: var(--ds-ink-900) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .btn-outline:hover {
+  background: #f0f9ff !important;
+  border-color: var(--ds-accent-sky) !important;
+  color: var(--ds-accent-sky) !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.14) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .btn-whatsapp {
+  background: #ecfdf5 !important;
+  border: 1px solid #10b981 !important;
+  color: #047857 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .btn-whatsapp:hover {
+  background: #10b981 !important;
+  color: #ffffff !important;
+}
+
+/* Cards & Grids inside Light Surfaces */
+:is(section.ds-light-section, section.ds-slate-section) .service-card,
+:is(section.ds-light-section, section.ds-slate-section) .service-slide-card,
+:is(section.ds-light-section, section.ds-slate-section) .supporting-card,
+:is(section.ds-light-section, section.ds-slate-section) .ds-eeat-card,
+:is(section.ds-light-section, section.ds-slate-section) .saas-feature-card,
+:is(section.ds-light-section, section.ds-slate-section) .industry-card,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-card,
+:is(section.ds-light-section, section.ds-slate-section) .faq-support-card,
+:is(section.ds-light-section, section.ds-slate-section) .accordion-item,
+:is(section.ds-light-section, section.ds-slate-section) .pain-card,
+:is(section.ds-light-section, section.ds-slate-section) .role-card,
+:is(section.ds-light-section, section.ds-slate-section) .blog-card,
+:is(section.ds-light-section, section.ds-slate-section) .value-card,
+:is(section.ds-light-section, section.ds-slate-section) .responsive-card-pad,
+:is(section.ds-light-section, section.ds-slate-section) .portfolio-item-card {
+  background: var(--ds-light-card) !important;
+  border: 1px solid var(--ds-light-border) !important;
+  box-shadow: var(--ds-light-shadow) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .service-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .service-slide-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .ds-eeat-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .saas-feature-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .industry-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .accordion-item:hover,
+:is(section.ds-light-section, section.ds-slate-section) .pain-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .role-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .blog-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .portfolio-item-card:hover {
+  border-color: #38bdf8 !important;
+  box-shadow: var(--ds-light-shadow-hover) !important;
+}
+
+/* Keep Featured Pricing Card sharp and elevated on light background */
+:is(section.ds-light-section, section.ds-slate-section) .pricing-card.featured {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  border: 2px solid var(--ds-accent-sky) !important;
+  box-shadow: 0 22px 48px rgba(2, 132, 199, 0.16) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .price-amount,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-card .price-value {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .pricing-card ul li,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-features li {
+  color: var(--ds-ink-700) !important;
+}
+
+/* Badges, Number Pills, Icon Circles, Checkmarks & Dividers inside Light Sections */
+:is(section.ds-light-section, section.ds-slate-section) .card-num-badge,
+:is(section.ds-light-section, section.ds-slate-section) .ds-eeat-badge,
+:is(section.ds-light-section, section.ds-slate-section) .ds-step-num,
+:is(section.ds-light-section, section.ds-slate-section) .feature-pill {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: rgba(2, 132, 199, 0.25) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .tag-pill {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: rgba(37, 99, 235, 0.24) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .subservice-list li .check-icon,
+:is(section.ds-light-section, section.ds-slate-section) .stat-icon,
+:is(section.ds-light-section, section.ds-slate-section) .benefit-icon,
+:is(section.ds-light-section, section.ds-slate-section) .faq-perk-item .perk-icon,
+:is(section.ds-light-section, section.ds-slate-section) .trigger-icon,
+:is(section.ds-light-section, section.ds-slate-section) .contact-icon-box,
+:is(section.ds-light-section, section.ds-slate-section) .saas-feature-icon {
+  background: #e0f2fe !important;
+  color: #0284c7 !important;
+  border-color: rgba(2, 132, 199, 0.25) !important;
+  box-shadow: none !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .card-footer,
+:is(section.ds-light-section, section.ds-slate-section) .accordion-content {
+  border-top-color: var(--ds-light-border) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .card-link {
+  color: var(--ds-accent-sky) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .card-link:hover {
+  color: var(--ds-ink-900) !important;
+}
+
+/* Services Filter Pills & Carousel Controls on Light */
+:is(section.ds-light-section, section.ds-slate-section) .services-nav-pill,
+:is(section.ds-light-section, section.ds-slate-section) .filter-btn {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .services-nav-pill:hover,
+:is(section.ds-light-section, section.ds-slate-section) .services-nav-pill.active,
+:is(section.ds-light-section, section.ds-slate-section) .filter-btn:hover,
+:is(section.ds-light-section, section.ds-slate-section) .filter-btn.active {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .services-dot {
+  background: #cbd5e1 !important;
+  border-color: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .services-dot.active {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  box-shadow: none !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .services-arrow-btn {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .services-arrow-btn:hover {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+/* Process Section Light Timeline */
+section.process-section.ds-light-section .wave-background-svg {
+  opacity: 0.14 !important;
+}
+
+section.process-section.ds-light-section .step-circle {
+  background: #ffffff !important;
+  border: 2px solid #cbd5e1 !important;
+  color: #0284c7 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+section.process-section.ds-light-section .step-num {
+  color: #0284c7 !important;
+}
+
+/* Accordion & Billing Toggle on Light */
+:is(section.ds-light-section, section.ds-slate-section) .accordion-trigger {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .billing-toggle-pill,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-billing-toggle-wrapper {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .billing-toggle-option {
+  color: #334155 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .billing-toggle-option .billing-discount-badge {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .billing-toggle-option.active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28) !important;
+}
+
+/* Comparison Table on Light */
+:is(section.ds-light-section, section.ds-slate-section) .comparison-table-wrap,
+:is(section.ds-light-section, section.ds-slate-section) .comparison-table {
+  background: #ffffff !important;
+  border-color: var(--ds-light-border) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .comparison-table th {
+  background: #f1f5f9 !important;
+  color: var(--ds-ink-900) !important;
+  border-bottom-color: var(--ds-light-border) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .comparison-table td {
+  color: var(--ds-ink-700) !important;
+  border-bottom-color: var(--ds-light-border) !important;
+}
+
+/* Contact & Quote Form Inputs & Option Pills on Light */
+:is(section.ds-light-section, section.ds-slate-section) .form-label {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .form-control {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .form-control:focus {
+  background: #ffffff !important;
+  border-color: var(--ds-accent-sky) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label span {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:has(input:checked) {
+  background: #f0f9ff !important;
+  border-color: var(--ds-accent-sky) !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .contact-icon-box + div a,
+:is(section.ds-light-section, section.ds-slate-section) .contact-icon-box + div > p {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .ds-dark-card a {
+  color: #ffffff !important;
+}
+
+/* Dark Embedded Highlight Cards INSIDE Light Sections (Trust Box, CTA Highlight Cards) */
+:is(section.ds-light-section, section.ds-slate-section) .ds-dark-card,
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box {
+  background: linear-gradient(135deg, #06102c 0%, #0d1f54 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  color: #ffffff !important;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .ds-dark-card h3,
+:is(section.ds-light-section, section.ds-slate-section) .ds-dark-card h4,
+:is(section.ds-light-section, section.ds-slate-section) .ds-dark-card strong,
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box h3,
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box strong {
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .ds-dark-card p,
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box p,
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box span {
+  color: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box .eyebrow {
+  color: #38bdf8 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box .btn-outline {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box .btn-outline:hover {
+  background: #00e5ff !important;
+  color: #030714 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-item {
+  background: rgba(3, 7, 20, 0.58) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Keep Office Showcase & Dark Artwork images sharp on light sections */
+:is(section.ds-light-section, section.ds-slate-section) .office-img-wrapper {
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.16) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .portfolio-item-card .project-art {
+  background: #050b1d !important;
+}
+
+/* Sector POS & SaaS Light Surface Cards (clinics, restaurants, pharmacy, retail, cloud-pos-saas) */
+:is(section.ds-light-section, section.ds-slate-section) .feature-card-saas,
+:is(section.ds-light-section, section.ds-slate-section) .hardware-card,
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card,
+:is(section.ds-light-section, section.ds-slate-section) .software-switch-card {
+  background: var(--ds-light-card) !important;
+  border: 1px solid var(--ds-light-border) !important;
+  box-shadow: var(--ds-light-shadow) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .feature-card-saas:hover,
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card:hover,
+:is(section.ds-light-section, section.ds-slate-section) .software-switch-card:hover {
+  border-color: #38bdf8 !important;
+  box-shadow: var(--ds-light-shadow-hover) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card.featured {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  border: 2px solid var(--ds-accent-sky) !important;
+  box-shadow: 0 22px 48px rgba(2, 132, 199, 0.16) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card.enterprise {
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%) !important;
+  border: 1.5px solid rgba(217, 119, 6, 0.45) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card ul li,
+:is(section.ds-light-section, section.ds-slate-section) .feature-card-saas ul li,
+:is(section.ds-light-section, section.ds-slate-section) .hardware-card div {
+  color: var(--ds-ink-700) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card #cardPriceMonthly {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card #cardPriceYearly,
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card #cardAnnualMeta,
+:is(section.ds-light-section, section.ds-slate-section) .software-switch-card span,
+:is(section.ds-light-section, section.ds-slate-section) .hardware-card > div:first-child {
+  color: var(--ds-accent-sky) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card #cardPrice3Yr,
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card #cardThreeYearMeta {
+  color: #b45309 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .feature-pill-stat {
+  background: #ecfdf5 !important;
+  border-color: rgba(16, 185, 129, 0.32) !important;
+  color: #047857 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .btn-apk-install {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .btn-apk-install:hover {
+  background: #e0f2fe !important;
+  border-color: var(--ds-accent-sky) !important;
+  color: var(--ds-accent-sky) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .software-switch-card.current-suite {
+  border: 2px solid var(--ds-accent-sky) !important;
+  background: #f0f9ff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .section-heading-center h2 {
+  color: var(--ds-ink-900) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .section-heading-center p {
+  color: var(--ds-ink-600) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box {
+  background: linear-gradient(135deg, #06102c 0%, #0d1f54 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  color: #ffffff !important;
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.18) !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box h2,
+:is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box strong {
+  color: #ffffff !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box p,
+:is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box span {
+  color: #cbd5e1 !important;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box .eyebrow {
+  color: #34d399 !important;
+}
+
+/* Keep Dark Comparison Section High-Contrast */
+section.ds-dark-section,
+section.projects-section,
+section.testimonials-section {
+  background: #040818 !important;
+}
+
+section.ds-dark-section .section-heading-center h2 {
+  color: #ffffff !important;
+}
+
+section.ds-dark-section .section-heading-center p {
+  color: #94a3b8 !important;
+}

@@ -902,15 +902,15 @@ header.site-header.scrolled {
 }
 
 .floating-badge.badge-marketing {
-  top: 15px;
-  left: -25px;
+  top: 14px;
+  left: 6px;
   animation: floatSlow 5s ease-in-out infinite;
   animation-delay: 0s;
 }
 
 .floating-badge.badge-web {
-  top: 35px;
-  right: -45px;
+  top: 22px;
+  right: 6px;
   background: linear-gradient(135deg, rgba(8, 16, 42, 0.96), rgba(124, 58, 237, 0.45));
   border-color: rgba(139, 92, 246, 0.7);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(139, 92, 246, 0.45);
@@ -925,23 +925,23 @@ header.site-header.scrolled {
 }
 
 .floating-badge.badge-ai {
-  bottom: 25px;
-  left: -25px;
+  bottom: 18px;
+  left: 8px;
   animation: floatSlow 5.5s ease-in-out infinite;
   animation-delay: 1.2s;
 }
 
 .floating-badge.badge-services {
-  bottom: 65px;
-  right: -55px;
+  bottom: 38px;
+  right: 6px;
   animation: floatSlow 4.8s ease-in-out infinite;
   animation-delay: 3.4s;
   z-index: 26;
 }
 
 .floating-badge.badge-design {
-  top: 140px;
-  left: -45px;
+  top: 124px;
+  left: 4px;
   background: linear-gradient(135deg, rgba(8, 16, 42, 0.96), rgba(236, 72, 153, 0.25));
   border-color: rgba(236, 72, 153, 0.5);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(236, 72, 153, 0.35);

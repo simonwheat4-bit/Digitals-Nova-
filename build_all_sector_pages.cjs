@@ -1374,6 +1374,7 @@ function generateSectorPageHtml(data) {
       .hero-actions button, .hero-actions a { width: 100%; justify-content: center; }
     }
   </style>
+  <link rel="stylesheet" href="css/theme-hybrid.css">
 </head>
 
 <body class="dark-theme" style="background-color: #030718; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif;">
@@ -1645,7 +1646,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 2. PRACTICAL INDUSTRY CHALLENGES & SOLUTIONS (E-E-A-T EXPERIENCE) -->
-  <section style="padding: 80px 0; background: #04091a; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
+  <section class="ds-slate-section" style="padding: 80px 0;">
     <div class="section-heading-center">
       <span class="eyebrow">${data.painSection.eyebrow}</span>
       <h2>${data.painSection.heading}</h2>
@@ -1665,7 +1666,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 3. CORE FEATURES ARCHITECTURE SECTION -->
-  <section class="saas-features-section" id="features" style="padding: 85px 0; background: #030718;">
+  <section class="saas-features-section ds-light-section" id="features" style="padding: 85px 0;">
     <div class="section-heading-center">
       <span class="eyebrow">${data.featuresEyebrow}</span>
       <h2>${data.featuresHeading}</h2>
@@ -1689,7 +1690,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 4. ROLE-BASED WORKFLOWS & HARDWARE READINESS -->
-  <section style="padding: 85px 0; background: #04091a; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
+  <section class="ds-slate-section" style="padding: 85px 0;">
     <div class="section-heading-center">
       <span class="eyebrow">TEAM ACCOUNTABILITY &amp; HARDWARE READY</span>
       <h2>${data.rolesHeading}</h2>
@@ -1721,7 +1722,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 5. HEAD-TO-HEAD COMPARISON TABLE -->
-  <section style="padding: 80px 0; background: #030718;">
+  <section class="ds-dark-section" style="padding: 80px 0;">
     <div class="section-heading-center">
       <span class="eyebrow">OPERATIONAL BENCHMARK</span>
       <h2>${data.comparisonHeading}</h2>
@@ -1750,7 +1751,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 6. 3-TIER TRANSPARENT PRICING SECTION -->
-  <section class="saas-pricing-section" id="pricing" style="padding: 85px 0; background: radial-gradient(circle at 50% 50%, rgba(13, 30, 68, 0.75) 0%, rgba(3, 7, 24, 1) 100%); border-top: 1px solid #132247;">
+  <section class="saas-pricing-section ds-light-section" id="pricing" style="padding: 85px 0;">
     <div class="section-heading-center" style="margin-bottom: 24px;">
       <span class="eyebrow">TRANSPARENT COMMERCIAL LICENSING</span>
       <h2>${data.pricingHeading}</h2>
@@ -1870,7 +1871,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 7. E-E-A-T EXPERTISE, SECURITY & TRUST SECTION -->
-  <section style="padding: 70px 20px; background: #030718; border-top: 1px solid #132247;">
+  <section class="ds-slate-section" style="padding: 70px 20px;">
     <div class="eeat-trust-box">
       <div>
         <span class="eyebrow" style="color: #10b981;">${data.eeat.badge}</span>
@@ -1900,7 +1901,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 8. INDUSTRY FAQ ACCORDION (MATCHES FAQPAGE SCHEMA) -->
-  <section id="faq" style="padding: 75px 0; background: #04091a; border-top: 1px solid #132247;">
+  <section id="faq" class="ds-light-section" style="padding: 75px 0;">
     <div class="section-heading-center">
       <span class="eyebrow">COMMON DEPLOYMENT QUESTIONS</span>
       <h2>Frequently Asked Questions About ${data.shortLabel}</h2>
@@ -1924,7 +1925,7 @@ function generateSectorPageHtml(data) {
   </section>
 
   <!-- 9. OTHER 3 POS SOFTWARE SUITES SWITCHER -->
-  <section style="padding: 70px 0; background: #030718; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
+  <section class="ds-slate-section" style="padding: 70px 0;">
     <div style="text-align: center; max-width: 780px; margin: 0 auto 36px; padding: 0 20px;">
       <span class="eyebrow" style="color: #00e5ff;">COMPLETE POS SOFTWARE ECOSYSTEM</span>
       <h2 style="font-size: clamp(22px, 4vw, 30px); font-weight: 900; color: #fff; margin: 0 0 10px;">Explore All 4 Dedicated POS Software Suites</h2>
