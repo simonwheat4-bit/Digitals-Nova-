@@ -285,29 +285,44 @@ header.site-header.scrolled {
   position: absolute;
   top: 100%;
   left: 50%;
-  transform: translateX(-50%) translateY(12px);
-  width: 640px;
+  transform: translateX(-50%) translateY(10px);
+  width: min(640px, calc(100vw - 32px));
   background: rgba(6, 11, 30, 0.98);
   border: 1px solid rgba(0, 229, 255, 0.45);
   border-radius: 18px;
-  padding: 22px;
+  padding: 20px;
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 35px rgba(0, 229, 255, 0.25);
   display: none;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 12px;
   z-index: 1000;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
 
-.dropdown-parent:hover .dropdown-menu {
+.dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  left: 0;
+  right: 0;
+  height: 18px;
+}
+
+.dropdown-menu.dropdown-menu-software {
+  width: min(580px, calc(100vw - 32px));
+}
+
+.dropdown-parent:hover .dropdown-menu,
+.dropdown-parent.open .dropdown-menu,
+.dropdown-parent:focus-within .dropdown-menu {
   display: grid;
-  animation: fadeInDown 0.25s ease forwards;
+  animation: fadeInDown 0.22s ease forwards;
 }
 
 @keyframes fadeInDown {
-  from { opacity: 0; transform: translateX(-50%) translateY(18px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(12px); }
+  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(10px); }
 }
 
 .dropdown-item {
@@ -395,6 +410,15 @@ header.site-header.scrolled {
   text-align: center;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dropdown-footer:has(> a:only-child) {
+  justify-content: center;
 }
 
 .dropdown-footer a {
@@ -2140,23 +2164,68 @@ footer.site-footer {
 }
 
 /* 16. Responsive Media Queries */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+}
+
+@media (max-width: 1280px) {
+  .main-nav { gap: 14px; }
+  .nav-link { font-size: 12.5px; white-space: nowrap; }
+  .btn-primary.header-cta { padding: 10px 16px; font-size: 12px; white-space: nowrap; }
+  .header-cta-group { gap: 8px; }
+  .header-cta-group .btn-saas-secondary,
+  .header-cta-group .btn-saas-login,
+  .header-cta-group .btn-saas-primary {
+    padding: 8px 13px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1080px) {
+  .main-nav, .header-cta, .header-cta-group, .header-lang-pill {
+    display: none !important;
+  }
+  .mobile-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+  }
+  body { background-attachment: scroll !important; }
+}
+
 @media (max-width: 1024px) {
   .hero-grid, .about-grid, .why-grid, .cta-banner-box, .faq-grid {
-    grid-template-columns: 1fr;
-    gap: 40px;
+    grid-template-columns: 1fr !important;
+    gap: 36px !important;
   }
-  .services-grid {
-    grid-template-columns: 1fr;
+  .services-grid { grid-template-columns: 1fr; }
+  .service-slide-card {
+    flex: 0 0 calc((100% - 20px) / 2) !important;
+    min-width: 0 !important;
   }
-  .projects-grid {
-    grid-template-columns: 1fr 1fr;
-  }
+  .projects-grid { grid-template-columns: repeat(2, 1fr); }
   .process-timeline {
-    grid-template-columns: 1fr;
-    gap: 30px;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 28px !important;
   }
-  .process-timeline::before {
-    display: none;
+  .process-timeline::before,
+  .process-timeline::after {
+    display: none !important;
+  }
+  .footer-grid-wrap {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 32px !important;
   }
   .footer-flex {
     flex-direction: column;
@@ -2171,44 +2240,117 @@ footer.site-footer {
   .social-links {
     padding-left: 0;
     border-left: none;
+    flex-wrap: wrap;
   }
-  .footer-legal {
-    align-items: center;
-  }
+  .footer-legal { align-items: center; }
 }
 
 @media (max-width: 768px) {
-  .main-nav, .header-cta {
-    display: none;
-  }
-  .mobile-toggle {
-    display: block;
+  .container { padding: 0 16px; }
+  .hero-section {
+    padding-top: 108px !important;
+    padding-bottom: 56px !important;
   }
   .hero-content h2.hero-title {
-    font-size: 38px;
+    font-size: clamp(28px, 7.5vw, 38px) !important;
+    line-height: 1.18 !important;
   }
-  .hero-badges-row {
-    grid-template-columns: 1fr;
+  .section-title, .about-section h2, .why-section h2, .faq-section h2 {
+    font-size: clamp(24px, 6vw, 30px) !important;
   }
-  .projects-grid {
-    grid-template-columns: 1fr;
+  .hero-actions { flex-wrap: wrap !important; }
+  .hero-actions a, .hero-actions button { width: 100%; justify-content: center; }
+  .section-header-flex {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  .hero-badges-row { grid-template-columns: 1fr; }
+  .projects-grid { grid-template-columns: 1fr !important; }
+  .service-slide-card {
+    flex: 0 0 100% !important;
+    min-width: 0 !important;
   }
   .cta-contact-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
   }
+  .hero-3d-wrapper {
+    min-height: 340px !important;
+    height: 340px !important;
+    overflow: hidden !important;
+  }
+  .devices-3d-stage {
+    height: 310px !important;
+    max-width: 100% !important;
+  }
   .laptop-3d {
-    width: 290px;
+    width: 260px !important;
+    left: 50% !important;
+    transform: translateX(-55%) rotateY(-10deg) rotateX(6deg) !important;
+    bottom: 36px !important;
+    animation: none !important;
   }
   .laptop-screen {
-    height: 180px;
+    height: 165px !important;
+    padding: 10px 12px !important;
   }
   .phone-3d {
-    width: 110px;
-    height: 200px;
-    right: -10px;
-    bottom: -15px;
+    width: 104px !important;
+    height: 192px !important;
+    right: 12px !important;
+    bottom: 16px !important;
+    padding: 8px !important;
+    animation: none !important;
+  }
+  .floating-badge {
+    font-size: 10px !important;
+    padding: 5px 10px !important;
+  }
+  .floating-badge.badge-marketing { top: 8px !important; left: 6px !important; }
+  .floating-badge.badge-web { top: 8px !important; right: 6px !important; }
+  .floating-badge.badge-design { top: 88px !important; left: 4px !important; }
+  .floating-badge.badge-ai { bottom: 8px !important; left: 6px !important; }
+  .floating-badge.badge-services { bottom: 8px !important; right: 6px !important; }
+  .cubes-canvas-wrapper { height: 290px !important; }
+  .cta-banner-box {
+    padding: 28px 20px !important;
+    border-radius: 18px !important;
+  }
+  .cta-banner-box h2 { font-size: clamp(24px, 6vw, 30px) !important; }
+  .cta-3d-globe-wrapper { height: 240px !important; }
+  .testimonials-slider-wrap { gap: 10px !important; }
+  .testimonial-card {
+    flex-direction: column !important;
+    text-align: center !important;
+    padding: 22px 18px !important;
+    gap: 14px !important;
+  }
+  .slider-nav-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0;
+    font-size: 14px !important;
+  }
+  .process-timeline {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+  .footer-grid-wrap {
+    grid-template-columns: 1fr !important;
+    gap: 28px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-3d-wrapper {
+    min-height: 290px !important;
+    height: 290px !important;
+  }
+  .devices-3d-stage { transform: scale(0.86); }
+  .mobile-nav-drawer {
+    width: min(300px, 88vw);
+    padding: 22px 18px;
   }
 }
 
@@ -2668,11 +2810,68 @@ textarea.form-control {
           </div>
         </div>
 
-        <!-- NEW SaaS & Cloud POS Portal Link -->
-        <a class='nav-link' href='/cloud-pos-saas' style='color: #00e5ff; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;'>
-          Cloud POS &amp; SaaS
-          <span style="background: linear-gradient(90deg, #00e5ff, #3b82f6); color: #020617; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900; letter-spacing: 0.05em;">PORTAL</span>
-        </a>
+        <!-- POS Software with 4-Suite Mega Dropdown -->
+        <div class="dropdown-parent">
+          <a class='nav-link' href='/cloud-pos-saas' style='color: #00e5ff; font-weight: 700;'>POS Software &#9662;</a>
+          <div class="dropdown-menu dropdown-menu-software">
+            <a class='dropdown-item' href='/clinics'>
+              <span class="icon-box">&#127973;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Clinics &amp; Hospitals (HMS)</div>
+                <div class="dropdown-item-sub">OPD Queue, QR EMR &amp; Session Ledgers</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">HMS</span>
+                  <span class="dropdown-subtag">EMR</span>
+                  <span class="dropdown-subtag">Doctor Splits</span>
+                </div>
+              </div>
+            </a>
+
+            <a class='dropdown-item' href='/restaurants'>
+              <span class="icon-box">&#127869;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Restaurants &amp; Cafes POS</div>
+                <div class="dropdown-item-sub">KOT/BOT Kitchen Printing &amp; Tables</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">KOT/BOT</span>
+                  <span class="dropdown-subtag">Tables T1-T12</span>
+                  <span class="dropdown-subtag">Recipes</span>
+                </div>
+              </div>
+            </a>
+
+            <a class='dropdown-item' href='/pharmacy'>
+              <span class="icon-box">&#128138;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Pharmacy &amp; Medical POS</div>
+                <div class="dropdown-item-sub">Batch Expiry Alerts &amp; Strip Sales</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">Expiry Alerts</span>
+                  <span class="dropdown-subtag">Formulary</span>
+                  <span class="dropdown-subtag">Barcode</span>
+                </div>
+              </div>
+            </a>
+
+            <a class='dropdown-item' href='/retail'>
+              <span class="icon-box">&#128722;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Retail Mart &amp; Superstore</div>
+                <div class="dropdown-item-sub">1.8s Barcode Checkout &amp; Z-Reports</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">Superstore</span>
+                  <span class="dropdown-subtag">Hold Bill</span>
+                  <span class="dropdown-subtag">Z-Reports</span>
+                </div>
+              </div>
+            </a>
+
+            <div class="dropdown-footer">
+              <a href='/cloud-pos-saas'>Compare All 4 Software Plans &rarr;</a>
+              <a href='/portal/' style='color: #10b981;'>&#128274; Client Portal Login &rarr;</a>
+            </div>
+          </div>
+        </div>
 
         <a class='nav-link ' href='/about'>About Us</a>
         <a class='nav-link ' href='/portfolio'>Portfolio</a>
@@ -2682,7 +2881,7 @@ textarea.form-control {
 
       <!-- Header Right Utilities & CTA -->
       <div style="display: flex; align-items: center; gap: 16px;">
-        <span style="font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+        <span class="header-lang-pill" style="font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 4px; cursor: pointer;">
           &#127760; EN &#9662;
         </span>
         <a class='btn-primary header-cta' href='/cloud-pos-saas#pricing' style='background: linear-gradient(90deg, #00e5ff, #2563eb); color: #020617; font-weight: 800; box-shadow: 0 0 15px rgba(0, 229, 255, 0.35);'>Get Started / Free Trial &rarr;</a>
@@ -2705,9 +2904,15 @@ textarea.form-control {
       <nav class="drawer-nav">
         <a class='active' href='/'>Home</a>
         <a href='/cloud-pos-saas' style='color: #00e5ff; font-weight: 700; display: flex; align-items: center; justify-content: space-between;'>
-          Cloud POS &amp; SaaS (Portal)
-          <span style="background: linear-gradient(90deg, #00e5ff, #3b82f6); color: #020617; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900;">NEW</span>
+          POS Software (4 Suites)
+          <span style="background: linear-gradient(90deg, #00e5ff, #3b82f6); color: #020617; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900;">4 APPS</span>
         </a>
+        <div class="drawer-sub-services">
+          <a href='/clinics'>&#127973; Clinics &amp; Hospitals (HMS)</a>
+          <a href='/restaurants'>&#127869; Restaurants &amp; Cafes POS</a>
+          <a href='/pharmacy'>&#128138; Pharmacy &amp; Medical POS</a>
+          <a href='/retail'>&#128722; Retail Mart &amp; Superstore</a>
+        </div>
         <a class href='/services'>All Services</a>
         <div class="drawer-sub-services">
           <a href='/service-digital-marketing'>&bull; Digital Marketing</a>
@@ -2736,7 +2941,7 @@ textarea.form-control {
       <!-- Left Content -->
       <div class="hero-content">
         <span class="eyebrow" style="letter-spacing: 0.12em;">DIGITAL MARKETING &bull; WEB DEVELOPMENT &bull; AI TOOLS &bull; MORE</span>
-        <h2 class="hero-title" style="font-size: 54px; font-weight: 900; line-height: 1.12;">
+        <h2 class="hero-title" style="font-size: clamp(30px, 5vw, 54px); font-weight: 900; line-height: 1.12;">
           Your Growth Partner in the <span class="text-cyan">Digital World</span>
         </h2>
         <p class="hero-desc" style="font-size: 14px; color: #94a3b8; line-height: 1.7; margin-bottom: 28px;">
@@ -2775,7 +2980,7 @@ textarea.form-control {
       </div>
 
       <!-- Right 3D Interactive Scene: 3D Globe Canvas + Image 4 Photorealistic Devices + 4 Floating Badges -->
-      <div class="hero-3d-wrapper" style="position: relative; width: 100%; min-height: 480px; display: flex; align-items: center; justify-content: center; overflow: visible;">
+      <div class="hero-3d-wrapper">
         <!-- Pure 3D Three.js Rotating Digital Earth Globe Canvas -->
         <div id="hero-globe-canvas-container"></div>
 
@@ -3203,7 +3408,7 @@ textarea.form-control {
   <!-- SECTION 5: OUR PROCESS -->
   <section class="process-section section-divider" id="process">
     <div class="container" style="text-align: center;">
-      <div style="display: flex; align-items: flex-end; justify-content: space-between; text-align: left; margin-bottom: 20px;">
+      <div class="section-header-flex" style="display: flex; align-items: flex-end; justify-content: space-between; text-align: left; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
         <div>
           <span class="eyebrow">OUR PROCESS</span>
           <h2 class="section-title">Simple Steps to Big Results</h2>
@@ -3556,14 +3761,14 @@ textarea.form-control {
 
       <!-- Services & Solutions Column -->
       <div class="footer-col">
-        <h4 style="font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">Services &amp; Solutions</h4>
+        <h4 style="font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">POS Software &amp; Solutions</h4>
         <nav class="footer-nav-vertical">
-          <a href='/cloud-pos-saas' style='color: #00e5ff; font-weight: 700;'>&#9889; Cloud POS &amp; Business SaaS</a>
-          <a href='/cloud-pos-saas#clinic'>&bull; Clinic &amp; Hospital Management</a>
-          <a href='/cloud-pos-saas#pharmacy'>&bull; Pharmacy &amp; Retail POS</a>
-          <a href='/service-web-development'>&bull; Web &amp; Custom Software</a>
-          <a href='/service-digital-marketing'>&bull; Digital Marketing &amp; SEO</a>
-          <a href='/service-ai-automation'>&bull; AI Tools &amp; Automation</a>
+          <a href='/cloud-pos-saas' style='color: #00e5ff; font-weight: 700;'>&#9889; All 4 POS Software Suites</a>
+          <a href='/clinics'>&bull; Clinics &amp; Hospital HMS</a>
+          <a href='/restaurants'>&bull; Restaurants &amp; Cafes POS</a>
+          <a href='/pharmacy'>&bull; Pharmacy &amp; Medical POS</a>
+          <a href='/retail'>&bull; Retail Mart &amp; Superstore POS</a>
+          <a href='/service-web-development'>&bull; Custom Web &amp; AI Solutions</a>
         </nav>
       </div>
     </div>
@@ -4050,7 +4255,7 @@ textarea.form-control {
   function getCardWidth() {
     const first = track.children[0];
     if (!first) return 0;
-    return first.offsetWidth + 20; // 20px gap
+    return first.getBoundingClientRect().width + 20; // 20px gap
   }
 
   function updateActiveUI(serviceIndex) {

@@ -76,7 +76,51 @@
       letter-spacing: -0.02em;
     }
     @media (max-width: 768px) {
-      .sector-title { font-size: 32px; }
+      .sector-title { font-size: clamp(26px, 7vw, 34px); }
+      .sector-desc { font-size: 14px; }
+      .sector-plan-card { padding: 28px 20px; }
+      .saas-modal-window { padding: 22px 18px; }
+      .sector-hero .breadcrumb { justify-content: center !important; }
+      .plan-badge-top { max-width: 90%; font-size: 9.5px; padding: 4px 12px; }
+    }
+    @media (max-width: 540px) {
+      .hero-actions button, .hero-actions a { width: 100%; justify-content: center; }
+    }
+    .other-software-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    @media (max-width: 992px) {
+      .other-software-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .other-software-grid { grid-template-columns: 1fr; }
+    }
+    .software-switch-card {
+      background: #08122c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.25s ease;
+    }
+    .software-switch-card:hover {
+      border-color: #00e5ff;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 229, 255, 0.2);
+    }
+    .software-switch-card.current-suite {
+      border-color: #00e5ff;
+      background: linear-gradient(160deg, rgba(0, 229, 255, 0.12), #08122c);
     }
     .sector-desc {
       font-size: 16px;
@@ -434,10 +478,63 @@
           </div>
         </div>
 
-        <a href="cloud-pos-saas.html" class="nav-link active" style="color: #00e5ff; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
-          Cloud POS &amp; SaaS
-          <span style="background: linear-gradient(90deg, #00e5ff, #3b82f6); color: #020617; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900;">PORTAL</span>
-        </a>
+        <div class="dropdown-parent">
+          <a href="cloud-pos-saas.html" class="nav-link active" style="color: #00e5ff; font-weight: 700;">POS Software &#9662;</a>
+          <div class="dropdown-menu dropdown-menu-software">
+            <a href="clinics.html" class="dropdown-item" style="border-color: rgba(0, 229, 255, 0.6); background: #0d1a45;">
+              <span class="icon-box">&#127973;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Clinics &amp; Hospitals (HMS)</div>
+                <div class="dropdown-item-sub">OPD Queue, QR EMR &amp; Session Ledgers</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">HMS</span>
+                  <span class="dropdown-subtag">EMR</span>
+                  <span class="dropdown-subtag">Doctor Splits</span>
+                </div>
+              </div>
+            </a>
+            <a href="restaurants.html" class="dropdown-item" style="">
+              <span class="icon-box">&#127869;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Restaurants &amp; Cafes POS</div>
+                <div class="dropdown-item-sub">KOT/BOT Kitchen Printing &amp; Tables</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">KOT/BOT</span>
+                  <span class="dropdown-subtag">Tables T1-T12</span>
+                  <span class="dropdown-subtag">Recipes</span>
+                </div>
+              </div>
+            </a>
+            <a href="pharmacy.html" class="dropdown-item" style="">
+              <span class="icon-box">&#128138;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Pharmacy &amp; Medical POS</div>
+                <div class="dropdown-item-sub">Batch Expiry Alerts &amp; Strip Sales</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">Expiry Alerts</span>
+                  <span class="dropdown-subtag">Formulary</span>
+                  <span class="dropdown-subtag">Barcode</span>
+                </div>
+              </div>
+            </a>
+            <a href="retail.html" class="dropdown-item" style="">
+              <span class="icon-box">&#128722;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Retail Mart &amp; Superstore</div>
+                <div class="dropdown-item-sub">1.8s Barcode Checkout &amp; Z-Reports</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">Superstore</span>
+                  <span class="dropdown-subtag">Hold Bill</span>
+                  <span class="dropdown-subtag">Z-Reports</span>
+                </div>
+              </div>
+            </a>
+            <div class="dropdown-footer">
+              <a href="cloud-pos-saas.html">Compare All 4 Software Plans &rarr;</a>
+              <a href="/portal/" style="color: #10b981;">&#128274; Client Portal Login &rarr;</a>
+            </div>
+          </div>
+        </div>
 
         <a href="#features" class="nav-link">Features</a>
         <a href="#pricing" class="nav-link">Pricing</a>
@@ -446,16 +543,18 @@
 
       <!-- Header Right Utilities & CTA -->
       <div style="display: flex; align-items: center; gap: 12px;">
-        <button class="btn-saas-secondary" onclick="openDownloadAppModal()" style="padding: 9px 16px; font-size: 13px;">
-          <span>💻</span> Download for PC
-        </button>
-        <a href="/portal/?sector=CLINIC_HMS" class="btn-saas-login" style="padding: 9px 18px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-          Login
-        </a>
-        <button class="btn-saas-primary" onclick="openTrialModal('Clinic / Hospital')" style="padding: 10px 20px; font-size: 13px;">
-          Start Free Trial &rarr;
-        </button>
+        <div class="header-cta-group">
+          <button class="btn-saas-secondary" onclick="openDownloadAppModal()" style="padding: 9px 16px; font-size: 13px;">
+            <span>💻</span> Download for PC
+          </button>
+          <a href="/portal/?sector=CLINIC_HMS" class="btn-saas-login" style="padding: 9px 18px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Login
+          </a>
+          <button class="btn-saas-primary" onclick="openTrialModal('Clinic / Hospital')" style="padding: 10px 20px; font-size: 13px;">
+            Start Free Trial &rarr;
+          </button>
+        </div>
         <button class="mobile-toggle" aria-label="Toggle navigation menu">&#9776;</button>
       </div>
     </div>
@@ -474,7 +573,13 @@
       </div>
       <nav class="drawer-nav">
         <a href="index.html">Home</a>
-        <a href="cloud-pos-saas.html" class="active" style="color: #00e5ff;">Cloud POS &amp; SaaS Portal</a>
+        <a href="cloud-pos-saas.html" class="active" style="color: #00e5ff;">POS Software (All 4 Suites)</a>
+        <div class="drawer-sub-services">
+          <a href="clinics.html" class="active" style="color:#00e5ff;font-weight:700;">&#127973; Clinics &amp; Hospitals (HMS)</a>
+          <a href="restaurants.html" >&#127869; Restaurants &amp; Cafes POS</a>
+          <a href="pharmacy.html" >&#128138; Pharmacy &amp; Medical POS</a>
+          <a href="retail.html" >&#128722; Retail Mart &amp; Superstore</a>
+        </div>
         <a href="#features" onclick="closeSectorDrawer()">Features</a>
         <a href="#pricing" onclick="closeSectorDrawer()">Pricing</a>
         <a href="services.html">All Agency Services</a>
@@ -500,6 +605,13 @@
   <section class="sector-hero">
     <div class="hero-container">
       <div>
+        <nav class="breadcrumb" style="justify-content: flex-start; margin-bottom: 14px;" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <a href="cloud-pos-saas.html">POS Software</a>
+          <span>/</span>
+          <span style="color: #cbd5e1;">Clinic / Hospital</span>
+        </nav>
         <div class="sector-badge">
           <span>🏥 DEDICATED HEALTHCARE HOSPITAL & CLINIC SUITE (HMS)</span>
         </div>
@@ -786,6 +898,49 @@
     </div>
   </section>
 
+  <!-- OTHER 3 POS SOFTWARE SUITES SWITCHER -->
+  <section style="padding: 70px 0; background: #04091a; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
+    <div style="text-align: center; max-width: 780px; margin: 0 auto 36px; padding: 0 20px;">
+      <span class="section-eyebrow" style="color: #00e5ff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 8px;">COMPLETE POS SOFTWARE ECOSYSTEM</span>
+      <h2 style="font-size: clamp(22px, 4vw, 30px); font-weight: 900; color: #fff; margin: 0 0 10px;">Explore All 4 Dedicated POS Software Suites</h2>
+      <p style="color: #94a3b8; font-size: 14px;">Each vertical runs its own purpose-built workflows, hardware integration, and cloud database schema.</p>
+    </div>
+    <div class="other-software-grid">
+      <a href="clinics.html" class="software-switch-card current-suite">
+        <div>
+          <div style="font-size: 26px; margin-bottom: 8px;">&#127973;</div>
+          <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Clinics &amp; Hospitals (HMS)</h4>
+          <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">OPD tokens, QR patient EMR, doctor splits &amp; treatment ledgers.</p>
+        </div>
+        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">Currently Viewing</span>
+      </a>
+      <a href="restaurants.html" class="software-switch-card ">
+        <div>
+          <div style="font-size: 26px; margin-bottom: 8px;">&#127869;</div>
+          <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Restaurants &amp; Cafes POS</h4>
+          <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">Instant KOT/BOT kitchen printing, tables T1–T12 &amp; recipe inventory.</p>
+        </div>
+        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">Open Software Page →</span>
+      </a>
+      <a href="pharmacy.html" class="software-switch-card ">
+        <div>
+          <div style="font-size: 26px; margin-bottom: 8px;">&#128138;</div>
+          <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Pharmacy &amp; Medical POS</h4>
+          <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">90-day batch expiry alerts, drug formulary &amp; strip/tablet sales.</p>
+        </div>
+        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">Open Software Page →</span>
+      </a>
+      <a href="retail.html" class="software-switch-card ">
+        <div>
+          <div style="font-size: 26px; margin-bottom: 8px;">&#128722;</div>
+          <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Retail Mart &amp; Superstore</h4>
+          <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">1.8s barcode checkout, Hold Bill [F4] &amp; automated Z-Reports.</p>
+        </div>
+        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">Open Software Page →</span>
+      </a>
+    </div>
+  </section>
+
   <!-- SITE FOOTER -->
   <footer class="site-footer">
     <div class="container footer-grid-wrap">
@@ -798,7 +953,7 @@
           </div>
         </a>
         <p style="font-size: 12px; color: #94a3b8; margin: 12px 0 16px; line-height: 1.6; max-width: 320px;">
-          DigitalsNova Portal is Pakistan's leading Cloud POS &amp; Business Management SaaS, engineered by DigitalSnove.
+          DigitalsNova Portal is Pakistan's leading Cloud POS Software &amp; Healthcare SaaS, engineered by DigitalSnove.
         </p>
         <div class="social-links" style="padding-left: 0; border-left: none;">
           <a href="https://facebook.com" target="_blank" rel="noopener">&#9670; Facebook</a>
@@ -808,36 +963,34 @@
         </div>
       </div>
 
-      <div class="footer-links-col">
-        <h3>Cloud POS Solutions</h3>
-        <a href="clinics.html">&bull; Clinics &amp; Hospital HMS</a>
-        <a href="restaurants.html">&bull; Restaurants &amp; Cafes</a>
-        <a href="pharmacy.html">&bull; Pharmacy &amp; Medical Store</a>
-        <a href="retail.html">&bull; Retail Mart &amp; Superstore</a>
+      <div class="footer-col">
+        <h4>POS Software</h4>
+        <nav class="footer-nav-vertical">
+          <a href="cloud-pos-saas.html" style="color: #00e5ff; font-weight: 700;">&#9889; Compare All 4 Software Plans</a>
+          <a href="clinics.html">&bull; Clinics &amp; Hospital HMS</a>
+          <a href="restaurants.html">&bull; Restaurants &amp; Cafes POS</a>
+          <a href="pharmacy.html">&bull; Pharmacy &amp; Medical POS</a>
+          <a href="retail.html">&bull; Retail Mart &amp; Superstore POS</a>
+        </nav>
       </div>
 
-      <div class="footer-links-col">
-        <h3>Agency Services</h3>
-        <a href="service-digital-marketing.html">&bull; Digital Marketing</a>
-        <a href="service-web-development.html">&bull; Web Development</a>
-        <a href="service-graphic-design.html">&bull; Graphic Design</a>
-        <a href="service-ai-automation.html">&bull; AI Automation</a>
-      </div>
-
-      <div class="footer-links-col">
-        <h3>Direct Contact</h3>
-        <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 8px;"><strong>Phone / WhatsApp:</strong><br>+92 301 9643900</p>
-        <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 8px;"><strong>Email:</strong><br>contact@digitalsnova.com</p>
-        <p style="font-size: 12px; color: #cbd5e1;"><strong>Hours:</strong><br>Mon &ndash; Sat: 9:00 AM &ndash; 11:00 PM</p>
+      <div class="footer-col">
+        <h4>Agency &amp; Contact</h4>
+        <nav class="footer-nav-vertical">
+          <a href="services.html">&bull; All Digital Agency Services</a>
+          <a href="about.html">&bull; About DigitalSnove</a>
+          <a href="contact.html">&bull; Contact Support (+92 301 9643900)</a>
+          <a href="quote.html">&bull; Get a Custom Project Quote</a>
+          <a href="/portal/">&bull; Client Portal Login</a>
+        </nav>
       </div>
     </div>
 
-    <div class="container footer-bottom">
-      <div style="font-size: 12px; color: #64748b;">
-        &copy; 2026 DigitalSnove. All Rights Reserved. Multi-Tenant Cloud POS &amp; Healthcare SaaS Architecture.
-      </div>
-      <div class="footer-legal">
+    <div class="container footer-bottom-strip">
+      <p>&copy; 2026 DigitalSnove. All Rights Reserved. Multi-Tenant POS Software &amp; Healthcare SaaS Architecture.</p>
+      <div class="footer-legal-links">
         <a href="privacy-policy.html">Privacy Policy</a>
+        <span>&bull;</span>
         <a href="terms-conditions.html">Terms of Service</a>
       </div>
     </div>
@@ -939,7 +1092,7 @@
             <input type="text" id="obBusiness" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="e.g. Apex Health & Care" required>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+          <div class="modal-form-grid-2" style="margin-bottom: 14px;">
             <div>
               <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;">WhatsApp Phone *</label>
               <input type="tel" id="obPhone" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="0300 1234567" required>
@@ -1403,5 +1556,6 @@
       document.getElementById('btnGoToStore').href = '/portal/?store=' + encodeURIComponent(finalSub) + '&sector=' + encodeURIComponent(sectorCode);
     }
   </script>
+  <script src="js/main.js"></script>
 </body>
 </html>

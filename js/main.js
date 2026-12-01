@@ -66,7 +66,35 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Close on Escape key
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeMobileDrawer();
+    if (e.key === 'Escape') {
+      closeMobileDrawer();
+      document.querySelectorAll('.dropdown-parent.open').forEach((d) => d.classList.remove('open'));
+    }
+  });
+
+  // =========================================================================
+  // 2B. Accessible Click / Touch Toggle for Mega Dropdowns (Services & POS Software)
+  // =========================================================================
+  const dropdownParents = document.querySelectorAll('.dropdown-parent');
+  dropdownParents.forEach((parent) => {
+    const trigger = parent.querySelector(':scope > a.nav-link, :scope > button.nav-link');
+    if (!trigger) return;
+    trigger.addEventListener('click', function (e) {
+      const isTouchLike = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+      if (isTouchLike && !parent.classList.contains('open')) {
+        e.preventDefault();
+        dropdownParents.forEach((other) => {
+          if (other !== parent) other.classList.remove('open');
+        });
+        parent.classList.add('open');
+      }
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.dropdown-parent')) {
+      document.querySelectorAll('.dropdown-parent.open').forEach((d) => d.classList.remove('open'));
+    }
   });
 
   // =========================================================================

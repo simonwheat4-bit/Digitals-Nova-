@@ -995,7 +995,33 @@
       }
     }
 
+    .modal-form-grid-2, .metrics-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
     @media (max-width: 768px) {
+      .saas-features-section, .industry-section, .saas-pricing-section, .comparison-section {
+        padding: 60px 0 !important;
+      }
+      .section-heading-center {
+        padding: 0 16px !important;
+        margin-bottom: 32px !important;
+      }
+      .section-heading-center h2 {
+        font-size: clamp(24px, 6vw, 32px) !important;
+      }
+      .comp-table th, .comp-table td {
+        padding: 12px 12px !important;
+        font-size: 12px !important;
+      }
+      .pos-action-buttons {
+        grid-template-columns: 1fr !important;
+      }
+      .modal-form-grid-2 {
+        grid-template-columns: 1fr !important;
+      }
       .pricing-grid-4 {
         grid-template-columns: 1fr !important;
         padding: 0 16px !important;
@@ -1142,11 +1168,64 @@
           </div>
         </div>
 
-        <!-- NEW SaaS & Cloud POS Portal Link -->
-        <a href="cloud-pos-saas.html" class="nav-link active" style="color: #00e5ff; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
-          Cloud POS &amp; SaaS
-          <span style="background: linear-gradient(90deg, #00e5ff, #3b82f6); color: #020617; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900;">PORTAL</span>
-        </a>
+        <!-- POS Software with 4-Suite Mega Dropdown -->
+        <div class="dropdown-parent">
+          <a href="cloud-pos-saas.html" class="nav-link active" style="color: #00e5ff; font-weight: 700;">POS Software &#9662;</a>
+          <div class="dropdown-menu dropdown-menu-software">
+            <a href="clinics.html" class="dropdown-item">
+              <span class="icon-box">&#127973;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Clinics &amp; Hospitals (HMS)</div>
+                <div class="dropdown-item-sub">OPD Queue, QR EMR &amp; Session Ledgers</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">HMS</span>
+                  <span class="dropdown-subtag">EMR</span>
+                  <span class="dropdown-subtag">Doctor Splits</span>
+                </div>
+              </div>
+            </a>
+            <a href="restaurants.html" class="dropdown-item">
+              <span class="icon-box">&#127869;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Restaurants &amp; Cafes POS</div>
+                <div class="dropdown-item-sub">KOT/BOT Kitchen Printing &amp; Tables</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">KOT/BOT</span>
+                  <span class="dropdown-subtag">Tables T1-T12</span>
+                  <span class="dropdown-subtag">Recipes</span>
+                </div>
+              </div>
+            </a>
+            <a href="pharmacy.html" class="dropdown-item">
+              <span class="icon-box">&#128138;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Pharmacy &amp; Medical POS</div>
+                <div class="dropdown-item-sub">Batch Expiry Alerts &amp; Strip Sales</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">Expiry Alerts</span>
+                  <span class="dropdown-subtag">Formulary</span>
+                  <span class="dropdown-subtag">Barcode</span>
+                </div>
+              </div>
+            </a>
+            <a href="retail.html" class="dropdown-item">
+              <span class="icon-box">&#128722;</span>
+              <div class="dropdown-item-content">
+                <div class="dropdown-item-title">Retail Mart &amp; Superstore</div>
+                <div class="dropdown-item-sub">1.8s Barcode Checkout &amp; Z-Reports</div>
+                <div class="dropdown-subtags">
+                  <span class="dropdown-subtag">Superstore</span>
+                  <span class="dropdown-subtag">Hold Bill</span>
+                  <span class="dropdown-subtag">Z-Reports</span>
+                </div>
+              </div>
+            </a>
+            <div class="dropdown-footer">
+              <a href="cloud-pos-saas.html">All 4 Software Overview &rarr;</a>
+              <a href="/portal/" style="color: #10b981;">&#128274; Client Portal Login &rarr;</a>
+            </div>
+          </div>
+        </div>
 
         <a href="#features" class="nav-link">Features</a>
         <a href="#solutions" class="nav-link">Solutions</a>
@@ -1156,17 +1235,19 @@
 
       <!-- Header Right Utilities & CTA -->
       <div style="display: flex; align-items: center; gap: 12px;">
-        <button class="btn-saas-secondary" onclick="openDemoModal()" style="padding: 9px 16px; font-size: 13px;">
-          <span>&#9654;</span> Live Demo
-        </button>
-        <!-- PERMANENT LOGIN BUTTON -->
-        <button class="btn-saas-login" onclick="openLoginModal()" style="padding: 9px 18px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s ease;" onmouseover="this.style.background='rgba(0,229,255,0.18)'; this.style.borderColor='#00e5ff'; this.style.boxShadow='0 0 15px rgba(0,229,255,0.4)';" onmouseout="this.style.background='rgba(0,229,255,0.08)'; this.style.borderColor='rgba(0,229,255,0.45)'; this.style.boxShadow='none';">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-          Login
-        </button>
-        <button class="btn-saas-primary" onclick="openTrialModal('', 'TRIAL_3_DAYS')" style="padding: 10px 20px; font-size: 13px;">
-          Start Free Trial &rarr;
-        </button>
+        <div class="header-cta-group">
+          <button class="btn-saas-secondary" onclick="openDemoModal()" style="padding: 9px 16px; font-size: 13px;">
+            <span>&#9654;</span> Live Demo
+          </button>
+          <!-- PERMANENT LOGIN BUTTON -->
+          <button class="btn-saas-login" onclick="openLoginModal()" style="padding: 9px 18px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s ease;" onmouseover="this.style.background='rgba(0,229,255,0.18)'; this.style.borderColor='#00e5ff'; this.style.boxShadow='0 0 15px rgba(0,229,255,0.4)';" onmouseout="this.style.background='rgba(0,229,255,0.08)'; this.style.borderColor='rgba(0,229,255,0.45)'; this.style.boxShadow='none';">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Login
+          </button>
+          <button class="btn-saas-primary" onclick="openTrialModal('', 'TRIAL_3_DAYS')" style="padding: 10px 20px; font-size: 13px;">
+            Start Free Trial &rarr;
+          </button>
+        </div>
         <button class="mobile-toggle" aria-label="Toggle navigation menu">&#9776;</button>
       </div>
     </div>
@@ -1185,7 +1266,13 @@
       </div>
       <nav class="drawer-nav">
         <a href="index.html">Home</a>
-        <a href="cloud-pos-saas.html" class="active" style="color: #00e5ff;">Cloud POS &amp; SaaS (DigitalsNova Portal)</a>
+        <a href="cloud-pos-saas.html" class="active" style="color: #00e5ff;">POS Software (4 Suites)</a>
+        <div class="drawer-sub-services">
+          <a href="clinics.html">&#127973; Clinics &amp; Hospitals (HMS)</a>
+          <a href="restaurants.html">&#127869; Restaurants &amp; Cafes POS</a>
+          <a href="pharmacy.html">&#128138; Pharmacy &amp; Medical POS</a>
+          <a href="retail.html">&#128722; Retail Mart &amp; Superstore</a>
+        </div>
         <a href="#features">Features</a>
         <a href="#solutions">Industry Solutions</a>
         <a href="#pricing">Pricing Plans</a>
@@ -1921,14 +2008,14 @@
 
       <!-- Services & Solutions Column -->
       <div class="footer-col">
-        <h4 style="font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">Services &amp; Solutions</h4>
+        <h4 style="font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">POS Software &amp; Solutions</h4>
         <nav class="footer-nav-vertical">
-          <a href="cloud-pos-saas.html" style="color: #00e5ff; font-weight: 700;">&#9889; Cloud POS &amp; Business SaaS</a>
-          <a href="cloud-pos-saas.html#clinic">&bull; Clinic &amp; Hospital Management</a>
-          <a href="cloud-pos-saas.html#pharmacy">&bull; Pharmacy &amp; Retail POS</a>
+          <a href="cloud-pos-saas.html" style="color: #00e5ff; font-weight: 700;">&#9889; All 4 POS Software Suites</a>
+          <a href="clinics.html">&bull; Clinics &amp; Hospital HMS</a>
+          <a href="restaurants.html">&bull; Restaurants &amp; Cafes POS</a>
+          <a href="pharmacy.html">&bull; Pharmacy &amp; Medical POS</a>
+          <a href="retail.html">&bull; Retail Mart &amp; Superstore POS</a>
           <a href="service-web-development.html">&bull; Web &amp; Custom Software</a>
-          <a href="service-digital-marketing.html">&bull; Digital Marketing &amp; SEO</a>
-          <a href="service-ai-automation.html">&bull; AI Tools &amp; Automation</a>
         </nav>
       </div>
     </div>
@@ -2037,7 +2124,7 @@
             <input type="text" id="obBusiness" class="saas-input" placeholder="e.g. Apex Dental / Fresh Mart / Spice Kitchen" required>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="modal-form-grid-2">
             <div class="saas-form-group">
               <label>WhatsApp / Phone Number *</label>
               <input type="tel" id="obPhone" class="saas-input" placeholder="0300 1234567" required>
@@ -2053,7 +2140,7 @@
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="modal-form-grid-2">
             <div class="saas-form-group">
               <label>Work Email Address *</label>
               <input type="email" id="obEmail" class="saas-input" placeholder="admin@yourstore.com" required>
@@ -3156,5 +3243,6 @@
       } catch (err) {}
     })();
   </script>
+  <script src="js/main.js"></script>
 </body>
 </html>
