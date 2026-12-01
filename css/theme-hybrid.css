@@ -23,36 +23,52 @@
 /* --------------------------------------------------------------------------
    1. DESKTOP, LAPTOP & TABLET CONTAINMENT (ZERO RIGHT-EDGE CLIPPING)
    -------------------------------------------------------------------------- */
-.hero-grid {
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
-  gap: clamp(24px, 3vw, 44px) !important;
+@media (min-width: 1025px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+    gap: clamp(24px, 3vw, 44px) !important;
+  }
+
+  .about-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr) !important;
+  }
+
+  .why-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) !important;
+  }
+
+  .faq-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
+  }
+
+  .contact-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+  }
+
+  .sector-hero-grid,
+  .saas-hero-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr) !important;
+  }
 }
 
-.about-grid {
-  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr) !important;
-}
-
-.why-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) !important;
-}
-
-.faq-grid {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
-}
-
-.contact-grid {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
-}
-
-.sector-hero-grid,
-.saas-hero-grid {
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr) !important;
+@media (max-width: 1024px) {
+  .hero-grid,
+  .about-grid,
+  .why-grid,
+  .faq-grid,
+  .contact-grid,
+  .sector-hero-grid,
+  .saas-hero-grid,
+  .cta-banner-box {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 32px !important;
+  }
 }
 
 .hero-3d-wrapper {
   width: 100% !important;
   max-width: 100% !important;
-  height: 460px !important;
+  height: 455px !important;
   overflow: visible !important;
 }
 
@@ -60,67 +76,100 @@
 .devices-3d-scene {
   width: 100% !important;
   max-width: 520px !important;
-  height: 410px !important;
+  height: 430px !important;
   margin: 0 auto !important;
 }
 
 .laptop-3d {
-  left: 14px !important;
-  bottom: 34px !important;
-  width: min(355px, 74%) !important;
+  left: 16px !important;
+  top: 74px !important;
+  bottom: auto !important;
+  width: min(332px, 68%) !important;
+  z-index: 4 !important;
 }
 
 .phone-3d {
-  right: 18px !important;
-  bottom: 16px !important;
-  width: 128px !important;
-  height: 248px !important;
+  right: 16px !important;
+  top: 86px !important;
+  bottom: auto !important;
+  width: 126px !important;
+  height: 238px !important;
+  z-index: 8 !important;
 }
 
-/* Keep ALL 5 hero floating chips comfortably INSIDE stage bounds across every desktop screen */
+/* Keep ALL 5 hero floating chips in front in 3D space (translateZ(95px)) & clearly outside device frames */
+@keyframes floatSlow {
+  0%, 100% { transform: translateZ(95px) translateY(0); }
+  50% { transform: translateZ(95px) translateY(-7px); }
+}
+
 .floating-badge {
   max-width: calc(100% - 16px);
-  padding: 7px 12px !important;
+  padding: 7px 13px !important;
   font-size: 11px !important;
+  z-index: 40 !important;
+  transform: translateZ(95px);
+}
+
+.floating-badge:hover {
+  transform: translateZ(110px) translateY(-5px) scale(1.06) !important;
+  z-index: 50 !important;
 }
 
 .floating-badge.badge-marketing {
-  top: 14px !important;
-  left: 6px !important;
+  top: 10px !important;
+  left: 8px !important;
+  bottom: auto !important;
+  right: auto !important;
 }
 
 .floating-badge.badge-web {
-  top: 22px !important;
-  right: 6px !important;
-}
-
-.floating-badge.badge-design {
-  top: 124px !important;
-  left: 4px !important;
+  top: 14px !important;
+  right: 8px !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: 41 !important;
 }
 
 .floating-badge.badge-ai {
-  bottom: 18px !important;
+  top: auto !important;
+  bottom: 46px !important;
   left: 8px !important;
+  right: auto !important;
+}
+
+.floating-badge.badge-design {
+  top: auto !important;
+  bottom: 6px !important;
+  left: 118px !important;
+  right: auto !important;
 }
 
 .floating-badge.badge-services {
-  bottom: 38px !important;
-  right: 6px !important;
+  top: auto !important;
+  bottom: 24px !important;
+  right: 8px !important;
+  left: auto !important;
+  z-index: 41 !important;
 }
 
 @media (max-width: 1360px) and (min-width: 1025px) {
   .laptop-3d {
-    width: 315px !important;
-    left: 10px !important;
+    width: 305px !important;
+    top: 76px !important;
+    left: 12px !important;
   }
   .laptop-screen {
-    height: 205px !important;
+    height: 196px !important;
   }
   .phone-3d {
     width: 118px !important;
-    height: 228px !important;
+    height: 226px !important;
+    top: 86px !important;
     right: 12px !important;
+  }
+  .floating-badge.badge-design {
+    left: 110px !important;
   }
 }
 
@@ -135,6 +184,49 @@
     padding: 6px 10px !important;
     font-size: 10.5px !important;
   }
+}
+
+@media (max-width: 768px) {
+  .hero-3d-wrapper {
+    min-height: 360px !important;
+    height: 360px !important;
+  }
+  .devices-3d-stage,
+  .devices-3d-scene {
+    height: 350px !important;
+  }
+  .laptop-3d {
+    width: 238px !important;
+    left: 12px !important;
+    top: 56px !important;
+    bottom: auto !important;
+    transform: rotateY(-10deg) rotateX(6deg) !important;
+    animation: none !important;
+  }
+  .laptop-screen {
+    height: 156px !important;
+    padding: 10px 12px !important;
+  }
+  .phone-3d {
+    width: 100px !important;
+    height: 186px !important;
+    right: 10px !important;
+    top: 66px !important;
+    bottom: auto !important;
+    padding: 8px !important;
+    animation: none !important;
+  }
+  .floating-badge {
+    padding: 5px 10px !important;
+    font-size: 10px !important;
+    animation: none !important;
+    transform: translateZ(95px) !important;
+  }
+  .floating-badge.badge-marketing { top: 6px !important; left: 6px !important; }
+  .floating-badge.badge-web { top: 6px !important; right: 6px !important; }
+  .floating-badge.badge-ai { bottom: 44px !important; left: 6px !important; }
+  .floating-badge.badge-design { bottom: 6px !important; left: 6px !important; }
+  .floating-badge.badge-services { bottom: 20px !important; right: 6px !important; }
 }
 
 /* Dropdown Software Mega Menu containment */
