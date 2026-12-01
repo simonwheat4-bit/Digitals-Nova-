@@ -212,7 +212,8 @@ header.site-header.scrolled {
   color: var(--accent-cyan);
 }
 
-.brand-text h1 {
+.brand-text h1,
+.brand-text .brand-title {
   font-size: 18px;
   font-weight: 800;
   color: #ffffff;

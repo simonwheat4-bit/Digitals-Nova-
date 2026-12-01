@@ -22,29 +22,6 @@
   <meta name="twitter:title" content="DigitalsNova Portal — Enterprise Cloud POS &amp; Healthcare Management Platform">
   <meta name="twitter:description" content="All-in-one cloud POS, HMS, and Pharmacy ERP platform with sub-second barcode billing, automated Z-Reports, and treatment installment ledgers.">
 
-  <!-- Structured Data JSON-LD (SoftwareApplication) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "DigitalsNova Portal",
-    "operatingSystem": "Web, Windows, macOS, Android, iOS (PWA Enabled)",
-    "applicationCategory": "BusinessApplication, HealthCareApplication",
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "reviewCount": "142"
-    },
-    "offers": {
-      "@type": "AggregateOffer",
-      "priceCurrency": "PKR",
-      "lowPrice": "4999",
-      "highPrice": "7999"
-    },
-    "description": "Enterprise cloud-native Point of Sale, Clinic & Hospital Management (HMS), and Pharmacy ERP platform with sub-second barcode checkout, automated Z-report audits, multi-session treatment ledgers, and zero-fraud PIN lockouts."
-  }
-  </script>
-
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="css/style.css">
 
@@ -1101,6 +1078,120 @@
       }
     }
   </style>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <!-- Structured Data JSON-LD (SoftwareApplication + Breadcrumb + FAQ) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "DigitalsNova Portal",
+      "url": "https://digitalsnova.com/cloud-pos-saas",
+      "operatingSystem": "Web, Windows, macOS, Android, iOS (PWA Enabled)",
+      "applicationCategory": "BusinessApplication, HealthCareApplication",
+      "offers": {
+        "@type": "AggregateOffer",
+        "priceCurrency": "PKR",
+        "lowPrice": "4999",
+        "highPrice": "7999"
+      },
+      "description": "Enterprise cloud-native Point of Sale, Clinic & Hospital Management (HMS), Restaurant KOT, Pharmacy FEFO ERP, and Retail Billing platform with automated Z-Reports, branch isolation, and PIN-locked discount controls."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://digitalsnova.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "POS Software Suite",
+          "item": "https://digitalsnova.com/cloud-pos-saas"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can one DigitalsNova account manage separate clinic, pharmacy, restaurant, or retail branches?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Each branch receives an isolated operational workspace with branch-scoped staff logins (such as cashier.yourbrand), separate inventory/ledgers, and per-branch Z-Reports, while business owners can inspect any single branch or consolidated totals."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do anti-theft controls prevent unauthorized discounts or deleted bills?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Deleting invoices, backdating adjustments, or applying staff discounts above preset limits requires the owner’s 4-digit PIN or approval. Every void and discount entry is recorded with the exact cashier ID and shift timestamp."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What hardware works with the DigitalsNova Desktop & Cloud POS setup?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any Windows 10/11 PC, tablet, or browser runs the portal immediately, paired with standard USB/Bluetooth 1D/2D barcode scanners and 80mm/58mm ESC/POS thermal receipt printers. No proprietary locked hardware is required."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does each sector page include workflows built specifically for our industry?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Clinics get multi-session treatment ledgers and doctor splits; pharmacies get FEFO batch expiry and tablet/strip unit billing; restaurants get KOT routing and table tracking; retail marts get weighted barcodes and supplier credit tracking."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can our existing product catalog or patient register be imported during the 3-day trial?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Our technical onboarding team helps import your CSV/Excel item catalog, configure branch prefixes, set up thermal receipt headers, and walk front-desk staff through daily opening and closing shifts."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <style id="eeat-detail-styles">
+    .brand-text .brand-title { font-size: 18px; font-weight: 800; color: #ffffff; line-height: 1.1; }
+    .ds-eeat-section { padding: 72px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    .ds-eeat-section--alt { background: rgba(5, 11, 29, 0.72); }
+    .ds-eeat-head { text-align: center; max-width: 780px; margin: 0 auto 44px; }
+    .ds-eeat-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; color: #fff; margin: 12px 0 12px; letter-spacing: -0.02em; line-height: 1.18; }
+    .ds-eeat-head p { font-size: 15px; color: #94a3b8; line-height: 1.65; margin: 0; }
+    .ds-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 22px; }
+    .ds-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+    .ds-eeat-card { background: rgba(11, 20, 50, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .2s; }
+    .ds-eeat-card:hover { border-color: rgba(0, 229, 255, 0.35); transform: translateY(-2px); }
+    .ds-eeat-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #00e5ff; background: rgba(0,229,255,0.09); border: 1px solid rgba(0,229,255,0.22); padding: 4px 10px; border-radius: 999px; width: fit-content; }
+    .ds-eeat-card h3 { font-size: 18px; font-weight: 800; color: #fff; margin: 2px 0; line-height: 1.3; }
+    .ds-eeat-card p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; margin: 0; }
+    .ds-step-num { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, rgba(0,229,255,0.18), rgba(37,99,235,0.22)); border: 1px solid rgba(0,229,255,0.35); color: #00e5ff; font-weight: 900; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .ds-trust-box { margin-top: 38px; background: linear-gradient(135deg, rgba(0,229,255,0.07), rgba(16,185,129,0.06)); border: 1px solid rgba(0,229,255,0.25); border-radius: 20px; padding: 30px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center; }
+    .ds-trust-points { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ds-trust-item { background: rgba(3, 6, 17, 0.55); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; font-size: 12.5px; color: #e2e8f0; line-height: 1.5; }
+    .ds-trust-item strong { display: block; color: #fff; font-size: 13px; margin-bottom: 4px; }
+    .ds-faq-wrap { max-width: 860px; margin: 0 auto; }
+    @media (max-width: 900px) {
+      .ds-trust-box { grid-template-columns: 1fr; padding: 22px; }
+    }
+    @media (max-width: 600px) {
+      .ds-eeat-section { padding: 52px 0; }
+      .ds-trust-points { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
@@ -1110,7 +1201,7 @@
       <a href="index.html" class="brand-logo" aria-label="DigitalSnove Home">
         <div class="logo-badge"><div class="logo-inner">DS</div></div>
         <div class="brand-text">
-          <h1>DigitalSnove</h1>
+          <div class="brand-title">DigitalSnove</div>
           <span>Think Digital. Go Global.</span>
         </div>
       </a>
@@ -1260,7 +1351,7 @@
       <div class="drawer-header">
         <a href="index.html" class="brand-logo">
           <div class="logo-badge"><div class="logo-inner">DS</div></div>
-          <div class="brand-text"><h1 style="font-size: 16px;">DigitalSnove</h1></div>
+          <div class="brand-text"><div class="brand-title" style="font-size: 16px;">DigitalSnove</div></div>
         </a>
         <button class="drawer-close-btn" aria-label="Close menu">&times;</button>
       </div>
@@ -1946,6 +2037,86 @@
           </tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+
+
+  <!-- E-E-A-T SAAS ARCHITECTURE & FAQ SECTION -->
+  <section class="ds-eeat-section ds-eeat-section--alt">
+    <div class="container">
+      <div class="ds-trust-box" style="margin-top:0; margin-bottom:52px;">
+        <div>
+          <span class="eyebrow">SECTOR-DEDICATED PORTAL SUITES</span>
+          <h3 style="font-size: clamp(22px, 3vw, 28px); font-weight: 900; color: #fff; margin: 10px 0 10px;">Explore Dedicated Workflows by Industry</h3>
+          <p style="font-size: 14px; color: #cbd5e1; line-height: 1.65; margin: 0 0 16px;">Every business model runs its own dedicated interface—zero clutter from unrelated industries.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <a href="clinics.html" class="btn-outline" style="padding:8px 14px; font-size:12.5px;">🏥 Clinics &amp; HMS &rarr;</a>
+            <a href="restaurants.html" class="btn-outline" style="padding:8px 14px; font-size:12.5px;">🍽️ Restaurants &amp; KOT &rarr;</a>
+            <a href="pharmacy.html" class="btn-outline" style="padding:8px 14px; font-size:12.5px;">💊 Pharmacy FEFO &rarr;</a>
+            <a href="retail.html" class="btn-outline" style="padding:8px 14px; font-size:12.5px;">🛒 Retail &amp; Marts &rarr;</a>
+          </div>
+        </div>
+        <div class="ds-trust-points">
+          <div class="ds-trust-item"><strong>&#10003; Tenant Data Isolation</strong><span>Strict branch and company scoping with verified staff domain suffixes.</span></div>
+          <div class="ds-trust-item"><strong>&#10003; Thermal &amp; Scanner Ready</strong><span>80mm / 58mm ESC/POS and USB laser barcode plug-and-play.</span></div>
+          <div class="ds-trust-item"><strong>&#10003; Guided Onboarding</strong><span>Catalog CSV import, receipt branding, and live team training.</span></div>
+          <div class="ds-trust-item"><strong>&#10003; Direct Engineering Support</strong><span>Direct WhatsApp &amp; portal ticket access with real technicians.</span></div>
+        </div>
+      </div>
+
+      <div class="ds-eeat-head" style="margin-bottom: 34px;">
+        <span class="eyebrow">PLATFORM QUESTIONS ANSWERED</span>
+        <h2>Deployment, Security &amp; Hardware FAQ</h2>
+        <p>Honest operational answers for clinic owners, pharmacy managers, and multi-branch retail operators.</p>
+      </div>
+      <div class="accordion-list ds-faq-wrap">
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>Can one DigitalsNova account manage separate clinic, pharmacy, restaurant, or retail branches?</span>
+            <span class="trigger-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Yes. Each branch receives an isolated operational workspace with branch-scoped staff logins (such as cashier.yourbrand), separate inventory/ledgers, and per-branch Z-Reports, while business owners can inspect any single branch or consolidated totals.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>How do anti-theft controls prevent unauthorized discounts or deleted bills?</span>
+            <span class="trigger-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Deleting invoices, backdating adjustments, or applying staff discounts above preset limits requires the owner’s 4-digit PIN or approval. Every void and discount entry is recorded with the exact cashier ID and shift timestamp.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>What hardware works with the DigitalsNova Desktop & Cloud POS setup?</span>
+            <span class="trigger-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Any Windows 10/11 PC, tablet, or browser runs the portal immediately, paired with standard USB/Bluetooth 1D/2D barcode scanners and 80mm/58mm ESC/POS thermal receipt printers. No proprietary locked hardware is required.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>Does each sector page include workflows built specifically for our industry?</span>
+            <span class="trigger-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Yes. Clinics get multi-session treatment ledgers and doctor splits; pharmacies get FEFO batch expiry and tablet/strip unit billing; restaurants get KOT routing and table tracking; retail marts get weighted barcodes and supplier credit tracking.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>Can our existing product catalog or patient register be imported during the 3-day trial?</span>
+            <span class="trigger-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Yes. Our technical onboarding team helps import your CSV/Excel item catalog, configure branch prefixes, set up thermal receipt headers, and walk front-desk staff through daily opening and closing shifts.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

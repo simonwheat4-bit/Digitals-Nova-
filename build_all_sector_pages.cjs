@@ -1,238 +1,847 @@
 const fs = require('fs');
-const path = require('path');
 
 const sectorsData = {
   clinics: {
     fileName: 'clinics.html',
+    canonicalSlug: 'clinics',
     sectorKey: 'CLINIC_HMS',
     store: 'clinic',
     batName: 'DigitalsNova-Clinic-HMS-Windows-Setup.bat',
     industryName: 'Clinic / Hospital',
-    pageTitle: 'Clinics & Hospitals (HMS) — DigitalsNova Cloud Healthcare Management SaaS',
-    metaDesc: 'Streamline patient care with DigitalsNova Clinic & Hospital Management System (HMS). OPD thermal queue, patient QR health cards, doctor fee splits, multi-session installment ledgers, and pharmacy prescription sync.',
-    heroEyebrow: '🏥 DEDICATED HEALTHCARE HOSPITAL & CLINIC SUITE (HMS)',
-    heroH1: "Pakistan's Premier Cloud Hospital & Clinic Management System",
-    heroDesc: 'Engineered for medical practices, dental clinics, aesthetic centers, physiotherapy hubs, and multi-specialty hospitals. Process OPD tokens in seconds, automate doctor commission splits, eliminate treatment dues discrepancies, and sync patient records seamlessly.',
+    shortLabel: 'Clinics & Hospitals (HMS)',
+    appCategory: 'HealthCareApplication, BusinessApplication',
+    pageTitle: 'Clinic & Hospital Management Software (HMS) | DigitalSnove',
+    metaDesc: 'Cloud Clinic & Hospital Management System (HMS) built for aesthetic, dental & OPD clinics. Thermal OPD tokens, QR patient EMR, multi-session ledgers, doctor splits & Z-Reports.',
+    heroEyebrow: '🏥 HEALTHCARE CLINIC & HOSPITAL SUITE (HMS)',
+    heroH1: 'Clinic & Hospital Management Software Built for Daily OPD Speed',
+    heroDesc: 'Designed alongside aesthetic centers, dental practices, and busy outpatient clinics in Pakistan. Generate OPD tokens in under 2 seconds, manage multi-session treatment installments without paper registers, calculate doctor fee splits automatically, and keep every branch’s data strictly isolated.',
     monthlyPriceNum: '7,999',
     annualPriceNum: '79,990',
     annualEquiv: '6,665',
     annualSave: '15,998',
     threeYearPriceNum: '229,000',
     threeYearSave: '58,964',
-    featuresEyebrow: 'TAILORED ARCHITECTURE FOR HEALTHCARE & HMS',
+    accentColor: '#00e5ff',
+    mockPreview: {
+      badge: 'OPD RECEPTION • LIVE SHIFT',
+      status: 'SYNCED • MAIN BRANCH',
+      title: 'Patient Treatment Ledger & Counter',
+      sub: 'MR# PAT-1048 • Zainab Tariq (0300-4189210)',
+      rows: [
+        ['Active Package', 'HydraFacial + Laser (Session 2 of 5)', '#00e5ff'],
+        ['Paid Today (Card / Cash)', 'PKR 8,000 • Slip Sent on WhatsApp', '#10b981'],
+        ['Remaining Package Dues', 'PKR 12,000 (Auto-Tracked)', '#fbbf24'],
+        ['Doctor Commission Split', '70% Consultant / 30% Clinic', '#cbd5e1']
+      ]
+    },
+    painSection: {
+      eyebrow: 'REAL CLINIC WORKFLOW CHALLENGES SOLVED',
+      heading: 'Why Growing Clinics Outgrow Notebooks & Legacy Desktop Tools',
+      intro: 'When a clinic handles 40 to 250 patients a day across multiple consultation rooms or branches, small gaps in billing and session records quickly turn into revenue leakage and front-desk disputes.',
+      items: [
+        {
+          icon: '📓',
+          problem: 'Lost Advance Payments & Session Disputes',
+          solution: 'Patients on 3- to 8-session dermatology, dental, or physiotherapy packages often ask how many visits remain. DigitalSnove maintains an immutable session-by-session ledger showing completed dates, partial payments, and exact remaining dues per branch.'
+        },
+        {
+          icon: '🩺',
+          problem: 'End-of-Day Doctor Settlement Friction',
+          solution: 'Instead of manually adding paper slips at 10 PM, every consultation and procedure automatically calculates consultant vs clinic percentage splits (e.g., 70/30 or fixed fees) straight into your daily Z-Report.'
+        },
+        {
+          icon: '🏢',
+          problem: 'Multi-Branch Staff Seeing Other Branches’ Records',
+          solution: 'Each clinic branch gets its own scoped counter, patient directory, inventory, and staff login credentials (such as reception.yourclinic) while clinic owners can inspect a single branch or view consolidated totals anytime.'
+        }
+      ]
+    },
+    featuresEyebrow: 'CLINICAL & FINANCIAL ARCHITECTURE',
+    featuresHeading: 'Every Module Your Reception, Doctors & Admin Need',
+    featuresIntro: 'Engineered from real clinic desk workflows—zero cluttered menus, instant barcode or treatment search, and full audit accountability.',
     featuresList: [
       {
         icon: '🏥',
         title: 'Digital OPD Reception & Thermal Queue',
-        desc: 'Issue instant thermal OPD tokens with live queue broadcast on clinic waiting room monitors. Minimize patient waiting friction and track doctor consultations in real-time.',
-        pill: '✓ 1.5s Token Print • Live Waiting Display'
+        desc: 'Issue crisp 80mm thermal OPD tokens in under 2 seconds with doctor name, room number, and serial token. Waiting areas stay organized even during peak evening clinic hours.',
+        pill: '✓ 1.5s Token Print • Zero Queue Confusion'
       },
       {
         icon: '📱',
-        title: 'Patient QR Identification & Digital EMR',
-        desc: 'Scan patient QR cards to instantly retrieve longitudinal treatment records, doctor visit notes, diagnostic lab files, and prescriptions with zero paper searching.',
-        pill: '✓ Instant QR Lookups • Cloud EMR History'
-      },
-      {
-        icon: '🩺',
-        title: 'Doctor Appointment Scheduling & Split Fee',
-        desc: 'Automate doctor visit scheduling with configurable consultation fees and instant commission splits (e.g., 70% Doctor / 30% Clinic) calculated automatically at checkout.',
-        pill: '✓ Real-time Commission Splits • Doctor Portals'
+        title: 'Patient QR Profile & Treatment History',
+        desc: 'Assign every patient a permanent MR# and scannable QR code. Receptionists pull up previous visits, session notes, pending balances, and pharmacy purchases with one scan.',
+        pill: '✓ Instant MR# Lookup • Longitudinal History'
       },
       {
         icon: '📋',
-        title: 'Treatment Catalog & Multi-Session Dues Ledger',
-        desc: 'Manage procedures (Root Canal, Laser sessions, Dialysis) requiring multiple visits. Accept partial advance deposits, track remaining dues, and send automatic SMS payment receipts.',
-        pill: '✓ Installment Ledgers • Session Tracking'
+        title: 'Multi-Session Installment Ledgers',
+        desc: 'Create packages for Laser Hair Removal, PRP, Dental Implants, or Ortho therapy. Accept advance deposits, mark sessions completed individually, and collect milestone dues cleanly.',
+        pill: '✓ Session Counter • Clear Due Alerts'
       },
       {
-        icon: '💊',
-        title: 'In-House Pharmacy & Medicine Batch Dispensing',
-        desc: 'Seamlessly link doctor prescriptions to your clinic pharmacy. Instant stock deduction with batch expiry warnings, strip/tablet breakdown, and laser barcode scanning.',
-        pill: '✓ Zero Prescription Leakage • Expiry Alerts'
+        icon: '🩺',
+        title: 'Automated Doctor Fee Commission Splits',
+        desc: 'Configure per-doctor or per-procedure commission percentages. At shift closing, print a clear breakdown showing exactly what the clinic retains and what each specialist earned.',
+        pill: '✓ Exact Payout Logs • Zero Manual Math'
       },
       {
-        icon: '📊',
-        title: 'Clinic Admin Daily Financial Closing (Z-Report)',
-        desc: 'Lock daily shift cash drawers with 1-click closing reports. Audit cash, card, and online transactions with dual doctor/receptionist authentication to prevent theft.',
-        pill: '✓ Cash Drawer Balancing • Audit Lock'
+        icon: '🔐',
+        title: '4-Digit Owner PIN Anti-Fraud Controls',
+        desc: 'Front-desk cashiers cannot delete paid invoices, apply unapproved discounts, or alter package totals without entering the clinic owner’s 4-digit PIN or receiving remote approval.',
+        pill: '✓ PIN-Locked Discounts • Edit Audit Trail'
+      },
+      {
+        icon: '💬',
+        title: 'Branded WhatsApp Receipts & Daily Z-Report',
+        desc: 'Dispatch digital invoices with clinic logo and branch address directly to patient WhatsApp. Close evening shifts with automated drawer reconciliation across Cash, Card, and Bank.',
+        pill: '✓ Paperless WhatsApp Slips • Shift Drawer Lock'
+      }
+    ],
+    rolesHeading: 'Role-Based Access Built for Clinical Accountability',
+    rolesIntro: 'Every team member sees only what their counter or department requires—preventing accidental edits and protecting financial accuracy.',
+    roles: [
+      {
+        badge: 'FRONT DESK / CASHIER',
+        title: 'Fast Patient Billing & Session Check-In',
+        points: [
+          'Register new patients, issue OPD tokens, and bill treatments or skincare products in seconds.',
+          'Mark package sessions complete with date/time stamps and accept remaining installment payments.',
+          'Add new clinic treatment packages directly from POS when authorized, without touching owner settings.'
+        ]
+      },
+      {
+        badge: 'BRANCH ADMIN / MANAGER',
+        title: 'Branch Oversight & Staff Work Audits',
+        points: [
+          'Filter patient ledgers by branch, specific calendar day, week, or month for accurate daily reconciliations.',
+          'Inspect per-staff work & sales reports across Cash, Card, and Online Transfer drawers.',
+          'Approve or review edited ledgers with full audit timestamps and reason tracking.'
+        ]
+      },
+      {
+        badge: 'CLINIC OWNER / DIRECTOR',
+        title: 'Multi-Branch Control & Profit Clarity',
+        points: [
+          'Toggle seamlessly between individual branches (e.g., Main vs Zamzama) or view merged executive totals.',
+          'Lock sensitive discount overrides and invoice voids behind your private 4-digit Owner PIN.',
+          'Export complete sales journals, dues ledgers, and inventory valuations to Excel/CSV anytime.'
+        ]
+      }
+    ],
+    hardwareSpecs: [
+      { label: 'Receipt & Token Printing', val: '80mm & 58mm ESC/POS Thermal Printers (USB / LAN / Bluetooth)' },
+      { label: 'Offline Failover Mode', val: 'Local IndexedDB / SQLite buffer continues billing if fiber/PTCL drops' },
+      { label: 'Barcode & QR Scanning', val: 'Standard 1D/2D USB & Wireless scanners for products and patient MR# cards' },
+      { label: 'Multi-Device Ready', val: 'Windows Desktop App (.bat launcher), Chrome/Edge Web, Tablets & Mobile' }
+    ],
+    comparisonHeading: 'Paper Registers & Basic Software vs. DigitalSnove Clinic HMS',
+    comparisonRows: [
+      ['Multi-Session Dues Tracking', 'Manual notebooks; lost pages cause patient disputes', 'Exact session count, paid history & balance badge per branch'],
+      ['Branch Data Separation', 'Mixed spreadsheets across clinics with manual filtering', 'Dedicated branch portals + instant merged owner view'],
+      ['Staff Discount & Edit Control', 'Cashiers edit bills freely with zero audit history', '4-digit Owner PIN lock + mandatory edit reason & timestamp'],
+      ['Doctor Commission Calculation', '2+ hours of nightly tallying on paper slips', 'Calculated automatically per invoice & Z-Report'],
+      ['Internet Outage Continuity', 'Cloud-only apps freeze; billing halts completely', 'Offline failover saves receipts locally and syncs automatically']
+    ],
+    pricingHeading: 'Transparent Licensing for Single & Multi-Branch Clinics',
+    pricingBullets: {
+      monthly: [
+        'Full OPD, Treatment Ledgers & Clinic POS',
+        'Multi-Branch Ready (Isolated Staff Counters)',
+        '100% Offline Failover + Auto Cloud Sync',
+        'Owner PIN Discount Lock & Edit Audit Trail',
+        'WhatsApp Digital Receipts & Z-Report Closing'
+      ],
+      yearly: [
+        'Everything in Monthly Plan (2 Months FREE)',
+        'Priority WhatsApp & Remote AnyDesk Onboarding',
+        'Custom Clinic Logo, Address & Receipt Header Setup',
+        'Free Import of Existing Patient & Treatment Lists',
+        'Automated Nightly Cloud Database Backups'
+      ],
+      threeYear: [
+        'Zero Monthly Subscription Bills for 36 Months',
+        'Unlimited Staff Logins & Front-Desk Terminals',
+        'Multi-Branch Executive Consolidation Included',
+        'Dedicated Deployment Engineer & Staff Training',
+        'Cryptographic Offline License Key + All Updates'
+      ]
+    },
+    eeat: {
+      badge: 'FIELD-TESTED CLINICAL ARCHITECTURE • LAST REVIEWED DEC 2026',
+      title: 'Engineered With Real Clinic Administrators & Reception Teams',
+      body: 'DigitalSnove Clinic HMS was refined directly alongside multi-branch dermatology, dental, and outpatient centers operating across Pakistan. Every control—from branch-scoped staff logins and cash drawer handovers to single-click treatment additions and calendar-day reporting—addresses real operational gaps observed at busy reception desks. You retain full ownership of your patient and financial records with one-click CSV/Excel exports anytime.'
+    },
+    faqs: [
+      {
+        q: 'Can we run multiple clinic branches under one account while keeping staff data separate?',
+        a: 'Yes. You can create dedicated branches (for example Main Branch and Zamzama Branch). Staff assigned to a specific branch only see and bill patients for their own branch with that branch’s logo and location on receipts, while clinic admins can view each branch separately or merged.'
+      },
+      {
+        q: 'What happens if our clinic internet goes down during peak OPD hours?',
+        a: 'The POS and Windows Desktop setup cache active catalogs, patient records, and invoices locally in the browser/desktop database. Receptionists keep billing and printing thermal tokens smoothly, and queued records sync back to the cloud server once connectivity returns.'
+      },
+      {
+        q: 'How does the multi-session treatment ledger prevent payment confusion?',
+        a: 'When a patient enrolls in a multi-visit procedure (e.g., 5 sessions for Rs. 25,000), each visit records the date, session number, amount collected, payment method (Cash/Card/Bank), and updated balance due. Any authorized edit logs a visible audit badge.'
+      },
+      {
+        q: 'Does it work with standard 80mm thermal printers and barcode scanners?',
+        a: 'Yes. Any standard Windows-compatible 80mm or 58mm thermal receipt printer and plug-and-play USB barcode scanner works immediately without specialized hardware lock-in.'
+      },
+      {
+        q: 'Can we import our existing patients and treatment price list before going live?',
+        a: 'Yes. On Annual and 3-Year plans our onboarding team helps migrate your treatment catalog and opening inventory free of charge, or your admin can add treatments and packages directly inside the portal in minutes.'
       }
     ]
   },
+
   restaurants: {
     fileName: 'restaurants.html',
+    canonicalSlug: 'restaurants',
     sectorKey: 'RESTAURANT',
     store: 'naveedresturent',
     batName: 'DigitalsNova-Restaurant-POS-Windows-Setup.bat',
     industryName: 'Restaurants, Cafes & Food Outlets',
-    pageTitle: 'Restaurants, Cafes & Food Outlets — DigitalsNova Cloud Restaurant ERP & POS',
-    metaDesc: 'Manage your dining floor with DigitalsNova Restaurant POS. Instant Kitchen Order Tickets (KOT/BOT), live table layout T1-T12, waiter management, recipe-level raw ingredient inventory, and takeaway dispatch.',
-    heroEyebrow: '🍽️ DEDICATED RESTAURANT, CAFE & FOOD OUTLET SUITE',
-    heroH1: "Pakistan's Premier Restaurant & Cafe Cloud POS System",
-    heroDesc: 'Engineered for fine dining restaurants, fast-food joints, cafes, BBQ houses, and cloud kitchens. Instant thermal Kitchen Order Tickets (KOT), visual table floor layouts (T1 to T12), waiter commission tracking, recipe stock deduction, and live food item photos.',
+    shortLabel: 'Restaurants & Cafes POS',
+    appCategory: 'BusinessApplication, FoodEstablishment',
+    pageTitle: 'Restaurant, Cafe & KOT POS Software | DigitalSnove',
+    metaDesc: 'Cloud Restaurant & Cafe POS Software for dine-in, takeaway & delivery. Instant KOT/BOT kitchen printing, visual table floor plan T1–T12, waiter tracking & recipe stock.',
+    heroEyebrow: '🍽️ RESTAURANT, CAFE & CLOUD KITCHEN POS SUITE',
+    heroH1: 'Restaurant & Cafe POS Engineered for Dinner Rush & Kitchen Speed',
+    heroDesc: 'Built for desi karahi houses, fast-food chains, specialty cafes, and cloud kitchens. Fire thermal Kitchen Order Tickets (KOT/BOT) in under a second, track occupied dining tables visually, monitor waiter sales separately, and deduct raw kitchen ingredients per dish sold.',
     monthlyPriceNum: '6,999',
     annualPriceNum: '69,990',
     annualEquiv: '5,832',
     annualSave: '13,998',
     threeYearPriceNum: '199,000',
     threeYearSave: '52,964',
-    featuresEyebrow: 'TAILORED ARCHITECTURE FOR FOOD & BEVERAGE',
+    accentColor: '#f59e0b',
+    mockPreview: {
+      badge: 'DINING FLOOR & KOT • LIVE',
+      status: 'KITCHEN PRINTER READY',
+      title: 'Table Floor & Kitchen Ticket Session',
+      sub: 'Table T-04 • Dine-In (4 Guests) • Waiter: Ali',
+      rows: [
+        ['Running Order (KOT #892)', 'Chicken Karahi Full, 4x Garlic Naan, 2x Mint', '#00e5ff'],
+        ['Kitchen Status', 'Fired to Grill Station • 08m elapsed', '#10b981'],
+        ['Order Mode Split', 'Dine-In / Takeaway / Rider Dispatch', '#fbbf24'],
+        ['Running Table Bill', 'PKR 3,650 (Ready for Split or Checkout)', '#cbd5e1']
+      ]
+    },
+    painSection: {
+      eyebrow: 'SOLVING REAL KITCHEN & COUNTER BOTTLENECKS',
+      heading: 'Eliminate Missed Orders, Kitchen Chaos & Raw Stock Leakage',
+      intro: 'Friday night dining rushes expose every flaw in generic retail software or handwritten order pads. DigitalSnove aligns captains, kitchen cooks, cashiers, and owners on one live floor screen.',
+      items: [
+        {
+          icon: '🔥',
+          problem: 'Verbal Mix-Ups Between Waiters & Chefs',
+          solution: 'Every order sends a clear thermal KOT/BOT directly to kitchen or bar printers showing table number, portion size (Half / Full), spice notes, and exact firing time—no illegible handwriting.'
+        },
+        {
+          icon: '🥩',
+          problem: 'Unknown Raw Ingredient Wastage & Theft',
+          solution: 'Link menu items to raw kitchen recipes (e.g., 250g chicken + 40g cheese per burger). Each plate punched automatically deducts raw inventory grams so you catch shrinkage immediately.'
+        },
+        {
+          icon: '🪑',
+          problem: 'Unsettled Tables & Takeaway Queue Jams',
+          solution: 'Visual floor tiles (T1 to T12, VIP Hall, Takeaway, Delivery) show vacant vs active vs billed tables at a glance, letting cashiers park running tables while clearing fast takeaway parcels.'
+        }
+      ]
+    },
+    featuresEyebrow: 'FOOD & HOSPITALITY WORKFLOW ENGINE',
+    featuresHeading: 'Built for Fast Service Across Dine-In, Takeaway & Delivery',
+    featuresIntro: 'From quick-service burger counters to multi-floor family dining restaurants, run every station cleanly from one cloud portal.',
     featuresList: [
       {
         icon: '🍳',
-        title: 'Instant Kitchen Order Tickets (KOT & BOT)',
-        desc: 'Route customer orders to kitchen or beverage station thermal printers in under 1 second. Include chef notes, spice levels, and order modifications to eliminate kitchen chaos.',
-        pill: '✓ 1-Click KOT Firing • Chef Special Notes'
+        title: 'Instant Thermal KOT & BOT Printing',
+        desc: 'Separate food items for the kitchen and drinks/desserts for the beverage counter automatically. Support modifiers like Extra Cheese, Less Spicy, or No Onion directly on tickets.',
+        pill: '✓ Sub-Second KOT • Chef Modification Notes'
       },
       {
         icon: '🪑',
-        title: 'Interactive Dining Room Table Floor Plans',
-        desc: 'Visual floor plan supporting T1 to T12, VIP halls, Takeaway counter, and Delivery dispatch. Monitor occupied tables, live running orders, and bill checkout states at a glance.',
-        pill: '✓ Visual Table Status • Running Order Buffers'
+        title: 'Visual Dining Room Table Floor Map',
+        desc: 'Manage tables T1 through T12+, family halls, and outdoor seating on one clean grid. Add mid-meal courses (tea, naan, drinks) onto an already open table without starting a second bill.',
+        pill: '✓ Live Table States • Add-On Courses'
       },
       {
         icon: '👔',
-        title: 'Waiter Assignment & Server Performance',
-        desc: 'Assign tables to specific captains and waiters (e.g. Waiter Ali, Waiter Ahmed). Track orders handled, total food sales generated, and tips by staff member for transparent management.',
-        pill: '✓ Waiter Order Tagging • Commission Logs'
+        title: 'Waiter Tagging & Server Sales Reports',
+        desc: 'Assign each table order to its server or captain. At shift close, review itemized sales, order counts, and tip totals per waiter transparently.',
+        pill: '✓ Server Accountability • Waiter Performance'
       },
       {
         icon: '🥩',
-        title: 'Recipe-Level Raw Ingredient Stock Deduction',
-        desc: 'Link menu dishes to backend kitchen raw ingredients (chicken, flour, oil, cheese). Every burger, pizza, or karahi sold automatically deducts exact grams from your kitchen stock.',
-        pill: '✓ Recipe Yield Calculations • Waste Reduction'
+        title: 'Recipe-Level Ingredient Stock Deduction',
+        desc: 'Define exact ingredient ratios for every dish or deal. Monitor flour, meat, oil, dairy, and packaging boxes automatically so morning kitchen prep never runs short.',
+        pill: '✓ Auto Gram Deduction • Wastage Alerts'
       },
       {
         icon: '🛵',
-        title: 'Unified Dine-In, Takeaway & Delivery Dispatch',
-        desc: 'Process delivery orders with customer phone lookup, rider assignment, and address tracking. Print thermal rider slips with Google Maps GPS coordinates and total dues.',
-        pill: '✓ Rider Dispatch Slips • Customer Caller ID'
+        title: 'Unified Takeaway & Delivery Dispatch',
+        desc: 'Capture caller phone number, delivery address, and assigned rider in seconds. Print rider dispatch slips showing exact Cash-on-Delivery due totals.',
+        pill: '✓ Caller Lookup • Rider COD Tracking'
       },
       {
         icon: '📸',
-        title: 'Custom Menu Categories, Portions & Photos',
-        desc: 'Store owners can dynamically add menu categories (Fast Food, BBQ, Karahi, Desserts) and serving sizes (Full, Half, Quarter, Family Pack) with food item image uploads.',
-        pill: '✓ Dynamic Category Manager • Dish Photo Uploads'
+        title: 'Visual Menu Photos, Portions & Deals',
+        desc: 'Upload appetizing dish images and organize menus into BBQ, Karahi, Fast Food, Platter Deals, and Beverages with Half/Full/Family variants for faster cashier tapping.',
+        pill: '✓ Visual Touch Tiles • Deal & Portion Variants'
+      }
+    ],
+    rolesHeading: 'Structured Control for Floor, Kitchen & Management',
+    rolesIntro: 'Keep counters fast while protecting cash drawers and kitchen inventory from unauthorized voids or freebies.',
+    roles: [
+      {
+        badge: 'COUNTER CASHIER / ORDER TAKER',
+        title: 'Zero-Friction Punching & Split Billing',
+        points: [
+          'Tap visual dish cards or deals, pick Dine-In Table vs Takeaway vs Delivery, and fire KOT instantly.',
+          'Hold running dining tables open while processing takeaway walk-ins without losing active carts.',
+          'Accept Cash, Card, or Online Bank / JazzCash / Easypaisa payments cleanly.'
+        ]
+      },
+      {
+        badge: 'KITCHEN & FLOOR SUPERVISOR',
+        title: 'Live Ticket Flow & Recipe Accuracy',
+        points: [
+          'Every KOT prints timestamped with server name and special cooking notes to prevent remakes.',
+          'Track top-selling vs slow-moving menu dishes by day, week, or month.',
+          'Review daily kitchen raw material usage against vendor purchases.'
+        ]
+      },
+      {
+        badge: 'RESTAURANT OWNER',
+        title: 'Theft-Proof Discounts & Daily Z-Report',
+        points: [
+          'Require 4-digit Owner PIN before any cashier can void a fired KOT or apply complimentary discounts.',
+          'Check branch-wise and shift-wise Cash vs Card vs Rider settlements in 1 click.',
+          'Download complete daily revenue and food-cost reports directly to Excel/CSV.'
+        ]
+      }
+    ],
+    hardwareSpecs: [
+      { label: 'Counter & Kitchen Printers', val: '80mm ESC/POS Thermal Printers (Separate Counter Bill + Kitchen KOT)' },
+      { label: 'Touch & Keyboard POS', val: 'Works on Touchscreens, Windows PCs, Tablets & Standard Keyboards' },
+      { label: 'Offline Rush Protection', val: 'Orders, tables & KOT queues keep running even if Wi-Fi drops' },
+      { label: 'Multi-Outlet Ready', val: 'Isolate menus, kitchen stock & cashiers cleanly across restaurant branches' }
+    ],
+    comparisonHeading: 'Handwritten Pads & Generic Retail POS vs. DigitalSnove Restaurant POS',
+    comparisonRows: [
+      ['Kitchen Order Routing', 'Waiters walk slips to kitchen; lost or misread orders', 'Instant timestamped KOT/BOT with table ID & spice notes'],
+      ['Open Table Management', 'Customers wait for new bills when adding naan or drinks', 'Open table buffers let staff append courses seamlessly'],
+      ['Kitchen Ingredient Control', 'Only end-of-month guesswork on meat/oil expenses', 'Automatic recipe deduction on every dish & combo sold'],
+      ['Unauthorized Freebies / Voids', 'Dishes served or voided without owner visibility', 'PIN-locked voids + complete shift Z-Report discrepancy logs'],
+      ['Delivery Rider Cash Control', 'Mixed paper slips at counter closing', 'Rider-tagged COD totals separated from dine-in drawer cash']
+    ],
+    pricingHeading: 'Predictable Pricing for Restaurants, Cafes & Food Chains',
+    pricingBullets: {
+      monthly: [
+        'Unlimited Menu Items, Deals & Portions',
+        'Visual Table Floor Plan + KOT/BOT Support',
+        'Waiter Tracking & Recipe Stock Deduction',
+        'Offline Queue Protection + Cloud Sync',
+        'Owner PIN Void Lock & Shift Z-Reports'
+      ],
+      yearly: [
+        'Everything in Monthly Plan (2 Months FREE)',
+        'Complimentary Menu & Deal Photo Setup',
+        'Custom Thermal Bill & KOT Layout Branding',
+        'Priority Support (9AM – 11PM Daily)',
+        'Automated Nightly Cloud Backups'
+      ],
+      threeYear: [
+        'Zero Monthly Software Bills for 36 Months',
+        'Multi-Terminal Cashier & Kitchen Support',
+        'Multi-Branch Outlet Consolidation Ready',
+        'Dedicated Onboarding & Staff Training Session',
+        'Lifetime Cryptographic Offline License Key'
+      ]
+    },
+    eeat: {
+      badge: 'HOSPITALITY OPERATIONS ARCHITECTURE • REVIEWED DEC 2026',
+      title: 'Tested Against Real Peak-Hour Kitchen & Dining Workflows',
+      body: 'DigitalSnove Restaurant POS was designed around real Pakistani cafe, fast-food, and family dining workflows—where a single delayed KOT or missed table modifier frustrates both guests and chefs. With dual thermal printing, offline buffering, and PIN-protected voids, owners gain honest end-of-shift numbers without slowing down the counter.'
+    },
+    faqs: [
+      {
+        q: 'Can we manage Dine-In tables, Takeaway, and Delivery from the same screen?',
+        a: 'Yes. Cashiers switch between Dine-In tables (T1–T12+), Takeaway parcel orders, and Delivery dispatch in one click without opening separate software windows.'
+      },
+      {
+        q: 'Does it support separate printing for the customer bill and Kitchen Order Ticket (KOT)?',
+        a: 'Yes. You can fire Kitchen Order Tickets with preparation notes directly when an order is placed, and print the itemized customer receipt with totals when the table settles.'
+      },
+      {
+        q: 'Can we add Half, Full, or Family Pack portion pricing plus dish photos?',
+        a: 'Yes. Store managers can create custom categories (BBQ, Karahi, Fast Food, Beverages), upload item photos, and configure multiple serving sizes or combo deals directly from the portal.'
+      },
+      {
+        q: 'What if our internet disconnects during dinner rush?',
+        a: 'Orders, running table carts, and receipts are stored locally in the offline buffer so billing never stops. Everything syncs cleanly to the cloud once internet reconnects.'
+      },
+      {
+        q: 'How does the system prevent cashiers from deleting KOTs or pocketing cash?',
+        a: 'Discounts, price overrides, and invoice voids can be locked behind a 4-digit Owner PIN. Every Z-Report compares opening drawer float, cash received, card sales, and bank transfers automatically.'
       }
     ]
   },
+
   pharmacy: {
     fileName: 'pharmacy.html',
+    canonicalSlug: 'pharmacy',
     sectorKey: 'PHARMACY',
     store: 'pharmacy',
     batName: 'DigitalsNova-Pharmacy-POS-Windows-Setup.bat',
     industryName: 'Pharmacy & Medical Store',
-    pageTitle: 'Pharmacies & Medical Stores — DigitalsNova High-Velocity Cloud Pharmacy POS',
-    metaDesc: 'Accelerate retail pharmacy counter sales with DigitalsNova. Batch expiry tracking, strip & tablet unit dispenser, 1.8s barcode scanning, controlled drugs registry, and automated wholesale inward.',
-    heroEyebrow: '💊 DEDICATED PHARMACY & MEDICAL STORE SUITE',
-    heroH1: "Pakistan's High-Velocity Cloud Pharmacy & Medical Store POS",
-    heroDesc: 'Engineered for retail chemists, hospital pharmacies, and medical stores. Ultra-fast laser barcode counter checkout, automatic batch & expiry date countdown, strip and loose tablet dispensing, controlled narcotics register, and automated distributor purchase orders.',
+    shortLabel: 'Pharmacy & Medical POS',
+    appCategory: 'BusinessApplication, HealthCareApplication',
+    pageTitle: 'Pharmacy & Medical Store POS Software | DigitalSnove',
+    metaDesc: 'High-speed Cloud Pharmacy & Chemist POS Software. 90-day batch expiry alerts, generic molecule search, strip/tablet fractional sales, laser barcode billing & supplier POs.',
+    heroEyebrow: '💊 HIGH-VELOCITY PHARMACY & CHEMIST POS SUITE',
+    heroH1: 'Pharmacy POS Built for Fast Barcode Dispensing & Zero Expiry Loss',
+    heroDesc: 'Purpose-built for retail medical stores, hospital pharmacies, and chemist chains. Scan medicine barcodes in under 2 seconds, dispense whole boxes, blister strips, or loose tablets accurately, catch near-expiry batches 90 days early, and reconcile distributor credit ledgers effortlessly.',
     monthlyPriceNum: '5,999',
     annualPriceNum: '59,990',
     annualEquiv: '4,999',
     annualSave: '11,998',
     threeYearPriceNum: '169,000',
     threeYearSave: '46,964',
-    featuresEyebrow: 'TAILORED ARCHITECTURE FOR PHARMACIES & CHEMISTS',
+    accentColor: '#10b981',
+    mockPreview: {
+      badge: 'PHARMACY COUNTER • BARCODE READY',
+      status: 'BATCH MONITOR ACTIVE',
+      title: 'Dispensing & Batch Expiry Counter',
+      sub: 'Counter #01 • 1.8s Laser Scanner Buffer',
+      rows: [
+        ['Augmentin 625mg (2 Strips)', 'Batch #AG-904 • Exp: Nov 2027 • PKR 770', '#00e5ff'],
+        ['Panadol Extra (10 Loose Tabs)', 'Fractional Unit Deducted • PKR 55', '#10b981'],
+        ['90-Day Expiry Alert Flag', '3 Batches Ready for Distributor Return', '#fbbf24'],
+        ['Shift Gross Margin', '18.6% Tracked • Z-Report Synced', '#cbd5e1']
+      ]
+    },
+    painSection: {
+      eyebrow: 'REAL CHEMIST & MEDICAL STORE CHALLENGES SOLVED',
+      heading: 'Stop Losing Profit to Expired Stock & Loose Tablet Math Errors',
+      intro: 'A busy chemist counter handles hundreds of small transactions daily—often splitting a 30-tablet box into strips or individual tablets. Without strict batch and fractional tracking, margins quietly evaporate.',
+      items: [
+        {
+          icon: '⏳',
+          problem: 'Silent Losses From Expired Medicines on Back Shelves',
+          solution: 'Every batch purchase records expiry dates. DigitalSnove automatically highlights near-expiry stock at 90, 60, and 30 days so you sell oldest batches first (FEFO) or return items to distributors before they expire.'
+        },
+        {
+          icon: '💊',
+          problem: 'Inventory Mismatch From Selling Loose Tablets vs Full Boxes',
+          solution: 'Configure pack-to-strip-to-tablet ratios once. Selling 1 strip or 4 loose tablets automatically deducts exact fractional units and calculates accurate per-tablet pricing with zero mental math.'
+        },
+        {
+          icon: '🔬',
+          problem: 'Slow Counter Queues Searching Alternative Brands',
+          solution: 'Search instantly by brand name, generic salt/molecule (e.g., Amoxicillin, Paracetamol), strength, or barcode—helping counter staff suggest exact generic equivalents when a brand is out of stock.'
+        }
+      ]
+    },
+    featuresEyebrow: 'PHARMACY & INVENTORY PRECISION',
+    featuresHeading: 'Every Tool Required to Run a Compliant, Profitable Pharmacy',
+    featuresIntro: 'Speed up customer turnaround at rush hour while tightening supplier inward audits, controlled drug logging, and daily shift cash reconciliation.',
     featuresList: [
       {
         icon: '⚡',
         title: '1.8-Second Laser Barcode Scanning',
-        desc: 'Scan 2D Datamatrix and GS1 barcodes with instant item identification, price calculation, and stock reduction. Zero keystrokes needed for high-rush pharmacy counters.',
-        pill: '✓ Ultra-fast Scanner Buffer • Auto-Cash Calculation'
+        desc: 'Plug in any 1D or 2D GS1 barcode scanner to identify medicine packs instantly, populate retail price, calculate customer change, and deduct batch inventory without typing.',
+        pill: '✓ Instant Scanner Input • Queue Hold [F4]'
       },
       {
         icon: '🔬',
-        title: 'Drug Formulary & Generic Molecule Search',
-        desc: 'Search 50,000+ medicines by brand name, active generic salt/molecule, dosage strength (500mg, 250mg), and formulation (tablets, syrups, injections, drops).',
-        pill: '✓ Generic Formula Matching • Alternative Suggestions'
+        title: 'Generic Molecule & Salt Lookup',
+        desc: 'Locate medicines by trade name, active generic molecule, mg strength, or formulation (tablet, syrup, injection, drops) so staff never miss a sale due to brand unavailability.',
+        pill: '✓ Salt-Wise Search • Smart Alternatives'
       },
       {
         icon: '⏳',
-        title: 'Batch Expiry Countdown & Dead Stock Alert',
-        desc: 'Color-coded visual warnings for batches nearing 90, 60, or 30 days to expiration. Return near-expiry stock to pharmaceutical distributors on time to prevent total losses.',
-        pill: '✓ 90-Day Expiry Flags • Automated Vendor Returns'
+        title: '90 / 60 / 30-Day Batch Expiry Surveillance',
+        desc: 'Visual early-warning badges flag short-expiry batches before they become dead stock. Export near-expiry vendor return lists in 1 click to reclaim credit from suppliers.',
+        pill: '✓ Early Expiry Alerts • Return-Ready Lists'
       },
       {
         icon: '💊',
-        title: 'Strip, Blister & Loose Tablet Unit Dispenser',
-        desc: 'Break whole boxes into blisters or single tablets with exact fractional price and inventory calculation. Eliminate loose tablet discrepancies at closing time.',
-        pill: '✓ Strip / Box Unit Fractions • Accurate Inventory'
+        title: 'Box, Strip & Loose Tablet Unit Dispenser',
+        desc: 'Bill whole cartons, individual blister strips, or single tablets from the same SKU. Stock levels automatically recalculate fractional units accurately down to the last pill.',
+        pill: '✓ Fractional Billing • Exact Profit Margins'
       },
       {
         icon: '🔒',
-        title: 'Controlled Drugs & Narcotics Registry',
-        desc: 'Log prescriptions for Schedule G and controlled narcotics. Require prescribing doctor name and patient CNIC with automated audit logs compliant with DRAP guidelines.',
-        pill: '✓ DRAP Audit Compliance • Controlled Logbook'
+        title: 'Controlled Medicines & Narcotics Logbook',
+        desc: 'Maintain clean audit records for Schedule G and prescription-only controlled drugs—capturing prescribing physician, patient details, and batch dispensed for DRAP readiness.',
+        pill: '✓ Audit Logbook • Compliance Ready'
       },
       {
         icon: '📦',
-        title: 'Automated Supplier POs & Wholesale Inward',
-        desc: 'Generate supplier purchase orders based on minimum stock threshold alerts. Scan wholesale vendor invoices with purchase price, batch, and bonus schemes in minutes.',
-        pill: '✓ Bonus Scheme Calculations • Wholesale Margin Audits'
+        title: 'Distributor Purchase Orders & Margin Audits',
+        desc: 'Record wholesale supplier invoices with trade price, bonus schemes (e.g., 10+1 free), and expiry dates. Track vendor credit balances and low-stock reorder thresholds automatically.',
+        pill: '✓ Bonus Scheme Math • Reorder Alerts'
+      }
+    ],
+    rolesHeading: 'Clear Counter Control for Pharmacists, Cashiers & Owners',
+    rolesIntro: 'Balance counter dispensing speed with strict batch security and margin protection.',
+    roles: [
+      {
+        badge: 'COUNTER DISPENSER / CASHIER',
+        title: 'High-Speed Scanning & Fractional Sales',
+        points: [
+          'Scan barcodes or search by generic salt to dispense boxes, strips, or tablets rapidly.',
+          'Hold a customer invoice while they fetch a prescription without clearing scanned items.',
+          'Send instant itemized pharmacy receipts to customer WhatsApp or 80mm thermal paper.'
+        ]
+      },
+      {
+        badge: 'INVENTORY & PURCHASE MANAGER',
+        title: 'Expiry Tracking & Distributor Inward',
+        points: [
+          'Enter distributor GRNs with purchase rate, retail MRP, bonus units, and batch expiry.',
+          'Audit 30/60/90-day expiring medicines weekly to arrange timely distributor returns.',
+          'Monitor minimum shelf thresholds so essential life-saving drugs stay in stock.'
+        ]
+      },
+      {
+        badge: 'PHARMACY OWNER',
+        title: 'Profit Margins & PIN-Protected Pricing',
+        points: [
+          'Prevent unauthorized counter discounts or below-cost sales using 4-digit Owner PIN locks.',
+          'Review gross profit margins, cash vs card collections, and branch performance daily.',
+          'Export complete sales, stock valuation, and expiry reports to Excel/CSV anytime.'
+        ]
+      }
+    ],
+    hardwareSpecs: [
+      { label: 'Barcode Compatibility', val: '1D & 2D GS1 Datamatrix USB & Wireless Laser Scanners' },
+      { label: 'Thermal Receipts', val: '80mm / 58mm Thermal Printers with Batch & Expiry Optional Print' },
+      { label: 'Zero-Downtime Counter', val: 'Offline IndexedDB/desktop storage keeps dispensing alive during net outages' },
+      { label: 'Multi-Branch Control', val: 'Manage multiple chemist outlets under separate branch inventories & shifts' }
+    ],
+    comparisonHeading: 'Manual Registers & Outdated Billing Tools vs. DigitalSnove Pharmacy POS',
+    comparisonRows: [
+      ['Batch & Expiry Visibility', 'Discovered only when checking shelves manually', 'Automated 90 / 60 / 30-day alerts with batch breakdown'],
+      ['Strip & Tablet Fractions', 'Manual calculator math causes stock drift', 'Automated fractional deduction & exact unit pricing'],
+      ['Distributor Bonus Schemes', 'Hard to calculate true net margin on 10+1 deals', 'Inward purchase tracking captures exact unit cost & margin'],
+      ['Cashier Discount Protection', 'Staff apply arbitrary discounts without alerts', '4-digit Owner PIN mandatory for overrides & returns'],
+      ['Branch & Shift Audits', 'End-of-day drawer mismatches go unexplained', '1-Click Z-Report reconciles cash, card & online collections']
+    ],
+    pricingHeading: 'Affordable Plans for Independent & Chain Pharmacies',
+    pricingBullets: {
+      monthly: [
+        'Unlimited Medicines, Batches & Generic Salts',
+        'Box / Strip / Loose Tablet Unit Billing',
+        '90 / 60 / 30-Day Expiry Alert Dashboard',
+        'Offline Failover + Laser Barcode Ready',
+        'Owner PIN Discount Lock & Z-Reports'
+      ],
+      yearly: [
+        'Everything in Monthly Plan (2 Months FREE)',
+        'Free Excel Medicine Catalog & Stock Import',
+        'Custom Pharmacy Receipt Header & Branding',
+        'Priority Support (9AM – 11PM Daily)',
+        'Automated Nightly Cloud Database Backups'
+      ],
+      threeYear: [
+        'Zero Monthly Software Bills for 36 Months',
+        'Multi-Counter Pharmacy Terminal Support',
+        'Multi-Branch Chemist Chain Consolidation',
+        'Dedicated Setup & Pharmacist Staff Training',
+        'Cryptographic Offline License Key Included'
+      ]
+    },
+    eeat: {
+      badge: 'PHARMACY INVENTORY & COMPLIANCE DESIGN • REVIEWED DEC 2026',
+      title: 'Designed Around Real Chemist Counters & Wholesaler Workflows',
+      body: 'From handling fractional strip splits at peak evening rush to reconciling 10+1 distributor bonus schemes and DRAP-conscious controlled drug logs, DigitalSnove Pharmacy POS focuses on practical operational accuracy. Every batch, sale, and cash shift stays auditable and exportable in standard CSV/Excel formats owned completely by your pharmacy.'
+    },
+    faqs: [
+      {
+        q: 'Can I sell full boxes, single strips, and loose tablets from the same medicine record?',
+        a: 'Yes. Once you enter tablets per strip and strips per box, counter staff can bill by box, strip, or single tablet and inventory adjusts fractionally in real time.'
+      },
+      {
+        q: 'How far in advance does the software warn us about expiring batches?',
+        a: 'DigitalSnove highlights near-expiry batches with color-coded warnings at 90, 60, and 30 days before expiration so you can prioritize clearance or return stock to your pharmaceutical distributor.'
+      },
+      {
+        q: 'Can we import our existing pharmacy medicine list from Excel?',
+        a: 'Yes. You can import your product names, barcodes, prices, and opening stock quantities cleanly, and our Annual/3-Year onboarding team assists with migration at zero extra cost.'
+      },
+      {
+        q: 'Will my counter keep working if the internet disconnects?',
+        a: 'Yes. All active catalog items and checkout functions operate through the offline cache during outages and sync automatically back to the cloud once internet returns.'
+      },
+      {
+        q: 'Can multiple cashiers use separate logins on different counters?',
+        a: 'Yes. You can create scoped staff usernames per branch (e.g., cashier1.yourpharmacy), view individual staff sales reports by day or month, and lock discounts/refunds behind an Owner PIN.'
       }
     ]
   },
+
   retail: {
     fileName: 'retail.html',
+    canonicalSlug: 'retail',
     sectorKey: 'RETAIL_MART',
     store: 'huzaifacondomstore',
     batName: 'DigitalsNova-Retail-POS-Windows-Setup.bat',
     industryName: 'Retail Mart / General Store',
-    pageTitle: 'Retail Marts & General Stores — DigitalsNova Enterprise Cloud Retail POS',
-    metaDesc: 'Power high-volume supermarket & retail checkout with DigitalsNova. Multi-customer Hold Bill buffer, 1-click Z-Report cash drawer balancing, SKU inventory control, and thermal printer engine.',
-    heroEyebrow: '🛒 DEDICATED RETAIL MART & SUPERSTORE SUITE',
-    heroH1: "Pakistan's Enterprise Cloud Retail Mart & Superstore POS",
-    heroDesc: 'Engineered for supermarkets, grocery marts, apparel boutiques, departmental stores, and wholesale traders. High-speed barcode checkout, Hold Bill multi-customer buffer (F4), automated cash drawer reconciliation, customer loyalty points, and thermal receipt printing.',
+    shortLabel: 'Retail Mart & Superstore',
+    appCategory: 'BusinessApplication, ShoppingApplication',
+    pageTitle: 'Retail Mart & Superstore POS Software | DigitalSnove',
+    metaDesc: 'Enterprise Cloud Retail & Superstore POS Software. Sub-second laser barcode checkout, Hold Bill [F4] queue buffer, 1-click Z-Report drawer audits, loyalty points & WhatsApp slips.',
+    heroEyebrow: '🛒 RETAIL MART, SUPERSTORE & BOUTIQUE POS SUITE',
+    heroH1: 'Retail & Superstore POS Engineered for Rapid Queues & Drawer Control',
+    heroDesc: 'Built for supermarkets, kiryana marts, cosmetics shops, apparel boutiques, and wholesale traders. Scan barcodes at peak rush without lag, park waiting carts with [F4 Hold Bill], verify every rupee in your register with 1-click Z-Reports, and isolate multi-branch stores cleanly.',
     monthlyPriceNum: '4,999',
     annualPriceNum: '49,990',
     annualEquiv: '4,165',
     annualSave: '9,998',
     threeYearPriceNum: '139,000',
     threeYearSave: '40,964',
-    featuresEyebrow: 'TAILORED ARCHITECTURE FOR RETAIL MARTS & GENERAL STORES',
+    accentColor: '#38bdf8',
+    mockPreview: {
+      badge: 'CHECKOUT LANE #01 • SUPERSTORE',
+      status: 'BARCODE BUFFER ACTIVE',
+      title: 'High-Speed Counter & Hold Bill Terminal',
+      sub: 'Cashier: Salman • 1 Cart On Hold [F6]',
+      rows: [
+        ['Scanned Basket (4 Items)', '1.8s Avg Scan • Auto Tax & Change Math', '#00e5ff'],
+        ['Parked Customer Cart', 'Hold Queue Ready • Zero Lost Scans', '#fbbf24'],
+        ['Drawer Opening Float', 'PKR 15,000 • Live Cash Synced', '#10b981'],
+        ['Z-Report Discrepancy', 'PKR 0 Difference • PIN Protected', '#cbd5e1']
+      ]
+    },
+    painSection: {
+      eyebrow: 'RETAIL COUNTER PAIN POINTS ELIMINATED',
+      heading: 'Move Lines Faster While Closing Cash & Stock Shrinkage Gaps',
+      intro: 'In high-volume retail stores, slow software frustrates shoppers while loose cashier controls quietly eat into net profits. DigitalSnove speeds up checkout while locking down financial integrity.',
+      items: [
+        {
+          icon: '⏸️',
+          problem: 'Entire Checkout Lane Stalls When One Shopper Steps Back',
+          solution: 'With 1-key Hold Cart [F6], cashiers park an incomplete basket in a buffer queue, serve the next shopper immediately, and restore the held basket in one click when the customer returns.'
+        },
+        {
+          icon: '🧾',
+          problem: 'Unexplained Register Cash Shortages & Silent Discounts',
+          solution: 'Every shift tracks opening cash float, cash sales, card machine slips, bank transfers, and refunds. Unauthorized discounts and price edits are blocked unless the owner’s 4-digit PIN is entered.'
+        },
+        {
+          icon: '📦',
+          problem: 'Running Out of Fast-Moving Stock Without Warning',
+          solution: 'Real-time SKU deduction updates live shelf counts on every scanned item, flagging low-stock products before weekends so purchasing managers reorder on time.'
+        }
+      ]
+    },
+    featuresEyebrow: 'HIGH-VOLUME RETAIL ARCHITECTURE',
+    featuresHeading: 'Everything Your Cashiers, Stockroom & Owners Rely On',
+    featuresIntro: 'Clean keyboard shortcuts, fast scanner response, and transparent multi-branch reporting without bloated ERP complexity.',
     featuresList: [
       {
         icon: '⚡',
-        title: 'High-Speed Barcode Scanner Checkout',
-        desc: 'Laser gun scanner integration reads standard UPC, EAN-13, and custom store barcodes instantly. Automatic cash change calculator keeps checkout queues moving at peak hours.',
-        pill: '✓ Sub-second Item Lookups • Fast Cash Change Counter'
+        title: 'Sub-Second Barcode Scanner Checkout',
+        desc: 'Reads UPC, EAN-13, and custom store SKU stickers instantaneously. Automatic tender cash & change calculation keeps rush-hour queues flowing smoothly.',
+        pill: '✓ Laser Gun Ready • Auto Change Counter'
       },
       {
         icon: '⏸️',
-        title: "'Hold Bill' Multi-Customer Buffer [F4]",
-        desc: 'Park a customer cart with 1 click when they step away to grab another item. Serve the next customer immediately without losing scanned items or voiding receipts.',
-        pill: '✓ Instant Cart Parking • Zero Queue Stalls'
+        title: 'Multi-Customer Hold / Park Cart Buffer',
+        desc: 'Park multiple active carts simultaneously when shoppers forget an item or check prices—zero voided receipts and zero delays for shoppers behind them.',
+        pill: '✓ Instant Park & Resume • Zero Queue Stalls'
       },
       {
         icon: '🧾',
-        title: '1-Click Automated Z-Report Cash Balancing',
-        desc: 'End-of-day register closing report automatically reconciles actual drawer cash against recorded sales. Detect discrepancies, cashier shortages, and refunds with audit security.',
-        pill: '✓ Shift Drawer Reconciliation • Shortage Tracking'
+        title: 'Automated Shift Opening & Z-Report Closing',
+        desc: 'Cashiers open shifts with an initial float and lock registers with 1-click Z-Reports reconciling drawer cash, card terminal batches, and online bank transfers.',
+        pill: '✓ Exact Drawer Reconciliation • Audit Lock'
       },
       {
         icon: '📦',
-        title: 'Daily Shelf Stock & Shrinkage Detection',
-        desc: 'Track opening, sold, and damaged inventory. Get instant reorder alerts when items hit critical shelf thresholds and spot inventory shrinkage before it impacts your bottom line.',
-        pill: '✓ Threshold Alerts • Shrinkage Detection'
+        title: 'Live Shelf Stock & Reorder Threshold Alerts',
+        desc: 'Monitor purchase cost, selling price, gross margin, and live stock count right on POS tiles. Spot shrinkage early and restock top sellers before shelves empty.',
+        pill: '✓ Live Stock Count • Margin Visibility'
       },
       {
-        icon: '👥',
-        title: 'Multi-Cashier Shift Handover & Drawer Lock',
-        desc: 'Authorize multiple cashier shifts with secure 4-digit PIN access. Lock register drawers between shifts with clear transfer logs and supervisor sign-off.',
-        pill: '✓ Cashier PIN Verification • Supervisor Overrides'
+        icon: '🔐',
+        title: 'Owner PIN Discount & Refund Locks',
+        desc: 'Protect retail margins by locking arbitrary discounts, manual item price changes, and invoice returns behind a 4-digit Owner PIN or remote approval.',
+        pill: '✓ Zero Unauthorized Discounts • Safe Voids'
       },
       {
         icon: '🎁',
-        title: 'Customer Loyalty Points & WhatsApp E-Slips',
-        desc: 'Build repeat footfall with points earned per rupee spent. Send paperless branded WhatsApp receipts directly to customer mobile phones with zero paper cost.',
-        pill: '✓ Free WhatsApp E-Slips • Points Redemptions'
+        title: 'Customer Directory & WhatsApp E-Slips',
+        desc: 'Save regular shoppers by phone number, inspect purchase history, and send clean branded digital receipts directly via WhatsApp or 80mm thermal paper.',
+        pill: '✓ Repeat Buyer Tracking • Paperless Option'
+      }
+    ],
+    rolesHeading: 'Built for Multi-Cashier Stores & Multi-Branch Retail Chains',
+    rolesIntro: 'Every counter staff member operates under an individual login tied strictly to their assigned store branch.',
+    roles: [
+      {
+        badge: 'CHECKOUT CASHIER',
+        title: 'Keyboard-First Fast Billing',
+        points: [
+          'Scan barcodes rapidly, hold/park carts cleanly, and complete Cash, Card, or Bank split payments.',
+          'View live remaining stock count on each item tile before billing.',
+          'Open and close assigned register shifts with full accountability.'
+        ]
+      },
+      {
+        badge: 'STORE MANAGER',
+        title: 'Stock Inward & Staff Sales Audits',
+        points: [
+          'Add products, print SKU labels, update supplier restocks, and audit daily staff work reports.',
+          'Compare Cash vs Card vs Online Transfer collections by day, week, or custom month.',
+          'Manage branch-specific inventory separately from other outlet locations.'
+        ]
+      },
+      {
+        badge: 'STORE OWNER',
+        title: 'Margin Protection & Multi-Store View',
+        points: [
+          'Inspect one retail outlet or merge totals across all branches from one dashboard.',
+          'Enforce 4-digit Owner PIN locks on discounts, returns, and price edits.',
+          'Export full sales journals, supplier purchase logs, and SKU valuations to Excel/CSV.'
+        ]
+      }
+    ],
+    hardwareSpecs: [
+      { label: 'Barcode Scanners', val: 'All USB, 2.4GHz Wireless & Omnidirectional Counter Scanners (EAN-13 / UPC / SKU)' },
+      { label: 'Receipt Printers', val: '80mm & 58mm ESC/POS Thermal Printers + A4 Invoice Printing' },
+      { label: 'Offline Failover Mode', val: 'Local cache ensures billing continues nonstop even without internet' },
+      { label: 'Desktop & Multi-OS', val: 'Dedicated Windows PC App Setup (.bat), Chrome PWA, Tablets & Laptops' }
+    ],
+    comparisonHeading: 'Legacy Desktop Tools vs. DigitalSnove Cloud Retail POS',
+    comparisonRows: [
+      ['Queue Handling at Rush Hour', 'Slow screens; holding a cart cancels scanned items', '1-key Hold Cart [F6] keeps multiple queues moving'],
+      ['Register Theft & Discount Control', 'Cashiers discount or delete items without trace', '4-digit Owner PIN mandatory + full audit log'],
+      ['Multi-Branch Reporting', 'Manual USB backups merged at end of week', 'Real-time cloud sync with branch toggle & merged totals'],
+      ['Data Loss Protection', 'Hard drive crash wipes years of customer & stock history', 'Encrypted cloud backup + local offline failover redundancy'],
+      ['Vendor Lock-In', 'Proprietary databases impossible to export cleanly', '1-Click Excel/CSV exports for products, sales & audits']
+    ],
+    pricingHeading: 'Simple, Transparent Pricing for Retail Stores & Marts',
+    pricingBullets: {
+      monthly: [
+        'Unlimited SKUs, Barcodes & Categories',
+        'Hold Cart Buffer + High-Speed Scanner Input',
+        'Multi-Cashier Shift & Z-Report Reconciliation',
+        'Offline Failover + Auto Cloud Sync',
+        'Owner PIN Discount & Void Protection'
+      ],
+      yearly: [
+        'Everything in Monthly Plan (2 Months FREE)',
+        'Free Excel Product & Barcode Catalog Import',
+        'Custom Store Logo & Thermal Receipt Setup',
+        'Priority WhatsApp & Remote Support (9AM–11PM)',
+        'Automated Nightly Cloud Backups'
+      ],
+      threeYear: [
+        'Zero Monthly Software Bills for 36 Months',
+        'Multi-Counter Lane & Multi-Branch Ready',
+        'Dedicated Setup & Cashier Training Session',
+        'All Future Updates & Security Patches Free',
+        'Cryptographic Offline License Key Included'
+      ]
+    },
+    eeat: {
+      badge: 'RETAIL COUNTER ENGINEERING • REVIEWED DEC 2026',
+      title: 'Engineered for Speed, Cash Discipline & Clear Margin Visibility',
+      body: 'DigitalSnove Retail POS focuses on what actually slows down store counters in practice: awkward mouse-heavy screens, unparkable customer baskets, and loose register accountability. Keyboard-ready checkout, offline resilience, and instant Z-Reports help store owners run disciplined, modern retail counters without expensive enterprise hardware.'
+    },
+    faqs: [
+      {
+        q: 'Does it work with my existing USB barcode scanner and 80mm thermal printer?',
+        a: 'Yes. Any standard plug-and-play USB or wireless laser barcode scanner and Windows-compatible 80mm/58mm thermal receipt printer works right out of the box.'
+      },
+      {
+        q: 'How do I prevent cashiers from giving unauthorized discounts or deleting bills?',
+        a: 'You set a private 4-digit Owner PIN in Admin settings. Cashiers cannot apply unapproved discounts, modify item rates, or void completed bills without entering your PIN.'
+      },
+      {
+        q: 'Can we run two branches (e.g., Main Store and Branch 2) with separate stock?',
+        a: 'Yes. Each branch maintains isolated inventory, cash drawers, and branch-scoped staff accounts, while the owner can inspect branches individually or combined.'
+      },
+      {
+        q: 'What happens if the store internet connection drops?',
+        a: 'DigitalSnove’s offline failover stores products and new invoices locally so your checkout lanes keep scanning and printing receipts normally until internet returns.'
+      },
+      {
+        q: 'Can we migrate our existing Excel item list into the POS?',
+        a: 'Yes. You can upload your SKU list with purchase cost, sale price, and opening stock counts cleanly, and our Annual/3-Year team assists with initial import at no charge.'
       }
     ]
   }
 };
 
+function escJson(str) {
+  return String(str || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
 function generateSectorPageHtml(data) {
+  const softwareSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `DigitalsNova ${data.shortLabel}`,
+    operatingSystem: 'Web, Windows 10/11, macOS, Android, iOS',
+    applicationCategory: data.appCategory,
+    description: data.metaDesc,
+    url: `https://digitalsnova.com/${data.canonicalSlug}`,
+    publisher: {
+      '@type': 'Organization',
+      name: 'DigitalSnove',
+      url: 'https://digitalsnova.com'
+    },
+    offers: [
+      {
+        '@type': 'Offer',
+        name: 'Monthly Plan',
+        priceCurrency: 'PKR',
+        price: data.monthlyPriceNum.replace(/,/g, '')
+      },
+      {
+        '@type': 'Offer',
+        name: '1-Year Annual Pro',
+        priceCurrency: 'PKR',
+        price: data.annualPriceNum.replace(/,/g, '')
+      },
+      {
+        '@type': 'Offer',
+        name: '3-Year Enterprise License',
+        priceCurrency: 'PKR',
+        price: data.threeYearPriceNum.replace(/,/g, '')
+      }
+    ],
+    featureList: data.featuresList.map(f => f.title)
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://digitalsnova.com/' },
+      { '@type': 'ListItem', position: 2, name: 'POS Software', item: 'https://digitalsnova.com/cloud-pos-saas' },
+      { '@type': 'ListItem', position: 3, name: data.shortLabel, item: `https://digitalsnova.com/${data.canonicalSlug}` }
+    ]
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map(item => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a
+      }
+    }))
+  };
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -240,19 +849,30 @@ function generateSectorPageHtml(data) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${data.pageTitle}</title>
   <meta name="description" content="${data.metaDesc}">
-  <link rel="canonical" href="https://digitalsnova.com/${data.fileName}">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <link rel="canonical" href="https://digitalsnova.com/${data.canonicalSlug}">
   <meta name="theme-color" content="#030718">
 
-  <!-- Open Graph -->
+  <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://digitalsnova.com/${data.fileName}">
+  <meta property="og:site_name" content="DigitalSnove">
+  <meta property="og:url" content="https://digitalsnova.com/${data.canonicalSlug}">
   <meta property="og:title" content="${data.pageTitle}">
   <meta property="og:description" content="${data.metaDesc}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${data.pageTitle}">
+  <meta name="twitter:description" content="${data.metaDesc}">
+
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+
+  <!-- Structured Data JSON-LD (SoftwareApplication + Breadcrumb + FAQPage) -->
+  <script type="application/ld+json">${JSON.stringify(softwareSchema)}</script>
+  <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
+  <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -263,10 +883,9 @@ function generateSectorPageHtml(data) {
   <link rel="stylesheet" href="css/style.css">
 
   <style>
-    /* Sector Subpage Hero & Architecture Styles */
     .sector-hero {
-      padding: 140px 0 80px;
-      background: radial-gradient(circle at 50% 15%, rgba(0, 229, 255, 0.15) 0%, rgba(3, 7, 24, 1) 70%);
+      padding: 136px 0 76px;
+      background: radial-gradient(circle at 50% 15%, rgba(0, 229, 255, 0.14) 0%, rgba(3, 7, 24, 1) 70%);
       position: relative;
       overflow: hidden;
     }
@@ -276,16 +895,17 @@ function generateSectorPageHtml(data) {
       padding: 0 20px;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 50px;
+      gap: 44px;
       align-items: center;
     }
     @media (max-width: 992px) {
       .hero-container {
         grid-template-columns: 1fr;
         text-align: center;
-        gap: 40px;
+        gap: 36px;
       }
-      .sector-hero { padding: 120px 0 60px; }
+      .sector-hero { padding: 112px 0 56px; }
+      .sector-hero .breadcrumb { justify-content: center !important; }
     }
     .sector-badge {
       display: inline-flex;
@@ -296,108 +916,100 @@ function generateSectorPageHtml(data) {
       background: rgba(0, 229, 255, 0.1);
       border: 1px solid rgba(0, 229, 255, 0.3);
       color: #00e5ff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .sector-title {
-      font-size: 44px;
+      font-size: clamp(28px, 4.4vw, 44px);
       line-height: 1.15;
       font-weight: 900;
       color: #ffffff;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       letter-spacing: -0.02em;
     }
-    @media (max-width: 768px) {
-      .sector-title { font-size: clamp(26px, 7vw, 34px); }
-      .sector-desc { font-size: 14px; }
-      .sector-plan-card { padding: 28px 20px; }
-      .saas-modal-window { padding: 22px 18px; }
-      .sector-hero .breadcrumb { justify-content: center !important; }
-      .plan-badge-top { max-width: 90%; font-size: 9.5px; padding: 4px 12px; }
-    }
-    @media (max-width: 540px) {
-      .hero-actions button, .hero-actions a { width: 100%; justify-content: center; }
-    }
-    .other-software-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-    @media (max-width: 992px) {
-      .other-software-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 560px) {
-      .other-software-grid { grid-template-columns: 1fr; }
-    }
-    .software-switch-card {
-      background: #08122c;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 20px;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      transition: all 0.25s ease;
-    }
-    .software-switch-card:hover {
-      border-color: #00e5ff;
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 229, 255, 0.2);
-    }
-    .software-switch-card.current-suite {
-      border-color: #00e5ff;
-      background: linear-gradient(160deg, rgba(0, 229, 255, 0.12), #08122c);
-    }
     .sector-desc {
-      font-size: 16px;
-      line-height: 1.65;
+      font-size: 15.5px;
+      line-height: 1.7;
       color: #94a3b8;
-      margin-bottom: 30px;
+      margin-bottom: 28px;
     }
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 36px;
+      gap: 12px;
+      margin-bottom: 30px;
     }
     @media (max-width: 992px) {
       .hero-actions { justify-content: center; }
+    }
+    .btn-saas-primary {
+      background: linear-gradient(135deg, #00e5ff 0%, #2563eb 100%);
+      color: #020617 !important;
+      padding: 13px 26px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 10px 25px rgba(0, 229, 255, 0.3);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-saas-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(0, 229, 255, 0.48);
+    }
+    .btn-saas-secondary {
+      background: rgba(13, 27, 62, 0.85);
+      color: #ffffff !important;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-saas-secondary:hover {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: #00e5ff;
+      color: #00e5ff !important;
     }
     .btn-apk-install {
       background: linear-gradient(90deg, #10b981, #059669);
       color: #ffffff !important;
       font-weight: 800;
-      font-size: 14px;
-      padding: 14px 24px;
+      font-size: 13.5px;
+      padding: 13px 22px;
       border-radius: 12px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       border: 1px solid rgba(16, 185, 129, 0.4);
-      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
       transition: all 0.25s ease;
       cursor: pointer;
       text-decoration: none;
     }
     .btn-apk-install:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
-      background: linear-gradient(90deg, #059669, #047857);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.48);
     }
     .hero-trust-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
-      font-size: 13px;
+      gap: 16px;
+      font-size: 12.5px;
       color: #cbd5e1;
       font-weight: 600;
     }
@@ -411,59 +1023,143 @@ function generateSectorPageHtml(data) {
       color: #38bdf8;
     }
 
-    /* Hero Mockup Card */
     .hero-mockup-card {
       background: #08122c;
-      border: 1px solid rgba(0, 229, 255, 0.3);
+      border: 1px solid rgba(0, 229, 255, 0.35);
       border-radius: 20px;
       padding: 24px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 229, 255, 0.15);
-      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(0, 229, 255, 0.15);
+      text-align: left;
     }
     .mockup-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .mockup-dots {
-      display: flex;
-      gap: 6px;
+    .mockup-dots { display: flex; gap: 6px; }
+    .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    .section-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
     }
-    .mockup-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    .section-heading-center {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 44px;
+      padding: 0 20px;
+    }
+    .section-heading-center h2 {
+      font-size: clamp(24px, 3.8vw, 36px);
+      font-weight: 900;
+      color: #ffffff;
+      margin: 0 0 12px;
+      line-height: 1.2;
+    }
+    .section-heading-center p {
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1.65;
     }
 
-    /* 3-Column Features Grid */
     .features-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      gap: 24px;
       max-width: 1200px;
       margin: 0 auto;
+      padding: 0 20px;
     }
     @media (max-width: 992px) {
-      .features-grid-3 {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .features-grid-3 { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 640px) {
-      .features-grid-3 {
-        grid-template-columns: 1fr;
-      }
+      .features-grid-3 { grid-template-columns: 1fr; }
+    }
+    .feature-card-saas {
+      background: #08122c;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .feature-card-saas:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 229, 255, 0.45);
+    }
+    .feature-pill-stat {
+      font-size: 11px;
+      font-weight: 800;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 6px 12px;
+      border-radius: 9999px;
+      width: fit-content;
     }
 
-    /* Pricing Section */
+    .hardware-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+    }
+    @media (max-width: 992px) {
+      .hardware-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .hardware-grid-4 { grid-template-columns: 1fr; }
+    }
+    .hardware-card {
+      background: rgba(8, 18, 44, 0.85);
+      border: 1px solid #162854;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .comparison-table-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #070f24;
+      border: 1px solid #162447;
+      border-radius: 16px;
+      overflow: hidden;
+      min-width: 600px;
+    }
+    .comp-table th, .comp-table td {
+      padding: 15px 18px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid #132247;
+    }
+    .comp-table th {
+      background: #0b1636;
+      font-weight: 800;
+      color: #fff;
+    }
+    .comp-table tr:last-child td { border-bottom: none; }
+
     .pricing-billing-toggle-wrapper {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin: 32px auto 44px;
+      margin: 28px auto 44px;
       padding: 6px;
       background: rgba(11, 23, 60, 0.9);
       border: 1px solid rgba(0, 229, 255, 0.35);
@@ -506,22 +1202,23 @@ function generateSectorPageHtml(data) {
     .sector-pricing-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      gap: 24px;
       max-width: 1200px;
-      margin: 0 auto 50px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
       align-items: stretch;
     }
     @media (max-width: 992px) {
       .sector-pricing-grid-3 {
         grid-template-columns: 1fr;
-        max-width: 500px;
+        max-width: 520px;
       }
     }
     .sector-plan-card {
       background: #08122c;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 24px;
-      padding: 36px 30px;
+      padding: 34px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -555,6 +1252,7 @@ function generateSectorPageHtml(data) {
       letter-spacing: 0.05em;
       text-transform: uppercase;
       white-space: nowrap;
+      max-width: 90%;
     }
     .plan-badge-cyan {
       background: linear-gradient(90deg, #00e5ff, #3b82f6);
@@ -567,7 +1265,63 @@ function generateSectorPageHtml(data) {
       box-shadow: 0 4px 15px rgba(245, 158, 11, 0.5);
     }
 
-    /* Modal Styling */
+    .eeat-trust-box {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, rgba(13, 30, 68, 0.85), rgba(8, 18, 44, 0.95));
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 22px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .eeat-trust-box {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+      }
+    }
+
+    .other-software-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    @media (max-width: 992px) {
+      .other-software-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .other-software-grid { grid-template-columns: 1fr; }
+    }
+    .software-switch-card {
+      background: #08122c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.25s ease;
+    }
+    .software-switch-card:hover {
+      border-color: #00e5ff;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 229, 255, 0.2);
+    }
+    .software-switch-card.current-suite {
+      border-color: #00e5ff;
+      background: linear-gradient(160deg, rgba(0, 229, 255, 0.12), #08122c);
+    }
+
+    /* Modals */
     .saas-modal-backdrop {
       display: none;
       position: fixed;
@@ -580,9 +1334,7 @@ function generateSectorPageHtml(data) {
       justify-content: center;
       padding: 20px;
     }
-    .saas-modal-backdrop.open {
-      display: flex;
-    }
+    .saas-modal-backdrop.open { display: flex; }
     .saas-modal-window {
       background: #08122c;
       border: 1px solid rgba(0, 229, 255, 0.35);
@@ -613,37 +1365,13 @@ function generateSectorPageHtml(data) {
       justify-content: center;
       transition: all 0.2s;
     }
-    .modal-close-btn:hover {
-      background: rgba(239, 68, 68, 0.3);
-      color: #ef4444;
-    }
-
-    /* Download Options Grid inside Modal */
-    .download-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin: 20px 0;
-    }
-    @media (max-width: 540px) {
-      .download-grid { grid-template-columns: 1fr; }
-    }
-    .download-card-opt {
-      background: #0d1e44;
-      border: 1px solid rgba(0, 229, 255, 0.25);
-      border-radius: 16px;
-      padding: 18px;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: all 0.25s ease;
-      text-decoration: none;
-    }
-    .download-card-opt:hover {
-      border-color: #00e5ff;
-      background: #112555;
-      transform: translateY(-2px);
+    .modal-close-btn:hover { background: rgba(239, 68, 68, 0.3); color: #ef4444; }
+    @media (max-width: 768px) {
+      .sector-desc { font-size: 14px; }
+      .sector-plan-card { padding: 26px 20px; }
+      .saas-modal-window { padding: 22px 18px; }
+      .plan-badge-top { font-size: 9.5px; padding: 4px 12px; }
+      .hero-actions button, .hero-actions a { width: 100%; justify-content: center; }
     }
   </style>
 </head>
@@ -656,7 +1384,7 @@ function generateSectorPageHtml(data) {
       <a href="index.html" class="brand-logo" aria-label="DigitalSnove Home">
         <div class="logo-badge"><div class="logo-inner">DS</div></div>
         <div class="brand-text">
-          <h1>DigitalSnove</h1>
+          <div class="brand-title">DigitalSnove</div>
           <span>Think Digital. Go Global.</span>
         </div>
       </a>
@@ -664,7 +1392,7 @@ function generateSectorPageHtml(data) {
       <!-- Desktop Navigation Links -->
       <nav class="main-nav" aria-label="Main Navigation">
         <a href="index.html" class="nav-link">Home</a>
-        
+
         <div class="dropdown-parent">
           <a href="services.html" class="nav-link">Services &#9662;</a>
           <div class="dropdown-menu">
@@ -773,20 +1501,21 @@ function generateSectorPageHtml(data) {
 
         <a href="#features" class="nav-link">Features</a>
         <a href="#pricing" class="nav-link">Pricing</a>
+        <a href="#faq" class="nav-link">FAQ</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
 
       <!-- Header Right Utilities & CTA -->
       <div style="display: flex; align-items: center; gap: 12px;">
         <div class="header-cta-group">
-          <button class="btn-saas-secondary" onclick="openDownloadAppModal()" style="padding: 9px 16px; font-size: 13px;">
+          <button class="btn-saas-secondary" onclick="openDownloadAppModal()" style="padding: 9px 15px; font-size: 13px;">
             <span>💻</span> Download for PC
           </button>
-          <a href="/portal/?sector=${data.sectorKey}" class="btn-saas-login" style="padding: 9px 18px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <a href="/portal/?sector=${data.sectorKey}" class="btn-saas-login" style="padding: 9px 17px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
             Login
           </a>
-          <button class="btn-saas-primary" onclick="openTrialModal('${data.industryName}')" style="padding: 10px 20px; font-size: 13px;">
+          <button class="btn-saas-primary" onclick="openTrialModal('${data.industryName}', 'TRIAL_3_DAYS')" style="padding: 9px 18px; font-size: 13px;">
             Start Free Trial &rarr;
           </button>
         </div>
@@ -802,7 +1531,7 @@ function generateSectorPageHtml(data) {
       <div class="drawer-header">
         <a href="index.html" class="brand-logo">
           <div class="logo-badge"><div class="logo-inner">DS</div></div>
-          <div class="brand-text"><h1 style="font-size: 16px;">DigitalSnove</h1></div>
+          <div class="brand-text"><div class="brand-title" style="font-size: 16px;">DigitalSnove</div></div>
         </a>
         <button class="drawer-close-btn" aria-label="Close menu">&times;</button>
       </div>
@@ -817,6 +1546,7 @@ function generateSectorPageHtml(data) {
         </div>
         <a href="#features" onclick="closeSectorDrawer()">Features</a>
         <a href="#pricing" onclick="closeSectorDrawer()">Pricing</a>
+        <a href="#faq" onclick="closeSectorDrawer()">FAQ</a>
         <a href="services.html">All Agency Services</a>
         <a href="about.html">About Us</a>
         <a href="contact.html">Contact Us</a>
@@ -836,7 +1566,7 @@ function generateSectorPageHtml(data) {
     </div>
   </aside>
 
-  <!-- SECTOR HERO SECTION -->
+  <!-- 1. SECTOR HERO SECTION -->
   <section class="sector-hero">
     <div class="hero-container">
       <div>
@@ -845,7 +1575,7 @@ function generateSectorPageHtml(data) {
           <span>/</span>
           <a href="cloud-pos-saas.html">POS Software</a>
           <span>/</span>
-          <span style="color: #cbd5e1;">${data.industryName}</span>
+          <span style="color: #cbd5e1;">${data.shortLabel}</span>
         </nav>
         <div class="sector-badge">
           <span>${data.heroEyebrow}</span>
@@ -854,26 +1584,26 @@ function generateSectorPageHtml(data) {
         <p class="sector-desc">${data.heroDesc}</p>
 
         <div class="hero-actions">
-          <button class="btn-saas-primary" onclick="openTrialModal('${data.industryName}')" style="font-size: 15px; padding: 14px 28px;">
+          <button class="btn-saas-primary" onclick="openTrialModal('${data.industryName}', 'TRIAL_3_DAYS')">
             Start 3-Day Free Trial &rarr;
           </button>
           <button class="btn-apk-install" id="btnInstallPwa" onclick="openDownloadAppModal()">
             💻 Download for Windows PC
           </button>
-          <a href="#pricing" class="btn-saas-secondary" style="font-size: 14px; padding: 14px 20px; text-decoration: none;">
-            View All 3 Pricing Plans
+          <a href="#pricing" class="btn-saas-secondary" style="text-decoration: none;">
+            View Plans (PKR ${data.monthlyPriceNum}/mo)
           </a>
         </div>
 
         <div class="hero-trust-list">
           <span>&#10003; Zero Setup Fee</span>
-          <span>&#10003; 100% Offline Capable</span>
+          <span>&#10003; Offline Failover Built-In</span>
           <span>&#10003; Free WhatsApp E-Slips</span>
-          <span>&#10003; Thermal Receipt Printer Ready</span>
+          <span>&#10003; 80mm Thermal Ready</span>
         </div>
       </div>
 
-      <!-- Live Terminal Session Preview Card -->
+      <!-- Domain-Specific Live Session Preview Card -->
       <div class="hero-mockup-card">
         <div class="mockup-header">
           <div class="mockup-dots">
@@ -881,57 +1611,76 @@ function generateSectorPageHtml(data) {
             <div class="mockup-dot" style="background: #f59e0b;"></div>
             <div class="mockup-dot" style="background: #10b981;"></div>
           </div>
-          <span style="font-family: monospace; font-size: 11px; color: #64748b;">demo.${data.sectorKey.toLowerCase()}.digitalsnova.com LIVE DEMO</span>
+          <span style="font-family: monospace; font-size: 11px; color: #64748b;">${data.canonicalSlug}.digitalsnova.com • LIVE</span>
         </div>
 
-        <div style="margin-bottom: 20px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="font-size: 11px; font-weight: 800; color: #00e5ff; text-transform: uppercase;">ACTIVE TERMINAL SESSION</span>
-            <span style="font-size: 11px; background: rgba(16,185,129,0.2); color: #10b981; padding: 2px 8px; border-radius: 9999px; font-weight: 800;">ONLINE SYNCED</span>
+        <div style="margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 10.5px; font-weight: 800; color: #00e5ff; text-transform: uppercase;">${data.mockPreview.badge}</span>
+            <span style="font-size: 10px; background: rgba(16,185,129,0.18); color: #10b981; padding: 2px 8px; border-radius: 9999px; font-weight: 800;">● ${data.mockPreview.status}</span>
           </div>
-          <h3 style="color: #fff; font-size: 18px; font-weight: 800; margin: 0 0 6px;">Dedicated ${data.industryName.toUpperCase()} SUITE</h3>
-          <p style="color: #94a3b8; font-size: 12px; margin: 0;">Tailored workflows, zero irrelevant fields, lightning-fast execution.</p>
+          <h3 style="color: #fff; font-size: 17px; font-weight: 800; margin: 0 0 4px;">${data.mockPreview.title}</h3>
+          <p style="color: #94a3b8; font-size: 11.5px; margin: 0; font-family: monospace;">${data.mockPreview.sub}</p>
         </div>
 
-        <div style="background: #04091a; border-radius: 12px; padding: 16px; border: 1px solid #1c2b54; margin-bottom: 16px;">
-          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
-            <span style="color: #94a3b8;">Monthly Plan:</span>
-            <strong id="heroPriceMonthly" style="color: #fff; font-family: monospace;">PKR ${data.monthlyPriceNum} / mo</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
-            <span style="color: #94a3b8;">1-Year Annual (2 Months Free):</span>
-            <strong id="heroPriceYearly" style="color: #00e5ff; font-family: monospace;">PKR ${data.annualPriceNum} / yr</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 12px;">
-            <span style="color: #94a3b8;">3-Year Long Term License:</span>
-            <strong id="heroPrice3Yr" style="color: #fbbf24; font-family: monospace;">PKR ${data.threeYearPriceNum} locked</strong>
-          </div>
+        <div style="background: #04091a; border-radius: 12px; padding: 14px; border: 1px solid #1c2b54; margin-bottom: 14px; display: flex; flex-direction: column; gap: 9px;">
+          ${data.mockPreview.rows.map(r => `
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 6px;">
+            <span style="color: #94a3b8;">${r[0]}</span>
+            <strong style="color: ${r[2]}; text-align: right;">${r[1]}</strong>
+          </div>`).join('')}
+        </div>
+
+        <div style="background: rgba(13, 27, 62, 0.7); border-radius: 10px; padding: 10px 14px; border: 1px solid rgba(0,229,255,0.2); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
+          <span style="color: #cbd5e1;">Starting at <strong id="heroPriceMonthly" style="color: #fff;">PKR ${data.monthlyPriceNum} / mo</strong></span>
+          <span style="color: #00e5ff; font-weight: 700;" id="heroPriceYearly">Annual: PKR ${data.annualPriceNum} / yr</span>
+          <span style="color: #fbbf24; font-weight: 700; display:none;" id="heroPrice3Yr">3-Year: PKR ${data.threeYearPriceNum}</span>
         </div>
 
         <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 13px; padding: 12px;" onclick="openTrialModal('${data.industryName}', 'TRIAL_3_DAYS')">
-          Claim 3-Day Free Trial For This Store &rarr;
+          Try ${data.shortLabel} Free For 3 Days &rarr;
         </button>
       </div>
     </div>
   </section>
 
-  <!-- FEATURES ARCHITECTURE SECTION -->
-  <section class="saas-features-section" id="features" style="padding: 90px 0; background: #030718;">
-    <div class="section-heading-center" style="text-align: center; max-width: 800px; margin: 0 auto 50px; padding: 0 20px;">
-      <span class="section-eyebrow" style="color: #00e5ff; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 10px;">${data.featuresEyebrow}</span>
-      <h2 style="font-size: 36px; font-weight: 900; color: #fff; margin-bottom: 16px;">Engineered Exclusively For Your Daily Operations</h2>
-      <p style="color: #94a3b8; font-size: 16px; line-height: 1.6;">Every tool and workflow you need to run your business with clinical accuracy and zero operational downtime.</p>
+  <!-- 2. PRACTICAL INDUSTRY CHALLENGES & SOLUTIONS (E-E-A-T EXPERIENCE) -->
+  <section style="padding: 80px 0; background: #04091a; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
+    <div class="section-heading-center">
+      <span class="eyebrow">${data.painSection.eyebrow}</span>
+      <h2>${data.painSection.heading}</h2>
+      <p>${data.painSection.intro}</p>
+    </div>
+
+    <div class="features-grid-3">
+      ${data.painSection.items.map(item => `
+      <div class="feature-card-saas" style="background: rgba(8, 18, 44, 0.9);">
+        <div>
+          <div style="font-size: 28px; margin-bottom: 14px;">${item.icon}</div>
+          <h3 style="color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 10px;">${item.problem}</h3>
+          <p style="color: #cbd5e1; font-size: 13px; line-height: 1.65; margin: 0;">${item.solution}</p>
+        </div>
+      </div>`).join('')}
+    </div>
+  </section>
+
+  <!-- 3. CORE FEATURES ARCHITECTURE SECTION -->
+  <section class="saas-features-section" id="features" style="padding: 85px 0; background: #030718;">
+    <div class="section-heading-center">
+      <span class="eyebrow">${data.featuresEyebrow}</span>
+      <h2>${data.featuresHeading}</h2>
+      <p>${data.featuresIntro}</p>
     </div>
 
     <div class="features-grid-3">
       ${data.featuresList.map(feat => `
-      <div class="feature-card-saas" style="background: #08122c; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="feature-card-saas">
         <div>
-          <div class="feature-icon-badge" style="font-size: 28px; margin-bottom: 16px;">${feat.icon}</div>
-          <h3 style="color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 12px;">${feat.title}</h3>
-          <p style="color: #94a3b8; font-size: 13px; line-height: 1.6; margin-bottom: 20px;">${feat.desc}</p>
+          <div style="font-size: 28px; margin-bottom: 14px;">${feat.icon}</div>
+          <h3 style="color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 10px;">${feat.title}</h3>
+          <p style="color: #94a3b8; font-size: 13px; line-height: 1.65; margin-bottom: 18px;">${feat.desc}</p>
         </div>
-        <div class="feature-pill-stat" style="font-size: 11px; font-weight: 800; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 6px 12px; border-radius: 9999px; width: fit-content;">
+        <div class="feature-pill-stat">
           <span>${feat.pill}</span>
         </div>
       </div>
@@ -939,15 +1688,75 @@ function generateSectorPageHtml(data) {
     </div>
   </section>
 
-  <!-- 3-TIER DETAILED PRICING SECTION -->
-  <section class="saas-pricing-section" id="pricing" style="padding: 90px 0; background: radial-gradient(circle at 50% 50%, rgba(13, 30, 68, 0.8) 0%, rgba(3, 7, 24, 1) 100%);">
-    <div class="section-heading-center" style="text-align: center; max-width: 800px; margin: 0 auto 30px; padding: 0 20px;">
-      <span class="section-eyebrow" style="color: #00e5ff; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 10px;">TRANSPARENT VALUE-BASED LICENSING</span>
-      <h2 style="font-size: 36px; font-weight: 900; color: #fff; margin-bottom: 16px;">Simple, Predictable Pricing For Your Business</h2>
-      <p style="color: #94a3b8; font-size: 16px; line-height: 1.6;">No unexpected surcharges. Every license includes automated cloud backups, thermal print engine, and offline POS capability.</p>
+  <!-- 4. ROLE-BASED WORKFLOWS & HARDWARE READINESS -->
+  <section style="padding: 85px 0; background: #04091a; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
+    <div class="section-heading-center">
+      <span class="eyebrow">TEAM ACCOUNTABILITY &amp; HARDWARE READY</span>
+      <h2>${data.rolesHeading}</h2>
+      <p>${data.rolesIntro}</p>
     </div>
 
-    <!-- Interactive Billing Cycle Switcher -->
+    <div class="features-grid-3">
+      ${data.roles.map(role => `
+      <div class="feature-card-saas" style="background: #071028;">
+        <div>
+          <span style="display: inline-block; font-size: 10px; font-weight: 800; color: #00e5ff; background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.3); padding: 4px 10px; border-radius: 9999px; margin-bottom: 12px;">${role.badge}</span>
+          <h3 style="color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 14px;">${role.title}</h3>
+          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #cbd5e1; line-height: 1.55;">
+            ${role.points.map(pt => `<li style="display: flex; align-items: flex-start; gap: 8px;"><span style="color: #10b981; font-weight: 900;">&#10003;</span><span>${pt}</span></li>`).join('')}
+          </ul>
+        </div>
+      </div>`).join('')}
+    </div>
+
+    <div class="section-wrap" style="margin-top: 34px;">
+      <div class="hardware-grid-4">
+        ${data.hardwareSpecs.map(hw => `
+        <div class="hardware-card">
+          <div style="font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">${hw.label}</div>
+          <div style="font-size: 13px; color: #e2e8f0; line-height: 1.5;">${hw.val}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. HEAD-TO-HEAD COMPARISON TABLE -->
+  <section style="padding: 80px 0; background: #030718;">
+    <div class="section-heading-center">
+      <span class="eyebrow">OPERATIONAL BENCHMARK</span>
+      <h2>${data.comparisonHeading}</h2>
+      <p>See the practical day-to-day difference when switching from manual books or disconnected legacy tools to cloud-first automation.</p>
+    </div>
+
+    <div class="comparison-table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Operational Area</th>
+            <th>Paper / Legacy Desktop Software</th>
+            <th style="color: #00e5ff;">DigitalsNova ${data.shortLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.comparisonRows.map(row => `
+          <tr>
+            <td><strong style="color: #fff;">${row[0]}</strong></td>
+            <td style="color: #fca5a5;">&#10007; ${row[1]}</td>
+            <td style="color: #34d399; font-weight: 700;">&#10003; ${row[2]}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. 3-TIER TRANSPARENT PRICING SECTION -->
+  <section class="saas-pricing-section" id="pricing" style="padding: 85px 0; background: radial-gradient(circle at 50% 50%, rgba(13, 30, 68, 0.75) 0%, rgba(3, 7, 24, 1) 100%); border-top: 1px solid #132247;">
+    <div class="section-heading-center" style="margin-bottom: 24px;">
+      <span class="eyebrow">TRANSPARENT COMMERCIAL LICENSING</span>
+      <h2>${data.pricingHeading}</h2>
+      <p>Zero hidden per-invoice fees. Every license includes 3-day free access, offline failover, WhatsApp slips, and automatic backups.</p>
+    </div>
+
     <div class="pricing-billing-toggle-wrapper">
       <button type="button" class="billing-toggle-option active" id="btnOptMonthly" onclick="switchPricingCycle('MONTHLY')">
         Monthly Billing
@@ -962,36 +1771,29 @@ function generateSectorPageHtml(data) {
       </button>
     </div>
 
-    <!-- 3 Pricing Cards Grid -->
     <div class="sector-pricing-grid-3">
-      
-      <!-- CARD 1: Monthly Starter -->
+      <!-- CARD 1: Monthly -->
       <div class="sector-plan-card" id="cardMonthly">
         <div>
           <span style="color: #94a3b8; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">STANDARD MONTHLY</span>
-          <h3 style="color: #fff; font-size: 22px; font-weight: 900; margin: 8px 0 16px;">Flexible Monthly Plan</h3>
-          <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 20px;">Ideal for businesses wanting full cloud capabilities with month-to-month flexibility and no commitments.</p>
+          <h3 style="color: #fff; font-size: 21px; font-weight: 900; margin: 8px 0 12px;">Flexible Monthly Plan</h3>
+          <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 16px;">Full system access with month-to-month flexibility and zero long-term lock-in.</p>
 
-          <div style="margin: 20px 0 16px;">
+          <div style="margin: 18px 0 16px;">
             <div style="display: flex; align-items: baseline; gap: 4px;">
-              <span style="color: #64748b; font-size: 16px; font-weight: 800;">PKR</span>
-              <span id="cardPriceMonthly" style="color: #fff; font-size: 38px; font-weight: 900; font-family: monospace;">${data.monthlyPriceNum}</span>
+              <span style="color: #64748b; font-size: 15px; font-weight: 800;">PKR</span>
+              <span id="cardPriceMonthly" style="color: #fff; font-size: 36px; font-weight: 900; font-family: monospace;">${data.monthlyPriceNum}</span>
               <span style="color: #94a3b8; font-size: 13px;">/ month</span>
             </div>
-            <div style="font-size: 11px; color: #10b981; font-weight: 700; margin-top: 4px;">Includes 3-Day Full Feature Free Trial</div>
+            <div style="font-size: 11px; color: #10b981; font-weight: 700; margin-top: 4px;">Includes 3-Day Free Full Trial</div>
           </div>
 
-          <ul style="list-style: none; padding: 0; margin: 24px 0; space-y: 10px; font-size: 13px; color: #cbd5e1;">
-            <li style="margin-bottom: 10px;">&#10003; <strong>Full ${data.industryName} Features</strong></li>
-            <li style="margin-bottom: 10px;">&#10003; 100% Offline SQLite/IndexedDB Failover</li>
-            <li style="margin-bottom: 10px;">&#10003; Thermal Receipt &amp; KOT Print Engine</li>
-            <li style="margin-bottom: 10px;">&#10003; Multi-Cashier Shift Drawer Reconciliation</li>
-            <li style="margin-bottom: 10px;">&#10003; Free WhatsApp Digital E-Slips</li>
-            <li style="margin-bottom: 10px;">&#10003; Daily Automated Cloud Database Backup</li>
+          <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #cbd5e1;">
+            ${data.pricingBullets.monthly.map(b => `<li style="margin-bottom: 10px;">&#10003; ${b}</li>`).join('')}
           </ul>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
           <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px;" onclick="openTrialModal('${data.industryName}', 'MONTHLY')">
             Start Monthly Plan &rarr;
           </button>
@@ -1001,35 +1803,30 @@ function generateSectorPageHtml(data) {
         </div>
       </div>
 
-      <!-- CARD 2: 1-Year Annual Pro (FEATURED) -->
+      <!-- CARD 2: Annual Pro -->
       <div class="sector-plan-card featured" id="cardYearly">
         <div class="plan-badge-top plan-badge-cyan">&#9733; MOST POPULAR &bull; 2 MONTHS FREE</div>
         <div>
           <span style="color: #00e5ff; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;">ANNUAL PRO (1-YEAR)</span>
-          <h3 style="color: #fff; font-size: 22px; font-weight: 900; margin: 8px 0 16px;">1-Year Annual Pro</h3>
-          <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 20px;">Best value for established stores. Pay for 10 months and get <strong>2 Months Completely Free</strong>.</p>
+          <h3 style="color: #fff; font-size: 21px; font-weight: 900; margin: 8px 0 12px;">1-Year Annual Pro</h3>
+          <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 16px;">Pay for 10 months and get <strong>2 full months free</strong> plus complimentary data setup.</p>
 
-          <div style="margin: 20px 0 16px;">
+          <div style="margin: 18px 0 16px;">
             <div style="display: flex; align-items: baseline; gap: 4px;">
-              <span style="color: #64748b; font-size: 16px; font-weight: 800;">PKR</span>
-              <span id="cardPriceYearly" style="color: #00e5ff; font-size: 38px; font-weight: 900; font-family: monospace;">${data.annualPriceNum}</span>
+              <span style="color: #64748b; font-size: 15px; font-weight: 800;">PKR</span>
+              <span id="cardPriceYearly" style="color: #00e5ff; font-size: 36px; font-weight: 900; font-family: monospace;">${data.annualPriceNum}</span>
               <span style="color: #94a3b8; font-size: 13px;">/ year</span>
             </div>
             <div id="cardAnnualMeta" style="font-size: 11px; color: #38bdf8; font-weight: 700; margin-top: 4px;">Equivalent to PKR ${data.annualEquiv}/mo &bull; Save PKR ${data.annualSave}</div>
           </div>
 
-          <ul style="list-style: none; padding: 0; margin: 24px 0; space-y: 10px; font-size: 13px; color: #e2e8f0;">
-            <li style="margin-bottom: 10px;">&#10003; <strong>Everything in Monthly Plan</strong></li>
-            <li style="margin-bottom: 10px;">&#10003; <strong>2 Months Completely FREE</strong></li>
-            <li style="margin-bottom: 10px;">&#10003; Priority WhatsApp &amp; Phone Support (9AM - 11PM)</li>
-            <li style="margin-bottom: 10px;">&#10003; Complimentary Subdomain &amp; Branding Setup</li>
-            <li style="margin-bottom: 10px;">&#10003; Free Legacy Data Migration (Excel / Old POS)</li>
-            <li style="margin-bottom: 10px;">&#10003; Automated Nightly Multi-Region Backups</li>
+          <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #e2e8f0;">
+            ${data.pricingBullets.yearly.map(b => `<li style="margin-bottom: 10px;">&#10003; ${b}</li>`).join('')}
           </ul>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
-          <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px; background: linear-gradient(90deg, #00e5ff, #2563eb); color: #020617; font-weight: 900;" onclick="openTrialModal('${data.industryName}', 'YEARLY')">
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+          <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px;" onclick="openTrialModal('${data.industryName}', 'YEARLY')">
             Get 1-Year Annual Pro &rarr;
           </button>
           <button class="btn-apk-install" style="width: 100%; justify-content: center; font-size: 13px; padding: 10px;" onclick="openDownloadAppModal()">
@@ -1038,52 +1835,100 @@ function generateSectorPageHtml(data) {
         </div>
       </div>
 
-      <!-- CARD 3: 3-Year Enterprise License -->
+      <!-- CARD 3: 3-Year Enterprise -->
       <div class="sector-plan-card enterprise" id="card3Years">
-        <div class="plan-badge-top plan-badge-gold">&#128081; LIFETIME OFFLINE LICENSE &bull; MAX ROI</div>
+        <div class="plan-badge-top plan-badge-gold">&#128081; 36-MONTH LOCK &bull; MAX ROI</div>
         <div>
           <span style="color: #fbbf24; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;">3-YEAR LONG TERM</span>
-          <h3 style="color: #fff; font-size: 22px; font-weight: 900; margin: 8px 0 16px;">3-Year Long Term License</h3>
-          <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 20px;">Zero recurring monthly bills for 3 full years. Complete inflation protection with lifetime offline cryptographic license key.</p>
+          <h3 style="color: #fff; font-size: 21px; font-weight: 900; margin: 8px 0 12px;">3-Year Enterprise License</h3>
+          <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 16px;">Lock your rate for 36 full months with zero monthly billing renewals and VIP onboarding.</p>
 
-          <div style="margin: 20px 0 16px;">
+          <div style="margin: 18px 0 16px;">
             <div style="display: flex; align-items: baseline; gap: 4px;">
-              <span style="color: #64748b; font-size: 16px; font-weight: 800;">PKR</span>
-              <span id="cardPrice3Yr" style="color: #fbbf24; font-size: 38px; font-weight: 900; font-family: monospace;">${data.threeYearPriceNum}</span>
+              <span style="color: #64748b; font-size: 15px; font-weight: 800;">PKR</span>
+              <span id="cardPrice3Yr" style="color: #fbbf24; font-size: 36px; font-weight: 900; font-family: monospace;">${data.threeYearPriceNum}</span>
               <span style="color: #94a3b8; font-size: 13px;">locked / 3 yrs</span>
             </div>
             <div id="cardThreeYearMeta" style="font-size: 11px; color: #fbbf24; font-weight: 700; margin-top: 4px;">Save PKR ${data.threeYearSave} &bull; No Monthly Renewals</div>
           </div>
 
-          <ul style="list-style: none; padding: 0; margin: 24px 0; space-y: 10px; font-size: 13px; color: #e2e8f0;">
-            <li style="margin-bottom: 10px;">&#10003; <strong>Everything in 1-Year Annual Plan</strong></li>
-            <li style="margin-bottom: 10px;">&#10003; <strong>Zero Monthly Bills for 36 Months</strong></li>
-            <li style="margin-bottom: 10px;">&#10003; Unlimited Cashier Terminals &amp; Staff Accounts</li>
-            <li style="margin-bottom: 10px;">&#10003; Dedicated 1-on-1 Account Manager &amp; VIP Onboarding</li>
-            <li style="margin-bottom: 10px;">&#10003; Lifetime Cryptographic Offline License Key</li>
-            <li style="margin-bottom: 10px;">&#10003; Lifetime Free Feature Updates &amp; Security Patches</li>
+          <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #e2e8f0;">
+            ${data.pricingBullets.threeYear.map(b => `<li style="margin-bottom: 10px;">&#10003; ${b}</li>`).join('')}
           </ul>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
-          <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px; background: linear-gradient(90deg, #f59e0b, #d97706); color: #020617; font-weight: 900;" onclick="openTrialModal('${data.industryName}', '3_YEARS')">
-            Get 3-Year Enterprise License &rarr;
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+          <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px; background: linear-gradient(90deg, #f59e0b, #d97706);" onclick="openTrialModal('${data.industryName}', '3_YEARS')">
+            Get 3-Year Enterprise &rarr;
           </button>
           <button class="btn-apk-install" style="width: 100%; justify-content: center; font-size: 13px; padding: 10px;" onclick="openDownloadAppModal()">
             💻 Download for Windows PC
           </button>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- OTHER 3 POS SOFTWARE SUITES SWITCHER -->
-  <section style="padding: 70px 0; background: #04091a; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
+  <!-- 7. E-E-A-T EXPERTISE, SECURITY & TRUST SECTION -->
+  <section style="padding: 70px 20px; background: #030718; border-top: 1px solid #132247;">
+    <div class="eeat-trust-box">
+      <div>
+        <span class="eyebrow" style="color: #10b981;">${data.eeat.badge}</span>
+        <h2 style="font-size: clamp(22px, 3vw, 28px); font-weight: 900; color: #fff; margin: 4px 0 12px; line-height: 1.25;">${data.eeat.title}</h2>
+        <p style="font-size: 14px; color: #cbd5e1; line-height: 1.7; margin-bottom: 18px;">${data.eeat.body}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #94a3b8;">
+          <span>&#128274; Isolated Tenant Storage</span>
+          <span>&#128202; 1-Click Excel / CSV Ownership</span>
+          <span>&#9201; 99.9% Cloud Sync Uptime</span>
+        </div>
+      </div>
+      <div style="background: #04091a; border: 1px solid #1c2b54; border-radius: 16px; padding: 22px;">
+        <div style="font-size: 11px; font-weight: 800; color: #00e5ff; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">LIVE DEPLOYMENT &amp; SUPPORT DESK</div>
+        <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.55;">
+          Need help migrating your old system or setting up printers? Talk directly to our implementation team.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="https://wa.me/923019643900?text=${encodeURIComponent('Hello DigitalSnove Team, I want a live demo for ' + data.shortLabel)}" target="_blank" rel="noopener" class="btn-saas-primary" style="justify-content: center; text-decoration: none; background: #10b981; color: #020617 !important;">
+            &#128172; WhatsApp Onboarding (+92 301 9643900)
+          </a>
+          <a href="contact.html" class="btn-saas-secondary" style="justify-content: center; text-decoration: none;">
+            &#9993; Contact Engineering Desk
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. INDUSTRY FAQ ACCORDION (MATCHES FAQPAGE SCHEMA) -->
+  <section id="faq" style="padding: 75px 0; background: #04091a; border-top: 1px solid #132247;">
+    <div class="section-heading-center">
+      <span class="eyebrow">COMMON DEPLOYMENT QUESTIONS</span>
+      <h2>Frequently Asked Questions About ${data.shortLabel}</h2>
+      <p>Clear answers on offline continuity, hardware setup, branch isolation, and data ownership.</p>
+    </div>
+
+    <div class="section-wrap" style="max-width: 900px;">
+      <div class="accordion-list">
+        ${data.faqs.map((faq, idx) => `
+        <div class="accordion-item ${idx === 0 ? 'open' : ''}">
+          <button class="accordion-trigger" type="button">
+            <span>${faq.q}</span>
+            <div class="trigger-icon">+</div>
+          </button>
+          <div class="accordion-content">
+            ${faq.a}
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. OTHER 3 POS SOFTWARE SUITES SWITCHER -->
+  <section style="padding: 70px 0; background: #030718; border-top: 1px solid #132247; border-bottom: 1px solid #132247;">
     <div style="text-align: center; max-width: 780px; margin: 0 auto 36px; padding: 0 20px;">
-      <span class="section-eyebrow" style="color: #00e5ff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 8px;">COMPLETE POS SOFTWARE ECOSYSTEM</span>
+      <span class="eyebrow" style="color: #00e5ff;">COMPLETE POS SOFTWARE ECOSYSTEM</span>
       <h2 style="font-size: clamp(22px, 4vw, 30px); font-weight: 900; color: #fff; margin: 0 0 10px;">Explore All 4 Dedicated POS Software Suites</h2>
-      <p style="color: #94a3b8; font-size: 14px;">Each vertical runs its own purpose-built workflows, hardware integration, and cloud database schema.</p>
+      <p style="color: #94a3b8; font-size: 14px;">Each industry vertical runs its own purpose-built workflows, hardware setup, and isolated database.</p>
     </div>
     <div class="other-software-grid">
       <a href="clinics.html" class="software-switch-card ${data.sectorKey === 'CLINIC_HMS' ? 'current-suite' : ''}">
@@ -1114,7 +1959,7 @@ function generateSectorPageHtml(data) {
         <div>
           <div style="font-size: 26px; margin-bottom: 8px;">&#128722;</div>
           <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Retail Mart &amp; Superstore</h4>
-          <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">1.8s barcode checkout, Hold Bill [F4] &amp; automated Z-Reports.</p>
+          <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">1.8s barcode checkout, Hold Bill [F6] &amp; automated Z-Reports.</p>
         </div>
         <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">${data.sectorKey === 'RETAIL_MART' ? 'Currently Viewing' : 'Open Software Page →'}</span>
       </a>
@@ -1133,7 +1978,7 @@ function generateSectorPageHtml(data) {
           </div>
         </a>
         <p style="font-size: 12px; color: #94a3b8; margin: 12px 0 16px; line-height: 1.6; max-width: 320px;">
-          DigitalsNova Portal is Pakistan's leading Cloud POS Software &amp; Healthcare SaaS, engineered by DigitalSnove.
+          DigitalsNova Portal is Pakistan's reliable Cloud POS Software &amp; Healthcare SaaS, engineered by DigitalSnove.
         </p>
         <div class="social-links" style="padding-left: 0; border-left: none;">
           <a href="https://facebook.com" target="_blank" rel="noopener">&#9670; Facebook</a>
@@ -1176,13 +2021,11 @@ function generateSectorPageHtml(data) {
     </div>
   </footer>
 
-  <!-- ============================================================================== -->
-  <!-- MODAL 1: DOWNLOAD FOR WINDOWS PC (CLEAN & DEDICATED)                           -->
-  <!-- ============================================================================== -->
+  <!-- MODAL 1: DOWNLOAD FOR WINDOWS PC -->
   <div class="saas-modal-backdrop" id="downloadAppModal">
     <div class="saas-modal-window" style="max-width: 540px;">
       <button class="modal-close-btn" onclick="closeDownloadAppModal()">&times;</button>
-      
+
       <div style="text-align: center; margin-bottom: 20px;">
         <span class="billing-discount-badge" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.35); margin-bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
           💻 OFFICIAL DESKTOP APP &bull; WINDOWS 10 / 11 READY
@@ -1191,13 +2034,12 @@ function generateSectorPageHtml(data) {
           Download ${data.industryName} for PC
         </h3>
         <p style="font-size: 13px; color: #94a3b8; margin: 0; line-height: 1.5;">
-          Dedicated Standalone Desktop App with Offline Local Database, ESC/POS Thermal Receipt Printer Support &amp; Instant Auto-Cloud Sync.
+          Standalone Desktop Launcher with Offline Local Failover, ESC/POS Thermal Receipt Printing &amp; Auto Cloud Sync.
         </p>
       </div>
 
       <div id="downloadStatusBanner" style="display: none; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.5; margin-bottom: 16px;"></div>
 
-      <!-- Main Download Action Box -->
       <div style="background: linear-gradient(145deg, #0d2454, #081838); border: 2px solid rgba(0, 229, 255, 0.5); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(0, 229, 255, 0.12);">
         <div style="font-size: 40px; margin-bottom: 8px; line-height: 1;">🖥️</div>
         <div style="color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 4px;">
@@ -1212,7 +2054,6 @@ function generateSectorPageHtml(data) {
         </a>
       </div>
 
-      <!-- Quick 3-Step Setup Guide -->
       <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;">
         <div style="font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">
           Simple 3-Step Setup Instructions:
@@ -1233,9 +2074,8 @@ function generateSectorPageHtml(data) {
         </div>
       </div>
 
-      <!-- Secondary browser link -->
       <div style="text-align: center; font-size: 12px; color: #94a3b8;">
-        Don't want to install software? 
+        Don't want to install software?
         <a href="/portal/?sector=${data.sectorKey}&mode=register" style="color: #00e5ff; font-weight: 700; text-decoration: underline; margin-left: 4px;">
           Launch in Web Browser instead &rarr;
         </a>
@@ -1243,9 +2083,7 @@ function generateSectorPageHtml(data) {
     </div>
   </div>
 
-  <!-- ============================================================================== -->
-  <!-- MODAL 2: 3-DAY FREE TRIAL ONBOARDING MODAL                                     -->
-  <!-- ============================================================================== -->
+  <!-- MODAL 2: 3-DAY FREE TRIAL ONBOARDING MODAL -->
   <div class="saas-modal-backdrop" id="trialModal">
     <div class="saas-modal-window">
       <button class="modal-close-btn" onclick="closeTrialModal()">&times;</button>
@@ -1309,7 +2147,7 @@ function generateSectorPageHtml(data) {
         <div style="font-size: 48px; margin-bottom: 16px;">🎉</div>
         <h3 style="color: #fff; font-size: 22px; font-weight: 900; margin-bottom: 8px;">Portal Successfully Provisioned!</h3>
         <p style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">Your 16-character license key has been generated and your isolated database is ready.</p>
-        
+
         <div style="background: #04091a; border: 1px solid #1c2b54; border-radius: 12px; padding: 16px; margin-bottom: 24px; text-align: left;">
           <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">License Key:</div>
           <div id="resLicense" style="font-family: monospace; font-size: 16px; font-weight: 900; color: #00e5ff; letter-spacing: 0.1em; margin-bottom: 12px;">DNOV-XXXX-XXXX-XXXX</div>
@@ -1326,12 +2164,10 @@ function generateSectorPageHtml(data) {
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    // Pre-select sector in localStorage
     try {
       localStorage.setItem('digitalsnova_active_sector', '${data.sectorKey}');
     } catch(e) {}
 
-    // Register Root Service Worker with updateViaCache:'none' so 1-Click PWA Install Prompt & auto-updates work immediately
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
@@ -1341,7 +2177,6 @@ function generateSectorPageHtml(data) {
       });
     }
 
-    // PWA Prompt Storage
     let deferredPwaInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1351,7 +2186,7 @@ function generateSectorPageHtml(data) {
     });
     window.addEventListener('appinstalled', () => {
       deferredPwaInstallPrompt = null;
-      showDownloadBanner('✅ Software installed! Launching standalone DigitalsNova Desktop App & creating Desktop shortcut.');
+      showDownloadBanner('✅ Software installed! Launching standalone DigitalsNova Desktop App &amp; creating Desktop shortcut.');
     });
 
     function showDownloadBanner(htmlMsg) {
@@ -1362,7 +2197,6 @@ function generateSectorPageHtml(data) {
       }
     }
 
-    // Open Download Modal
     function openDownloadAppModal() {
       const modal = document.getElementById('downloadAppModal');
       if (modal) modal.classList.add('open');
@@ -1389,7 +2223,6 @@ function generateSectorPageHtml(data) {
       console.log('Downloading ' + type + ' for ${data.sectorKey}');
     }
 
-    // Live Pricing Sync (Synchronized with cloud-pos-saas.html, Super Admin & Cloud Backend)
     let liveSectorPricing = {
       pricingVersion: 2,
       retailMonthly: 4999, retailYearly: 49990, retailThreeYear: 139000,
@@ -1418,8 +2251,8 @@ function generateSectorPageHtml(data) {
       const hy = document.getElementById('heroPriceYearly');
       const h3 = document.getElementById('heroPrice3Yr');
       if (hm) hm.innerText = 'PKR ' + m.toLocaleString() + ' / mo';
-      if (hy) hy.innerText = 'PKR ' + y.toLocaleString() + ' / yr';
-      if (h3) h3.innerText = 'PKR ' + y3.toLocaleString() + ' locked';
+      if (hy) hy.innerText = 'Annual: PKR ' + y.toLocaleString() + ' / yr';
+      if (h3) h3.innerText = '3-Year: PKR ' + y3.toLocaleString();
 
       const cm = document.getElementById('cardPriceMonthly');
       const cy = document.getElementById('cardPriceYearly');
@@ -1467,7 +2300,6 @@ function generateSectorPageHtml(data) {
       if (e.key === 'digitalsnova_global_pricing') syncSectorPagePricing();
     });
 
-    // Pricing Cycle Switcher
     let currentPricingCycle = 'MONTHLY';
     function switchPricingCycle(cycle) {
       currentPricingCycle = cycle || 'MONTHLY';
@@ -1483,7 +2315,6 @@ function generateSectorPageHtml(data) {
       });
     }
 
-    // Trial / Plan Activation Modal
     function openTrialModal(industry = '${data.industryName}', cycle) {
       if (cycle) {
         currentPricingCycle = cycle;
@@ -1523,22 +2354,9 @@ function generateSectorPageHtml(data) {
       const overlay = document.querySelector('.mobile-overlay');
       if (drawer) drawer.classList.remove('open');
       if (overlay) overlay.classList.remove('active');
+      document.body.style.overflow = '';
     }
 
-    const sectorMobileToggle = document.querySelector('.mobile-toggle');
-    const sectorDrawer = document.querySelector('.mobile-nav-drawer');
-    const sectorOverlay = document.querySelector('.mobile-overlay');
-    const sectorCloseBtn = document.querySelector('.drawer-close-btn');
-    if (sectorMobileToggle && sectorDrawer && sectorOverlay) {
-      sectorMobileToggle.addEventListener('click', () => {
-        sectorDrawer.classList.add('open');
-        sectorOverlay.classList.add('active');
-      });
-    }
-    if (sectorCloseBtn) sectorCloseBtn.addEventListener('click', closeSectorDrawer);
-    if (sectorOverlay) sectorOverlay.addEventListener('click', closeSectorDrawer);
-
-    // Close modals & drawer on backdrop click or Escape key
     document.querySelectorAll('.saas-modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.classList.remove('open');
@@ -1552,7 +2370,6 @@ function generateSectorPageHtml(data) {
       }
     });
 
-    // Handle Trial Onboarding Submit
     async function handleOnboardingSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSubmitOnboarding');
@@ -1678,7 +2495,6 @@ function generateSectorPageHtml(data) {
         }
       };
 
-      // Server-first duplicate/reserved validation BEFORE persisting locally or redirecting
       let srvTenant = null;
       try {
         let res = await fetch('/api/sync.php?action=register_tenant', {
@@ -1741,7 +2557,6 @@ function generateSectorPageHtml(data) {
 </html>`;
 }
 
-// Generate all 4 pages
 Object.keys(sectorsData).forEach(key => {
   const data = sectorsData[key];
   const html = generateSectorPageHtml(data);
