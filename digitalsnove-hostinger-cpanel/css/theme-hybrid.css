@@ -119,67 +119,212 @@
   }
 }
 
+/* ==========================================================================
+   COMING SOON BADGES & TIGHTENED RESPONSIVE SPACING
+   ========================================================================== */
+.hero-section {
+  padding-top: clamp(92px, 8vw, 114px) !important;
+  padding-bottom: clamp(44px, 5vw, 60px) !important;
+}
+
+.page-hero {
+  padding: clamp(96px, 8vw, 116px) 0 clamp(40px, 5vw, 56px) !important;
+}
+
+.services-section,
+.about-section,
+.projects-section,
+.process-section,
+.why-section,
+.testimonials-section,
+.faq-section {
+  padding: clamp(50px, 6vw, 72px) 0 !important;
+}
+
+.badge-coming-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #f59e0b !important;
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+:is(section.ds-light-section, section.ds-slate-section) .badge-coming-soon {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  border-color: rgba(217, 119, 6, 0.4) !important;
+}
+
+.hero-soon-tag {
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+/* Portfolio 25-Project Visual Art Header & Responsive Filter Bar */
+.portfolio-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 34px !important;
+}
+
+.portfolio-visual-art {
+  height: 158px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.portfolio-visual-art .pva-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 2;
+}
+
+.portfolio-visual-art .pva-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.portfolio-visual-art .pva-metric {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.portfolio-visual-art .pva-mock {
+  background: rgba(3, 7, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+}
+
+.portfolio-visual-art .pva-mock strong,
+:is(section.ds-light-section, section.ds-slate-section) .portfolio-visual-art .pva-mock strong {
+  display: block;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.portfolio-visual-art .pva-mock span,
+:is(section.ds-light-section, section.ds-slate-section) .portfolio-visual-art .pva-mock span {
+  font-size: 11px;
+  color: #cbd5e1 !important;
+}
+
+.portfolio-visual-art .pva-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(0, 229, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  color: #00e5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
 .hero-3d-wrapper {
   width: 100% !important;
   max-width: 100% !important;
-  height: 455px !important;
+  height: 392px !important;
   overflow: visible !important;
 }
 
 .devices-3d-stage,
 .devices-3d-scene {
   width: 100% !important;
-  max-width: 520px !important;
-  height: 430px !important;
+  max-width: 500px !important;
+  height: 376px !important;
   margin: 0 auto !important;
 }
 
 .laptop-3d {
-  left: 16px !important;
-  top: 74px !important;
+  left: 12px !important;
+  top: 44px !important;
   bottom: auto !important;
-  width: min(332px, 68%) !important;
+  width: min(342px, 69%) !important;
   z-index: 4 !important;
 }
 
 .phone-3d {
-  right: 16px !important;
-  top: 86px !important;
+  right: 12px !important;
+  top: 50px !important;
   bottom: auto !important;
-  width: 126px !important;
-  height: 238px !important;
+  width: 128px !important;
+  height: 242px !important;
   z-index: 8 !important;
 }
 
-/* Keep ALL 5 hero floating chips in front in 3D space (translateZ(95px)) & clearly outside device frames */
+/* Keep ALL 5 hero floating chips in front in 3D space (translateZ(95px)) hugging devices cleanly with zero huge gaps */
 @keyframes floatSlow {
   0%, 100% { transform: translateZ(95px) translateY(0); }
-  50% { transform: translateZ(95px) translateY(-7px); }
+  50% { transform: translateZ(95px) translateY(-6px); }
 }
 
 .floating-badge {
   max-width: calc(100% - 16px);
-  padding: 7px 13px !important;
+  padding: 6px 12px !important;
   font-size: 11px !important;
   z-index: 40 !important;
   transform: translateZ(95px);
 }
 
 .floating-badge:hover {
-  transform: translateZ(110px) translateY(-5px) scale(1.06) !important;
+  transform: translateZ(110px) translateY(-4px) scale(1.05) !important;
   z-index: 50 !important;
 }
 
 .floating-badge.badge-marketing {
-  top: 10px !important;
-  left: 8px !important;
+  top: 6px !important;
+  left: 10px !important;
   bottom: auto !important;
   right: auto !important;
 }
 
 .floating-badge.badge-web {
-  top: 14px !important;
-  right: 8px !important;
+  top: 6px !important;
+  right: 10px !important;
   bottom: auto !important;
   left: auto !important;
   z-index: 41 !important;
@@ -187,7 +332,7 @@
 
 .floating-badge.badge-ai {
   top: auto !important;
-  bottom: 46px !important;
+  bottom: 42px !important;
   left: 8px !important;
   right: auto !important;
 }
@@ -195,7 +340,7 @@
 .floating-badge.badge-design {
   top: auto !important;
   bottom: 6px !important;
-  left: 118px !important;
+  left: 160px !important;
   right: auto !important;
 }
 
@@ -209,21 +354,21 @@
 
 @media (max-width: 1360px) and (min-width: 1025px) {
   .laptop-3d {
-    width: 305px !important;
-    top: 76px !important;
-    left: 12px !important;
+    width: 312px !important;
+    top: 46px !important;
+    left: 10px !important;
   }
   .laptop-screen {
     height: 196px !important;
   }
   .phone-3d {
-    width: 118px !important;
+    width: 120px !important;
     height: 226px !important;
-    top: 86px !important;
-    right: 12px !important;
+    top: 52px !important;
+    right: 10px !important;
   }
   .floating-badge.badge-design {
-    left: 110px !important;
+    left: 150px !important;
   }
 }
 
@@ -242,17 +387,17 @@
 
 @media (max-width: 768px) {
   .hero-3d-wrapper {
-    min-height: 360px !important;
-    height: 360px !important;
+    min-height: 335px !important;
+    height: 335px !important;
   }
   .devices-3d-stage,
   .devices-3d-scene {
-    height: 350px !important;
+    height: 330px !important;
   }
   .laptop-3d {
-    width: 238px !important;
-    left: 12px !important;
-    top: 56px !important;
+    width: 228px !important;
+    left: 8px !important;
+    top: 44px !important;
     bottom: auto !important;
     transform: rotateY(-10deg) rotateX(6deg) !important;
     animation: none !important;
@@ -262,10 +407,10 @@
     padding: 10px 12px !important;
   }
   .phone-3d {
-    width: 100px !important;
-    height: 186px !important;
-    right: 10px !important;
-    top: 66px !important;
+    width: 98px !important;
+    height: 180px !important;
+    right: 8px !important;
+    top: 50px !important;
     bottom: auto !important;
     padding: 8px !important;
     animation: none !important;

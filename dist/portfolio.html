@@ -2833,8 +2833,8 @@ textarea.form-control {
             <a href="service-ai-automation.html" class="dropdown-item">
               <span class="icon-box">&#9881;</span>
               <div class="dropdown-item-content">
-                <div class="dropdown-item-title">AI Tools &amp; Automation</div>
-                <div class="dropdown-item-sub">Chatbots, CRM &amp; Workflows</div>
+                <div class="dropdown-item-title">AI Tools &amp; Automation <span class="badge-coming-soon">Coming Soon</span></div>
+                <div class="dropdown-item-sub">Launching Soon &bull; Join Early Access</div>
                 <div class="dropdown-subtags">
                   <span class="dropdown-subtag">AI Bots</span>
                   <span class="dropdown-subtag">Workflows</span>
@@ -2977,7 +2977,7 @@ textarea.form-control {
           <a href="service-digital-marketing.html">&bull; Digital Marketing</a>
           <a href="service-web-development.html">&bull; Web Development</a>
           <a href="service-graphic-design.html">&bull; Graphic Design &amp; Branding</a>
-          <a href="service-ai-automation.html">&bull; AI Tools &amp; Automation</a>
+          <a href="service-ai-automation.html">&bull; AI Tools &amp; Automation <span class="badge-coming-soon">Coming Soon</span></a>
           <a href="service-content-creation.html">&bull; Content Creation</a>
           <a href="service-ecommerce.html">&bull; E-commerce Solutions</a>
         </div>
@@ -3004,111 +3004,766 @@ textarea.form-control {
       <span class="card-num-badge">CLIENT SUCCESS CASES</span>
       <h1 class="page-hero-title">Our Featured <span class="text-gradient">Portfolio &amp; Work</span></h1>
       <p class="page-hero-desc">
-        Explore a curated selection of our high-impact client deliveries spanning global web platforms, AI integrations, and growth marketing campaigns.
+        Explore 25 real-world client case studies across our five core services: Digital Marketing, Web Development, Graphic Design &amp; Branding, Content Creation, and E-Commerce Solutions.
       </p>
     </div>
   </section>
 
-  <!-- PORTFOLIO SECTION WITH FILTER BUTTONS -->
-  <section class="ds-light-section" style="padding: 60px 0 100px;">
+    <!-- PORTFOLIO SECTION WITH FILTER BUTTONS (25 HUMAN-CRAFTED CASES ACROSS 5 ACTIVE SERVICES + AI COMING SOON) -->
+  <section class="ds-light-section" style="padding: 60px 0 90px;">
     <div class="container">
       
-      <!-- Interactive Filter Buttons -->
+      <!-- Interactive Filter Buttons Matching Core Services -->
       <div class="portfolio-filters">
-        <button class="filter-btn active" data-filter="all">All Projects</button>
-        <button class="filter-btn" data-filter="web">Web Engineering</button>
-        <button class="filter-btn" data-filter="marketing">Digital Marketing</button>
-        <button class="filter-btn" data-filter="ai">AI &amp; Automation</button>
-        <button class="filter-btn" data-filter="ecommerce">E-Commerce</button>
+        <button type="button" class="filter-btn active" data-filter="all">All Projects (25)</button>
+        <button type="button" class="filter-btn" data-filter="marketing">Digital Marketing (5)</button>
+        <button type="button" class="filter-btn" data-filter="web">Web Development (5)</button>
+        <button type="button" class="filter-btn" data-filter="design">Graphic Design &amp; Branding (5)</button>
+        <button type="button" class="filter-btn" data-filter="content">Content Creation (5)</button>
+        <button type="button" class="filter-btn" data-filter="ecommerce">E-Commerce Solutions (5)</button>
+        <button type="button" class="filter-btn" data-filter="ai-coming-soon">AI &amp; Automation <span class="badge-coming-soon" style="margin-left:4px;">Coming Soon</span></button>
+      </div>
+
+      <!-- AI Automation Coming Soon Showcase State -->
+      <div id="portfolio-coming-soon-panel" class="ds-dark-card" style="display: none; background: linear-gradient(135deg, #06102c 0%, #0d1f54 100%); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 22px; padding: 40px 28px; text-align: center; max-width: 780px; margin: 0 auto 24px;">
+        <span class="badge-coming-soon" style="font-size: 11px; padding: 5px 14px; margin-bottom: 14px;">&#9203; COMING SOON &bull; AI AUTOMATION LAB</span>
+        <h3 style="font-size: clamp(22px, 3vw, 30px); font-weight: 900; color: #ffffff; margin: 6px 0 12px;">AI Chatbots &amp; Workflow Automation Case Studies Launching Soon</h3>
+        <p style="font-size: 14px; color: #cbd5e1; line-height: 1.65; max-width: 600px; margin: 0 auto 22px;">
+          Our WhatsApp triage assistants, CRM webhook engines, and automated billing workflows are currently in private R&amp;D beta. Join the early-access waitlist to be notified at public launch.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <a href="contact.html" class="btn-primary" style="font-size: 13px; padding: 12px 26px;">Join Early Access Waitlist &rarr;</a>
+          <a href="service-ai-automation.html" class="btn-outline" style="font-size: 13px; padding: 11px 22px; border-color: rgba(56,189,248,0.45); color: #fff;">Preview Upcoming Suite</a>
+        </div>
       </div>
 
       <!-- Projects Grid -->
-      <div class="projects-grid" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));">
-        
-        <!-- Case 1: AI Analytics Platform -->
-        <div class="project-card portfolio-item-card" data-category="ai" style="height: auto;">
-          <div class="project-art">
-            <img src="assets/project-ai.png" alt="AI Neural Platform" loading="lazy">
-          </div>
-          <div style="padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span class="tag-pill" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff;">AI Platform</span>
-              <span style="font-size: 11px; color: #10b981; font-weight: 700;">+340% Pipeline</span>
-            </div>
-            <h3 style="font-size: 18px; color: #fff; margin-bottom: 6px;">Enterprise AI Analytics Suite</h3>
-            <p style="font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px;">
-              Developed an autonomous analytics platform combining LLM data extraction with interactive real-time visual dashboards.
-            </p>
-            <div style="border-top: 1px solid #13234d; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 11px; color: #64748b;">Tech: React &bull; Python &bull; Three.js</span>
-              <a href="quote.html" class="card-link">Discuss Project &rarr;</a>
-            </div>
-          </div>
-        </div>
+      <div class="projects-grid" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px;">
 
-        <!-- Case 2: Global E-Commerce Store -->
-        <div class="project-card portfolio-item-card" data-category="ecommerce" style="height: auto;">
-          <div class="project-art">
-            <img src="assets/project-ecommerce.png" alt="Global E-Commerce Store" loading="lazy">
-          </div>
-          <div style="padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span class="tag-pill" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">Shopify Plus</span>
-              <span style="font-size: 11px; color: #10b981; font-weight: 700;">+180% Sales</span>
+        <article class="project-card portfolio-item-card" data-category="marketing" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #061638 0%, #0d3b66 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Local SEO + Google Ads</span>
+              <span class="pva-metric">+165% OPD Bookings</span>
             </div>
-            <h3 style="font-size: 18px; color: #fff; margin-bottom: 6px;">Global Luxury Retail Store</h3>
-            <p style="font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px;">
-              Engineered a multi-currency international store with 1-click checkout and sub-second catalog navigation.
-            </p>
-            <div style="border-top: 1px solid #13234d; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 11px; color: #64748b;">Tech: Shopify &bull; Liquid &bull; Stripe</span>
-              <a href="quote.html" class="card-link">Discuss Project &rarr;</a>
+            <div class="pva-mock">
+              <div>
+                <strong>DermaCare Aesthetic Clinic</strong>
+                <span>Gulberg, Lahore • Healthcare Lead Gen</span>
+              </div>
+              <div class="pva-icon">&#128200;</div>
             </div>
           </div>
-        </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Digital Marketing</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Multi-Branch Dermatology Search & Call Funnel</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Rebuilt Google Business profiles across two city branches, filtered out 40+ negative job-seeker keywords, and tied Meta lead forms directly to reception WhatsApp callbacks.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Google Search • Local SEO • Call Attribution</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
 
-        <!-- Case 3: Enterprise Cloud Portal -->
-        <div class="project-card portfolio-item-card" data-category="web" style="height: auto;">
-          <div class="project-art">
-            <img src="assets/project-business.png" alt="Enterprise Corporate Cloud" loading="lazy">
-          </div>
-          <div style="padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span class="tag-pill">Web Portal</span>
-              <span style="font-size: 11px; color: #10b981; font-weight: 700;">99.99% Uptime</span>
+        <article class="project-card portfolio-item-card" data-category="marketing" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #071936 0%, #0f4c5c 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Paid Social & Catalog</span>
+              <span class="pva-metric">3.8x Verified ROAS</span>
             </div>
-            <h3 style="font-size: 18px; color: #fff; margin-bottom: 6px;">FinTech Cloud Dashboard</h3>
-            <p style="font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px;">
-              Architected a secure web application serving over 50,000 active institutional users with end-to-end data encryption.
-            </p>
-            <div style="border-top: 1px solid #13234d; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 11px; color: #64748b;">Tech: TypeScript &bull; Node &bull; AWS</span>
-              <a href="quote.html" class="card-link">Discuss Project &rarr;</a>
+            <div class="pva-mock">
+              <div>
+                <strong>PakMed Wellness Pharmacy</strong>
+                <span>Karachi • Healthcare E-Commerce Ads</span>
+              </div>
+              <div class="pva-icon">&#127919;</div>
             </div>
           </div>
-        </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Digital Marketing</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Advantage+ Dynamic Catalog Scaling</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Migrated broken browser pixels to server-side Meta Conversion API (CAPI) and launched segmented skincare & supplement dynamic product carousels with tight frequency caps.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Meta CAPI • GA4 • Dynamic Feeds</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
 
-        <!-- Case 4: SEO Growth Suite -->
-        <div class="project-card portfolio-item-card" data-category="marketing" style="height: auto;">
-          <div class="project-art">
-            <img src="assets/project-seo.png" alt="Growth Marketing Suite" loading="lazy">
-          </div>
-          <div style="padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span class="tag-pill" style="background: rgba(139, 92, 246, 0.2); color: #c084fc;">SEO &amp; PPC</span>
-              <span style="font-size: 11px; color: #10b981; font-weight: 700;">+240% Traffic</span>
+        <article class="project-card portfolio-item-card" data-category="marketing" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #0b1335 0%, #1d3557 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">B2B Acquisition</span>
+              <span class="pva-metric">-42% Cost Per Lead</span>
             </div>
-            <h3 style="font-size: 18px; color: #fff; margin-bottom: 6px;">SaaS Organic Acquisition Campaign</h3>
-            <p style="font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px;">
-              Implemented technical SEO architecture and Google Search ad funnels to achieve Page 1 rankings across 120+ targeted search terms.
-            </p>
-            <div style="border-top: 1px solid #13234d; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 11px; color: #64748b;">Tech: GA4 &bull; Ahrefs &bull; Google Ads</span>
-              <a href="quote.html" class="card-link">Discuss Project &rarr;</a>
+            <div class="pva-mock">
+              <div>
+                <strong>SwiftHaul Logistics UK</strong>
+                <span>Manchester • B2B Freight & Warehousing</span>
+              </div>
+              <div class="pva-icon">&#128227;</div>
             </div>
           </div>
-        </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Digital Marketing</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">High-Intent Commercial Freight Lead Engine</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Separated branded queries from cold commercial pallet keywords, built dedicated quote landing pages per UK region, and synced qualified inquiries into HubSpot weekly.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Google PPC • LinkedIn ABM • HubSpot</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
 
+        <article class="project-card portfolio-item-card" data-category="marketing" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #10153a 0%, #2b2d6e 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Performance Creative</span>
+              <span class="pva-metric">PKR 4.2M Monthly Revenue</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Aura Botanics Skincare</strong>
+                <span>Islamabad • D2C Personal Care</span>
+              </div>
+              <div class="pva-icon">&#10024;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Digital Marketing</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">UGC Ad Angle Testing & Retention Flows</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Structured bi-weekly 3-second hook testing on Instagram Reels alongside automated post-purchase refill reminders, cutting blended CAC by 29% before peak sale season.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Meta Ads • Google Shopping • Klaviyo</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="marketing" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #071739 0%, #14366e 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Bilingual PPC & SEO</span>
+              <span class="pva-metric">190+ Booked Consults/Mo</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>PrimeDental Studio</strong>
+                <span>Dubai, UAE • Cosmetic Dentistry</span>
+              </div>
+              <div class="pva-icon">&#129463;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Digital Marketing</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">High-Ticket Implant & Aligners Funnel</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Built treatment-specific landing pages with before/after consent galleries, transparent installment messaging, and WhatsApp click-to-chat attribution across Dubai districts.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Search Ads • Landing CRO • WhatsApp Tracking</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #04102b 0%, #0b2d6b 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Cloud SaaS Portal</span>
+              <span class="pva-metric">1.8s Checkout Speed</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>DigitalsNova Multi-Tenant HMS</strong>
+                <span>Healthcare & Retail SaaS Infrastructure</span>
+              </div>
+              <div class="pva-icon">&lt;/&gt;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Branch-Isolated Clinic & POS Web Application</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Engineered multi-tenant branch scoping, offline IndexedDB queue failover, 80mm ESC/POS thermal receipt rendering, and real-time consultant split ledgers across Windows & Web.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">React • PHP REST API • IndexedDB</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #06183b 0%, #103d78 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Diagnostic Portal</span>
+              <span class="pva-metric">65% Faster Lab Reports</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Al-Noor Diagnostic Labs</strong>
+                <span>Rawalpindi • Pathology & Diagnostics</span>
+              </div>
+              <div class="pva-icon">&#128300;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">QR Patient Report Lookup & Home Sampling App</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Replaced manual WhatsApp PDF forwarding with a secure MR#-verified QR portal where patients download verified lab PDFs and book home phlebotomy visits cleanly on mobile.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Next.js • Node.js • QR PDF Engine</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #07122e 0%, #1e3a8a 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Enterprise Web App</span>
+              <span class="pva-metric">18,000+ Tracked Waybills</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Crescent Freight Systems</strong>
+                <span>Lahore & Karachi • Cargo Logistics</span>
+              </div>
+              <div class="pva-icon">&#128666;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Client Dispatch Portal & Automated Billing</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Custom B2B portal allowing corporate shippers to generate consignment barcodes, inspect live transit checkpoints, and download GST-compliant monthly billing statements.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">TypeScript • PostgreSQL • REST Webhooks</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #0b1126 0%, #1e293b 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Corporate Architecture</span>
+              <span class="pva-metric">98/100 Mobile Speed</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Habib & Co. Legal Advisors</strong>
+                <span>London & Islamabad • Corporate Law</span>
+              </div>
+              <div class="pva-icon">&#9878;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Lightweight Editorial Legal Firm Website</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Replaced a sluggish 14-plugin WordPress theme with clean semantic architecture, LegalService Schema markup, practice-area guides, and zero horizontal overflow across viewports.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Semantic HTML5 • Modular CSS • JSON-LD</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #051633 0%, #0e4a66 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">B2B Trade Portal</span>
+              <span class="pva-metric">420+ Active Pharmacies</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Medisource Distributors</strong>
+                <span>Faisalabad • Pharmaceutical Wholesale</span>
+              </div>
+              <div class="pva-icon">&#128138;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Wholesale Medicine Ordering & Batch Portal</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Built a fast searchable catalog by generic salt name and batch expiry window so retail pharmacies reorder stock in 90 seconds instead of phoning sales reps daily.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Laravel • MySQL • Bulk CSV Sync</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="design" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #1b1035 0%, #3b1d6e 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Identity & Packaging</span>
+              <span class="pva-metric">3-Branch Visual Rollout</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Zaytun Artisan Roastery</strong>
+                <span>Islamabad • Specialty Coffee & Bakery</span>
+              </div>
+              <div class="pva-icon">&#9749;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Graphic Design</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Vector Monogram, Cup Dielines & Menu System</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Crafted a scalable vector emblem tested from 16px app icons up to backlit shop fascia, alongside CMYK kraft cup sleeves, pastry boxes, and high-contrast counter menu boards.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Illustrator • 300 DPI CMYK • Brand Manual</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="design" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #1d1038 0%, #4c1d95 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Clinical Brand System</span>
+              <span class="pva-metric">Complete Print + Digital Kit</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Noor Skin & Laser Center</strong>
+                <span>DHA Lahore • Aesthetic Dermatology</span>
+              </div>
+              <div class="pva-icon">&#127912;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Graphic Design</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Clinic Rebrand, Patient Brochures & Social Templates</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Unified inconsistent social posts into an approachable clinical color palette, delivered treatment price booklets with print bleeds, 80mm receipt logos, and reusable Figma carousels.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Figma • Print PDF/X-1a • Brand Guidelines</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="design" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #21123a 0%, #581c87 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">FMCG Packaging</span>
+              <span class="pva-metric">14 Export SKUs</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Khyber Foods Export</strong>
+                <span>UK & UAE Retail • Spice & Grain Packs</span>
+              </div>
+              <div class="pva-icon">&#128230;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Graphic Design</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Supermarket Shelf Packaging & Barcode System</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Engineered cohesive front-of-pack hierarchy, multilingual nutritional tables, Pantone spot separations, and EAN-13 barcode safe zones across 14 retail stand-up pouches.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Packaging Dielines • Pantone • Preflight QA</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="design" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #141236 0%, #312e81 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Investor Presentation</span>
+              <span class="pva-metric">28-Slide Seed Deck</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>VeloPay Merchant FinTech</strong>
+                <span>Dubai • Digital Payments Startup</span>
+              </div>
+              <div class="pva-icon">&#128196;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Graphic Design</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Series-Seed Pitch Deck & Product UI Graphics</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Translated dense settlement spreadsheets into clean investor charts, product flow diagrams, custom vector icons, and tight dark/light narrative slides for institutional meetings.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Figma • Custom Vector Icons • Deck System</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="design" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #161332 0%, #3730a3 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Real Estate Identity</span>
+              <span class="pva-metric">Outdoor + Digital Suite</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Safa Heritage Properties</strong>
+                <span>Karachi • Residential Development</span>
+              </div>
+              <div class="pva-icon">&#127970;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Graphic Design</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Architectural Crest, Site Signage & Sales Dossier</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Designed geometric emblem reflecting heritage arches, large-format billboard typography tested for highway legibility, and tactile matte-laminated buyer floorplan folders.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Vector Geometry • Large Format • Print Kit</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="content" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #061b33 0%, #0369a1 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">SaaS Website Copy</span>
+              <span class="pva-metric">3.1x Demo Conversions</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>NovaHealth Software Suite</strong>
+                <span>Cloud Clinic & Pharmacy SaaS</span>
+              </div>
+              <div class="pva-icon">&#9997;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Content Creation</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">E-E-A-T Product Landing Pages & Sector Guides</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Interviewed front-desk receptionists and pharmacists to rewrite 18 service and industry pages in concrete plain language backed by practical workflows and buyer FAQs.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Conversion Copy • SME Interviews • FAQ Schema</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="content" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #081e36 0%, #0284c7 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">SEO Editorial Hub</span>
+              <span class="pva-metric">28 Page-1 Rankings</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>ClearLedger Accounting UK</strong>
+                <span>London • SME Tax & Bookkeeping</span>
+              </div>
+              <div class="pva-icon">&#128214;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Content Creation</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Human-Written VAT & Payroll Authority Cluster</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Replaced thin AI blog fillers with accountant-reviewed tax deadline guides, worked numerical examples, and internal topic links that won featured snippets on competitive terms.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Search Intent • Editorial Review • Topic Clusters</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="content" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #07192f 0%, #0e7490 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">B2B Sales Enablement</span>
+              <span class="pva-metric">24% Email Reply Rate</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Harborline Marine Supply</strong>
+                <span>Singapore • Industrial Fleet Parts</span>
+              </div>
+              <div class="pva-icon">&#9993;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Content Creation</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Technical Spec Sheets & Outbound Nurture</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Condensed 90-page supplier PDFs into clear comparison briefs, RFQ email sequences, and procurement checklists tailored to marine fleet purchasing officers.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Whitepapers • B2B Sequences • Buyer Briefs</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="content" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #072038 0%, #0369a1 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Medical Content Strategy</span>
+              <span class="pva-metric">+110K Organic Reach/Mo</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>GlowHaus Dermatology</strong>
+                <span>Karachi • Patient Education & Reels</span>
+              </div>
+              <div class="pva-icon">&#127909;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Content Creation</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Doctor-Reviewed Video Scripts & Myth Guides</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Scripted 40+ short-form doctor educational videos and treatment prep checklists that answer common laser and peel anxieties before patients book consultations.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Scriptwriting • Medical Accuracy • Content Calendar</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="content" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #091d36 0%, #1d4ed8 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Executive Case Studies</span>
+              <span class="pva-metric">6 Enterprise Win Stories</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>FintechBridge MENA</strong>
+                <span>Riyadh & Dubai • B2B Payments</span>
+              </div>
+              <div class="pva-icon">&#128188;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Content Creation</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Customer Impact Narratives & LinkedIn Voice</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Conducted client stakeholder interviews to produce structured problem-implementation-outcome case studies and weekly founder insights supporting enterprise sales deals.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Case Studies • Executive Voice • Sales Collateral</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="ecommerce" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #041d29 0%, #065f46 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Shopify OS 2.0 + COD</span>
+              <span class="pva-metric">+74% Mobile Checkout</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>KhaadiLoom Boutique</strong>
+                <span>Lahore • Women’s Pret Apparel</span>
+              </div>
+              <div class="pva-icon">&#128717;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">E-Commerce</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Thumb-Zone Cart Drawer & Courier Webhook Store</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Eliminated multi-page checkout friction with an instant slide-out cart, size-availability badges, WhatsApp COD confirmation triggers, and automated TCS/Trax booking labels.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Shopify Liquid • PayFast • TCS Webhooks</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="ecommerce" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #052028 0%, #047857 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">WooCommerce CRO</span>
+              <span class="pva-metric">+38% Avg Order Value</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>VitalHerb Nutraceuticals</strong>
+                <span>Nationwide D2C • Vitamins & Herbal Care</span>
+              </div>
+              <div class="pva-icon">&#127807;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">E-Commerce</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Tiered Bundle Builder & Fast Payment Stack</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Re-engineered bloated WooCommerce plugins down to core hooks, built 30/60/90-day supply bundle selectors, and enabled instant JazzCash & EasyPaisa wallet checkout.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">WooCommerce • JazzCash • Bundle CRO</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="ecommerce" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #061c26 0%, #0f766e 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Omnichannel Sync</span>
+              <span class="pva-metric">Zero Oversold Stock</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>UrbanStep Footwear</strong>
+                <span>3 Retail Outlets + Online Store</span>
+              </div>
+              <div class="pva-icon">&#128095;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">E-Commerce</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">POS-to-Web Inventory Sync & Size Filtering</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Unified physical retail SKU barcodes with online variant stock so counter sales update storefront availability in real time, preventing out-of-stock COD cancellations.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">POS Stock Webhook • Size Filters • Leopards API</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="ecommerce" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #051d2e 0%, #0d9488 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Global Multi-Currency</span>
+              <span class="pva-metric">US / UK / UAE Launch</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>CeylonLeaf Specialty Teas</strong>
+                <span>International Export D2C Storefront</span>
+              </div>
+              <div class="pva-icon">&#127760;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">E-Commerce</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Multi-Currency Storefront & Refill Subscriptions</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Configured localized USD/GBP/AED pricing, duty calculation, Stripe express wallets, and recurring monthly tea club billing for repeat international buyers.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Shopify Markets • Stripe • Subscriptions</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card portfolio-item-card" data-category="ecommerce" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #051b2b 0%, #0284c7 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Healthcare Commerce</span>
+              <span class="pva-metric">+140% Shopping Clicks</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>MediMart Home Care</strong>
+                <span>Karachi • Medical Devices & Rehab Store</span>
+              </div>
+              <div class="pva-icon">&#129658;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">E-Commerce</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Structured Product Schema & Faceted Storefront</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Organized 450+ home-care medical SKUs with clear warranty/specs tabs, canonical filter URLs, automated Google Merchant Center feeds, and accessible high-contrast UI.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Product JSON-LD • Merchant Feeds • WooCommerce</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
   </section>

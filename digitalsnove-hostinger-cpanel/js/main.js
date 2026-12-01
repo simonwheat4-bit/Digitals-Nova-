@@ -242,10 +242,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // =========================================================================
-  // 7. Portfolio Category Filters
+  // 7. Portfolio Category Filters & Coming Soon Panel
   // =========================================================================
   const filterBtns = document.querySelectorAll('.filter-btn');
   const portfolioCards = document.querySelectorAll('.portfolio-item-card');
+  const aiComingSoonPanel = document.getElementById('portfolio-coming-soon-panel');
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', function () {
@@ -254,20 +255,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const filterValue = this.getAttribute('data-filter');
 
+      if (aiComingSoonPanel) {
+        aiComingSoonPanel.style.display = filterValue === 'ai-coming-soon' ? 'block' : 'none';
+      }
+
       portfolioCards.forEach((card) => {
         const category = card.getAttribute('data-category');
         if (filterValue === 'all' || category === filterValue) {
           card.style.display = 'flex';
-          setTimeout(() => {
-            card.style.opacity = '1';
-            card.style.transform = 'translateY(0)';
-          }, 50);
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
         } else {
           card.style.opacity = '0';
-          card.style.transform = 'translateY(10px)';
-          setTimeout(() => {
-            card.style.display = 'none';
-          }, 200);
+          card.style.display = 'none';
         }
       });
     });
