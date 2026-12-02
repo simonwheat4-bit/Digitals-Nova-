@@ -3198,24 +3198,65 @@ textarea.form-control {
     </div>
   </aside>
 
-  <!-- PAGE HERO -->
+  <!-- PAGE HERO (2-COLUMN EXECUTIVE SHOWCASE) -->
   <section class="page-hero">
-    <div class="container">
-      <nav class="breadcrumb">
+    <div class="container ds-service-hero-grid">
+      <div>
+        <nav class="breadcrumb">
         <a href="index.html">Home</a>
         <span>/</span>
         <a href="services.html">Services</a>
         <span>/</span>
         <span style="color: #cbd5e1;">Web Development</span>
       </nav>
-      <span class="card-num-badge">SERVICE CAPABILITY 02</span>
-      <h1 class="page-hero-title">High-Performance <span class="text-cyan">Web Engineering</span></h1>
-      <p class="page-hero-desc">
+        <span class="card-num-badge">SERVICE CAPABILITY 02</span>
+        <h1 class="page-hero-title">High-Performance <span class="text-cyan">Web Engineering</span></h1>
+        <p class="page-hero-desc">
         We engineer modern, secure, and lightning-fast web solutions that elevate your enterprise reputation and turn visitors into devoted advocates.
       </p>
-      <div style="margin-top: 28px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
-        <a href="quote.html" class="btn-primary">Start Your Web Project &rarr;</a>
-        <a href="portfolio.html" class="btn-outline">Explore Web Case Studies</a>
+        <div class="ds-service-hero-actions" style="margin-top: 26px; display: flex; gap: 14px; flex-wrap: wrap;">
+          <a href="quote.html" class="btn-primary">Start Your Web Project &rarr;</a>
+          <a href="#service-portfolio" class="btn-outline">View 5 Real Case Studies &darr;</a>
+        </div>
+        <div class="ds-service-hero-pills">
+          <span>✓ Zero Template Bloat</span>
+          <span>✓ Full Git Ownership</span>
+          <span>✓ Technical SEO + Schema</span>
+          <span>✓ 30-Day Launch Support</span>
+        </div>
+      </div>
+
+      <div class="ds-service-spec-card">
+        <div class="ds-spec-head">
+          <span class="ds-spec-badge">WEB ARCHITECTURE • PRODUCTION SPEC</span>
+          <span class="ds-spec-live" >&#9679; ACTIVE • SLA READY</span>
+        </div>
+        <h3 style="color:#ffffff;font-size:18px;font-weight:800;margin:0 0 4px;">Custom Web & Portal Engineering Spec</h3>
+        <p style="color:#94a3b8;font-size:12px;margin:0;">Clean Semantic Code • Core Web Vitals Tuned</p>
+
+        <div class="ds-spec-rows">
+          
+          <div class="ds-spec-row">
+            <span>Primary Stack</span>
+            <strong style="color:#00e5ff;">HTML5, React / Next.js, Node, Laravel, WP</strong>
+          </div>
+          <div class="ds-spec-row">
+            <span>Viewport Support</span>
+            <strong style="color:#34d399;">375px Phone • 768px Tablet • 1440px+ Desktop</strong>
+          </div>
+          <div class="ds-spec-row">
+            <span>Code & Domain Rights</span>
+            <strong style="color:#fbbf24;">100% Git Repo & Hosting Ownership</strong>
+          </div>
+          <div class="ds-spec-row">
+            <span>Launch Support Window</span>
+            <strong style="color:#e2e8f0;">Staging QA + 30-Day Post-Launch Warranty</strong>
+          </div>
+        </div>
+
+        <a href="quote.html" class="btn-primary" style="width:100%;justify-content:center;padding:12px 20px;font-size:13px;">
+          Request Custom Scope & Quote →
+        </a>
       </div>
     </div>
   </section>
@@ -3302,8 +3343,265 @@ textarea.form-control {
     </div>
   </section>
 
+
+  <!-- SERVICE DEDICATED PORTFOLIO SHOWCASE (5 REAL DELIVERIES) -->
+  <section id="service-portfolio" class="ds-eeat-section ds-dark-section">
+    <div class="container">
+      <div class="ds-eeat-head">
+        <span class="eyebrow" style="color: #00e5ff;">SHIPPED WEB ENGINEERING WORK</span>
+        <h2 style="color: #ffffff;">5 Real Web Platforms & Websites We Engineered</h2>
+        <p style="color: #94a3b8;">Explore five real web engineering deliveries spanning multi-tenant SaaS portals, medical diagnostics, logistics tracking, corporate law, and B2B wholesale.</p>
+      </div>
+
+      <div class="projects-grid" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 22px;">
+<article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #04102b 0%, #0b2d6b 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Cloud SaaS Portal</span>
+              <span class="pva-metric">1.8s Checkout Speed</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>DigitalsNova Multi-Tenant HMS</strong>
+                <span>Healthcare & Retail SaaS Infrastructure</span>
+              </div>
+              <div class="pva-icon">&lt;/&gt;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Branch-Isolated Clinic & POS Web Application</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Engineered multi-tenant branch scoping, offline IndexedDB queue failover, 80mm ESC/POS thermal receipt rendering, and real-time consultant split ledgers across Windows & Web.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">React • PHP REST API • IndexedDB</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+<article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #06183b 0%, #103d78 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Diagnostic Portal</span>
+              <span class="pva-metric">65% Faster Lab Reports</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Al-Noor Diagnostic Labs</strong>
+                <span>Rawalpindi • Pathology & Diagnostics</span>
+              </div>
+              <div class="pva-icon">&#128300;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">QR Patient Report Lookup & Home Sampling App</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Replaced manual WhatsApp PDF forwarding with a secure MR#-verified QR portal where patients download verified lab PDFs and book home phlebotomy visits cleanly on mobile.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Next.js • Node.js • QR PDF Engine</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+<article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #07122e 0%, #1e3a8a 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Enterprise Web App</span>
+              <span class="pva-metric">18,000+ Tracked Waybills</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Crescent Freight Systems</strong>
+                <span>Lahore & Karachi • Cargo Logistics</span>
+              </div>
+              <div class="pva-icon">&#128666;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Client Dispatch Portal & Automated Billing</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Custom B2B portal allowing corporate shippers to generate consignment barcodes, inspect live transit checkpoints, and download GST-compliant monthly billing statements.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">TypeScript • PostgreSQL • REST Webhooks</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+<article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #0b1126 0%, #1e293b 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">Corporate Architecture</span>
+              <span class="pva-metric">98/100 Mobile Speed</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Habib & Co. Legal Advisors</strong>
+                <span>London & Islamabad • Corporate Law</span>
+              </div>
+              <div class="pva-icon">&#9878;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Lightweight Editorial Legal Firm Website</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Replaced a sluggish 14-plugin WordPress theme with clean semantic architecture, LegalService Schema markup, practice-area guides, and zero horizontal overflow across viewports.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Semantic HTML5 • Modular CSS • JSON-LD</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+<article class="project-card portfolio-item-card" data-category="web" style="height: auto;">
+          <div class="portfolio-visual-art" style="background: linear-gradient(135deg, #051633 0%, #0e4a66 100%);">
+            <div class="pva-top">
+              <span class="pva-kicker">B2B Trade Portal</span>
+              <span class="pva-metric">420+ Active Pharmacies</span>
+            </div>
+            <div class="pva-mock">
+              <div>
+                <strong>Medisource Distributors</strong>
+                <span>Faisalabad • Pharmaceutical Wholesale</span>
+              </div>
+              <div class="pva-icon">&#128138;</div>
+            </div>
+          </div>
+          <div style="padding: 22px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+                <span class="tag-pill">Web Development</span>
+              </div>
+              <h3 style="font-size: 17.5px; font-weight: 800; margin-bottom: 8px; line-height: 1.35;">Wholesale Medicine Ordering & Batch Portal</h3>
+              <p style="font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">Built a fast searchable catalog by generic salt name and batch expiry window so retail pharmacies reorder stock in 90 seconds instead of phoning sales reps daily.</p>
+            </div>
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="font-size: 11px; font-weight: 600;">Laravel • MySQL • Bulk CSV Sync</span>
+              <a href="quote.html" class="card-link">Request Similar &rarr;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div style="text-align: center; margin-top: 34px;">
+        <a href="portfolio.html" class="btn-outline" style="background: rgba(255,255,255,0.07); border-color: rgba(0,229,255,0.45); color: #ffffff;">View Complete Portfolio (All 25 Projects) &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICE ENGAGEMENT SCOPES & QUALITY BENCHMARK -->
+  <section id="service-scopes" class="ds-eeat-section ds-light-section">
+    <div class="container">
+      <div class="ds-eeat-head">
+        <span class="eyebrow">FLEXIBLE ENGAGEMENT MODELS</span>
+        <h2>Choose the Right Web Build Scope for Your Stage</h2>
+        <p>Every web project includes mobile-first layout QA, clean URL routing, on-page SEO metadata, and zero proprietary lock-in.</p>
+      </div>
+      <div class="ds-scope-grid-3">
+
+        <div class="ds-scope-card ">
+          <div>
+            <span class="ds-eeat-badge">TIER 01 • 2–3 WEEKS</span>
+            <h3 style="font-size: 20px; font-weight: 900; color: #0f172a; margin: 12px 0 8px;">High-Converting Business Site</h3>
+            <p style="font-size: 13.5px; color: #475569; line-height: 1.6; margin-bottom: 12px;">Ideal for clinics, law firms, consultancies, and growing brands upgrading from slow legacy templates.</p>
+            <div class="ds-scope-meta" style="font-size: 12px; font-weight: 800; color: #0284c7; margin-bottom: 16px;">&#9201; Typical Delivery: 2–3 Weeks</div>
+            <ul class="subservice-list" style="margin-bottom: 22px;">
+              <li><span class="check-icon">&#10003;</span> Up to 8 bespoke responsive pages</li>
+              <li><span class="check-icon">&#10003;</span> Mobile-first 375px–1440px QA</li>
+              <li><span class="check-icon">&#10003;</span> Clean URLs, canonicals & Schema JSON-LD</li>
+              <li><span class="check-icon">&#10003;</span> WhatsApp, booking & CRM form sync</li>
+            </ul>
+          </div>
+          <a href="quote.html" class="btn-outline" style="width:100%;justify-content:center;padding:11px 18px;font-size:13px;">Scope a Business Website →</a>
+        </div>
+
+        <div class="ds-scope-card featured">
+          <div>
+            <span class="ds-eeat-badge">TIER 02 • MOST POPULAR</span>
+            <h3 style="font-size: 20px; font-weight: 900; color: #0f172a; margin: 12px 0 8px;">Custom Web App / Multi-Page Platform</h3>
+            <p style="font-size: 13.5px; color: #475569; line-height: 1.6; margin-bottom: 12px;">Tailored portals, client login dashboards, interactive catalogs, and E-E-A-T service hubs.</p>
+            <div class="ds-scope-meta" style="font-size: 12px; font-weight: 800; color: #0284c7; margin-bottom: 16px;">&#9201; Typical Delivery: 4–6 Weeks</div>
+            <ul class="subservice-list" style="margin-bottom: 22px;">
+              <li><span class="check-icon">&#10003;</span> Custom React / Next.js / PHP / Laravel build</li>
+              <li><span class="check-icon">&#10003;</span> Role-based auth & isolated tenant data</li>
+              <li><span class="check-icon">&#10003;</span> API, payment & POS webhook integrations</li>
+              <li><span class="check-icon">&#10003;</span> Staging review link + 30-day warranty</li>
+            </ul>
+          </div>
+          <a href="quote.html" class="btn-primary" style="width:100%;justify-content:center;padding:11px 18px;font-size:13px;">Scope a Custom Web App →</a>
+        </div>
+
+        <div class="ds-scope-card ">
+          <div>
+            <span class="ds-eeat-badge">TIER 03 • ONGOING PARTNER</span>
+            <h3 style="font-size: 20px; font-weight: 900; color: #0f172a; margin: 12px 0 8px;">Enterprise & Speed Retainer</h3>
+            <p style="font-size: 13.5px; color: #475569; line-height: 1.6; margin-bottom: 12px;">Continuous feature sprints, Core Web Vitals tuning, security patching, and conversion experiments.</p>
+            <div class="ds-scope-meta" style="font-size: 12px; font-weight: 800; color: #0284c7; margin-bottom: 16px;">&#9201; Monthly Sprint Retainer</div>
+            <ul class="subservice-list" style="margin-bottom: 22px;">
+              <li><span class="check-icon">&#10003;</span> Dedicated senior full-stack allocation</li>
+              <li><span class="check-icon">&#10003;</span> Monthly Lighthouse & uptime audits</li>
+              <li><span class="check-icon">&#10003;</span> Priority hotfixes & hosting ops</li>
+              <li><span class="check-icon">&#10003;</span> Direct Slack / WhatsApp engineer channel</li>
+            </ul>
+          </div>
+          <a href="quote.html" class="btn-outline" style="width:100%;justify-content:center;padding:11px 18px;font-size:13px;">Request Retainer Details →</a>
+        </div>
+      </div>
+
+      <div class="ds-service-comp-wrap">
+        <table class="ds-service-comp-table">
+          <thead>
+            <tr>
+              <th>Execution Area</th>
+              <th>Typical Shortcuts / Legacy Approach</th>
+              <th style="color: #0284c7;">DigitalSnove Engineering</th>
+            </tr>
+          </thead>
+          <tbody>
+
+          <tr>
+            <td><strong>Codebase Quality</strong></td>
+            <td style="color: #dc2626;">&#10007; 25 stacked WordPress plugins slowing mobile load</td>
+            <td style="color: #047857; font-weight: 700;">&#10003; Clean modular HTML/React/PHP tuned for speed</td>
+          </tr>
+
+          <tr>
+            <td><strong>SEO & Ranking Hygiene</strong></td>
+            <td style="color: #dc2626;">&#10007; Missing canonicals, multiple H1s, broken mobile UX</td>
+            <td style="color: #047857; font-weight: 700;">&#10003; Single-H1 hierarchy, Schema JSON-LD & clean routing</td>
+          </tr>
+
+          <tr>
+            <td><strong>Source Ownership</strong></td>
+            <td style="color: #dc2626;">&#10007; Locked inside proprietary builder accounts</td>
+            <td style="color: #047857; font-weight: 700;">&#10003; 100% pushed to your GitHub & your own hosting</td>
+          </tr>
+
+          <tr>
+            <td><strong>Launch Safety</strong></td>
+            <td style="color: #dc2626;">&#10007; Edited straight on live site without staging tests</td>
+            <td style="color: #047857; font-weight: 700;">&#10003; Tested across viewports on staging prior to cutover</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- E-E-A-T DELIVERY WORKFLOW & TRUST STANDARDS -->
-  <section class="ds-eeat-section ds-light-section">
+  <section class="ds-eeat-section ds-slate-section">
     <div class="container">
       <div class="ds-eeat-head">
         <span class="eyebrow">HOW WE BUILD & SHIP</span>
@@ -3393,7 +3691,7 @@ textarea.form-control {
   </section>
 
   <!-- E-E-A-T BUYER FAQ ACCORDION -->
-  <section class="ds-eeat-section ds-slate-section">
+  <section class="ds-eeat-section ds-light-section">
     <div class="container">
       <div class="ds-eeat-head" style="margin-bottom: 34px;">
         <span class="eyebrow">FREQUENTLY ASKED QUESTIONS</span>
