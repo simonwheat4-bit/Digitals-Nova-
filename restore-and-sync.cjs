@@ -65,7 +65,7 @@ targetDirectories.forEach(destDir => {
   if (fs.existsSync('manifest.json')) {
     fs.copyFileSync('manifest.json', path.join(destDir, 'manifest.json'));
   }
-  ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.ico'].forEach(iconFile => {
+  ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.ico', 'sitemap.xml', 'robots.txt'].forEach(iconFile => {
     if (fs.existsSync(iconFile)) {
       fs.copyFileSync(iconFile, path.join(destDir, iconFile));
     }

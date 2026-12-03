@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Disallow private SaaS portal, admin panels, API endpoints, and internal duplicate templates
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /portal/
+Disallow: /api/
+Disallow: /downloads/
+Disallow: /netlify-live.html
+Disallow: /agency-home.html
+
+Sitemap: https://digitalsnova.com/sitemap.xml
