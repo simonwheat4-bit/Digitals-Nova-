@@ -7,28 +7,192 @@
   <meta name="description" content="Full-stack web development, technical SEO, Google & Meta Ads, Shopify e-commerce, and brand design engineered for measurable business growth.">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://digitalsnova.com/services">
-    <script type="application/ld+json">
+      <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": [
+        "Organization",
+        "ProfessionalService"
+      ],
       "@id": "https://digitalsnova.com/#organization",
       "name": "DigitalSnove",
+      "alternateName": "DigitalsNova",
       "url": "https://digitalsnova.com",
-      "logo": "https://digitalsnova.com/assets/logo.png",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://digitalsnova.com/#logo",
+        "url": "https://digitalsnova.com/assets/logo.png",
+        "contentUrl": "https://digitalsnova.com/assets/logo.png",
+        "caption": "DigitalSnove Official Emblem"
+      },
+      "image": "https://digitalsnova.com/assets/logo.png",
+      "description": "DigitalSnove is a full-stack web engineering, technical SEO, paid acquisition, brand design, and multi-tenant Cloud POS SaaS company serving businesses worldwide.",
       "email": "info@digitalsnove.com",
       "telephone": "+92-301-964-3900",
-      "sameAs": [
-        "https://digitalsnova.com"
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+92-301-964-3900",
+          "email": "info@digitalsnove.com",
+          "contactType": "sales",
+          "availableLanguage": [
+            "English",
+            "Urdu"
+          ],
+          "areaServed": [
+            "PK",
+            "AE",
+            "GB",
+            "US",
+            "CA"
+          ]
+        }
+      ],
+      "areaServed": [
+        {
+          "@type": "Place",
+          "name": "Worldwide"
+        },
+        {
+          "@type": "Country",
+          "name": "Pakistan"
+        },
+        {
+          "@type": "Country",
+          "name": "United Arab Emirates"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "United States"
+        }
+      ],
+      "knowsAbout": [
+        "Technical Search Engine Optimization",
+        "Google Ads & Search PPC",
+        "Meta Conversion API Advertising",
+        "Conversion Rate Optimization",
+        "Custom Web Application Engineering",
+        "Shopify & WooCommerce Development",
+        "Brand Identity & Packaging Design",
+        "Cloud POS & Clinic Management Software"
       ]
     },
     {
-      "@type": "CollectionPage",
-      "name": "DigitalSnove Services — Web Engineering, SEO, Paid Ads & Cloud POS",
-      "url": "https://digitalsnova.com/services",
+      "@type": "WebSite",
+      "@id": "https://digitalsnova.com/#website",
+      "url": "https://digitalsnova.com",
+      "name": "DigitalSnove",
       "publisher": {
         "@id": "https://digitalsnova.com/#organization"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://digitalsnova.com/services#webpage",
+      "name": "Web Development, SEO, Paid Ads & Branding Services | DigitalSnove",
+      "description": "Full-stack web development, technical SEO, Google & Meta Ads, Shopify e-commerce, and brand design engineered for measurable business growth.",
+      "url": "https://digitalsnova.com/services",
+      "isPartOf": {
+        "@id": "https://digitalsnova.com/#website"
+      },
+      "about": {
+        "@id": "https://digitalsnova.com/#organization"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "@type": "Service",
+              "name": "Digital Marketing",
+              "url": "https://digitalsnova.com/service-digital-marketing",
+              "provider": {
+                "@id": "https://digitalsnova.com/#organization"
+              }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@type": "Service",
+              "name": "Web Development",
+              "url": "https://digitalsnova.com/service-web-development",
+              "provider": {
+                "@id": "https://digitalsnova.com/#organization"
+              }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "@type": "Service",
+              "name": "Graphic Design & Branding",
+              "url": "https://digitalsnova.com/service-graphic-design",
+              "provider": {
+                "@id": "https://digitalsnova.com/#organization"
+              }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "@type": "Service",
+              "name": "Content Creation",
+              "url": "https://digitalsnova.com/service-content-creation",
+              "provider": {
+                "@id": "https://digitalsnova.com/#organization"
+              }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "item": {
+              "@type": "Service",
+              "name": "E-Commerce Solutions",
+              "url": "https://digitalsnova.com/service-ecommerce",
+              "provider": {
+                "@id": "https://digitalsnova.com/#organization"
+              }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "item": {
+              "@type": "Service",
+              "name": "AI Tools & Automation",
+              "url": "https://digitalsnova.com/service-ai-automation",
+              "provider": {
+                "@id": "https://digitalsnova.com/#organization"
+              }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "item": {
+              "@type": "Service",
+              "name": "DigitalsNova Cloud POS SaaS",
+              "url": "https://digitalsnova.com/cloud-pos-saas",
+              "provider": {
+                "@id": "https://digitalsnova.com/#organization"
+              }
+            }
+          }
+        ]
       }
     },
     {

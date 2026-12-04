@@ -783,63 +783,86 @@ function escJson(str) {
 }
 
 function generateSectorPageHtml(data) {
-  const softwareSchema = {
+  const unifiedGraph = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: `DigitalsNova ${data.shortLabel}`,
-    operatingSystem: 'Web, Windows 10/11, macOS, Android, iOS',
-    applicationCategory: data.appCategory,
-    description: data.metaDesc,
-    url: `https://digitalsnova.com/${data.canonicalSlug}`,
-    publisher: {
-      '@type': 'Organization',
-      name: 'DigitalSnove',
-      url: 'https://digitalsnova.com'
-    },
-    offers: [
+    '@graph': [
       {
-        '@type': 'Offer',
-        name: 'Monthly Plan',
-        priceCurrency: 'PKR',
-        price: data.monthlyPriceNum.replace(/,/g, '')
+        '@type': ['Organization', 'ProfessionalService'],
+        '@id': 'https://digitalsnova.com/#organization',
+        name: 'DigitalSnove',
+        alternateName: 'DigitalsNova',
+        url: 'https://digitalsnova.com',
+        logo: {
+          '@type': 'ImageObject',
+          '@id': 'https://digitalsnova.com/#logo',
+          url: 'https://digitalsnova.com/assets/logo.png',
+          contentUrl: 'https://digitalsnova.com/assets/logo.png',
+          caption: 'DigitalSnove Official Emblem'
+        },
+        image: 'https://digitalsnova.com/assets/logo.png',
+        email: 'info@digitalsnove.com',
+        telephone: '+92-301-964-3900',
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: '+92-301-964-3900',
+            email: 'info@digitalsnove.com',
+            contactType: 'sales',
+            availableLanguage: ['English', 'Urdu'],
+            areaServed: ['PK', 'AE', 'GB', 'US']
+          }
+        ]
       },
       {
-        '@type': 'Offer',
-        name: '1-Year Annual Pro',
-        priceCurrency: 'PKR',
-        price: data.annualPriceNum.replace(/,/g, '')
+        '@type': 'WebSite',
+        '@id': 'https://digitalsnova.com/#website',
+        url: 'https://digitalsnova.com',
+        name: 'DigitalSnove',
+        publisher: { '@id': 'https://digitalsnova.com/#organization' },
+        inLanguage: 'en'
       },
       {
-        '@type': 'Offer',
-        name: '3-Year Enterprise License',
-        priceCurrency: 'PKR',
-        price: data.threeYearPriceNum.replace(/,/g, '')
+        '@type': 'WebPage',
+        '@id': `https://digitalsnova.com/${data.canonicalSlug}#webpage`,
+        url: `https://digitalsnova.com/${data.canonicalSlug}`,
+        name: data.pageTitle,
+        description: data.metaDesc,
+        isPartOf: { '@id': 'https://digitalsnova.com/#website' },
+        about: { '@id': `https://digitalsnova.com/${data.canonicalSlug}#software` }
+      },
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `https://digitalsnova.com/${data.canonicalSlug}#software`,
+        name: `DigitalsNova ${data.shortLabel}`,
+        operatingSystem: 'Web, Windows 10/11, macOS, Android, iOS',
+        applicationCategory: data.appCategory,
+        description: data.metaDesc,
+        url: `https://digitalsnova.com/${data.canonicalSlug}`,
+        publisher: { '@id': 'https://digitalsnova.com/#organization' },
+        offers: [
+          { '@type': 'Offer', name: 'Monthly Plan', priceCurrency: 'PKR', price: data.monthlyPriceNum.replace(/,/g, '') },
+          { '@type': 'Offer', name: '1-Year Annual Pro', priceCurrency: 'PKR', price: data.annualPriceNum.replace(/,/g, '') },
+          { '@type': 'Offer', name: '3-Year Enterprise License', priceCurrency: 'PKR', price: data.threeYearPriceNum.replace(/,/g, '') }
+        ],
+        featureList: data.featuresList.map(f => f.title)
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://digitalsnova.com/' },
+          { '@type': 'ListItem', position: 2, name: 'POS Software', item: 'https://digitalsnova.com/cloud-pos-saas' },
+          { '@type': 'ListItem', position: 3, name: data.shortLabel, item: `https://digitalsnova.com/${data.canonicalSlug}` }
+        ]
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: data.faqs.map(item => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a }
+        }))
       }
-    ],
-    featureList: data.featuresList.map(f => f.title)
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://digitalsnova.com/' },
-      { '@type': 'ListItem', position: 2, name: 'POS Software', item: 'https://digitalsnova.com/cloud-pos-saas' },
-      { '@type': 'ListItem', position: 3, name: data.shortLabel, item: `https://digitalsnova.com/${data.canonicalSlug}` }
     ]
-  };
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: data.faqs.map(item => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a
-      }
-    }))
   };
 
   return `<!DOCTYPE html>
@@ -869,10 +892,8 @@ function generateSectorPageHtml(data) {
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
 
-  <!-- Structured Data JSON-LD (SoftwareApplication + Breadcrumb + FAQPage) -->
-  <script type="application/ld+json">${JSON.stringify(softwareSchema)}</script>
-  <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
-  <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>
+  <!-- Unified Business & Software @graph JSON-LD -->
+  <script type="application/ld+json">${JSON.stringify(unifiedGraph)}</script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

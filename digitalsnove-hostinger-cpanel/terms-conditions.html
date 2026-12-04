@@ -7,27 +7,102 @@
   <meta name="description" content="Review DigitalSnove service terms for custom web development, SEO retainers, Cloud POS SaaS subscriptions, intellectual property, and billing.">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://digitalsnova.com/terms-conditions">
-    <script type="application/ld+json">
+      <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": [
+        "Organization",
+        "ProfessionalService"
+      ],
       "@id": "https://digitalsnova.com/#organization",
       "name": "DigitalSnove",
+      "alternateName": "DigitalsNova",
       "url": "https://digitalsnova.com",
-      "logo": "https://digitalsnova.com/assets/logo.png",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://digitalsnova.com/#logo",
+        "url": "https://digitalsnova.com/assets/logo.png",
+        "contentUrl": "https://digitalsnova.com/assets/logo.png",
+        "caption": "DigitalSnove Official Emblem"
+      },
+      "image": "https://digitalsnova.com/assets/logo.png",
+      "description": "DigitalSnove is a full-stack web engineering, technical SEO, paid acquisition, brand design, and multi-tenant Cloud POS SaaS company serving businesses worldwide.",
       "email": "info@digitalsnove.com",
       "telephone": "+92-301-964-3900",
-      "sameAs": [
-        "https://digitalsnova.com"
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+92-301-964-3900",
+          "email": "info@digitalsnove.com",
+          "contactType": "sales",
+          "availableLanguage": [
+            "English",
+            "Urdu"
+          ],
+          "areaServed": [
+            "PK",
+            "AE",
+            "GB",
+            "US",
+            "CA"
+          ]
+        }
+      ],
+      "areaServed": [
+        {
+          "@type": "Place",
+          "name": "Worldwide"
+        },
+        {
+          "@type": "Country",
+          "name": "Pakistan"
+        },
+        {
+          "@type": "Country",
+          "name": "United Arab Emirates"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "United States"
+        }
+      ],
+      "knowsAbout": [
+        "Technical Search Engine Optimization",
+        "Google Ads & Search PPC",
+        "Meta Conversion API Advertising",
+        "Conversion Rate Optimization",
+        "Custom Web Application Engineering",
+        "Shopify & WooCommerce Development",
+        "Brand Identity & Packaging Design",
+        "Cloud POS & Clinic Management Software"
       ]
     },
     {
-      "@type": "WebPage",
-      "name": "Terms & Conditions of Service | DigitalSnove",
-      "url": "https://digitalsnova.com/terms-conditions",
+      "@type": "WebSite",
+      "@id": "https://digitalsnova.com/#website",
+      "url": "https://digitalsnova.com",
+      "name": "DigitalSnove",
       "publisher": {
+        "@id": "https://digitalsnova.com/#organization"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://digitalsnova.com/terms-conditions#webpage",
+      "name": "Terms & Conditions of Service | DigitalSnove",
+      "description": "Review DigitalSnove service terms for custom web development, SEO retainers, Cloud POS SaaS subscriptions, intellectual property, and billing.",
+      "url": "https://digitalsnova.com/terms-conditions",
+      "isPartOf": {
+        "@id": "https://digitalsnova.com/#website"
+      },
+      "about": {
         "@id": "https://digitalsnova.com/#organization"
       }
     },
