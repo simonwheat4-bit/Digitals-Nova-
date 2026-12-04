@@ -213,6 +213,7 @@ header.site-header.scrolled {
 }
 
 .brand-text h1,
+.brand-text .brand-title,
 .brand-text .brand-title {
   font-size: 18px;
   font-weight: 800;
@@ -446,6 +447,7 @@ header.site-header.scrolled {
   align-items: center;
 }
 
+.hero-content h1.hero-title,
 .hero-content h2.hero-title {
   font-size: 54px;
   font-weight: 900;
@@ -2268,7 +2270,8 @@ img {
     padding-top: 108px !important;
     padding-bottom: 56px !important;
   }
-  .hero-content h2.hero-title {
+  .hero-content h1.hero-title,
+.hero-content h2.hero-title {
     font-size: clamp(28px, 7.5vw, 38px) !important;
     line-height: 1.18 !important;
   }

@@ -8,7 +8,49 @@
   <meta name="description" content="DigitalSnove delivers custom web development, SEO, Meta & Google Ads, Shopify e-commerce, and multi-branch Cloud POS SaaS for growing businesses worldwide.">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://digitalsnova.com/">
-  <meta property="og:type" content="website">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://digitalsnova.com/#organization",
+      "name": "DigitalSnove",
+      "url": "https://digitalsnova.com",
+      "logo": "https://digitalsnova.com/assets/logo.png",
+      "email": "info@digitalsnove.com",
+      "telephone": "+92-301-964-3900",
+      "sameAs": [
+        "https://digitalsnova.com"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "name": "DigitalSnove",
+      "url": "https://digitalsnova.com",
+      "publisher": {
+        "@id": "https://digitalsnova.com/#organization"
+      }
+    },
+    {
+      "@type": "ProfessionalService",
+      "name": "DigitalSnove Digital Engineering, Marketing & Cloud POS Agency",
+      "url": "https://digitalsnova.com",
+      "image": "https://digitalsnova.com/assets/logo.png",
+      "email": "info@digitalsnove.com",
+      "telephone": "+92-301-964-3900",
+      "areaServed": [
+        "PK",
+        "AE",
+        "GB",
+        "US",
+        "CA"
+      ]
+    }
+  ]
+}
+  </script>
+<meta property="og:type" content="website">
   <meta property="og:title" content="DigitalSnove — Web Engineering, Digital Marketing & Cloud POS">
   <meta property="og:description" content="DigitalSnove delivers custom web development, SEO, Meta & Google Ads, Shopify e-commerce, and multi-branch Cloud POS SaaS for growing businesses worldwide.">
   <meta property="og:url" content="https://digitalsnova.com/">
@@ -239,7 +281,7 @@ header.site-header.scrolled {
   color: var(--accent-cyan);
 }
 
-.brand-text h1 {
+.brand-text h1, .brand-text .brand-title {
   font-size: 18px;
   font-weight: 800;
   color: #ffffff;
@@ -471,7 +513,7 @@ header.site-header.scrolled {
   align-items: center;
 }
 
-.hero-content h2.hero-title {
+.hero-content h1.hero-title, .hero-content h2.hero-title {
   font-size: 54px;
   font-weight: 900;
   line-height: 1.12;
@@ -2261,7 +2303,7 @@ img {
     padding-top: 108px !important;
     padding-bottom: 56px !important;
   }
-  .hero-content h2.hero-title {
+  .hero-content h1.hero-title, .hero-content h2.hero-title {
     font-size: clamp(28px, 7.5vw, 38px) !important;
     line-height: 1.18 !important;
   }
@@ -2714,7 +2756,7 @@ textarea.form-control {
       <a aria-label='DigitalSnove Home' class='brand-logo' href='/'>
         <div class="logo-badge"><img src="assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
         <div class="brand-text">
-          <h1>Digital<em class="brand-snove">Snove</em></h1>
+          <div class="brand-title">Digital<em class="brand-snove">Snove</em></div>
           <span>Think Digital. Go Global.</span>
         </div>
       </a>
@@ -2907,7 +2949,7 @@ textarea.form-control {
       <div class="drawer-header">
         <a class='brand-logo' href='/'>
           <div class="logo-badge"><img src="assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
-          <div class="brand-text"><h1 style="font-size: 16px;">Digital<em class="brand-snove">Snove</em></h1></div>
+          <div class="brand-text"><div class="brand-title" style="font-size: 16px;">Digital<em class="brand-snove">Snove</em></div></div>
         </a>
         <button class="drawer-close-btn" aria-label="Close menu">&times;</button>
       </div>
@@ -2951,9 +2993,9 @@ textarea.form-control {
       <!-- Left Content -->
       <div class="hero-content">
         <span class="eyebrow" style="letter-spacing: 0.12em;">DIGITAL MARKETING &bull; WEB DEVELOPMENT &bull; AI TOOLS &bull; MORE</span>
-        <h2 class="hero-title" style="font-size: clamp(30px, 5vw, 54px); font-weight: 900; line-height: 1.12;">
+        <h1 class="hero-title" style="font-size: clamp(30px, 5vw, 54px); font-weight: 900; line-height: 1.12;">
           Your Growth Partner in the <span class="text-cyan">Digital World</span>
-        </h2>
+        </h1>
         <p class="hero-desc" style="font-size: 14px; color: #94a3b8; line-height: 1.7; margin-bottom: 28px;">
           At DigitalSnove, we help businesses grow globally with innovative digital marketing, powerful web solutions, AI tools and a wide range of digital services. We turn your ideas into digital success.
         </p>
@@ -2982,8 +3024,8 @@ textarea.form-control {
           <div class="trust-badge-item">
             <div class="badge-icon-circle">&#128737;</div>
             <div>
-              <h5>100% Satisfaction</h5>
-              <p>Your Success, Our Priority</p>
+              <h5>100% Ownership</h5>
+              <p>Your Code, Domains &amp; Data</p>
             </div>
           </div>
         </div>
@@ -3309,31 +3351,31 @@ textarea.form-control {
       <!-- Center Column: Stats List -->
       <div class="stats-list">
         <div class="stat-item">
-          <div class="stat-icon">&#127760;</div>
+          <div class="stat-icon">&#128274;</div>
           <div>
-            <h3 class="stat-count" data-target="500" data-suffix="+">500+</h3>
-            <span>Global Clients</span>
+            <h3>100%</h3>
+            <span>Client Code &amp; Account Ownership</span>
           </div>
         </div>
         <div class="stat-item">
-          <div class="stat-icon">&#128193;</div>
+          <div class="stat-icon">&#9889;</div>
           <div>
-            <h3 class="stat-count" data-target="1200" data-suffix="+">1,200+</h3>
-            <span>Projects Completed</span>
+            <h3>&lt; 2.0s</h3>
+            <span>Core Web Vitals Speed Target</span>
           </div>
         </div>
         <div class="stat-item">
-          <div class="stat-icon">&#9733;</div>
+          <div class="stat-icon">&#128187;</div>
           <div>
-            <h3>4.9/5</h3>
-            <span>Client Satisfaction</span>
+            <h3>4 Suites</h3>
+            <span>Dedicated Cloud POS Verticals</span>
           </div>
         </div>
         <div class="stat-item">
           <div class="stat-icon">&#128101;</div>
           <div>
-            <h3 class="stat-count" data-target="50" data-suffix="+">50+</h3>
-            <span>Expert Team Members</span>
+            <h3>Direct</h3>
+            <span>Senior Engineer &amp; Strategist Access</span>
           </div>
         </div>
       </div>
@@ -3581,7 +3623,7 @@ textarea.form-control {
           <span class="eyebrow" style="color: #00e5ff;">LET'S WORK TOGETHER</span>
           <h2>Ready to Grow Your Business Digitally?</h2>
           <p>
-            Get in touch with us today and let's turn your ideas into success. Stay succeed.
+            Share your goals with our senior engineering and digital marketing team to receive a practical milestone roadmap and transparent quote.
           </p>
           <a class='btn-primary' href='/quote' style='font-size: 14px; padding: 14px 32px;'>Get a Free Quote &rarr;</a>
 
@@ -3740,7 +3782,7 @@ textarea.form-control {
         <a class='brand-logo' href='/'>
           <div class="logo-badge"><img src="assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
           <div class="brand-text">
-            <h1 style="font-size: 15px;">Digital<em class="brand-snove">Snove</em></h1>
+            <div class="brand-title" style="font-size: 15px;">Digital<em class="brand-snove">Snove</em></div>
             <span style="font-size: 8px;">Think Digital. Go Global.</span>
           </div>
         </a>
