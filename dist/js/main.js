@@ -98,6 +98,51 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // =========================================================================
+  // 2C. Interactive Per-Service Sub-Dropdown Switcher (Desktop & Mobile)
+  // =========================================================================
+  document.querySelectorAll('.ds-services-mega').forEach((mega) => {
+    const triggers = mega.querySelectorAll('.ds-srv-trigger');
+    const panes = mega.querySelectorAll('.ds-sub-pane');
+
+    function activateServicePane(key) {
+      triggers.forEach((tr) => tr.classList.toggle('active', tr.dataset.srv === key));
+      panes.forEach((pn) => pn.classList.toggle('active', pn.dataset.srv === key));
+    }
+
+    triggers.forEach((tr) => {
+      tr.addEventListener('mouseenter', () => activateServicePane(tr.dataset.srv));
+      tr.addEventListener('focusin', () => activateServicePane(tr.dataset.srv));
+      const caretBtn = tr.querySelector('.ds-srv-caret-btn');
+      if (caretBtn) {
+        caretBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          activateServicePane(tr.dataset.srv);
+        });
+      }
+    });
+  });
+
+  document.querySelectorAll('.drawer-srv-toggle').forEach((btn) => {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const node = btn.closest('.drawer-srv-node');
+      if (!node) return;
+      const willOpen = !node.classList.contains('open');
+      document.querySelectorAll('.drawer-srv-node.open').forEach((n) => {
+        if (n !== node) {
+          n.classList.remove('open');
+          const b = n.querySelector('.drawer-srv-toggle');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        }
+      });
+      node.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  });
+
+  // =========================================================================
   // 3. Services Slider / Carousel (Homepage)
   // =========================================================================
   const servicesTrack = document.getElementById('services-slider-track');

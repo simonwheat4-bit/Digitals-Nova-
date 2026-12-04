@@ -2901,94 +2901,255 @@ textarea.form-control {
         <!-- Services with Mega Dropdown -->
         <div class="dropdown-parent">
           <a href="services.html" class="nav-link">Services &#9662;</a>
-          <div class="dropdown-menu">
-            <!-- 01. Digital Marketing -->
-            <a href="service-digital-marketing.html" class="dropdown-item">
-              <span class="icon-box">&#128227;</span>
-              <div class="dropdown-item-content">
-                <div class="dropdown-item-title">Digital Marketing</div>
-                <div class="dropdown-item-sub">SEO, PPC, Social Ads &amp; CRO</div>
-                <div class="dropdown-subtags">
-                  <span class="dropdown-subtag">SEO</span>
-                  <span class="dropdown-subtag">Google Ads</span>
-                  <span class="dropdown-subtag">Meta Ads</span>
-                  <span class="dropdown-subtag">CRO</span>
+          <div class="dropdown-menu ds-services-mega">
+            <div class="ds-mega-left">
+              <div class="ds-srv-trigger active" data-srv="dm">
+                <a href="service-digital-marketing.html" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#128227;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>Digital Marketing</strong>
+                    <small>SEO, PPC, Social Ads &amp; CRO</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show Digital Marketing sub-services">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="web">
+                <a href="service-web-development.html" class="ds-srv-trigger-link">
+                  <span class="icon-box">&lt;/&gt;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>Web Development</strong>
+                    <small>Custom Web Apps &amp; WordPress</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show Web Development sub-services">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="design">
+                <a href="service-graphic-design.html" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#9670;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>Graphic Design &amp; Branding</strong>
+                    <small>Logos, Guidelines &amp; Creatives</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show Graphic Design &amp; Branding sub-services">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="ai">
+                <a href="service-ai-automation.html" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#9881;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>AI Tools &amp; Automation <span class="badge-coming-soon">Coming Soon</span></strong>
+                    <small>AI Bots, Workflows &amp; APIs</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show AI Tools &amp; Automation sub-services">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="content">
+                <a href="service-content-creation.html" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#9998;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>Content Creation</strong>
+                    <small>Copywriting &amp; SEO Blogs</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show Content Creation sub-services">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="ecom">
+                <a href="service-ecommerce.html" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#128722;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>E-Commerce Solutions</strong>
+                    <small>Shopify &amp; WooCommerce</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show E-Commerce Solutions sub-services">&#9656;</button>
+              </div>
+            </div>
+            <div class="ds-mega-right">
+              <div class="ds-sub-pane active" data-srv="dm">
+                <div class="ds-sub-pane-head">
+                  <div>
+                    <h4>Digital Marketing</h4>
+                    <p>SEO, PPC, Social Ads &amp; CRO</p>
+                  </div>
+                  <a href="service-digital-marketing.html" class="ds-sub-overview-link">Overview &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  
+                  <a href="service-seo.html" class="ds-sub-card">
+                    <strong>SEO (Search Engine Optimization) <span>&rarr;</span></strong>
+                    <small>Technical SEO, E-E-A-T &amp; organic growth</small>
+                  </a>
+                  <a href="service-google-ads.html" class="ds-sub-card">
+                    <strong>PPC (Google Ads) <span>&rarr;</span></strong>
+                    <small>High-intent Search &amp; PMax campaigns</small>
+                  </a>
+                  <a href="service-meta-ads.html" class="ds-sub-card">
+                    <strong>Paid Social (Meta Ads) <span>&rarr;</span></strong>
+                    <small>Bi-weekly creative testing &amp; Meta CAPI</small>
+                  </a>
+                  <a href="service-cro.html" class="ds-sub-card">
+                    <strong>Conversion Optimization (CRO) <span>&rarr;</span></strong>
+                    <small>Landing UX &amp; funnel drop-off fixes</small>
+                  </a>
+                  <a href="service-local-seo.html" class="ds-sub-card">
+                    <strong>Local SEO &amp; Maps <span>&rarr;</span></strong>
+                    <small>Multi-branch GBP &amp; city pages</small>
+                  </a>
+                  <a href="service-analytics-attribution.html" class="ds-sub-card">
+                    <strong>Analytics &amp; Attribution <span>&rarr;</span></strong>
+                    <small>GA4 events, GTM &amp; Looker tracking</small>
+                  </a>
                 </div>
               </div>
-            </a>
-
-            <!-- 02. Web Development -->
-            <a href="service-web-development.html" class="dropdown-item">
-              <span class="icon-box">&lt;/&gt;</span>
-              <div class="dropdown-item-content">
-                <div class="dropdown-item-title">Web Development</div>
-                <div class="dropdown-item-sub">Custom Web Apps &amp; WordPress</div>
-                <div class="dropdown-subtags">
-                  <span class="dropdown-subtag">Custom Apps</span>
-                  <span class="dropdown-subtag">Corporate</span>
-                  <span class="dropdown-subtag">WordPress</span>
-                  <span class="dropdown-subtag">UI/UX</span>
+              <div class="ds-sub-pane" data-srv="web">
+                <div class="ds-sub-pane-head">
+                  <div>
+                    <h4>Web Development</h4>
+                    <p>Custom Web Apps &amp; WordPress</p>
+                  </div>
+                  <a href="service-web-development.html" class="ds-sub-overview-link">Overview &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  
+                  <a href="service-web-development.html#service-scopes" class="ds-sub-card">
+                    <strong>Custom Corporate &amp; Portals <span>&rarr;</span></strong>
+                    <small>Bespoke React, PHP &amp; client dashboards</small>
+                  </a>
+                  <a href="service-web-development.html#service-portfolio" class="ds-sub-card">
+                    <strong>High-Converting Landing Pages <span>&rarr;</span></strong>
+                    <small>Conversion-focused mobile-first funnels</small>
+                  </a>
+                  <a href="service-web-development.html#service-scopes" class="ds-sub-card">
+                    <strong>WordPress &amp; Custom CMS <span>&rarr;</span></strong>
+                    <small>Clean themes without heavy builder bloat</small>
+                  </a>
+                  <a href="service-web-development.html#service-scopes" class="ds-sub-card">
+                    <strong>UI/UX Frontend Engineering <span>&rarr;</span></strong>
+                    <small>Accessible responsive design systems</small>
+                  </a>
+                  <a href="service-web-development.html#service-scopes" class="ds-sub-card">
+                    <strong>Core Web Vitals &amp; Speed QA <span>&rarr;</span></strong>
+                    <small>Sub-2s LCP optimization &amp; schema</small>
+                  </a>
                 </div>
               </div>
-            </a>
-
-            <!-- 03. Graphic Design & Branding -->
-            <a href="service-graphic-design.html" class="dropdown-item">
-              <span class="icon-box">&#9670;</span>
-              <div class="dropdown-item-content">
-                <div class="dropdown-item-title">Graphic Design &amp; Branding</div>
-                <div class="dropdown-item-sub">Logos, Guidelines &amp; Creatives</div>
-                <div class="dropdown-subtags">
-                  <span class="dropdown-subtag">Logo Design</span>
-                  <span class="dropdown-subtag">Branding</span>
-                  <span class="dropdown-subtag">Packaging</span>
+              <div class="ds-sub-pane" data-srv="design">
+                <div class="ds-sub-pane-head">
+                  <div>
+                    <h4>Graphic Design &amp; Branding</h4>
+                    <p>Logos, Guidelines &amp; Creatives</p>
+                  </div>
+                  <a href="service-graphic-design.html" class="ds-sub-overview-link">Overview &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  
+                  <a href="service-graphic-design.html#service-scopes" class="ds-sub-card">
+                    <strong>Logo Design &amp; Visual Identity <span>&rarr;</span></strong>
+                    <small>Vector marks, color &amp; type systems</small>
+                  </a>
+                  <a href="service-graphic-design.html#service-scopes" class="ds-sub-card">
+                    <strong>Brand Guidelines Books <span>&rarr;</span></strong>
+                    <small>Consistent usage rules for all channels</small>
+                  </a>
+                  <a href="service-graphic-design.html#service-portfolio" class="ds-sub-card">
+                    <strong>Social Media &amp; Ad Creatives <span>&rarr;</span></strong>
+                    <small>Conversion banners, reels &amp; carousels</small>
+                  </a>
+                  <a href="service-graphic-design.html#service-scopes" class="ds-sub-card">
+                    <strong>Product Packaging &amp; Labels <span>&rarr;</span></strong>
+                    <small>Print-ready box &amp; bottle dielines</small>
+                  </a>
+                  <a href="service-graphic-design.html#service-scopes" class="ds-sub-card">
+                    <strong>Executive Pitch Decks <span>&rarr;</span></strong>
+                    <small>Investor &amp; B2B sales presentations</small>
+                  </a>
                 </div>
               </div>
-            </a>
-
-            <!-- 04. AI Tools & Automation -->
-            <a href="service-ai-automation.html" class="dropdown-item">
-              <span class="icon-box">&#9881;</span>
-              <div class="dropdown-item-content">
-                <div class="dropdown-item-title">AI Tools &amp; Automation <span class="badge-coming-soon">Coming Soon</span></div>
-                <div class="dropdown-item-sub">Launching Soon &bull; Join Early Access</div>
-                <div class="dropdown-subtags">
-                  <span class="dropdown-subtag">AI Bots</span>
-                  <span class="dropdown-subtag">Workflows</span>
-                  <span class="dropdown-subtag">APIs</span>
+              <div class="ds-sub-pane" data-srv="ai">
+                <div class="ds-sub-pane-head">
+                  <div>
+                    <h4>AI Tools &amp; Automation</h4>
+                    <p>AI Bots, Workflows &amp; APIs</p>
+                  </div>
+                  <a href="service-ai-automation.html" class="ds-sub-overview-link">Overview &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  
+                  <a href="service-ai-automation.html#service-scopes" class="ds-sub-card">
+                    <strong>AI Customer &amp; Booking Bots <span>&rarr;</span></strong>
+                    <small>24/7 WhatsApp &amp; site triage assistants</small>
+                  </a>
+                  <a href="service-ai-automation.html#service-scopes" class="ds-sub-card">
+                    <strong>CRM &amp; Lead Routing Workflows <span>&rarr;</span></strong>
+                    <small>Instant qualification &amp; calendar booking</small>
+                  </a>
+                  <a href="service-ai-automation.html#service-scopes" class="ds-sub-card">
+                    <strong>Custom API &amp; Webhook Sync <span>&rarr;</span></strong>
+                    <small>Connect ERP, POS, Slack &amp; billing tools</small>
+                  </a>
+                  <a href="service-ai-automation.html#service-portfolio" class="ds-sub-card">
+                    <strong>Join Early Access Waitlist <span>&rarr;</span></strong>
+                    <small>Reserve priority pilot onboarding slot</small>
+                  </a>
                 </div>
               </div>
-            </a>
-
-            <!-- 05. Content Creation -->
-            <a href="service-content-creation.html" class="dropdown-item">
-              <span class="icon-box">&#9998;</span>
-              <div class="dropdown-item-content">
-                <div class="dropdown-item-title">Content Creation</div>
-                <div class="dropdown-item-sub">Copywriting &amp; SEO Blogs</div>
-                <div class="dropdown-subtags">
-                  <span class="dropdown-subtag">Website Copy</span>
-                  <span class="dropdown-subtag">SEO Blogs</span>
-                  <span class="dropdown-subtag">Email Funnels</span>
+              <div class="ds-sub-pane" data-srv="content">
+                <div class="ds-sub-pane-head">
+                  <div>
+                    <h4>Content Creation</h4>
+                    <p>Copywriting &amp; SEO Blogs</p>
+                  </div>
+                  <a href="service-content-creation.html" class="ds-sub-overview-link">Overview &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  
+                  <a href="service-content-creation.html#service-scopes" class="ds-sub-card">
+                    <strong>Conversion Website Copy <span>&rarr;</span></strong>
+                    <small>Clear hero messaging &amp; service pages</small>
+                  </a>
+                  <a href="service-content-creation.html#service-scopes" class="ds-sub-card">
+                    <strong>E-E-A-T SEO Articles &amp; Guides <span>&rarr;</span></strong>
+                    <small>Expert-reviewed long-form search content</small>
+                  </a>
+                  <a href="service-content-creation.html#service-scopes" class="ds-sub-card">
+                    <strong>Email Nurture Funnels <span>&rarr;</span></strong>
+                    <small>Lifecycle onboarding &amp; retention sequences</small>
+                  </a>
+                  <a href="service-content-creation.html#service-portfolio" class="ds-sub-card">
+                    <strong>Product &amp; Ad Copywriting <span>&rarr;</span></strong>
+                    <small>High-clarity offer hooks &amp; video scripts</small>
+                  </a>
                 </div>
               </div>
-            </a>
-
-            <!-- 06. E-Commerce Solutions -->
-            <a href="service-ecommerce.html" class="dropdown-item">
-              <span class="icon-box">&#128722;</span>
-              <div class="dropdown-item-content">
-                <div class="dropdown-item-title">E-Commerce Solutions</div>
-                <div class="dropdown-item-sub">Shopify &amp; WooCommerce</div>
-                <div class="dropdown-subtags">
-                  <span class="dropdown-subtag">Shopify</span>
-                  <span class="dropdown-subtag">WooCommerce</span>
-                  <span class="dropdown-subtag">Checkout</span>
+              <div class="ds-sub-pane" data-srv="ecom">
+                <div class="ds-sub-pane-head">
+                  <div>
+                    <h4>E-Commerce Solutions</h4>
+                    <p>Shopify &amp; WooCommerce</p>
+                  </div>
+                  <a href="service-ecommerce.html" class="ds-sub-overview-link">Overview &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  
+                  <a href="service-ecommerce.html#service-scopes" class="ds-sub-card">
+                    <strong>Shopify Store Architecture <span>&rarr;</span></strong>
+                    <small>Fast custom themes &amp; collection UX</small>
+                  </a>
+                  <a href="service-ecommerce.html#service-scopes" class="ds-sub-card">
+                    <strong>WooCommerce Custom Builds <span>&rarr;</span></strong>
+                    <small>Scalable WordPress storefronts &amp; plugins</small>
+                  </a>
+                  <a href="service-ecommerce.html#service-scopes" class="ds-sub-card">
+                    <strong>Mobile Checkout Optimization <span>&rarr;</span></strong>
+                    <small>Express payments &amp; cart recovery</small>
+                  </a>
+                  <a href="service-ecommerce.html#service-portfolio" class="ds-sub-card">
+                    <strong>POS &amp; Courier Sync <span>&rarr;</span></strong>
+                    <small>Live branch stock &amp; order dispatch</small>
+                  </a>
                 </div>
               </div>
-            </a>
-
-            <!-- Footer link to all services -->
+            </div>
             <div class="dropdown-footer">
               <a href="services.html">View All 6 Services &amp; Sub-Categories &rarr;</a>
             </div>
@@ -3084,19 +3245,82 @@ textarea.form-control {
           <span style="background: linear-gradient(90deg, #00e5ff, #3b82f6); color: #020617; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900;">4 APPS</span>
         </a>
         <div class="drawer-sub-services">
-          <a href="clinics.html">&#127973; Clinics &amp; Hospitals (HMS)</a>
-          <a href="restaurants.html">&#127869; Restaurants &amp; Cafes POS</a>
-          <a href="pharmacy.html">&#128138; Pharmacy &amp; Medical POS</a>
-          <a href="retail.html">&#128722; Retail Mart &amp; Superstore</a>
-        </div>
-        <a href="services.html">All Services</a>
-        <div class="drawer-sub-services">
-          <a href="service-digital-marketing.html">&bull; Digital Marketing</a>
-          <a href="service-web-development.html">&bull; Web Development</a>
-          <a href="service-graphic-design.html">&bull; Graphic Design &amp; Branding</a>
-          <a href="service-ai-automation.html">&bull; AI Tools &amp; Automation <span class="badge-coming-soon">Coming Soon</span></a>
-          <a href="service-content-creation.html" class="active">&bull; Content Creation</a>
-          <a href="service-ecommerce.html">&bull; E-commerce Solutions</a>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row">
+              <a href="service-digital-marketing.html">&bull; Digital Marketing</a>
+              <button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Digital Marketing sub-services">&#9662;</button>
+            </div>
+            <div class="drawer-srv-children">
+              <a href="service-seo.html">&rarr; SEO (Search Engine Optimization)</a>
+              <a href="service-google-ads.html">&rarr; PPC (Google Ads)</a>
+              <a href="service-meta-ads.html">&rarr; Paid Social (Meta Ads)</a>
+              <a href="service-cro.html">&rarr; Conversion Optimization (CRO)</a>
+              <a href="service-local-seo.html">&rarr; Local SEO &amp; Maps</a>
+              <a href="service-analytics-attribution.html">&rarr; Analytics &amp; Attribution</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row">
+              <a href="service-web-development.html">&bull; Web Development</a>
+              <button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Web Development sub-services">&#9662;</button>
+            </div>
+            <div class="drawer-srv-children">
+              <a href="service-web-development.html#service-scopes">&rarr; Custom Corporate &amp; Portals</a>
+              <a href="service-web-development.html#service-portfolio">&rarr; High-Converting Landing Pages</a>
+              <a href="service-web-development.html#service-scopes">&rarr; WordPress &amp; Custom CMS</a>
+              <a href="service-web-development.html#service-scopes">&rarr; UI/UX Frontend Engineering</a>
+              <a href="service-web-development.html#service-scopes">&rarr; Core Web Vitals &amp; Speed QA</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row">
+              <a href="service-graphic-design.html">&bull; Graphic Design &amp; Branding</a>
+              <button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Graphic Design &amp; Branding sub-services">&#9662;</button>
+            </div>
+            <div class="drawer-srv-children">
+              <a href="service-graphic-design.html#service-scopes">&rarr; Logo Design &amp; Visual Identity</a>
+              <a href="service-graphic-design.html#service-scopes">&rarr; Brand Guidelines Books</a>
+              <a href="service-graphic-design.html#service-portfolio">&rarr; Social Media &amp; Ad Creatives</a>
+              <a href="service-graphic-design.html#service-scopes">&rarr; Product Packaging &amp; Labels</a>
+              <a href="service-graphic-design.html#service-scopes">&rarr; Executive Pitch Decks</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row">
+              <a href="service-ai-automation.html">&bull; AI Tools &amp; Automation <span class="badge-coming-soon">Coming Soon</span></a>
+              <button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle AI Tools &amp; Automation sub-services">&#9662;</button>
+            </div>
+            <div class="drawer-srv-children">
+              <a href="service-ai-automation.html#service-scopes">&rarr; AI Customer &amp; Booking Bots</a>
+              <a href="service-ai-automation.html#service-scopes">&rarr; CRM &amp; Lead Routing Workflows</a>
+              <a href="service-ai-automation.html#service-scopes">&rarr; Custom API &amp; Webhook Sync</a>
+              <a href="service-ai-automation.html#service-portfolio">&rarr; Join Early Access Waitlist</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row">
+              <a href="service-content-creation.html">&bull; Content Creation</a>
+              <button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Content Creation sub-services">&#9662;</button>
+            </div>
+            <div class="drawer-srv-children">
+              <a href="service-content-creation.html#service-scopes">&rarr; Conversion Website Copy</a>
+              <a href="service-content-creation.html#service-scopes">&rarr; E-E-A-T SEO Articles &amp; Guides</a>
+              <a href="service-content-creation.html#service-scopes">&rarr; Email Nurture Funnels</a>
+              <a href="service-content-creation.html#service-portfolio">&rarr; Product &amp; Ad Copywriting</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row">
+              <a href="service-ecommerce.html">&bull; E-Commerce Solutions</a>
+              <button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle E-Commerce Solutions sub-services">&#9662;</button>
+            </div>
+            <div class="drawer-srv-children">
+              <a href="service-ecommerce.html#service-scopes">&rarr; Shopify Store Architecture</a>
+              <a href="service-ecommerce.html#service-scopes">&rarr; WooCommerce Custom Builds</a>
+              <a href="service-ecommerce.html#service-scopes">&rarr; Mobile Checkout Optimization</a>
+              <a href="service-ecommerce.html#service-portfolio">&rarr; POS &amp; Courier Sync</a>
+            </div>
+          </div>
         </div>
         <a href="about.html">About Us</a>
         <a href="portfolio.html">Portfolio</a>
