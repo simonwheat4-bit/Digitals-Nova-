@@ -4,20 +4,20 @@
    ========================================================================== */
 
 :root {
-  --ds-light-bg: #ffffff;
-  --ds-slate-bg: #f4f7fb;
-  --ds-light-card: #ffffff;
-  --ds-light-card-alt: #f8fafc;
-  --ds-light-border: #e2e8f0;
-  --ds-light-border-strong: #cbd5e1;
-  --ds-ink-900: #0f172a;
-  --ds-ink-700: #334155;
+  --ds-light-bg: #FFFFFF;
+  --ds-slate-bg: #F8FAFC;
+  --ds-light-card: #FFFFFF;
+  --ds-light-card-alt: #F8FAFC;
+  --ds-light-border: #E2E8F0;
+  --ds-light-border-strong: #E2E8F0;
+  --ds-ink-900: #0F172A;
+  --ds-ink-700: #475569;
   --ds-ink-600: #475569;
-  --ds-ink-500: #64748b;
-  --ds-accent-sky: #0284c7;
-  --ds-accent-blue: #2563eb;
+  --ds-ink-500: #64748B;
+  --ds-accent-sky: #4F46E5;
+  --ds-accent-blue: #4F46E5;
   --ds-light-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
-  --ds-light-shadow-hover: 0 18px 40px rgba(2, 132, 199, 0.12);
+  --ds-light-shadow-hover: 0 18px 40px rgba(79, 70, 229, 0.12);
 }
 
 /* ==========================================================================
@@ -38,13 +38,13 @@
   border-radius: 11px !important;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 4px 18px rgba(0, 229, 255, 0.28), 0 0 0 1px rgba(0, 229, 255, 0.22) !important;
+  box-shadow: 0 4px 18px rgba(79, 70, 229, 0.28), 0 0 0 1px rgba(79, 70, 229, 0.22) !important;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease !important;
 }
 
 .brand-logo:hover .logo-badge {
   transform: translateY(-1px) scale(1.05);
-  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.45), 0 0 14px rgba(168, 85, 247, 0.35) !important;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.45), 0 0 14px rgba(79, 70, 229, 0.35) !important;
 }
 
 .ds-brand-emblem {
@@ -63,7 +63,7 @@
 .brand-text em.brand-snove {
   font-style: normal !important;
   font-weight: 900 !important;
-  background: linear-gradient(135deg, #38bdf8 0%, #00e5ff 55%, #a78bfa 100%);
+  background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 55%, #EEF2FF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -151,17 +151,17 @@
   letter-spacing: 0.05em;
   padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(245, 158, 11, 0.16) !important;
-  color: #f59e0b !important;
-  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  background: rgba(79, 70, 229, 0.16) !important;
+  color: #4F46E5 !important;
+  border: 1px solid rgba(79, 70, 229, 0.4) !important;
   vertical-align: middle;
   white-space: nowrap;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .badge-coming-soon {
-  background: #fef3c7 !important;
-  color: #b45309 !important;
-  border-color: rgba(217, 119, 6, 0.4) !important;
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border-color: rgba(79, 70, 229, 0.4) !important;
 }
 
 .hero-soon-tag {
@@ -171,9 +171,9 @@
   letter-spacing: 0.04em;
   padding: 1px 6px;
   border-radius: 9999px;
-  background: rgba(245, 158, 11, 0.22);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(79, 70, 229, 0.22);
+  color: #EEF2FF;
+  border: 1px solid rgba(79, 70, 229, 0.45);
 }
 
 /* Portfolio 25-Project Visual Art Header & Responsive Filter Bar */
@@ -215,15 +215,15 @@
 .portfolio-visual-art .pva-metric {
   font-size: 10.5px;
   font-weight: 800;
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #EEF2FF;
+  background: rgba(79, 70, 229, 0.16);
+  border: 1px solid rgba(79, 70, 229, 0.35);
   padding: 2px 8px;
   border-radius: 9999px;
 }
 
 .portfolio-visual-art .pva-mock {
-  background: rgba(3, 7, 20, 0.55);
+  background: rgba(15, 23, 42, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   padding: 12px 14px;
@@ -247,16 +247,16 @@
 .portfolio-visual-art .pva-mock span,
 :is(section.ds-light-section, section.ds-slate-section) .portfolio-visual-art .pva-mock span {
   font-size: 11px;
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 .portfolio-visual-art .pva-icon {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: rgba(0, 229, 255, 0.14);
-  border: 1px solid rgba(0, 229, 255, 0.32);
-  color: #00e5ff;
+  background: rgba(79, 70, 229, 0.14);
+  border: 1px solid rgba(79, 70, 229, 0.32);
+  color: #4F46E5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -432,7 +432,7 @@
 /* Ensure fixed header + mega dropdowns stack cleanly above all hero 3D layers */
 header.site-header {
   z-index: 9999 !important;
-  background: #04091a !important;
+  background: #0F172A !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -440,7 +440,7 @@ header.site-header {
 /* Dropdown Software Mega Menu containment */
 .dropdown-menu-software {
   max-width: min(680px, calc(100vw - 32px)) !important;
-  background: #060e26 !important;
+  background: #0F172A !important;
   opacity: 1 !important;
 }
 
@@ -456,11 +456,11 @@ header.site-header {
   gap: 14px !important;
   padding: 16px !important;
   align-items: stretch !important;
-  background: #060e26 !important;
+  background: #0F172A !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   z-index: 10000 !important;
-  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.96), 0 0 38px rgba(0, 229, 255, 0.25) !important;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.96), 0 0 38px rgba(79, 70, 229, 0.25) !important;
 }
 
 .dropdown-parent:hover .dropdown-menu.ds-services-mega,
@@ -476,7 +476,7 @@ header.site-header {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-right: 1px solid rgba(56, 189, 248, 0.16);
+  border-right: 1px solid rgba(79, 70, 229, 0.16);
   padding-right: 12px;
 }
 
@@ -487,7 +487,7 @@ header.site-header {
   gap: 8px;
   padding: 9px 11px;
   border-radius: 11px;
-  background: rgba(8, 16, 42, 0.55);
+  background: rgba(15, 23, 42, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.05);
   transition: all 0.2s ease;
   cursor: pointer;
@@ -495,8 +495,8 @@ header.site-header {
 
 .ds-srv-trigger:hover,
 .ds-srv-trigger.active {
-  background: linear-gradient(135deg, rgba(14, 34, 82, 0.96), rgba(9, 22, 56, 0.96));
-  border-color: rgba(0, 229, 255, 0.52);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.96));
+  border-color: rgba(79, 70, 229, 0.52);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
@@ -514,8 +514,8 @@ header.site-header {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: #0f2256;
-  color: #00e5ff;
+  background: #0F172A;
+  color: #4F46E5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -526,8 +526,8 @@ header.site-header {
 
 .ds-srv-trigger.active .icon-box,
 .ds-srv-trigger:hover .icon-box {
-  background: linear-gradient(135deg, #00e5ff, #2563eb);
-  color: #020617;
+  background: linear-gradient(135deg, #4F46E5, #4F46E5);
+  color: #0F172A;
 }
 
 .ds-srv-trigger-text strong {
@@ -551,9 +551,9 @@ header.site-header {
 }
 
 .ds-srv-caret-btn {
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.24);
-  color: #7dd3fc;
+  background: rgba(79, 70, 229, 0.1);
+  border: 1px solid rgba(79, 70, 229, 0.24);
+  color: #EEF2FF;
   width: 24px;
   height: 24px;
   border-radius: 7px;
@@ -567,17 +567,17 @@ header.site-header {
 }
 
 .ds-srv-trigger.active .ds-srv-caret-btn {
-  background: #00e5ff;
-  color: #020617;
-  border-color: #00e5ff;
+  background: #4F46E5;
+  color: #0F172A;
+  border-color: #4F46E5;
 }
 
 .ds-mega-right {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: rgba(5, 11, 29, 0.72);
-  border: 1px solid rgba(56, 189, 248, 0.16);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(79, 70, 229, 0.16);
   border-radius: 14px;
   padding: 16px;
 }
@@ -599,7 +599,7 @@ header.site-header {
   gap: 10px;
   padding-bottom: 12px;
   margin-bottom: 12px;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  border-bottom: 1px solid rgba(79, 70, 229, 0.16);
 }
 
 .ds-sub-pane-head h4 {
@@ -618,18 +618,18 @@ header.site-header {
 .ds-sub-overview-link {
   font-size: 11.5px;
   font-weight: 700;
-  color: #00e5ff;
+  color: #4F46E5;
   white-space: nowrap;
   text-decoration: none;
   padding: 5px 10px;
   border-radius: 7px;
-  background: rgba(0, 229, 255, 0.1);
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  background: rgba(79, 70, 229, 0.1);
+  border: 1px solid rgba(79, 70, 229, 0.3);
 }
 
 .ds-sub-overview-link:hover {
-  background: #00e5ff;
-  color: #020617;
+  background: #4F46E5;
+  color: #0F172A;
 }
 
 .ds-sub-grid {
@@ -644,15 +644,15 @@ header.site-header {
   gap: 3px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(11, 22, 52, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.14);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(79, 70, 229, 0.14);
   text-decoration: none;
   transition: all 0.2s ease;
 }
 
 .ds-sub-card:hover {
-  border-color: rgba(0, 229, 255, 0.65);
-  background: #0e2152;
+  border-color: rgba(79, 70, 229, 0.65);
+  background: #0F172A;
   transform: translateY(-1px);
 }
 
@@ -667,7 +667,7 @@ header.site-header {
 }
 
 .ds-sub-card strong span {
-  color: #38bdf8;
+  color: #4F46E5;
   font-size: 11px;
 }
 
@@ -700,9 +700,9 @@ header.site-header {
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: rgba(79, 70, 229, 0.12);
+  border: 1px solid rgba(79, 70, 229, 0.3);
+  color: #4F46E5;
   font-size: 12px;
   display: inline-flex;
   align-items: center;
@@ -713,8 +713,8 @@ header.site-header {
 
 .drawer-srv-node.open .drawer-srv-toggle {
   transform: rotate(180deg);
-  background: #00e5ff;
-  color: #020617;
+  background: #4F46E5;
+  color: #0F172A;
 }
 
 .drawer-srv-children {
@@ -722,7 +722,7 @@ header.site-header {
   flex-direction: column;
   gap: 4px;
   padding: 4px 0 8px 12px;
-  border-left: 2px solid rgba(0, 229, 255, 0.3);
+  border-left: 2px solid rgba(79, 70, 229, 0.3);
   margin: 2px 0 6px 6px;
 }
 
@@ -732,13 +732,13 @@ header.site-header {
 
 .drawer-srv-children a {
   font-size: 12px !important;
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
   padding: 4px 0 !important;
   border-bottom: none !important;
 }
 
 .drawer-srv-children a:hover {
-  color: #00e5ff !important;
+  color: #4F46E5 !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -748,9 +748,9 @@ header.site-header {
 .page-hero,
 .saas-hero,
 .sector-hero {
-  background: radial-gradient(circle at 18% 15%, rgba(0, 229, 255, 0.14) 0%, transparent 48%),
-              radial-gradient(circle at 82% 25%, rgba(37, 99, 235, 0.20) 0%, transparent 52%),
-              linear-gradient(180deg, #030714 0%, #07122e 100%) !important;
+  background: radial-gradient(circle at 18% 15%, rgba(79, 70, 229, 0.14) 0%, transparent 48%),
+              radial-gradient(circle at 82% 25%, rgba(79, 70, 229, 0.20) 0%, transparent 52%),
+              linear-gradient(180deg, #0F172A 0%, #0F172A 100%) !important;
 }
 
 /* Dark outer section keeping CTA box floating neatly in center */
@@ -761,8 +761,8 @@ section.cta-banner-section {
 }
 
 section.cta-banner-section .cta-banner-box {
-  background: linear-gradient(125deg, #09183f 0%, #06102c 55%, #030714 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  background: linear-gradient(125deg, #0F172A 0%, #0F172A 55%, #0F172A 100%) !important;
+  border: 1px solid rgba(79, 70, 229, 0.28) !important;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
 }
 
@@ -778,7 +778,7 @@ section.ds-light-section {
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
-  --accent-cyan: #0284c7;
+  --accent-cyan: #4F46E5;
   background: var(--ds-light-bg) !important;
   color: var(--ds-ink-700) !important;
   border-bottom: 1px solid var(--ds-light-border) !important;
@@ -793,7 +793,7 @@ section.ds-slate-section {
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
-  --accent-cyan: #0284c7;
+  --accent-cyan: #4F46E5;
   background: var(--ds-slate-bg) !important;
   color: var(--ds-ink-700) !important;
   border-bottom: 1px solid var(--ds-light-border) !important;
@@ -838,18 +838,18 @@ section.ds-slate-section {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card a:not(.btn-saas-primary):not(.btn-saas-secondary) {
-  color: #0369a1 !important;
+  color: #4338CA !important;
   font-weight: 700 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card:hover a:not(.btn-saas-primary):not(.btn-saas-secondary) {
-  color: #00e5ff !important;
+  color: #4F46E5 !important;
 }
 
 .btn-primary,
 .screen-cta,
 .phone-btn {
-  background: linear-gradient(90deg, #0369a1 0%, #2563eb 52%, #6d28d9 100%) !important;
+  background: linear-gradient(90deg, #4338CA 0%, #4F46E5 52%, #4338CA 100%) !important;
   color: #ffffff !important;
 }
 
@@ -866,20 +866,20 @@ section.ds-slate-section {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .btn-outline:hover {
-  background: #f0f9ff !important;
+  background: #EEF2FF !important;
   border-color: var(--ds-accent-sky) !important;
   color: var(--ds-accent-sky) !important;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.14) !important;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.14) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .btn-whatsapp {
-  background: #ecfdf5 !important;
-  border: 1px solid #10b981 !important;
-  color: #047857 !important;
+  background: #EEF2FF !important;
+  border: 1px solid #4F46E5 !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .btn-whatsapp:hover {
-  background: #10b981 !important;
+  background: #4F46E5 !important;
   color: #ffffff !important;
 }
 
@@ -915,15 +915,15 @@ section.ds-slate-section {
 :is(section.ds-light-section, section.ds-slate-section) .role-card:hover,
 :is(section.ds-light-section, section.ds-slate-section) .blog-card:hover,
 :is(section.ds-light-section, section.ds-slate-section) .portfolio-item-card:hover {
-  border-color: #38bdf8 !important;
+  border-color: #4F46E5 !important;
   box-shadow: var(--ds-light-shadow-hover) !important;
 }
 
 /* Keep Featured Pricing Card sharp and elevated on light background */
 :is(section.ds-light-section, section.ds-slate-section) .pricing-card.featured {
-  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #EEF2FF 100%) !important;
   border: 2px solid var(--ds-accent-sky) !important;
-  box-shadow: 0 22px 48px rgba(2, 132, 199, 0.16) !important;
+  box-shadow: 0 22px 48px rgba(79, 70, 229, 0.16) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .price-amount,
@@ -941,15 +941,15 @@ section.ds-slate-section {
 :is(section.ds-light-section, section.ds-slate-section) .ds-eeat-badge,
 :is(section.ds-light-section, section.ds-slate-section) .ds-step-num,
 :is(section.ds-light-section, section.ds-slate-section) .feature-pill {
-  background: #e0f2fe !important;
-  color: #0369a1 !important;
-  border-color: rgba(2, 132, 199, 0.25) !important;
+  background: #EEF2FF !important;
+  color: #4338CA !important;
+  border-color: rgba(79, 70, 229, 0.25) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .tag-pill {
-  background: #eff6ff !important;
-  color: #1d4ed8 !important;
-  border-color: rgba(37, 99, 235, 0.24) !important;
+  background: #EEF2FF !important;
+  color: #4338CA !important;
+  border-color: rgba(79, 70, 229, 0.24) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .subservice-list li .check-icon,
@@ -959,9 +959,9 @@ section.ds-slate-section {
 :is(section.ds-light-section, section.ds-slate-section) .trigger-icon,
 :is(section.ds-light-section, section.ds-slate-section) .contact-icon-box,
 :is(section.ds-light-section, section.ds-slate-section) .saas-feature-icon {
-  background: #e0f2fe !important;
-  color: #0284c7 !important;
-  border-color: rgba(2, 132, 199, 0.25) !important;
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border-color: rgba(79, 70, 229, 0.25) !important;
   box-shadow: none !important;
 }
 
@@ -981,8 +981,8 @@ section.ds-slate-section {
 /* Services Filter Pills & Carousel Controls on Light */
 :is(section.ds-light-section, section.ds-slate-section) .services-nav-pill,
 :is(section.ds-light-section, section.ds-slate-section) .filter-btn {
-  background: #f1f5f9 !important;
-  border: 1px solid #cbd5e1 !important;
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
   color: #475569 !important;
 }
 
@@ -990,33 +990,33 @@ section.ds-slate-section {
 :is(section.ds-light-section, section.ds-slate-section) .services-nav-pill.active,
 :is(section.ds-light-section, section.ds-slate-section) .filter-btn:hover,
 :is(section.ds-light-section, section.ds-slate-section) .filter-btn.active {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .services-dot {
-  background: #cbd5e1 !important;
-  border-color: #cbd5e1 !important;
+  background: #E2E8F0 !important;
+  border-color: #E2E8F0 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .services-dot.active {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
   box-shadow: none !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .services-arrow-btn {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #E2E8F0 !important;
   color: #0f172a !important;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .services-arrow-btn:hover {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
   color: #ffffff !important;
 }
 
@@ -1054,13 +1054,13 @@ section.process-section.ds-light-section .step-circle {
   position: relative !important;
   z-index: 5 !important;
   background: #ffffff !important;
-  border: 2px solid #cbd5e1 !important;
-  color: #0284c7 !important;
+  border: 2px solid #E2E8F0 !important;
+  color: #4F46E5 !important;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
 }
 
 section.process-section.ds-light-section .step-num {
-  color: #0284c7 !important;
+  color: #4F46E5 !important;
 }
 
 /* Light Testimonials Section + White-to-Dark Card Hover */
@@ -1084,15 +1084,15 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover {
-  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
-  border-color: rgba(0, 229, 255, 0.6) !important;
-  box-shadow: 0 22px 48px rgba(3, 7, 20, 0.34), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
+  border-color: rgba(79, 70, 229, 0.6) !important;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34), 0 0 24px rgba(79, 70, 229, 0.2) !important;
   transform: translateY(-4px) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .testimonial-text,
 :is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .author-role {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .author-name {
@@ -1101,23 +1101,23 @@ section.process-section.ds-light-section .step-num {
 
 :is(section.ds-light-section, section.ds-slate-section) .slider-nav-btn {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #E2E8F0 !important;
   color: var(--ds-accent-sky) !important;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .slider-nav-btn:hover {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
   color: #ffffff !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .slider-dots .dot {
-  background: #cbd5e1 !important;
+  background: #E2E8F0 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .slider-dots .dot.active {
-  background: linear-gradient(90deg, #0284c7, #2563eb) !important;
+  background: linear-gradient(90deg, #4F46E5, #4F46E5) !important;
 }
 
 /* Accordion & Billing Toggle on Light */
@@ -1128,24 +1128,24 @@ section.process-section.ds-light-section .step-num {
 :is(section.ds-light-section, section.ds-slate-section) .billing-toggle-pill,
 :is(section.ds-light-section, section.ds-slate-section) .pricing-billing-toggle-wrapper {
   background: #e2e8f0 !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #E2E8F0 !important;
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .billing-toggle-option {
-  color: #334155 !important;
+  color: #475569 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .billing-toggle-option .billing-discount-badge {
   background: #0f172a !important;
   color: #f8fafc !important;
-  border-color: #334155 !important;
+  border-color: #475569 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .billing-toggle-option.active {
-  background: #0284c7 !important;
+  background: #4F46E5 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28) !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28) !important;
 }
 
 /* Comparison Table on Light */
@@ -1156,7 +1156,7 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .comparison-table th {
-  background: #f1f5f9 !important;
+  background: #F8FAFC !important;
   color: var(--ds-ink-900) !important;
   border-bottom-color: var(--ds-light-border) !important;
 }
@@ -1173,19 +1173,19 @@ section.process-section.ds-light-section .step-num {
 
 :is(section.ds-light-section, section.ds-slate-section) .form-control {
   background: #f8fafc !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #E2E8F0 !important;
   color: var(--ds-ink-900) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .form-control:focus {
   background: #ffffff !important;
   border-color: var(--ds-accent-sky) !important;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14) !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .quote-option-label {
   background: #f8fafc !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #E2E8F0 !important;
   color: var(--ds-ink-900) !important;
 }
 
@@ -1194,16 +1194,16 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .quote-option-label:has(input:checked) {
-  background: #f0f9ff !important;
+  background: #EEF2FF !important;
   border-color: var(--ds-accent-sky) !important;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14) !important;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.14) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .quote-option-label:hover,
 :is(section.ds-light-section, section.ds-slate-section) .quote-option-label:has(input:checked):hover {
-  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
-  border-color: rgba(0, 229, 255, 0.65) !important;
-  box-shadow: 0 18px 36px rgba(3, 7, 20, 0.3), 0 0 18px rgba(0, 229, 255, 0.2) !important;
+  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
+  border-color: rgba(79, 70, 229, 0.65) !important;
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.3), 0 0 18px rgba(79, 70, 229, 0.2) !important;
   transform: translateY(-3px) !important;
 }
 
@@ -1223,8 +1223,8 @@ section.process-section.ds-light-section .step-num {
 /* Dark Embedded Highlight Cards INSIDE Light Sections (Trust Box, CTA Highlight Cards) */
 :is(section.ds-light-section, section.ds-slate-section) .ds-dark-card,
 :is(section.ds-light-section, section.ds-slate-section) .ds-trust-box {
-  background: linear-gradient(135deg, #06102c 0%, #0d1f54 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  background: linear-gradient(135deg, #0F172A 0%, #0F172A 100%) !important;
+  border: 1px solid rgba(79, 70, 229, 0.35) !important;
   color: #ffffff !important;
   box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18) !important;
 }
@@ -1241,19 +1241,19 @@ section.process-section.ds-light-section .step-num {
 :is(section.ds-light-section, section.ds-slate-section) .ds-dark-card p,
 :is(section.ds-light-section, section.ds-slate-section) .ds-trust-box p,
 :is(section.ds-light-section, section.ds-slate-section) .ds-trust-box span {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .ds-dark-card .btn-outline {
   background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(56, 189, 248, 0.5) !important;
+  border-color: rgba(79, 70, 229, 0.5) !important;
   color: #ffffff !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .ds-dark-card .btn-outline:hover {
-  background: #00e5ff !important;
-  border-color: #00e5ff !important;
-  color: #030714 !important;
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #0F172A !important;
 }
 
 /* ==========================================================================
@@ -1291,15 +1291,15 @@ section.process-section.ds-light-section .step-num {
   padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 12px;
-  color: #cbd5e1;
+  color: #E2E8F0;
 }
 
 .ds-service-spec-card {
-  background: linear-gradient(155deg, rgba(10, 22, 54, 0.96) 0%, rgba(4, 10, 28, 0.98) 100%);
-  border: 1px solid rgba(0, 229, 255, 0.32);
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border: 1px solid rgba(79, 70, 229, 0.32);
   border-radius: 22px;
   padding: 24px;
-  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55), 0 0 30px rgba(0, 229, 255, 0.12);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55), 0 0 30px rgba(79, 70, 229, 0.12);
 }
 
 .ds-spec-head {
@@ -1315,21 +1315,21 @@ section.process-section.ds-light-section .step-num {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: #00e5ff;
+  color: #4F46E5;
 }
 
 .ds-spec-live {
   font-size: 10px;
   font-weight: 800;
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #EEF2FF;
+  background: rgba(79, 70, 229, 0.15);
+  border: 1px solid rgba(79, 70, 229, 0.35);
   padding: 2px 9px;
   border-radius: 9999px;
 }
 
 .ds-spec-rows {
-  background: rgba(3, 7, 20, 0.72);
+  background: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   padding: 14px;
@@ -1383,14 +1383,14 @@ section.process-section.ds-light-section .step-num {
 
 .ds-scope-card.featured {
   border: 2px solid var(--ds-accent-sky);
-  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
-  box-shadow: 0 20px 44px rgba(2, 132, 199, 0.14);
+  background: linear-gradient(180deg, #ffffff 0%, #EEF2FF 100%);
+  box-shadow: 0 20px 44px rgba(79, 70, 229, 0.14);
 }
 
 .ds-scope-card:hover {
-  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
-  border-color: rgba(0, 229, 255, 0.6) !important;
-  box-shadow: 0 22px 48px rgba(3, 7, 20, 0.34), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
+  border-color: rgba(79, 70, 229, 0.6) !important;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34), 0 0 24px rgba(79, 70, 229, 0.2) !important;
   transform: translateY(-4px);
 }
 
@@ -1399,18 +1399,18 @@ section.process-section.ds-light-section .step-num {
 }
 
 .ds-scope-card:hover :is(p, li) {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 .ds-scope-card:hover .ds-eeat-badge {
-  background: rgba(0, 229, 255, 0.16) !important;
-  color: #00e5ff !important;
-  border-color: rgba(0, 229, 255, 0.45) !important;
+  background: rgba(79, 70, 229, 0.16) !important;
+  color: #4F46E5 !important;
+  border-color: rgba(79, 70, 229, 0.45) !important;
 }
 
 .ds-scope-card:hover .btn-outline {
   background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(0, 229, 255, 0.5) !important;
+  border-color: rgba(79, 70, 229, 0.5) !important;
   color: #ffffff !important;
 }
 
@@ -1430,7 +1430,7 @@ section.process-section.ds-light-section .step-num {
 }
 
 .ds-service-comp-table th {
-  background: #f1f5f9;
+  background: #F8FAFC;
   color: var(--ds-ink-900);
   text-align: left;
   padding: 15px 18px;
@@ -1472,33 +1472,33 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .ds-trust-box .eyebrow {
-  color: #38bdf8 !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .ds-trust-box .btn-outline {
   background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(56, 189, 248, 0.45) !important;
+  border-color: rgba(79, 70, 229, 0.45) !important;
   color: #ffffff !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .ds-trust-box .btn-outline:hover {
-  background: #00e5ff !important;
-  color: #030714 !important;
+  background: #4F46E5 !important;
+  color: #0F172A !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .ds-trust-item {
-  background: rgba(3, 7, 20, 0.58) !important;
+  background: rgba(15, 23, 42, 0.58) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 /* Keep Office Showcase & Dark Artwork images sharp on light sections */
 :is(section.ds-light-section, section.ds-slate-section) .office-img-wrapper {
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid #E2E8F0 !important;
   box-shadow: 0 22px 48px rgba(15, 23, 42, 0.16) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .portfolio-item-card .project-art {
-  background: #050b1d !important;
+  background: #0F172A !important;
 }
 
 /* Sector POS & SaaS Light Surface Cards (clinics, restaurants, pharmacy, retail, cloud-pos-saas) */
@@ -1514,19 +1514,19 @@ section.process-section.ds-light-section .step-num {
 :is(section.ds-light-section, section.ds-slate-section) .feature-card-saas:hover,
 :is(section.ds-light-section, section.ds-slate-section) .sector-plan-card:hover,
 :is(section.ds-light-section, section.ds-slate-section) .software-switch-card:hover {
-  border-color: #38bdf8 !important;
+  border-color: #4F46E5 !important;
   box-shadow: var(--ds-light-shadow-hover) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .sector-plan-card.featured {
-  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #EEF2FF 100%) !important;
   border: 2px solid var(--ds-accent-sky) !important;
-  box-shadow: 0 22px 48px rgba(2, 132, 199, 0.16) !important;
+  box-shadow: 0 22px 48px rgba(79, 70, 229, 0.16) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .sector-plan-card.enterprise {
-  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%) !important;
-  border: 1.5px solid rgba(217, 119, 6, 0.45) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #F8FAFC 100%) !important;
+  border: 1.5px solid rgba(79, 70, 229, 0.45) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .sector-plan-card ul li,
@@ -1548,30 +1548,30 @@ section.process-section.ds-light-section .step-num {
 
 :is(section.ds-light-section, section.ds-slate-section) .sector-plan-card #cardPrice3Yr,
 :is(section.ds-light-section, section.ds-slate-section) .sector-plan-card #cardThreeYearMeta {
-  color: #b45309 !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .feature-pill-stat {
-  background: #ecfdf5 !important;
-  border-color: rgba(16, 185, 129, 0.32) !important;
-  color: #047857 !important;
+  background: #EEF2FF !important;
+  border-color: rgba(79, 70, 229, 0.32) !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .btn-apk-install {
-  background: #f1f5f9 !important;
-  border: 1px solid #cbd5e1 !important;
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
   color: var(--ds-ink-900) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .btn-apk-install:hover {
-  background: #e0f2fe !important;
+  background: #EEF2FF !important;
   border-color: var(--ds-accent-sky) !important;
   color: var(--ds-accent-sky) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .software-switch-card.current-suite {
   border: 2px solid var(--ds-accent-sky) !important;
-  background: #f0f9ff !important;
+  background: #EEF2FF !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .section-heading-center h2 {
@@ -1588,9 +1588,9 @@ section.process-section.ds-light-section .step-num {
 
 /* cloud-pos-saas.html Industry Showcase & Pricing Cards on Light */
 :is(section.ds-light-section, section.ds-slate-section) .feature-icon-badge {
-  background: #e0f2fe !important;
-  color: #0284c7 !important;
-  border: 1px solid rgba(2, 132, 199, 0.25) !important;
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border: 1px solid rgba(79, 70, 229, 0.25) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-content-box {
@@ -1621,40 +1621,40 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel .check-icon-green {
-  background: #ecfdf5 !important;
-  border-color: #10b981 !important;
-  color: #047857 !important;
+  background: #EEF2FF !important;
+  border-color: #4F46E5 !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn {
-  background: #f1f5f9 !important;
-  border: 1px solid #cbd5e1 !important;
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
   color: #475569 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn:hover,
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn.active {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
   color: #ffffff !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel .btn-saas-secondary {
   background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
+  border: 1.5px solid #E2E8F0 !important;
   color: var(--ds-ink-900) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel .btn-saas-secondary:hover {
-  background: #f0f9ff !important;
+  background: #EEF2FF !important;
   border-color: var(--ds-accent-sky) !important;
   color: var(--ds-accent-sky) !important;
 }
 
 /* Keep the mock terminal preview card inside Industry panel crisp Dark Navy */
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child {
-  background: #06102c !important;
-  border-color: rgba(56, 189, 248, 0.25) !important;
+  background: #0F172A !important;
+  border-color: rgba(79, 70, 229, 0.25) !important;
   color: #e2e8f0 !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child h4,
@@ -1662,17 +1662,17 @@ section.process-section.ds-light-section .step-num {
   color: #ffffff !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child span {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 /* Dark Cosmic Hover on .industry-tab-panel matching sitewide card hover */
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover {
-  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
-  border-color: rgba(0, 229, 255, 0.6) !important;
-  box-shadow: 0 22px 48px rgba(3, 7, 20, 0.34), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
+  border-color: rgba(79, 70, 229, 0.6) !important;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34), 0 0 24px rgba(79, 70, 229, 0.2) !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child > span {
-  color: #00e5ff !important;
+  color: #4F46E5 !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child h3,
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child .industry-checklist li strong {
@@ -1680,15 +1680,15 @@ section.process-section.ds-light-section .step-num {
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child p,
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child .industry-checklist li {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover .check-icon-green {
-  background: rgba(16, 185, 129, 0.16) !important;
-  color: #34d399 !important;
+  background: rgba(79, 70, 229, 0.16) !important;
+  color: #EEF2FF !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover .btn-saas-secondary {
   background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(0, 229, 255, 0.5) !important;
+  border-color: rgba(79, 70, 229, 0.5) !important;
   color: #ffffff !important;
 }
 
@@ -1699,9 +1699,9 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card.popular {
-  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #EEF2FF 100%) !important;
   border: 2px solid var(--ds-accent-sky) !important;
-  box-shadow: 0 22px 48px rgba(2, 132, 199, 0.16) !important;
+  box-shadow: 0 22px 48px rgba(79, 70, 229, 0.16) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .price-number,
@@ -1716,14 +1716,14 @@ section.process-section.ds-light-section .step-num {
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card .btn-saas-secondary {
-  background: #f1f5f9 !important;
-  border: 1px solid #cbd5e1 !important;
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
   color: var(--ds-ink-900) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box {
-  background: linear-gradient(135deg, #06102c 0%, #0d1f54 100%) !important;
-  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  background: linear-gradient(135deg, #0F172A 0%, #0F172A 100%) !important;
+  border: 1px solid rgba(79, 70, 229, 0.35) !important;
   color: #ffffff !important;
   box-shadow: 0 22px 50px rgba(15, 23, 42, 0.18) !important;
 }
@@ -1735,11 +1735,11 @@ section.process-section.ds-light-section .step-num {
 
 :is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box p,
 :is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box span {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box .eyebrow {
-  color: #34d399 !important;
+  color: #EEF2FF !important;
 }
 
 /* ==========================================================================
@@ -1830,9 +1830,9 @@ section.process-section.ds-light-section .step-num {
   .quote-option-label,
   .contact-grid > div:last-child > div:not(.ds-dark-card)
 ):hover {
-  background: linear-gradient(145deg, #06102c 0%, #0b1b47 100%) !important;
-  border-color: rgba(0, 229, 255, 0.6) !important;
-  box-shadow: 0 22px 48px rgba(3, 7, 20, 0.34), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
+  border-color: rgba(79, 70, 229, 0.6) !important;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34), 0 0 24px rgba(79, 70, 229, 0.2) !important;
   transform: translateY(-4px) !important;
   color: #e2e8f0 !important;
 }
@@ -1894,22 +1894,22 @@ section.process-section.ds-light-section .step-num {
   .quote-option-label,
   .contact-grid > div:last-child > div:not(.ds-dark-card)
 ):hover :is(p, li, .card-desc, .subservice-list li, .accordion-content, .price-period, .price-yearly-subtext, .plan-features-list li, .blog-date span) {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .stat-item:hover span {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .software-switch-card:hover > span {
-  color: #00e5ff !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .hardware-card:hover div {
   color: #e2e8f0 !important;
 }
 :is(section.ds-light-section, section.ds-slate-section) .hardware-card:hover > div:first-child {
-  color: #00e5ff !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .contact-grid > div:last-child > div:not(.ds-dark-card):hover :is(a, p) {
@@ -1933,11 +1933,11 @@ section.process-section.ds-light-section .step-num {
   .portfolio-item-card,
   .process-step
 ):hover :is(.card-link, .eyebrow, .step-num, #cardPriceYearly, #cardAnnualMeta) {
-  color: #00e5ff !important;
+  color: #4F46E5 !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .sector-plan-card:hover :is(#cardPrice3Yr, #cardThreeYearMeta) {
-  color: #fbbf24 !important;
+  color: #EEF2FF !important;
 }
 
 /* Badges, Number Pills, Icon Circles & Dividers glow Cyan on dark hover */
@@ -1957,22 +1957,22 @@ section.process-section.ds-light-section .step-num {
   .stat-item,
   .contact-grid > div:last-child > div:not(.ds-dark-card)
 ):hover :is(.card-num-badge, .ds-eeat-badge, .ds-step-num, .tag-pill, .feature-pill, .check-icon, .trigger-icon, .stat-icon, .benefit-icon, .perk-icon, .contact-icon-box, .feature-icon-badge, .saas-feature-icon) {
-  background: rgba(0, 229, 255, 0.16) !important;
-  color: #00e5ff !important;
-  border-color: rgba(0, 229, 255, 0.45) !important;
+  background: rgba(79, 70, 229, 0.16) !important;
+  color: #4F46E5 !important;
+  border-color: rgba(79, 70, 229, 0.45) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .feature-card-saas:hover .feature-pill-stat {
-  background: rgba(16, 185, 129, 0.18) !important;
-  border-color: rgba(16, 185, 129, 0.5) !important;
-  color: #34d399 !important;
+  background: rgba(79, 70, 229, 0.18) !important;
+  border-color: rgba(79, 70, 229, 0.5) !important;
+  color: #EEF2FF !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .process-step:hover .step-circle {
-  background: #06102c !important;
-  border-color: #00e5ff !important;
-  color: #00e5ff !important;
-  box-shadow: 0 0 24px rgba(0, 229, 255, 0.45) !important;
+  background: #0F172A !important;
+  border-color: #4F46E5 !important;
+  color: #4F46E5 !important;
+  box-shadow: 0 0 24px rgba(79, 70, 229, 0.45) !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) :is(.service-card, .service-slide-card, .accordion-item, .portfolio-item-card):hover :is(.card-footer, .accordion-content, div[style*="border-top"]) {
@@ -1981,21 +1981,21 @@ section.process-section.ds-light-section .step-num {
 
 :is(section.ds-light-section, section.ds-slate-section) :is(.sector-plan-card, .pricing-plan-card, .faq-support-card):hover :is(.btn-apk-install, .btn-saas-secondary, .btn-outline) {
   background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(0, 229, 255, 0.5) !important;
+  border-color: rgba(79, 70, 229, 0.5) !important;
   color: #ffffff !important;
 }
 
 :is(section.ds-light-section, section.ds-slate-section) .faq-support-card:hover .btn-whatsapp {
-  background: #10b981 !important;
-  color: #030714 !important;
-  border-color: #10b981 !important;
+  background: #4F46E5 !important;
+  color: #0F172A !important;
+  border-color: #4F46E5 !important;
 }
 
 /* Keep Dark Comparison & Why Choose Us (3D Cubes) High-Contrast */
 section.ds-dark-section,
 section.projects-section,
 section.why-section.ds-dark-section {
-  background: radial-gradient(circle at 65% 50%, rgba(0, 229, 255, 0.08) 0%, transparent 55%), #040818 !important;
+  background: radial-gradient(circle at 65% 50%, rgba(79, 70, 229, 0.08) 0%, transparent 55%), #0F172A !important;
   color: #e2e8f0 !important;
 }
 
@@ -2009,16 +2009,16 @@ section.why-section.ds-dark-section p {
 }
 
 section.why-section.ds-dark-section .benefit-row {
-  background: rgba(8, 16, 42, 0.85) !important;
-  border: 1px solid #1a3875 !important;
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid #E2E8F0 !important;
   border-radius: 16px;
   padding: 15px 18px;
   transition: all 0.28s ease;
 }
 
 section.why-section.ds-dark-section .benefit-row:hover {
-  border-color: rgba(0, 229, 255, 0.55) !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 229, 255, 0.15) !important;
+  border-color: rgba(79, 70, 229, 0.55) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(79, 70, 229, 0.15) !important;
   transform: translateY(-2px);
 }
 
@@ -2031,15 +2031,15 @@ section.ds-dark-section .section-heading-center p {
 }
 
 section.ds-dark-section .portfolio-item-card {
-  background: #08122c !important;
-  border: 1px solid #1e3a78 !important;
+  background: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45) !important;
   transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease !important;
 }
 
 section.ds-dark-section .portfolio-item-card:hover {
-  border-color: rgba(0, 229, 255, 0.65) !important;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 229, 255, 0.2) !important;
+  border-color: rgba(79, 70, 229, 0.65) !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 24px rgba(79, 70, 229, 0.2) !important;
   transform: translateY(-4px) !important;
 }
 
@@ -2048,7 +2048,7 @@ section.ds-dark-section .portfolio-item-card h3 {
 }
 
 section.ds-dark-section .portfolio-item-card p {
-  color: #cbd5e1 !important;
+  color: #E2E8F0 !important;
 }
 
 section.ds-dark-section .portfolio-item-card div[style*="border-top"] {
@@ -2057,4 +2057,719 @@ section.ds-dark-section .portfolio-item-card div[style*="border-top"] {
 
 section.ds-dark-section .portfolio-item-card div[style*="border-top"] span {
   color: #94a3b8 !important;
+}
+
+
+/* ==========================================================================
+   5. STRICT 3-COLOR THEME SYSTEM (#FFFFFF / #F8FAFC / #E2E8F0 / #0F172A / #4F46E5)
+   ========================================================================== */
+
+/* Page Canvas & Alternating Sections (60% White / #F8FAFC / #E2E8F0) */
+html, body {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #475569 !important;
+}
+
+section.ds-light-section {
+  background: #FFFFFF !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+section.ds-slate-section {
+  background: #F8FAFC !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+/* Navbar / Header (Crisp White + #0F172A Text & Links + #4F46E5 Active/CTA) */
+header.site-header,
+header.site-header.scrolled {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+}
+
+header.site-header .brand-text :is(h1, h2, .brand-title) {
+  color: #0F172A !important;
+}
+header.site-header .brand-text em.brand-snove {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #4F46E5 !important;
+  color: #4F46E5 !important;
+}
+header.site-header .brand-text span {
+  color: #64748B !important;
+}
+header.site-header .nav-link {
+  color: #0F172A !important;
+}
+header.site-header .nav-link:hover,
+header.site-header .nav-link.active {
+  color: #4F46E5 !important;
+}
+header.site-header .nav-link.active::after {
+  background: #4F46E5 !important;
+}
+header.site-header .hamburger-btn {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+header.site-header .hamburger-btn span {
+  background: #0F172A !important;
+}
+
+/* Header Buttons & Mobile Drawer Buttons */
+header.site-header .btn-primary,
+header.site-header .btn-saas-primary,
+.mobile-nav-drawer .btn-primary,
+.btn-primary,
+.btn-saas-primary,
+.screen-cta,
+.phone-btn {
+  background: #4F46E5 !important;
+  background-color: #4F46E5 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid #4F46E5 !important;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.24) !important;
+}
+header.site-header .btn-primary:hover,
+header.site-header .btn-saas-primary:hover,
+.mobile-nav-drawer .btn-primary:hover,
+.btn-primary:hover,
+.btn-saas-primary:hover,
+.screen-cta:hover,
+.phone-btn:hover {
+  background: #4338CA !important;
+  background-color: #4338CA !important;
+  border-color: #4338CA !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(67, 56, 202, 0.3) !important;
+}
+
+header.site-header .btn-outline,
+header.site-header .btn-saas-secondary,
+.btn-outline,
+.btn-saas-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+header.site-header .btn-outline:hover,
+header.site-header .btn-saas-secondary:hover,
+.btn-outline:hover,
+.btn-saas-secondary:hover {
+  background: #EEF2FF !important;
+  border-color: #4F46E5 !important;
+  color: #4F46E5 !important;
+}
+
+/* Mega Menu & POS Dropdown on Light */
+.dropdown-menu,
+.dropdown-menu.ds-services-mega,
+.dropdown-menu-software {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.14) !important;
+}
+.ds-mega-left { border-right-color: #E2E8F0 !important; }
+.ds-mega-right { background: #F8FAFC !important; border-color: #E2E8F0 !important; }
+.ds-srv-trigger,
+.dropdown-item {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+.ds-srv-trigger:hover,
+.ds-srv-trigger.active,
+.dropdown-item:hover {
+  background: #EEF2FF !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.1) !important;
+}
+.ds-srv-trigger-text strong,
+.ds-sub-pane-head h4,
+.ds-sub-card strong,
+.dropdown-item-title {
+  color: #0F172A !important;
+}
+.ds-srv-trigger-text small,
+.ds-sub-pane-head p,
+.ds-sub-card small,
+.dropdown-item-sub {
+  color: #475569 !important;
+}
+.ds-srv-trigger .icon-box,
+.dropdown-item .icon-box,
+.ds-srv-caret-btn,
+.ds-sub-overview-link {
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border-color: #E2E8F0 !important;
+}
+.ds-srv-trigger.active .icon-box,
+.ds-srv-trigger:hover .icon-box,
+.dropdown-item:hover .icon-box,
+.ds-srv-trigger.active .ds-srv-caret-btn,
+.ds-sub-overview-link:hover {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+}
+.ds-sub-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+}
+.ds-sub-card:hover {
+  background: #EEF2FF !important;
+  border-color: #4F46E5 !important;
+}
+.ds-sub-card strong span { color: #4F46E5 !important; }
+.dropdown-subtag {
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border-color: #E2E8F0 !important;
+}
+.dropdown-sub-head,
+.ds-sub-pane-head,
+.dropdown-footer {
+  border-color: #E2E8F0 !important;
+}
+.dropdown-footer a { color: #4F46E5 !important; }
+
+/* Mobile Nav Drawer on Crisp White */
+.mobile-nav-drawer {
+  background: #FFFFFF !important;
+  border-left: 1px solid #E2E8F0 !important;
+  box-shadow: -16px 0 40px rgba(15, 23, 42, 0.14) !important;
+}
+.drawer-header { border-bottom: 1px solid #E2E8F0 !important; }
+.drawer-header h3 { color: #0F172A !important; }
+.drawer-close {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+.drawer-nav a,
+.drawer-srv-row a {
+  color: #0F172A !important;
+  border-bottom-color: #E2E8F0 !important;
+}
+.drawer-nav a:hover,
+.drawer-srv-children a:hover { color: #4F46E5 !important; }
+.drawer-srv-children { border-left-color: #4F46E5 !important; }
+.drawer-srv-children a { color: #475569 !important; }
+.drawer-srv-toggle {
+  background: #EEF2FF !important;
+  border-color: #E2E8F0 !important;
+  color: #4F46E5 !important;
+}
+.drawer-srv-node.open .drawer-srv-toggle {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+.drawer-srv-node { border-bottom-color: #E2E8F0 !important; }
+
+/* Heroes (Crisp White #FFFFFF -> #F8FAFC + Charcoal Slate Headings + Indigo Accents) */
+.hero-section,
+.page-hero,
+.saas-hero,
+.sector-hero {
+  background: radial-gradient(circle at 82% 18%, rgba(79, 70, 229, 0.08) 0%, transparent 50%),
+              linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  color: #475569 !important;
+}
+.hero-section h1,
+.hero-section .hero-title,
+.page-hero h1,
+.saas-hero h1,
+.saas-hero-title,
+.sector-hero h1 {
+  color: #0F172A !important;
+}
+.hero-section .text-gradient,
+.page-hero .text-gradient,
+.saas-hero .text-gradient-cyan,
+.sector-hero .text-gradient-cyan {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #4F46E5 !important;
+  color: #4F46E5 !important;
+}
+.hero-section .hero-desc,
+.page-hero .page-hero-desc,
+.saas-hero .saas-hero-desc,
+.sector-hero p {
+  color: #475569 !important;
+}
+.saas-hero-microcopy,
+.trust-badge-item p {
+  color: #64748B !important;
+}
+.trust-badge-item h5,
+.saas-hero-microcopy strong {
+  color: #0F172A !important;
+}
+.badge-icon-circle,
+.saas-badge-pill,
+.eyebrow-pill,
+.hero-pill {
+  background: #EEF2FF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #4F46E5 !important;
+  box-shadow: none !important;
+}
+.pulse-green-dot,
+.pulse-dot {
+  background: #4F46E5 !important;
+  box-shadow: 0 0 0 3px #EEF2FF !important;
+}
+.hero-badges-row { border-top: 1px solid #E2E8F0 !important; }
+.breadcrumb { color: #64748B !important; }
+.breadcrumb a { color: #4F46E5 !important; }
+
+/* Dark Previews Inside Light Heroes (3D Laptop, Phone, Spec Card, POS Terminal Mockup) */
+.laptop-screen,
+.phone-3d,
+.pos-terminal-mockup,
+.ds-service-spec-card,
+.floating-badge {
+  background: #0F172A !important;
+  border: 1px solid #0F172A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.2) !important;
+}
+.floating-badge:hover {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 22px 45px rgba(79, 70, 229, 0.25) !important;
+}
+.floating-badge .hero-soon-tag,
+.badge-coming-soon {
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border: 1px solid #E2E8F0 !important;
+}
+.laptop-base { background: #475569 !important; }
+.laptop-camera { background: #4F46E5 !important; box-shadow: none !important; }
+.laptop-url-pill,
+.screen-stat-card,
+.pos-counter-header,
+.terminal-topbar,
+.ds-spec-rows {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+.laptop-url-pill,
+.screen-stat-card .stat-label,
+.phone-status-bar,
+.phone-mini-stat small,
+.ds-spec-row span,
+.pos-terminal-mockup small,
+.pos-terminal-mockup th {
+  color: #94A3B8 !important;
+}
+.live-status-pill,
+.ds-spec-live,
+.pos-counter-header .tag-green,
+.phone-badge {
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border: 1px solid #EEF2FF !important;
+}
+.screen-stat-card .stat-val,
+.phone-mini-stat span,
+.ds-spec-badge {
+  color: #EEF2FF !important;
+}
+.chart-bar {
+  background: linear-gradient(180deg, #EEF2FF, #4F46E5) !important;
+}
+
+/* Light Cards: Crisp Hover (No dark-card sticky glitch on mobile touch) */
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .saas-feature-card,
+  .industry-card,
+  .pricing-card,
+  .pricing-plan-card,
+  .feature-card-saas,
+  .hardware-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .value-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item,
+  .process-step,
+  .quote-option-label,
+  .industry-tab-panel,
+  .contact-grid > div:last-child > div:not(.ds-dark-card)
+):hover {
+  background: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 20px 44px rgba(79, 70, 229, 0.12) !important;
+  transform: translateY(-4px) !important;
+  color: #475569 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .saas-feature-card,
+  .industry-card,
+  .pricing-card,
+  .pricing-plan-card,
+  .feature-card-saas,
+  .hardware-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .value-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item,
+  .process-step,
+  .quote-option-label,
+  .industry-tab-panel,
+  .contact-grid > div:last-child > div:not(.ds-dark-card)
+):hover :is(h2, h3, h4, h5, strong, .accordion-trigger, .price-amount, .price-value, .price-number, .price-currency, #cardPriceMonthly) {
+  color: #0F172A !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .saas-feature-card,
+  .industry-card,
+  .pricing-card,
+  .pricing-plan-card,
+  .feature-card-saas,
+  .hardware-card,
+  .sector-plan-card,
+  .software-switch-card,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .value-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item,
+  .process-step,
+  .quote-option-label,
+  .industry-tab-panel,
+  .contact-grid > div:last-child > div:not(.ds-dark-card)
+):hover :is(p, li, .card-desc, .subservice-list li, .accordion-content, .price-period, .price-yearly-subtext, .plan-features-list li, .blog-date span) {
+  color: #475569 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) :is(
+  .service-card,
+  .service-slide-card,
+  .supporting-card,
+  .ds-eeat-card,
+  .feature-card-saas,
+  .pain-card,
+  .role-card,
+  .faq-support-card,
+  .accordion-item,
+  .blog-card,
+  .portfolio-item-card,
+  .benefit-row,
+  .stat-item
+):hover :is(.card-num-badge, .ds-eeat-badge, .ds-step-num, .tag-pill, .feature-pill, .check-icon, .trigger-icon, .stat-icon, .benefit-icon, .perk-icon, .contact-icon-box, .feature-icon-badge, .saas-feature-icon) {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .feature-card-saas .feature-pill-stat {
+  background: #EEF2FF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #4F46E5 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .feature-card-saas:hover .feature-pill-stat {
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+
+/* Soft Indigo Pills, Icon Boxes, Active Tabs & Form Controls */
+:is(section.ds-light-section, section.ds-slate-section) .services-nav-pill,
+:is(section.ds-light-section, section.ds-slate-section) .filter-btn,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-btn,
+:is(section.ds-light-section, section.ds-slate-section) .billing-toggle-pill,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-billing-toggle-wrapper {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #475569 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) :is(.services-nav-pill, .filter-btn, .industry-tab-btn, .billing-toggle-option):is(:hover, .active) {
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+.industry-slider-controls {
+  background: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+}
+.industry-slider-btn {
+  background: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+}
+.industry-slider-btn:hover {
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+.industry-slider-dot { background: #E2E8F0 !important; }
+.industry-slider-dot.active { background: #4F46E5 !important; }
+.industry-slider-status { color: #64748B !important; }
+
+:is(section.ds-light-section, section.ds-slate-section) .form-control {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .form-control::placeholder {
+  color: #64748B !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .form-control:focus {
+  background: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px #EEF2FF !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:has(input:checked) {
+  background: #EEF2FF !important;
+  border-color: #4F46E5 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:hover {
+  background: #EEF2FF !important;
+  border-color: #4F46E5 !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) .quote-option-label:hover span {
+  color: #0F172A !important;
+}
+
+/* Comparison / Featured Pricing Plans */
+:is(section.ds-light-section, section.ds-slate-section) .pricing-card.featured,
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card.popular,
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card.featured,
+:is(section.ds-light-section, section.ds-slate-section) .ds-scope-card.featured {
+  background: #FFFFFF !important;
+  border: 2px solid #4F46E5 !important;
+  box-shadow: 0 22px 48px rgba(79, 70, 229, 0.14) !important;
+}
+.popular-badge {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+
+/* Dark Sections, Dark Banners, Trust Boxes, Comparison Dark Mode & Footer (#0F172A) */
+section.cta-banner-section .cta-banner-box,
+section.ds-dark-section,
+section.projects-section.ds-dark-section,
+section.why-section.ds-dark-section,
+section.comparison-section.ds-dark-section,
+:is(section.ds-light-section, section.ds-slate-section) .ds-dark-card,
+:is(section.ds-light-section, section.ds-slate-section) .ds-trust-box,
+:is(section.ds-light-section, section.ds-slate-section) .eeat-trust-box,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel > div:last-child,
+:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:last-child,
+footer.site-footer {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+section.ds-dark-section .portfolio-item-card,
+section.ds-dark-section .benefit-row,
+section.ds-dark-section .comp-table,
+section.comparison-section .comp-table {
+  background: #0F172A !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+section.ds-dark-section .portfolio-item-card:hover,
+section.ds-dark-section .benefit-row:hover {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.45), 0 0 0 1px #4F46E5 !important;
+}
+section.comparison-section .comp-table th {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #FFFFFF !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+section.comparison-section .comp-table td {
+  color: #E2E8F0 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+section.comparison-section .tag-pro { color: #EEF2FF !important; }
+section.comparison-section .tag-con { color: #94A3B8 !important; }
+
+:is(footer.site-footer, section.ds-dark-section, .cta-banner-box, .ds-trust-box, .eeat-trust-box, .ds-dark-card) :is(h2, h3, h4, strong, .section-title) {
+  color: #FFFFFF !important;
+}
+:is(footer.site-footer, section.ds-dark-section, .cta-banner-box, .ds-trust-box, .eeat-trust-box, .ds-dark-card) :is(p, span, a:not(.btn-primary):not(.btn-saas-primary):not(.btn-outline):not(.tag-pill)) {
+  color: #94A3B8 !important;
+}
+:is(footer.site-footer, section.ds-dark-section, .cta-banner-box) a:not(.btn-primary):not(.btn-saas-primary):not(.btn-outline):hover {
+  color: #FFFFFF !important;
+}
+footer.site-footer .brand-text :is(h1, h2, .brand-title) {
+  color: #FFFFFF !important;
+}
+footer.site-footer .brand-text em.brand-snove {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #EEF2FF !important;
+  color: #EEF2FF !important;
+}
+footer.site-footer .brand-text span {
+  color: #94A3B8 !important;
+}
+:is(.cta-banner-box, section.ds-dark-section, .ds-trust-box, .eeat-trust-box, .ds-dark-card) .eyebrow {
+  color: #EEF2FF !important;
+}
+:is(.cta-banner-box, section.ds-dark-section, .ds-trust-box, .eeat-trust-box, .ds-dark-card) :is(.btn-outline, .btn-saas-secondary) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #FFFFFF !important;
+}
+:is(.cta-banner-box, section.ds-dark-section, .ds-trust-box, .eeat-trust-box, .ds-dark-card) :is(.btn-outline, .btn-saas-secondary):hover {
+  background: #4F46E5 !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+
+/* Modals (Crisp White + #0F172A + #E2E8F0 + #4F46E5) */
+.saas-modal-backdrop,
+.ds-modal-backdrop {
+  background: rgba(15, 23, 42, 0.72) !important;
+}
+.saas-modal-window,
+.ds-modal-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #475569 !important;
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25) !important;
+}
+.saas-modal-window :is(h2, h3, h4, label, strong),
+.ds-modal-card :is(h2, h3, h4, label, strong) {
+  color: #0F172A !important;
+}
+.saas-modal-window :is(input, select, textarea) {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+.saas-modal-window :is(input, select, textarea):focus {
+  background: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px #EEF2FF !important;
+  outline: none !important;
+}
+
+/* Final Contrast & Visibility Guards Across All Viewports & Templates */
+header.site-header .mobile-toggle,
+header.site-header .hamburger-btn {
+  color: #0F172A !important;
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 10px !important;
+  padding: 6px 11px !important;
+}
+.drawer-close,
+.drawer-close-btn {
+  color: #0F172A !important;
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+}
+.breadcrumb span {
+  color: #64748B !important;
+}
+section.ds-dark-section .project-card {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+section.ds-dark-section .project-card h4 {
+  color: #FFFFFF !important;
+}
+section.ds-dark-section .project-card p,
+section.ds-dark-section .project-card span,
+section.ds-dark-section .project-card .project-link {
+  color: #94A3B8 !important;
+}
+section.ds-dark-section .project-card .project-tag {
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+}
+section.ds-dark-section .project-card:hover {
+  border-color: #4F46E5 !important;
+}
+.hero-mockup-card {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #FFFFFF !important;
+}
+.hero-mockup-card h3,
+.hero-mockup-card strong {
+  color: #FFFFFF !important;
+}
+.hero-mockup-card p {
+  color: #94A3B8 !important;
+}
+#terminalStatusBadge,
+.saas-hero.ds-dark-section .saas-badge-pill {
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border: 1px solid #EEF2FF !important;
+}
+.saas-hero.ds-dark-section h2,
+section.ds-slate-section .ds-dark-card h4,
+section.ds-slate-section .ds-dark-card strong {
+  color: #FFFFFF !important;
+}
+section.ds-slate-section .ds-dark-card p {
+  color: #94A3B8 !important;
+}
+.v4-theme-root .visual .caption {
+  color: #94A3B8 !important;
+}
+.dm-tier-card.featured {
+  background: #4F46E5 !important;
+  background-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+.dm-tier-card.featured h3,
+.dm-tier-card.featured .dm-tier-list,
+.dm-tier-card.featured .dm-tier-list li {
+  color: #FFFFFF !important;
 }

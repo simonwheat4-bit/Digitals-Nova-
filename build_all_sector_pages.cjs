@@ -21,17 +21,17 @@ const sectorsData = {
     annualSave: '15,998',
     threeYearPriceNum: '229,000',
     threeYearSave: '58,964',
-    accentColor: '#00e5ff',
+    accentColor: '#4F46E5',
     mockPreview: {
       badge: 'OPD RECEPTION • LIVE SHIFT',
       status: 'SYNCED • MAIN BRANCH',
       title: 'Patient Treatment Ledger & Counter',
       sub: 'MR# PAT-1048 • Zainab Tariq (0300-4189210)',
       rows: [
-        ['Active Package', 'HydraFacial + Laser (Session 2 of 5)', '#00e5ff'],
-        ['Paid Today (Card / Cash)', 'PKR 8,000 • Slip Sent on WhatsApp', '#10b981'],
-        ['Remaining Package Dues', 'PKR 12,000 (Auto-Tracked)', '#fbbf24'],
-        ['Doctor Commission Split', '70% Consultant / 30% Clinic', '#cbd5e1']
+        ['Active Package', 'HydraFacial + Laser (Session 2 of 5)', '#4F46E5'],
+        ['Paid Today (Card / Cash)', 'PKR 8,000 • Slip Sent on WhatsApp', '#4F46E5'],
+        ['Remaining Package Dues', 'PKR 12,000 (Auto-Tracked)', '#EEF2FF'],
+        ['Doctor Commission Split', '70% Consultant / 30% Clinic', '#E2E8F0']
       ]
     },
     painSection: {
@@ -215,17 +215,17 @@ const sectorsData = {
     annualSave: '13,998',
     threeYearPriceNum: '199,000',
     threeYearSave: '52,964',
-    accentColor: '#f59e0b',
+    accentColor: '#4F46E5',
     mockPreview: {
       badge: 'DINING FLOOR & KOT • LIVE',
       status: 'KITCHEN PRINTER READY',
       title: 'Table Floor & Kitchen Ticket Session',
       sub: 'Table T-04 • Dine-In (4 Guests) • Waiter: Ali',
       rows: [
-        ['Running Order (KOT #892)', 'Chicken Karahi Full, 4x Garlic Naan, 2x Mint', '#00e5ff'],
-        ['Kitchen Status', 'Fired to Grill Station • 08m elapsed', '#10b981'],
-        ['Order Mode Split', 'Dine-In / Takeaway / Rider Dispatch', '#fbbf24'],
-        ['Running Table Bill', 'PKR 3,650 (Ready for Split or Checkout)', '#cbd5e1']
+        ['Running Order (KOT #892)', 'Chicken Karahi Full, 4x Garlic Naan, 2x Mint', '#4F46E5'],
+        ['Kitchen Status', 'Fired to Grill Station • 08m elapsed', '#4F46E5'],
+        ['Order Mode Split', 'Dine-In / Takeaway / Rider Dispatch', '#EEF2FF'],
+        ['Running Table Bill', 'PKR 3,650 (Ready for Split or Checkout)', '#E2E8F0']
       ]
     },
     painSection: {
@@ -409,17 +409,17 @@ const sectorsData = {
     annualSave: '11,998',
     threeYearPriceNum: '169,000',
     threeYearSave: '46,964',
-    accentColor: '#10b981',
+    accentColor: '#4F46E5',
     mockPreview: {
       badge: 'PHARMACY COUNTER • BARCODE READY',
       status: 'BATCH MONITOR ACTIVE',
       title: 'Dispensing & Batch Expiry Counter',
       sub: 'Counter #01 • 1.8s Laser Scanner Buffer',
       rows: [
-        ['Augmentin 625mg (2 Strips)', 'Batch #AG-904 • Exp: Nov 2027 • PKR 770', '#00e5ff'],
-        ['Panadol Extra (10 Loose Tabs)', 'Fractional Unit Deducted • PKR 55', '#10b981'],
-        ['90-Day Expiry Alert Flag', '3 Batches Ready for Distributor Return', '#fbbf24'],
-        ['Shift Gross Margin', '18.6% Tracked • Z-Report Synced', '#cbd5e1']
+        ['Augmentin 625mg (2 Strips)', 'Batch #AG-904 • Exp: Nov 2027 • PKR 770', '#4F46E5'],
+        ['Panadol Extra (10 Loose Tabs)', 'Fractional Unit Deducted • PKR 55', '#4F46E5'],
+        ['90-Day Expiry Alert Flag', '3 Batches Ready for Distributor Return', '#EEF2FF'],
+        ['Shift Gross Margin', '18.6% Tracked • Z-Report Synced', '#E2E8F0']
       ]
     },
     painSection: {
@@ -603,17 +603,17 @@ const sectorsData = {
     annualSave: '9,998',
     threeYearPriceNum: '139,000',
     threeYearSave: '40,964',
-    accentColor: '#38bdf8',
+    accentColor: '#4F46E5',
     mockPreview: {
       badge: 'CHECKOUT LANE #01 • SUPERSTORE',
       status: 'BARCODE BUFFER ACTIVE',
       title: 'High-Speed Counter & Hold Bill Terminal',
       sub: 'Cashier: Salman • 1 Cart On Hold [F6]',
       rows: [
-        ['Scanned Basket (4 Items)', '1.8s Avg Scan • Auto Tax & Change Math', '#00e5ff'],
-        ['Parked Customer Cart', 'Hold Queue Ready • Zero Lost Scans', '#fbbf24'],
-        ['Drawer Opening Float', 'PKR 15,000 • Live Cash Synced', '#10b981'],
-        ['Z-Report Discrepancy', 'PKR 0 Difference • PIN Protected', '#cbd5e1']
+        ['Scanned Basket (4 Items)', '1.8s Avg Scan • Auto Tax & Change Math', '#4F46E5'],
+        ['Parked Customer Cart', 'Hold Queue Ready • Zero Lost Scans', '#EEF2FF'],
+        ['Drawer Opening Float', 'PKR 15,000 • Live Cash Synced', '#4F46E5'],
+        ['Z-Report Discrepancy', 'PKR 0 Difference • PIN Protected', '#E2E8F0']
       ]
     },
     painSection: {
@@ -874,7 +874,7 @@ function generateSectorPageHtml(data) {
   <meta name="description" content="${data.metaDesc}">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://digitalsnova.com/${data.canonicalSlug}">
-  <meta name="theme-color" content="#030718">
+  <meta name="theme-color" content="#0F172A">
 
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website">
@@ -906,7 +906,7 @@ function generateSectorPageHtml(data) {
   <style>
     .sector-hero {
       padding: 136px 0 76px;
-      background: radial-gradient(circle at 50% 15%, rgba(0, 229, 255, 0.14) 0%, rgba(3, 7, 24, 1) 70%);
+      background: radial-gradient(circle at 50% 15%, rgba(79, 70, 229, 0.14) 0%, rgba(3, 7, 24, 1) 70%);
       position: relative;
       overflow: hidden;
     }
@@ -934,9 +934,9 @@ function generateSectorPageHtml(data) {
       gap: 8px;
       padding: 6px 16px;
       border-radius: 9999px;
-      background: rgba(0, 229, 255, 0.1);
-      border: 1px solid rgba(0, 229, 255, 0.3);
-      color: #00e5ff;
+      background: rgba(79, 70, 229, 0.1);
+      border: 1px solid rgba(79, 70, 229, 0.3);
+      color: #4F46E5;
       font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.05em;
@@ -967,14 +967,14 @@ function generateSectorPageHtml(data) {
       .hero-actions { justify-content: center; }
     }
     .btn-saas-primary {
-      background: linear-gradient(135deg, #00e5ff 0%, #2563eb 100%);
-      color: #020617 !important;
+      background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 100%);
+      color: #0F172A !important;
       padding: 13px 26px;
       border-radius: 12px;
       font-size: 14px;
       font-weight: 800;
       text-decoration: none;
-      box-shadow: 0 10px 25px rgba(0, 229, 255, 0.3);
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
       transition: all 0.25s ease;
       display: inline-flex;
       align-items: center;
@@ -984,12 +984,12 @@ function generateSectorPageHtml(data) {
     }
     .btn-saas-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(0, 229, 255, 0.48);
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.48);
     }
     .btn-saas-secondary {
-      background: rgba(13, 27, 62, 0.85);
+      background: rgba(15, 23, 42, 0.85);
       color: #ffffff !important;
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(79, 70, 229, 0.35);
       padding: 12px 20px;
       border-radius: 12px;
       font-size: 13.5px;
@@ -1002,13 +1002,14 @@ function generateSectorPageHtml(data) {
       cursor: pointer;
     }
     .btn-saas-secondary:hover {
-      background: rgba(0, 229, 255, 0.14);
-      border-color: #00e5ff;
-      color: #00e5ff !important;
+      background: rgba(79, 70, 229, 0.14);
+      border-color: #4F46E5;
+      color: #4F46E5 !important;
     }
     .btn-apk-install {
-      background: linear-gradient(90deg, #10b981, #059669);
-      color: #ffffff !important;
+      background: #0F172A;
+      background-color: #0F172A;
+      color: #FFFFFF !important;
       font-weight: 800;
       font-size: 13.5px;
       padding: 13px 22px;
@@ -1016,22 +1017,25 @@ function generateSectorPageHtml(data) {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+      border: 1px solid #0F172A;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
       transition: all 0.25s ease;
       cursor: pointer;
       text-decoration: none;
     }
     .btn-apk-install:hover {
+      background: #4F46E5;
+      background-color: #4F46E5;
+      border-color: #4F46E5;
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.48);
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
     }
     .hero-trust-list {
       display: flex;
       flex-wrap: wrap;
       gap: 16px;
       font-size: 12.5px;
-      color: #cbd5e1;
+      color: #E2E8F0;
       font-weight: 600;
     }
     @media (max-width: 992px) {
@@ -1041,15 +1045,15 @@ function generateSectorPageHtml(data) {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #38bdf8;
+      color: #4F46E5;
     }
 
     .hero-mockup-card {
-      background: #08122c;
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: #0F172A;
+      border: 1px solid rgba(79, 70, 229, 0.35);
       border-radius: 20px;
       padding: 24px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(0, 229, 255, 0.15);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(79, 70, 229, 0.15);
       text-align: left;
     }
     .mockup-header {
@@ -1104,7 +1108,7 @@ function generateSectorPageHtml(data) {
       .features-grid-3 { grid-template-columns: 1fr; }
     }
     .feature-card-saas {
-      background: #08122c;
+      background: #0F172A;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 20px;
       padding: 28px;
@@ -1115,13 +1119,13 @@ function generateSectorPageHtml(data) {
     }
     .feature-card-saas:hover {
       transform: translateY(-4px);
-      border-color: rgba(0, 229, 255, 0.45);
+      border-color: rgba(79, 70, 229, 0.45);
     }
     .feature-pill-stat {
       font-size: 11px;
       font-weight: 800;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
+      color: #4F46E5;
+      background: rgba(79, 70, 229, 0.1);
       padding: 6px 12px;
       border-radius: 9999px;
       width: fit-content;
@@ -1141,7 +1145,7 @@ function generateSectorPageHtml(data) {
     }
     .hardware-card {
       background: rgba(8, 18, 44, 0.85);
-      border: 1px solid #162854;
+      border: 1px solid #0F172A;
       border-radius: 14px;
       padding: 18px;
     }
@@ -1156,8 +1160,8 @@ function generateSectorPageHtml(data) {
     .comp-table {
       width: 100%;
       border-collapse: collapse;
-      background: #070f24;
-      border: 1px solid #162447;
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
       border-radius: 16px;
       overflow: hidden;
       min-width: 600px;
@@ -1166,10 +1170,10 @@ function generateSectorPageHtml(data) {
       padding: 15px 18px;
       text-align: left;
       font-size: 13px;
-      border-bottom: 1px solid #132247;
+      border-bottom: 1px solid #0F172A;
     }
     .comp-table th {
-      background: #0b1636;
+      background: #0F172A;
       font-weight: 800;
       color: #fff;
     }
@@ -1183,11 +1187,11 @@ function generateSectorPageHtml(data) {
       margin: 28px auto 44px;
       padding: 6px;
       background: rgba(11, 23, 60, 0.9);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(79, 70, 229, 0.35);
       border-radius: 9999px;
       width: fit-content;
       max-width: 95vw;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 229, 255, 0.15);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(79, 70, 229, 0.15);
       flex-wrap: wrap;
     }
     .billing-toggle-option {
@@ -1205,13 +1209,13 @@ function generateSectorPageHtml(data) {
       gap: 8px;
     }
     .billing-toggle-option.active {
-      background: linear-gradient(90deg, #00e5ff, #2563eb);
-      color: #020617;
+      background: linear-gradient(90deg, #4F46E5, #4F46E5);
+      color: #0F172A;
       font-weight: 900;
-      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 18px rgba(79, 70, 229, 0.45);
     }
     .billing-discount-badge {
-      background: #10b981;
+      background: #4F46E5;
       color: #ffffff;
       font-size: 10px;
       font-weight: 900;
@@ -1236,7 +1240,7 @@ function generateSectorPageHtml(data) {
       }
     }
     .sector-plan-card {
-      background: #08122c;
+      background: #0F172A;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 24px;
       padding: 34px 28px;
@@ -1248,18 +1252,18 @@ function generateSectorPageHtml(data) {
     }
     .sector-plan-card:hover {
       transform: translateY(-6px);
-      border-color: rgba(0, 229, 255, 0.4);
+      border-color: rgba(79, 70, 229, 0.4);
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
     }
     .sector-plan-card.featured {
-      background: linear-gradient(180deg, #0d1e44 0%, #08122c 100%);
-      border: 2px solid #00e5ff;
-      box-shadow: 0 0 35px rgba(0, 229, 255, 0.25);
+      background: linear-gradient(180deg, #0F172A 0%, #0F172A 100%);
+      border: 2px solid #4F46E5;
+      box-shadow: 0 0 35px rgba(79, 70, 229, 0.25);
     }
     .sector-plan-card.enterprise {
-      background: linear-gradient(180deg, #191c36 0%, #08122c 100%);
-      border: 2px solid #f59e0b;
-      box-shadow: 0 0 35px rgba(245, 158, 11, 0.25);
+      background: linear-gradient(180deg, #0F172A 0%, #0F172A 100%);
+      border: 2px solid #4F46E5;
+      box-shadow: 0 0 35px rgba(79, 70, 229, 0.25);
     }
     .plan-badge-top {
       position: absolute;
@@ -1276,21 +1280,21 @@ function generateSectorPageHtml(data) {
       max-width: 90%;
     }
     .plan-badge-cyan {
-      background: linear-gradient(90deg, #00e5ff, #3b82f6);
-      color: #030718;
-      box-shadow: 0 4px 15px rgba(0, 229, 255, 0.5);
+      background: linear-gradient(90deg, #4F46E5, #4F46E5);
+      color: #0F172A;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.5);
     }
     .plan-badge-gold {
-      background: linear-gradient(90deg, #f59e0b, #d97706);
-      color: #030718;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.5);
+      background: linear-gradient(90deg, #4F46E5, #4338CA);
+      color: #0F172A;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.5);
     }
 
     .eeat-trust-box {
       max-width: 1080px;
       margin: 0 auto;
       background: linear-gradient(135deg, rgba(13, 30, 68, 0.85), rgba(8, 18, 44, 0.95));
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(79, 70, 229, 0.35);
       border-radius: 22px;
       padding: 32px;
       display: grid;
@@ -1320,7 +1324,7 @@ function generateSectorPageHtml(data) {
       .other-software-grid { grid-template-columns: 1fr; }
     }
     .software-switch-card {
-      background: #08122c;
+      background: #0F172A;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 16px;
       padding: 20px;
@@ -1333,13 +1337,13 @@ function generateSectorPageHtml(data) {
       transition: all 0.25s ease;
     }
     .software-switch-card:hover {
-      border-color: #00e5ff;
+      border-color: #4F46E5;
       transform: translateY(-3px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 229, 255, 0.2);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(79, 70, 229, 0.2);
     }
     .software-switch-card.current-suite {
-      border-color: #00e5ff;
-      background: linear-gradient(160deg, rgba(0, 229, 255, 0.12), #08122c);
+      border-color: #4F46E5;
+      background: linear-gradient(160deg, rgba(79, 70, 229, 0.12), #0F172A);
     }
 
     /* Modals */
@@ -1357,14 +1361,14 @@ function generateSectorPageHtml(data) {
     }
     .saas-modal-backdrop.open { display: flex; }
     .saas-modal-window {
-      background: #08122c;
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: #0F172A;
+      border: 1px solid rgba(79, 70, 229, 0.35);
       border-radius: 24px;
       max-width: 580px;
       width: 100%;
       padding: 32px;
       position: relative;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 229, 255, 0.2);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(79, 70, 229, 0.2);
       max-height: 90vh;
       overflow-y: auto;
     }
@@ -1386,7 +1390,7 @@ function generateSectorPageHtml(data) {
       justify-content: center;
       transition: all 0.2s;
     }
-    .modal-close-btn:hover { background: rgba(239, 68, 68, 0.3); color: #ef4444; }
+    .modal-close-btn:hover { background: rgba(79, 70, 229, 0.3); color: #4F46E5; }
     @media (max-width: 768px) {
       .sector-desc { font-size: 14px; }
       .sector-plan-card { padding: 26px 20px; }
@@ -1398,7 +1402,7 @@ function generateSectorPageHtml(data) {
   <link rel="stylesheet" href="css/theme-hybrid.css">
 </head>
 
-<body class="dark-theme" style="background-color: #030718; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif;">
+<body class="dark-theme" style="background: #0F172A; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif;">
 
   <!-- SITE HEADER / NAVBAR -->
   <header class="site-header">
@@ -1697,9 +1701,9 @@ function generateSectorPageHtml(data) {
         </div>
 
         <div class="dropdown-parent">
-          <a href="cloud-pos-saas.html" class="nav-link active" style="color: #00e5ff; font-weight: 700;">POS Software &#9662;</a>
+          <a href="cloud-pos-saas.html" class="nav-link active" style="color: #4F46E5; font-weight: 700;">POS Software &#9662;</a>
           <div class="dropdown-menu dropdown-menu-software">
-            <a href="clinics.html" class="dropdown-item" style="${data.sectorKey === 'CLINIC_HMS' ? 'border-color: rgba(0, 229, 255, 0.6); background: #0d1a45;' : ''}">
+            <a href="clinics.html" class="dropdown-item" style="${data.sectorKey === 'CLINIC_HMS' ? 'border-color: #4F46E5; background: #0F172A;' : ''}">
               <span class="icon-box">&#127973;</span>
               <div class="dropdown-item-content">
                 <div class="dropdown-item-title">Clinics &amp; Hospitals (HMS)</div>
@@ -1711,7 +1715,7 @@ function generateSectorPageHtml(data) {
                 </div>
               </div>
             </a>
-            <a href="restaurants.html" class="dropdown-item" style="${data.sectorKey === 'RESTAURANT' ? 'border-color: rgba(0, 229, 255, 0.6); background: #0d1a45;' : ''}">
+            <a href="restaurants.html" class="dropdown-item" style="${data.sectorKey === 'RESTAURANT' ? 'border-color: #4F46E5; background: #0F172A;' : ''}">
               <span class="icon-box">&#127869;</span>
               <div class="dropdown-item-content">
                 <div class="dropdown-item-title">Restaurants &amp; Cafes POS</div>
@@ -1723,7 +1727,7 @@ function generateSectorPageHtml(data) {
                 </div>
               </div>
             </a>
-            <a href="pharmacy.html" class="dropdown-item" style="${data.sectorKey === 'PHARMACY' ? 'border-color: rgba(0, 229, 255, 0.6); background: #0d1a45;' : ''}">
+            <a href="pharmacy.html" class="dropdown-item" style="${data.sectorKey === 'PHARMACY' ? 'border-color: #4F46E5; background: #0F172A;' : ''}">
               <span class="icon-box">&#128138;</span>
               <div class="dropdown-item-content">
                 <div class="dropdown-item-title">Pharmacy &amp; Medical POS</div>
@@ -1735,7 +1739,7 @@ function generateSectorPageHtml(data) {
                 </div>
               </div>
             </a>
-            <a href="retail.html" class="dropdown-item" style="${data.sectorKey === 'RETAIL_MART' ? 'border-color: rgba(0, 229, 255, 0.6); background: #0d1a45;' : ''}">
+            <a href="retail.html" class="dropdown-item" style="${data.sectorKey === 'RETAIL_MART' ? 'border-color: #4F46E5; background: #0F172A;' : ''}">
               <span class="icon-box">&#128722;</span>
               <div class="dropdown-item-content">
                 <div class="dropdown-item-title">Retail Mart &amp; Superstore</div>
@@ -1749,7 +1753,7 @@ function generateSectorPageHtml(data) {
             </a>
             <div class="dropdown-footer">
               <a href="cloud-pos-saas.html">Compare All 4 Software Plans &rarr;</a>
-              <a href="/portal/" style="color: #10b981;">&#128274; Client Portal Login &rarr;</a>
+              <a href="/portal/" style="color: #4F46E5;">&#128274; Client Portal Login &rarr;</a>
             </div>
           </div>
         </div>
@@ -1766,7 +1770,7 @@ function generateSectorPageHtml(data) {
           <button class="btn-saas-secondary" onclick="openDownloadAppModal()" style="padding: 9px 15px; font-size: 13px;">
             <span>💻</span> Download for PC
           </button>
-          <a href="/portal/?sector=${data.sectorKey}" class="btn-saas-login" style="padding: 9px 17px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <a href="/portal/?sector=${data.sectorKey}" class="btn-saas-login" style="padding: 9px 17px; font-size: 13px; background: #EEF2FF; border: 1px solid #E2E8F0; color: #4F46E5; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
             Login
           </a>
@@ -1792,12 +1796,12 @@ function generateSectorPageHtml(data) {
       </div>
       <nav class="drawer-nav">
         <a href="index.html">Home</a>
-        <a href="cloud-pos-saas.html" class="active" style="color: #00e5ff;">POS Software (All 4 Suites)</a>
+        <a href="cloud-pos-saas.html" class="active" style="color: #4F46E5;">POS Software (All 4 Suites)</a>
         <div class="drawer-sub-services">
-          <a href="clinics.html" ${data.sectorKey === 'CLINIC_HMS' ? 'class="active" style="color:#00e5ff;font-weight:700;"' : ''}>&#127973; Clinics &amp; Hospitals (HMS)</a>
-          <a href="restaurants.html" ${data.sectorKey === 'RESTAURANT' ? 'class="active" style="color:#00e5ff;font-weight:700;"' : ''}>&#127869; Restaurants &amp; Cafes POS</a>
-          <a href="pharmacy.html" ${data.sectorKey === 'PHARMACY' ? 'class="active" style="color:#00e5ff;font-weight:700;"' : ''}>&#128138; Pharmacy &amp; Medical POS</a>
-          <a href="retail.html" ${data.sectorKey === 'RETAIL_MART' ? 'class="active" style="color:#00e5ff;font-weight:700;"' : ''}>&#128722; Retail Mart &amp; Superstore</a>
+          <a href="clinics.html" ${data.sectorKey === 'CLINIC_HMS' ? 'class="active" style="color: #4F46E5;font-weight:700;"' : ''}>&#127973; Clinics &amp; Hospitals (HMS)</a>
+          <a href="restaurants.html" ${data.sectorKey === 'RESTAURANT' ? 'class="active" style="color: #4F46E5;font-weight:700;"' : ''}>&#127869; Restaurants &amp; Cafes POS</a>
+          <a href="pharmacy.html" ${data.sectorKey === 'PHARMACY' ? 'class="active" style="color: #4F46E5;font-weight:700;"' : ''}>&#128138; Pharmacy &amp; Medical POS</a>
+          <a href="retail.html" ${data.sectorKey === 'RETAIL_MART' ? 'class="active" style="color: #4F46E5;font-weight:700;"' : ''}>&#128722; Retail Mart &amp; Superstore</a>
         </div>
         <a href="#features" onclick="closeSectorDrawer()">Features</a>
         <a href="#pricing" onclick="closeSectorDrawer()">Pricing</a>
@@ -1811,7 +1815,7 @@ function generateSectorPageHtml(data) {
       <button class="btn-saas-secondary" onclick="closeSectorDrawer(); openDownloadAppModal();" style="width: 100%; justify-content: center; padding: 12px;">
         <span>💻</span> Download for PC
       </button>
-      <a href="/portal/?sector=${data.sectorKey}" class="btn-saas-login" onclick="closeSectorDrawer()" style="width: 100%; justify-content: center; padding: 12px; background: rgba(0, 229, 255, 0.1); border: 1px solid #00e5ff; color: #00e5ff; border-radius: 10px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-size: 14px; text-decoration: none; box-sizing: border-box;">
+      <a href="/portal/?sector=${data.sectorKey}" class="btn-saas-login" onclick="closeSectorDrawer()" style="width: 100%; justify-content: center; padding: 12px; background: #EEF2FF; border: 1px solid #E2E8F0; color: #4F46E5; border-radius: 10px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-size: 14px; text-decoration: none; box-sizing: border-box;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         Login to Portal
       </a>
@@ -1830,7 +1834,7 @@ function generateSectorPageHtml(data) {
           <span>/</span>
           <a href="cloud-pos-saas.html">POS Software</a>
           <span>/</span>
-          <span style="color: #cbd5e1;">${data.shortLabel}</span>
+          <span style="color: #E2E8F0;">${data.shortLabel}</span>
         </nav>
         <div class="sector-badge">
           <span>${data.heroEyebrow}</span>
@@ -1862,34 +1866,34 @@ function generateSectorPageHtml(data) {
       <div class="hero-mockup-card">
         <div class="mockup-header">
           <div class="mockup-dots">
-            <div class="mockup-dot" style="background: #ef4444;"></div>
-            <div class="mockup-dot" style="background: #f59e0b;"></div>
-            <div class="mockup-dot" style="background: #10b981;"></div>
+            <div class="mockup-dot" style="background: #4F46E5;"></div>
+            <div class="mockup-dot" style="background: #4F46E5;"></div>
+            <div class="mockup-dot" style="background: #4F46E5;"></div>
           </div>
           <span style="font-family: monospace; font-size: 11px; color: #64748b;">${data.canonicalSlug}.digitalsnova.com • LIVE</span>
         </div>
 
         <div style="margin-bottom: 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 10.5px; font-weight: 800; color: #00e5ff; text-transform: uppercase;">${data.mockPreview.badge}</span>
-            <span style="font-size: 10px; background: rgba(16,185,129,0.18); color: #10b981; padding: 2px 8px; border-radius: 9999px; font-weight: 800;">● ${data.mockPreview.status}</span>
+            <span style="font-size: 10.5px; font-weight: 800; color: #EEF2FF; text-transform: uppercase;">${data.mockPreview.badge}</span>
+            <span style="font-size: 10px; background: #EEF2FF; color: #4F46E5; padding: 2px 8px; border-radius: 9999px; font-weight: 800;">● ${data.mockPreview.status}</span>
           </div>
-          <h3 style="color: #fff; font-size: 17px; font-weight: 800; margin: 0 0 4px;">${data.mockPreview.title}</h3>
-          <p style="color: #94a3b8; font-size: 11.5px; margin: 0; font-family: monospace;">${data.mockPreview.sub}</p>
+          <h3 style="color: #FFFFFF; font-size: 17px; font-weight: 800; margin: 0 0 4px;">${data.mockPreview.title}</h3>
+          <p style="color: #94A3B8; font-size: 11.5px; margin: 0; font-family: monospace;">${data.mockPreview.sub}</p>
         </div>
 
-        <div style="background: #04091a; border-radius: 12px; padding: 14px; border: 1px solid #1c2b54; margin-bottom: 14px; display: flex; flex-direction: column; gap: 9px;">
+        <div style="background: #0F172A; border-radius: 12px; padding: 14px; border: 1px solid rgba(255,255,255,0.14); margin-bottom: 14px; display: flex; flex-direction: column; gap: 9px;">
           ${data.mockPreview.rows.map(r => `
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 6px;">
-            <span style="color: #94a3b8;">${r[0]}</span>
-            <strong style="color: ${r[2]}; text-align: right;">${r[1]}</strong>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px;">
+            <span style="color: #94A3B8;">${r[0]}</span>
+            <strong style="color: ${r[2] === '#4F46E5' ? '#EEF2FF' : r[2]}; text-align: right;">${r[1]}</strong>
           </div>`).join('')}
         </div>
 
-        <div style="background: rgba(13, 27, 62, 0.7); border-radius: 10px; padding: 10px 14px; border: 1px solid rgba(0,229,255,0.2); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
-          <span style="color: #cbd5e1;">Starting at <strong id="heroPriceMonthly" style="color: #fff;">PKR ${data.monthlyPriceNum} / mo</strong></span>
-          <span style="color: #00e5ff; font-weight: 700;" id="heroPriceYearly">Annual: PKR ${data.annualPriceNum} / yr</span>
-          <span style="color: #fbbf24; font-weight: 700; display:none;" id="heroPrice3Yr">3-Year: PKR ${data.threeYearPriceNum}</span>
+        <div style="background: #0F172A; border-radius: 10px; padding: 10px 14px; border: 1px solid rgba(255,255,255,0.14); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
+          <span style="color: #E2E8F0;">Starting at <strong id="heroPriceMonthly" style="color: #FFFFFF;">PKR ${data.monthlyPriceNum} / mo</strong></span>
+          <span style="color: #EEF2FF; font-weight: 700;" id="heroPriceYearly">Annual: PKR ${data.annualPriceNum} / yr</span>
+          <span style="color: #EEF2FF; font-weight: 700; display:none;" id="heroPrice3Yr">3-Year: PKR ${data.threeYearPriceNum}</span>
         </div>
 
         <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 13px; padding: 12px;" onclick="openTrialModal('${data.industryName}', 'TRIAL_3_DAYS')">
@@ -1909,11 +1913,11 @@ function generateSectorPageHtml(data) {
 
     <div class="features-grid-3">
       ${data.painSection.items.map(item => `
-      <div class="feature-card-saas" style="background: rgba(8, 18, 44, 0.9);">
+      <div class="feature-card-saas">
         <div>
           <div style="font-size: 28px; margin-bottom: 14px;">${item.icon}</div>
-          <h3 style="color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 10px;">${item.problem}</h3>
-          <p style="color: #cbd5e1; font-size: 13px; line-height: 1.65; margin: 0;">${item.solution}</p>
+          <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 10px;">${item.problem}</h3>
+          <p style="font-size: 13px; line-height: 1.65; margin: 0;">${item.solution}</p>
         </div>
       </div>`).join('')}
     </div>
@@ -1953,12 +1957,12 @@ function generateSectorPageHtml(data) {
 
     <div class="features-grid-3">
       ${data.roles.map(role => `
-      <div class="feature-card-saas" style="background: #071028;">
+      <div class="feature-card-saas" style="background: #0F172A;">
         <div>
-          <span style="display: inline-block; font-size: 10px; font-weight: 800; color: #00e5ff; background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.3); padding: 4px 10px; border-radius: 9999px; margin-bottom: 12px;">${role.badge}</span>
+          <span style="display: inline-block; font-size: 10px; font-weight: 800; color: #4F46E5; background: #EEF2FF; border: 1px solid #E2E8F0; padding: 4px 10px; border-radius: 9999px; margin-bottom: 12px;">${role.badge}</span>
           <h3 style="color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 14px;">${role.title}</h3>
-          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #cbd5e1; line-height: 1.55;">
-            ${role.points.map(pt => `<li style="display: flex; align-items: flex-start; gap: 8px;"><span style="color: #10b981; font-weight: 900;">&#10003;</span><span>${pt}</span></li>`).join('')}
+          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #E2E8F0; line-height: 1.55;">
+            ${role.points.map(pt => `<li style="display: flex; align-items: flex-start; gap: 8px;"><span style="color: #4F46E5; font-weight: 900;">&#10003;</span><span>${pt}</span></li>`).join('')}
           </ul>
         </div>
       </div>`).join('')}
@@ -1968,7 +1972,7 @@ function generateSectorPageHtml(data) {
       <div class="hardware-grid-4">
         ${data.hardwareSpecs.map(hw => `
         <div class="hardware-card">
-          <div style="font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">${hw.label}</div>
+          <div style="font-size: 11px; font-weight: 800; color: #4F46E5; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">${hw.label}</div>
           <div style="font-size: 13px; color: #e2e8f0; line-height: 1.5;">${hw.val}</div>
         </div>`).join('')}
       </div>
@@ -1989,15 +1993,15 @@ function generateSectorPageHtml(data) {
           <tr>
             <th>Operational Area</th>
             <th>Paper / Legacy Desktop Software</th>
-            <th style="color: #00e5ff;">DigitalsNova ${data.shortLabel}</th>
+            <th style="color: #4F46E5;">DigitalsNova ${data.shortLabel}</th>
           </tr>
         </thead>
         <tbody>
           ${data.comparisonRows.map(row => `
           <tr>
             <td><strong style="color: #fff;">${row[0]}</strong></td>
-            <td style="color: #fca5a5;">&#10007; ${row[1]}</td>
-            <td style="color: #34d399; font-weight: 700;">&#10003; ${row[2]}</td>
+            <td style="color: #EEF2FF;">&#10007; ${row[1]}</td>
+            <td style="color: #4F46E5; font-weight: 700;">&#10003; ${row[2]}</td>
           </tr>`).join('')}
         </tbody>
       </table>
@@ -2022,7 +2026,7 @@ function generateSectorPageHtml(data) {
       </button>
       <button type="button" class="billing-toggle-option" id="btnOpt3Years" onclick="switchPricingCycle('3_YEARS')">
         3-Year Enterprise
-        <span class="billing-discount-badge" style="background: rgba(245,158,11,0.25); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4);">&#9733; Best Value</span>
+        <span class="billing-discount-badge" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #E2E8F0;">&#9733; Best Value</span>
       </button>
     </div>
 
@@ -2040,10 +2044,10 @@ function generateSectorPageHtml(data) {
               <span id="cardPriceMonthly" style="color: #fff; font-size: 36px; font-weight: 900; font-family: monospace;">${data.monthlyPriceNum}</span>
               <span style="color: #94a3b8; font-size: 13px;">/ month</span>
             </div>
-            <div style="font-size: 11px; color: #10b981; font-weight: 700; margin-top: 4px;">Includes 3-Day Free Full Trial</div>
+            <div style="font-size: 11px; color: #4F46E5; font-weight: 700; margin-top: 4px;">Includes 3-Day Free Full Trial</div>
           </div>
 
-          <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #cbd5e1;">
+          <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #E2E8F0;">
             ${data.pricingBullets.monthly.map(b => `<li style="margin-bottom: 10px;">&#10003; ${b}</li>`).join('')}
           </ul>
         </div>
@@ -2062,17 +2066,17 @@ function generateSectorPageHtml(data) {
       <div class="sector-plan-card featured" id="cardYearly">
         <div class="plan-badge-top plan-badge-cyan">&#9733; MOST POPULAR &bull; 2 MONTHS FREE</div>
         <div>
-          <span style="color: #00e5ff; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;">ANNUAL PRO (1-YEAR)</span>
+          <span style="color: #4F46E5; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;">ANNUAL PRO (1-YEAR)</span>
           <h3 style="color: #fff; font-size: 21px; font-weight: 900; margin: 8px 0 12px;">1-Year Annual Pro</h3>
           <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 16px;">Pay for 10 months and get <strong>2 full months free</strong> plus complimentary data setup.</p>
 
           <div style="margin: 18px 0 16px;">
             <div style="display: flex; align-items: baseline; gap: 4px;">
               <span style="color: #64748b; font-size: 15px; font-weight: 800;">PKR</span>
-              <span id="cardPriceYearly" style="color: #00e5ff; font-size: 36px; font-weight: 900; font-family: monospace;">${data.annualPriceNum}</span>
+              <span id="cardPriceYearly" style="color: #4F46E5; font-size: 36px; font-weight: 900; font-family: monospace;">${data.annualPriceNum}</span>
               <span style="color: #94a3b8; font-size: 13px;">/ year</span>
             </div>
-            <div id="cardAnnualMeta" style="font-size: 11px; color: #38bdf8; font-weight: 700; margin-top: 4px;">Equivalent to PKR ${data.annualEquiv}/mo &bull; Save PKR ${data.annualSave}</div>
+            <div id="cardAnnualMeta" style="font-size: 11px; color: #4F46E5; font-weight: 700; margin-top: 4px;">Equivalent to PKR ${data.annualEquiv}/mo &bull; Save PKR ${data.annualSave}</div>
           </div>
 
           <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #e2e8f0;">
@@ -2094,17 +2098,17 @@ function generateSectorPageHtml(data) {
       <div class="sector-plan-card enterprise" id="card3Years">
         <div class="plan-badge-top plan-badge-gold">&#128081; 36-MONTH LOCK &bull; MAX ROI</div>
         <div>
-          <span style="color: #fbbf24; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;">3-YEAR LONG TERM</span>
+          <span style="color: #4F46E5; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;">3-YEAR LONG TERM</span>
           <h3 style="color: #fff; font-size: 21px; font-weight: 900; margin: 8px 0 12px;">3-Year Enterprise License</h3>
           <p style="color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 16px;">Lock your rate for 36 full months with zero monthly billing renewals and VIP onboarding.</p>
 
           <div style="margin: 18px 0 16px;">
             <div style="display: flex; align-items: baseline; gap: 4px;">
               <span style="color: #64748b; font-size: 15px; font-weight: 800;">PKR</span>
-              <span id="cardPrice3Yr" style="color: #fbbf24; font-size: 36px; font-weight: 900; font-family: monospace;">${data.threeYearPriceNum}</span>
+              <span id="cardPrice3Yr" style="color: #4F46E5; font-size: 36px; font-weight: 900; font-family: monospace;">${data.threeYearPriceNum}</span>
               <span style="color: #94a3b8; font-size: 13px;">locked / 3 yrs</span>
             </div>
-            <div id="cardThreeYearMeta" style="font-size: 11px; color: #fbbf24; font-weight: 700; margin-top: 4px;">Save PKR ${data.threeYearSave} &bull; No Monthly Renewals</div>
+            <div id="cardThreeYearMeta" style="font-size: 11px; color: #4F46E5; font-weight: 700; margin-top: 4px;">Save PKR ${data.threeYearSave} &bull; No Monthly Renewals</div>
           </div>
 
           <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #e2e8f0;">
@@ -2113,7 +2117,7 @@ function generateSectorPageHtml(data) {
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
-          <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px; background: linear-gradient(90deg, #f59e0b, #d97706);" onclick="openTrialModal('${data.industryName}', '3_YEARS')">
+          <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px; background: linear-gradient(90deg, #4F46E5, #4338CA);" onclick="openTrialModal('${data.industryName}', '3_YEARS')">
             Get 3-Year Enterprise &rarr;
           </button>
           <button class="btn-apk-install" style="width: 100%; justify-content: center; font-size: 13px; padding: 10px;" onclick="openDownloadAppModal()">
@@ -2128,22 +2132,22 @@ function generateSectorPageHtml(data) {
   <section class="ds-slate-section" style="padding: 70px 20px;">
     <div class="eeat-trust-box">
       <div>
-        <span class="eyebrow" style="color: #10b981;">${data.eeat.badge}</span>
+        <span class="eyebrow" style="color: #4F46E5;">${data.eeat.badge}</span>
         <h2 style="font-size: clamp(22px, 3vw, 28px); font-weight: 900; color: #fff; margin: 4px 0 12px; line-height: 1.25;">${data.eeat.title}</h2>
-        <p style="font-size: 14px; color: #cbd5e1; line-height: 1.7; margin-bottom: 18px;">${data.eeat.body}</p>
+        <p style="font-size: 14px; color: #E2E8F0; line-height: 1.7; margin-bottom: 18px;">${data.eeat.body}</p>
         <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #94a3b8;">
           <span>&#128274; Isolated Tenant Storage</span>
           <span>&#128202; 1-Click Excel / CSV Ownership</span>
           <span>&#9201; 99.9% Cloud Sync Uptime</span>
         </div>
       </div>
-      <div style="background: #04091a; border: 1px solid #1c2b54; border-radius: 16px; padding: 22px;">
-        <div style="font-size: 11px; font-weight: 800; color: #00e5ff; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">LIVE DEPLOYMENT &amp; SUPPORT DESK</div>
-        <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.55;">
+      <div style="background: #0F172A; border: 1px solid #E2E8F0; border-radius: 16px; padding: 22px;">
+        <div style="font-size: 11px; font-weight: 800; color: #EEF2FF; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">LIVE DEPLOYMENT &amp; SUPPORT DESK</div>
+        <p style="font-size: 13px; color: #E2E8F0; margin-bottom: 14px; line-height: 1.55;">
           Need help migrating your old system or setting up printers? Talk directly to our implementation team.
         </p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
-          <a href="https://wa.me/923019643900?text=${encodeURIComponent('Hello DigitalSnove Team, I want a live demo for ' + data.shortLabel)}" target="_blank" rel="noopener" class="btn-saas-primary" style="justify-content: center; text-decoration: none; background: #10b981; color: #020617 !important;">
+          <a href="https://wa.me/923019643900?text=${encodeURIComponent('Hello DigitalSnove Team, I want a live demo for ' + data.shortLabel)}" target="_blank" rel="noopener" class="btn-saas-primary" style="justify-content: center; text-decoration: none; background: #4F46E5; color: #FFFFFF !important;">
             &#128172; WhatsApp Onboarding (+92 301 9643900)
           </a>
           <a href="contact.html" class="btn-saas-secondary" style="justify-content: center; text-decoration: none;">
@@ -2181,7 +2185,7 @@ function generateSectorPageHtml(data) {
   <!-- 9. OTHER 3 POS SOFTWARE SUITES SWITCHER -->
   <section class="ds-slate-section" style="padding: 70px 0;">
     <div style="text-align: center; max-width: 780px; margin: 0 auto 36px; padding: 0 20px;">
-      <span class="eyebrow" style="color: #00e5ff;">COMPLETE POS SOFTWARE ECOSYSTEM</span>
+      <span class="eyebrow" style="color: #4F46E5;">COMPLETE POS SOFTWARE ECOSYSTEM</span>
       <h2 style="font-size: clamp(22px, 4vw, 30px); font-weight: 900; color: #fff; margin: 0 0 10px;">Explore All 4 Dedicated POS Software Suites</h2>
       <p style="color: #94a3b8; font-size: 14px;">Each industry vertical runs its own purpose-built workflows, hardware setup, and isolated database.</p>
     </div>
@@ -2192,7 +2196,7 @@ function generateSectorPageHtml(data) {
           <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Clinics &amp; Hospitals (HMS)</h4>
           <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">OPD tokens, QR patient EMR, doctor splits &amp; treatment ledgers.</p>
         </div>
-        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">${data.sectorKey === 'CLINIC_HMS' ? 'Currently Viewing' : 'Open Software Page →'}</span>
+        <span style="color: #4F46E5; font-size: 12px; font-weight: 700;">${data.sectorKey === 'CLINIC_HMS' ? 'Currently Viewing' : 'Open Software Page →'}</span>
       </a>
       <a href="restaurants.html" class="software-switch-card ${data.sectorKey === 'RESTAURANT' ? 'current-suite' : ''}">
         <div>
@@ -2200,7 +2204,7 @@ function generateSectorPageHtml(data) {
           <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Restaurants &amp; Cafes POS</h4>
           <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">Instant KOT/BOT kitchen printing, tables T1–T12 &amp; recipe inventory.</p>
         </div>
-        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">${data.sectorKey === 'RESTAURANT' ? 'Currently Viewing' : 'Open Software Page →'}</span>
+        <span style="color: #4F46E5; font-size: 12px; font-weight: 700;">${data.sectorKey === 'RESTAURANT' ? 'Currently Viewing' : 'Open Software Page →'}</span>
       </a>
       <a href="pharmacy.html" class="software-switch-card ${data.sectorKey === 'PHARMACY' ? 'current-suite' : ''}">
         <div>
@@ -2208,7 +2212,7 @@ function generateSectorPageHtml(data) {
           <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Pharmacy &amp; Medical POS</h4>
           <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">90-day batch expiry alerts, drug formulary &amp; strip/tablet sales.</p>
         </div>
-        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">${data.sectorKey === 'PHARMACY' ? 'Currently Viewing' : 'Open Software Page →'}</span>
+        <span style="color: #4F46E5; font-size: 12px; font-weight: 700;">${data.sectorKey === 'PHARMACY' ? 'Currently Viewing' : 'Open Software Page →'}</span>
       </a>
       <a href="retail.html" class="software-switch-card ${data.sectorKey === 'RETAIL_MART' ? 'current-suite' : ''}">
         <div>
@@ -2216,7 +2220,7 @@ function generateSectorPageHtml(data) {
           <h4 style="color: #fff; font-size: 16px; font-weight: 800; margin: 0 0 6px;">Retail Mart &amp; Superstore</h4>
           <p style="color: #94a3b8; font-size: 12px; line-height: 1.5;">1.8s barcode checkout, Hold Bill [F6] &amp; automated Z-Reports.</p>
         </div>
-        <span style="color: #00e5ff; font-size: 12px; font-weight: 700;">${data.sectorKey === 'RETAIL_MART' ? 'Currently Viewing' : 'Open Software Page →'}</span>
+        <span style="color: #4F46E5; font-size: 12px; font-weight: 700;">${data.sectorKey === 'RETAIL_MART' ? 'Currently Viewing' : 'Open Software Page →'}</span>
       </a>
     </div>
   </section>
@@ -2246,7 +2250,7 @@ function generateSectorPageHtml(data) {
       <div class="footer-col">
         <h4>POS Software</h4>
         <nav class="footer-nav-vertical">
-          <a href="cloud-pos-saas.html" style="color: #00e5ff; font-weight: 700;">&#9889; Compare All 4 Software Plans</a>
+          <a href="cloud-pos-saas.html" style="color: #4F46E5; font-weight: 700;">&#9889; Compare All 4 Software Plans</a>
           <a href="clinics.html">&bull; Clinics &amp; Hospital HMS</a>
           <a href="restaurants.html">&bull; Restaurants &amp; Cafes POS</a>
           <a href="pharmacy.html">&bull; Pharmacy &amp; Medical POS</a>
@@ -2282,7 +2286,7 @@ function generateSectorPageHtml(data) {
       <button class="modal-close-btn" onclick="closeDownloadAppModal()">&times;</button>
 
       <div style="text-align: center; margin-bottom: 20px;">
-        <span class="billing-discount-badge" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.35); margin-bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
+        <span class="billing-discount-badge" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #E2E8F0; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
           💻 OFFICIAL DESKTOP APP &bull; WINDOWS 10 / 11 READY
         </span>
         <h3 style="font-size: 22px; font-weight: 900; color: #fff; margin: 8px 0 6px;">
@@ -2293,9 +2297,9 @@ function generateSectorPageHtml(data) {
         </p>
       </div>
 
-      <div id="downloadStatusBanner" style="display: none; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.5; margin-bottom: 16px;"></div>
+      <div id="downloadStatusBanner" style="display: none; background: #EEF2FF; border: 1px solid #E2E8F0; color: #EEF2FF; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.5; margin-bottom: 16px;"></div>
 
-      <div style="background: linear-gradient(145deg, #0d2454, #081838); border: 2px solid rgba(0, 229, 255, 0.5); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(0, 229, 255, 0.12);">
+      <div style="background: linear-gradient(145deg, #0F172A, #0F172A); border: 2px solid rgba(79, 70, 229, 0.5); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.12);">
         <div style="font-size: 40px; margin-bottom: 8px; line-height: 1;">🖥️</div>
         <div style="color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 4px;">
           ${data.batName.replace('-Windows-Setup.bat', '').replace(/-/g, ' ')}
@@ -2304,26 +2308,26 @@ function generateSectorPageHtml(data) {
           Windows Setup Launcher (.bat) &bull; Standalone Desktop App Mode
         </div>
 
-        <a href="/downloads/${data.batName}" download="${data.batName}" onclick="handleWindowsBatDownload('${data.batName}')" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px 24px; background: linear-gradient(90deg, #00e5ff, #2563eb); color: #020617; font-size: 15px; font-weight: 900; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 16px rgba(0, 229, 255, 0.35); cursor: pointer;">
+        <a href="/downloads/${data.batName}" download="${data.batName}" onclick="handleWindowsBatDownload('${data.batName}')" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px 24px; background: #4F46E5; color: #FFFFFF; font-size: 15px; font-weight: 900; border-radius: 12px; text-decoration: none; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.25); cursor: pointer;">
           <span>⬇️</span> Download for Windows PC (.bat)
         </a>
       </div>
 
-      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;">
-        <div style="font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">
+      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;">
+        <div style="font-size: 11px; font-weight: 800; color: #4F46E5; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">
           Simple 3-Step Setup Instructions:
         </div>
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #cbd5e1; text-align: left;">
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #E2E8F0; text-align: left;">
           <div style="display: flex; align-items: flex-start; gap: 8px;">
-            <span style="background: #1e293b; color: #00e5ff; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">1</span>
+            <span style="background: #0F172A; color: #4F46E5; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">1</span>
             <span>Click <strong>Download for Windows PC</strong> above to save your setup file.</span>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 8px;">
-            <span style="background: #1e293b; color: #00e5ff; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">2</span>
+            <span style="background: #0F172A; color: #4F46E5; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">2</span>
             <span>Open the downloaded <code>${data.batName}</code> from your Downloads folder.</span>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 8px;">
-            <span style="background: #1e293b; color: #00e5ff; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">3</span>
+            <span style="background: #0F172A; color: #4F46E5; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">3</span>
             <span>A dedicated Desktop shortcut is created automatically and the standalone POS opens instantly!</span>
           </div>
         </div>
@@ -2331,7 +2335,7 @@ function generateSectorPageHtml(data) {
 
       <div style="text-align: center; font-size: 12px; color: #94a3b8;">
         Don't want to install software?
-        <a href="/portal/?sector=${data.sectorKey}&mode=register" style="color: #00e5ff; font-weight: 700; text-decoration: underline; margin-left: 4px;">
+        <a href="/portal/?sector=${data.sectorKey}&mode=register" style="color: #4F46E5; font-weight: 700; text-decoration: underline; margin-left: 4px;">
           Launch in Web Browser instead &rarr;
         </a>
       </div>
@@ -2344,7 +2348,7 @@ function generateSectorPageHtml(data) {
       <button class="modal-close-btn" onclick="closeTrialModal()">&times;</button>
 
       <div id="modalFormView">
-        <span id="modalPlanBadge" class="billing-discount-badge" style="background: rgba(0, 229, 255, 0.2); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.4); margin-bottom: 8px; display: inline-block;">
+        <span id="modalPlanBadge" class="billing-discount-badge" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #E2E8F0; margin-bottom: 8px; display: inline-block;">
           3-DAY FULL ENTERPRISE TRIAL ACTIVATION
         </span>
         <h3 style="font-size: 22px; font-weight: 900; color: #fff; margin: 8px 0 6px;">Launch Your ${data.industryName} Portal</h3>
@@ -2352,27 +2356,27 @@ function generateSectorPageHtml(data) {
           Instantly provision your isolated cloud tenant and 16-character license key. No credit card required.
         </p>
 
-        <div id="obErrorMsg" style="display: none; background: rgba(239,68,68,0.18); border: 1.5px solid #ef4444; color: #fca5a5; font-size: 13px; font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; text-align: center;"></div>
+        <div id="obErrorMsg" style="display: none; background: #EEF2FF; border: 1.5px solid #4F46E5; color: #EEF2FF; font-size: 13px; font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; text-align: center;"></div>
 
         <form id="onboardingForm" onsubmit="handleOnboardingSubmit(event)">
           <div style="margin-bottom: 14px;">
-            <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;">Full Name *</label>
-            <input type="text" id="obName" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="e.g. Dr. Salman / Muhammad Ali" required>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: #E2E8F0; margin-bottom: 6px;">Full Name *</label>
+            <input type="text" id="obName" style="width: 100%; padding: 12px 14px; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="e.g. Dr. Salman / Muhammad Ali" required>
           </div>
 
           <div style="margin-bottom: 14px;">
-            <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;">Store / Business Name *</label>
-            <input type="text" id="obBusiness" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="e.g. Apex Health & Care" required>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: #E2E8F0; margin-bottom: 6px;">Store / Business Name *</label>
+            <input type="text" id="obBusiness" style="width: 100%; padding: 12px 14px; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="e.g. Apex Health & Care" required>
           </div>
 
           <div class="modal-form-grid-2" style="margin-bottom: 14px;">
             <div>
-              <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;">WhatsApp Phone *</label>
-              <input type="tel" id="obPhone" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="0300 1234567" required>
+              <label style="display: block; font-size: 12px; font-weight: 700; color: #E2E8F0; margin-bottom: 6px;">WhatsApp Phone *</label>
+              <input type="tel" id="obPhone" style="width: 100%; padding: 12px 14px; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="0300 1234567" required>
             </div>
             <div>
-              <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;">Industry Vertical *</label>
-              <select id="obType" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;">
+              <label style="display: block; font-size: 12px; font-weight: 700; color: #E2E8F0; margin-bottom: 6px;">Industry Vertical *</label>
+              <select id="obType" style="width: 100%; padding: 12px 14px; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;">
                 <option value="Clinic / Hospital"${data.industryName === 'Clinic / Hospital' ? ' selected' : ''}>Clinic &amp; Hospital (HMS)</option>
                 <option value="Restaurants, Cafes & Food Outlets"${data.industryName === 'Restaurants, Cafes & Food Outlets' ? ' selected' : ''}>Restaurants, Cafes &amp; Food Outlets</option>
                 <option value="Pharmacy & Medical Store"${data.industryName === 'Pharmacy & Medical Store' ? ' selected' : ''}>Pharmacy &amp; Medical Store</option>
@@ -2382,13 +2386,13 @@ function generateSectorPageHtml(data) {
           </div>
 
           <div style="margin-bottom: 14px;">
-            <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;">Work Email Address *</label>
-            <input type="email" id="obEmail" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="admin@mybusiness.com" required>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: #E2E8F0; margin-bottom: 6px;">Work Email Address *</label>
+            <input type="email" id="obEmail" style="width: 100%; padding: 12px 14px; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="admin@mybusiness.com" required>
           </div>
 
           <div style="margin-bottom: 20px;">
-            <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;">Create Master Admin Password *</label>
-            <input type="password" id="obPass" style="width: 100%; padding: 12px 14px; background: #04091a; border: 1px solid #1c2b54; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="At least 6 characters" minlength="6" required>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: #E2E8F0; margin-bottom: 6px;">Create Master Admin Password *</label>
+            <input type="password" id="obPass" style="width: 100%; padding: 12px 14px; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 10px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;" placeholder="At least 6 characters" minlength="6" required>
           </div>
 
           <button type="submit" class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 15px; padding: 14px;" id="btnSubmitOnboarding">
@@ -2403,9 +2407,9 @@ function generateSectorPageHtml(data) {
         <h3 style="color: #fff; font-size: 22px; font-weight: 900; margin-bottom: 8px;">Portal Successfully Provisioned!</h3>
         <p style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">Your 16-character license key has been generated and your isolated database is ready.</p>
 
-        <div style="background: #04091a; border: 1px solid #1c2b54; border-radius: 12px; padding: 16px; margin-bottom: 24px; text-align: left;">
+        <div style="background: #0F172A; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 24px; text-align: left;">
           <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">License Key:</div>
-          <div id="resLicense" style="font-family: monospace; font-size: 16px; font-weight: 900; color: #00e5ff; letter-spacing: 0.1em; margin-bottom: 12px;">DNOV-XXXX-XXXX-XXXX</div>
+          <div id="resLicense" style="font-family: monospace; font-size: 16px; font-weight: 900; color: #4F46E5; letter-spacing: 0.1em; margin-bottom: 12px;">DNOV-XXXX-XXXX-XXXX</div>
           <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Portal Access URL:</div>
           <div id="resPortalUrl" style="font-family: monospace; font-size: 13px; color: #fff; word-break: break-all;">https://digitalsnova.com/portal/</div>
         </div>
@@ -2566,7 +2570,7 @@ function generateSectorPageHtml(data) {
       const mapCard = { MONTHLY: 'cardMonthly', YEARLY: 'cardYearly', '3_YEARS': 'card3Years' };
       ['cardMonthly', 'cardYearly', 'card3Years'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.style.outline = (id === mapCard[currentPricingCycle]) ? '2px solid #00e5ff' : 'none';
+        if (el) el.style.outline = (id === mapCard[currentPricingCycle]) ? '2px solid #4F46E5' : 'none';
       });
     }
 

@@ -7,8 +7,8 @@
   "scope": "/portal/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
-  "background_color": "#030718",
-  "theme_color": "#03145E",
+  "background_color": "#FFFFFF",
+  "theme_color": "#4F46E5",
   "orientation": "any",
   "categories": ["business", "finance", "medical", "productivity"],
   "icons": [

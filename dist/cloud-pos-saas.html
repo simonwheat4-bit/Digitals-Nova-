@@ -188,14 +188,14 @@
   <style>
     /* SaaS Landing Page Custom Styles */
     :root {
-      --saas-primary: #00e5ff;
-      --saas-blue: #2563eb;
-      --saas-emerald: #10b981;
-      --saas-purple: #8b5cf6;
-      --saas-dark: #030718;
-      --saas-card: #08122c;
-      --saas-border: #152654;
-      --saas-glow: rgba(0, 229, 255, 0.25);
+      --saas-primary: #4F46E5;
+      --saas-blue: #4F46E5;
+      --saas-emerald: #4F46E5;
+      --saas-purple: #4338CA;
+      --saas-dark: #FFFFFF;
+      --saas-card: #F8FAFC;
+      --saas-border: #E2E8F0;
+      --saas-glow: rgba(79, 70, 229, 0.18);
     }
 
     body {
@@ -211,7 +211,7 @@
     .saas-hero {
       position: relative;
       padding: 140px 0 80px;
-      background: radial-gradient(circle at 50% 10%, #0d2258 0%, #030718 70%);
+      background: radial-gradient(circle at 50% 10%, #0F172A 0%, #0F172A 70%);
       overflow: hidden;
     }
 
@@ -223,7 +223,7 @@
       transform: translateX(-50%);
       width: 800px;
       height: 500px;
-      background: radial-gradient(circle, rgba(0, 229, 255, 0.15) 0%, rgba(37, 99, 235, 0.08) 50%, transparent 80%);
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.15) 0%, rgba(79, 70, 229, 0.08) 50%, transparent 80%);
       filter: blur(80px);
       pointer-events: none;
       z-index: 1;
@@ -245,8 +245,8 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(0, 229, 255, 0.12);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: rgba(79, 70, 229, 0.12);
+      border: 1px solid rgba(79, 70, 229, 0.35);
       border-radius: 9999px;
       padding: 6px 16px;
       font-size: 11px;
@@ -261,8 +261,8 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 10px #10b981;
+      background: #4F46E5;
+      box-shadow: 0 0 10px #4F46E5;
       animation: pulseGreen 1.5s infinite;
     }
 
@@ -281,7 +281,7 @@
     }
 
     .text-gradient-cyan {
-      background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 50%, #818cf8 100%);
+      background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 50%, #4F46E5 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -303,14 +303,14 @@
     }
 
     .btn-saas-primary {
-      background: linear-gradient(135deg, #00e5ff 0%, #2563eb 100%);
+      background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 100%);
       color: #ffffff;
       padding: 14px 32px;
       border-radius: 12px;
       font-size: 15px;
       font-weight: 800;
       text-decoration: none;
-      box-shadow: 0 10px 25px rgba(0, 229, 255, 0.35);
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35);
       transition: all 0.25s ease;
       display: inline-flex;
       align-items: center;
@@ -321,13 +321,13 @@
 
     .btn-saas-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 15px 35px rgba(0, 229, 255, 0.5);
+      box-shadow: 0 15px 35px rgba(79, 70, 229, 0.5);
     }
 
     .btn-saas-secondary {
-      background: rgba(13, 27, 62, 0.8);
+      background: rgba(15, 23, 42, 0.8);
       color: #ffffff;
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(79, 70, 229, 0.35);
       padding: 13px 26px;
       border-radius: 12px;
       font-size: 14px;
@@ -341,9 +341,9 @@
     }
 
     .btn-saas-secondary:hover {
-      background: rgba(0, 229, 255, 0.15);
-      border-color: #00e5ff;
-      color: #00e5ff;
+      background: rgba(79, 70, 229, 0.15);
+      border-color: #4F46E5;
+      color: #4F46E5;
     }
 
     .saas-hero-microcopy {
@@ -363,23 +363,23 @@
 
     /* Hero Right Terminal Mockup */
     .pos-terminal-mockup {
-      background: #081126;
-      border: 1px solid #1c2b54;
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
       border-radius: 20px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 229, 255, 0.2);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(79, 70, 229, 0.2);
       overflow: hidden;
       position: relative;
     }
 
     .terminal-topbar {
-      background: #0b1736;
+      background: #0F172A;
       padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      border-bottom: 1px solid #192a54;
+      border-bottom: 1px solid #E2E8F0;
     }
 
     .terminal-dots {
@@ -415,15 +415,15 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: rgba(13, 27, 62, 0.6);
+      background: rgba(15, 23, 42, 0.6);
       padding: 10px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(79, 70, 229, 0.15);
     }
 
     .pos-counter-header .tag-green {
-      background: rgba(16, 185, 129, 0.15);
-      color: #10b981;
+      background: rgba(79, 70, 229, 0.15);
+      color: #4F46E5;
       padding: 3px 8px;
       border-radius: 6px;
       font-size: 10px;
@@ -441,13 +441,13 @@
       padding: 6px 10px;
       color: #64748b;
       font-size: 10px;
-      border-bottom: 1px solid #162447;
+      border-bottom: 1px solid #E2E8F0;
     }
 
     .pos-items-table td {
       padding: 8px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      color: #cbd5e1;
+      color: #E2E8F0;
     }
 
     .pos-item-name {
@@ -460,7 +460,7 @@
 
     .pos-total-box {
       background: linear-gradient(135deg, rgba(8, 20, 52, 0.9), rgba(13, 33, 84, 0.9));
-      border: 1px solid rgba(0, 229, 255, 0.3);
+      border: 1px solid rgba(79, 70, 229, 0.3);
       border-radius: 12px;
       padding: 14px;
       display: flex;
@@ -485,21 +485,21 @@
       transition: all 0.2s;
     }
 
-    .btn-hold { background: rgba(234, 179, 8, 0.15); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.3); }
-    .btn-hold:hover { background: #eab308; color: #000; }
+    .btn-hold { background: rgba(234, 179, 8, 0.15); color: #EEF2FF; border: 1px solid rgba(234, 179, 8, 0.3); }
+    .btn-hold:hover { background: #EEF2FF; color: #0F172A; }
 
-    .btn-zreport { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
-    .btn-zreport:hover { background: #8b5cf6; color: #fff; }
+    .btn-zreport { background: rgba(79, 70, 229, 0.15); color: #EEF2FF; border: 1px solid rgba(79, 70, 229, 0.3); }
+    .btn-zreport:hover { background: #4F46E5; color: #fff; }
 
-    .btn-print { background: linear-gradient(90deg, #00e5ff, #10b981); color: #020617; font-weight: 800; }
-    .btn-print:hover { filter: brightness(1.15); }
+    .btn-print { background: #4F46E5; color: #FFFFFF !important; font-weight: 800; border: 1px solid #4F46E5; }
+    .btn-print:hover { background: #4338CA; border-color: #4338CA; filter: none; }
 
     /* Trust Logos Banner */
     .saas-trust-strip {
       padding: 30px 0;
-      border-top: 1px solid #132247;
-      border-bottom: 1px solid #132247;
-      background: #04091a;
+      border-top: 1px solid #0F172A;
+      border-bottom: 1px solid #0F172A;
+      background: #0F172A;
       text-align: center;
     }
 
@@ -525,9 +525,9 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: rgba(0, 229, 255, 0.1);
-      border: 1px solid rgba(0, 229, 255, 0.25);
-      color: #00e5ff;
+      background: rgba(79, 70, 229, 0.1);
+      border: 1px solid rgba(79, 70, 229, 0.25);
+      color: #4F46E5;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -550,7 +550,7 @@
     /* Core Features Grid */
     .saas-features-section {
       padding: 100px 0;
-      background: #030615;
+      background: #0F172A;
       position: relative;
     }
 
@@ -613,15 +613,15 @@
       left: 0;
       right: 0;
       height: 3px;
-      background: linear-gradient(90deg, transparent, #00e5ff, transparent);
+      background: linear-gradient(90deg, transparent, #4F46E5, transparent);
       opacity: 0;
       transition: opacity 0.3s ease;
     }
 
     .feature-card-saas:hover {
-      border-color: rgba(0, 229, 255, 0.45);
+      border-color: rgba(79, 70, 229, 0.45);
       transform: translateY(-5px);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 229, 255, 0.15);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(79, 70, 229, 0.15);
     }
 
     .feature-card-saas:hover::before {
@@ -632,9 +632,9 @@
       width: 52px;
       height: 52px;
       border-radius: 14px;
-      background: rgba(0, 229, 255, 0.12);
-      border: 1px solid rgba(0, 229, 255, 0.3);
-      color: #00e5ff;
+      background: rgba(79, 70, 229, 0.12);
+      border: 1px solid rgba(79, 70, 229, 0.3);
+      color: #4F46E5;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -659,11 +659,11 @@
 
     .feature-pill-stat {
       background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(0, 229, 255, 0.2);
+      border: 1px solid rgba(79, 70, 229, 0.2);
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 11px;
-      color: #38bdf8;
+      color: #4F46E5;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -673,9 +673,9 @@
     /* Industry Solutions Interactive Tabs */
     .industry-section {
       padding: 90px 0;
-      background: #04091a;
-      border-top: 1px solid #132247;
-      border-bottom: 1px solid #132247;
+      background: #0F172A;
+      border-top: 1px solid #0F172A;
+      border-bottom: 1px solid #0F172A;
     }
 
     .industry-tabs-bar {
@@ -693,8 +693,8 @@
     .industry-tab-btn {
       padding: 12px 28px;
       border-radius: 9999px;
-      background: #08122c;
-      border: 1px solid #1a2c58;
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
       color: #94a3b8;
       font-size: 14px;
       font-weight: 700;
@@ -707,10 +707,10 @@
 
     .industry-tab-btn:hover,
     .industry-tab-btn.active {
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(37, 99, 235, 0.2));
-      border-color: #00e5ff;
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(79, 70, 229, 0.2));
+      border-color: #4F46E5;
       color: #ffffff;
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+      box-shadow: 0 0 20px rgba(79, 70, 229, 0.3);
     }
 
     .industry-slider-controls {
@@ -722,7 +722,7 @@
       padding: 8px 12px;
       border-radius: 9999px;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #E2E8F0;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
@@ -730,7 +730,7 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #E2E8F0;
       background: #f8fafc;
       color: #0f172a;
       font-size: 20px;
@@ -745,8 +745,8 @@
     }
 
     .industry-slider-btn:hover {
-      background: #0284c7;
-      border-color: #0284c7;
+      background: #4F46E5;
+      border-color: #4F46E5;
       color: #ffffff;
     }
 
@@ -770,14 +770,14 @@
       border-radius: 9999px;
       border: none;
       padding: 0;
-      background: #cbd5e1;
+      background: #E2E8F0;
       cursor: pointer;
       transition: all 0.25s ease;
     }
 
     .industry-slider-dot.active {
       width: 26px;
-      background: #0284c7;
+      background: #4F46E5;
     }
 
     .industry-slider-status {
@@ -804,8 +804,8 @@
       grid-template-columns: 1fr 1fr;
       gap: 40px;
       align-items: center;
-      background: #060e22;
-      border: 1px solid #182852;
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
       border-radius: 24px;
       padding: 40px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
@@ -846,7 +846,7 @@
       margin-bottom: 16px;
       font-size: 14px;
       line-height: 1.6;
-      color: #cbd5e1;
+      color: #E2E8F0;
     }
 
     .industry-checklist li strong {
@@ -860,9 +860,9 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid #10b981;
-      color: #10b981;
+      background: rgba(79, 70, 229, 0.15);
+      border: 1px solid #4F46E5;
+      color: #4F46E5;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -874,7 +874,7 @@
     /* Pricing Section */
     .saas-pricing-section {
       padding: 100px 0;
-      background: #030718;
+      background: #0F172A;
     }
 
     /* Interactive Billing Cycle Toggle */
@@ -886,10 +886,10 @@
       margin: 28px auto 40px;
       padding: 6px;
       background: rgba(11, 23, 60, 0.85);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(79, 70, 229, 0.35);
       border-radius: 9999px;
       width: fit-content;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 229, 255, 0.15);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(79, 70, 229, 0.15);
     }
 
     .billing-toggle-option {
@@ -908,14 +908,14 @@
     }
 
     .billing-toggle-option.active {
-      background: linear-gradient(90deg, #00e5ff, #2563eb);
-      color: #020617;
+      background: linear-gradient(90deg, #4F46E5, #4F46E5);
+      color: #0F172A;
       font-weight: 900;
-      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 18px rgba(79, 70, 229, 0.45);
     }
 
     .billing-discount-badge {
-      background: #10b981;
+      background: #4F46E5;
       color: #ffffff;
       font-size: 10px;
       font-weight: 900;
@@ -923,7 +923,7 @@
       border-radius: 9999px;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 10px rgba(79, 70, 229, 0.5);
     }
 
     .pricing-grid-4,
@@ -969,25 +969,25 @@
 
     .pricing-plan-card:hover {
       transform: translateY(-10px) scale(1.02);
-      border-color: #00e5ff;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 229, 255, 0.35);
+      border-color: #4F46E5;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(79, 70, 229, 0.35);
     }
 
     .pricing-plan-card.popular {
-      background: linear-gradient(180deg, #0b1a42 0%, #060e24 100%);
-      border: 2px solid #00e5ff;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 35px rgba(0, 229, 255, 0.25);
+      background: linear-gradient(180deg, #0F172A 0%, #0F172A 100%);
+      border: 2px solid #4F46E5;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 35px rgba(79, 70, 229, 0.25);
       transform: scale(1.03);
     }
 
     .pricing-plan-card.popular:hover {
       transform: translateY(-12px) scale(1.05);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 50px rgba(0, 229, 255, 0.55);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), 0 0 50px rgba(79, 70, 229, 0.55);
     }
 
     .price-yearly-subtext {
       font-size: 12px;
-      color: #38bdf8;
+      color: #4F46E5;
       margin-top: 6px;
       font-weight: 600;
       min-height: 18px;
@@ -1001,15 +1001,15 @@
       top: -12px;
       left: 50%;
       transform: translateX(-50%);
-      background: linear-gradient(90deg, #00e5ff, #3b82f6);
-      color: #020617;
+      background: linear-gradient(90deg, #4F46E5, #4F46E5);
+      color: #0F172A;
       font-size: 11px;
       font-weight: 900;
       padding: 4px 16px;
       border-radius: 9999px;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+      box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
     }
 
     .price-value-row {
@@ -1045,7 +1045,7 @@
 
     .plan-features-list li {
       font-size: 13px;
-      color: #cbd5e1;
+      color: #E2E8F0;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
@@ -1055,8 +1055,8 @@
     /* Comparison Table */
     .comparison-section {
       padding: 90px 0;
-      background: #04091a;
-      border-top: 1px solid #132247;
+      background: #0F172A;
+      border-top: 1px solid #0F172A;
     }
 
     .comparison-table-wrapper {
@@ -1070,8 +1070,8 @@
     .comp-table {
       width: 100%;
       border-collapse: collapse;
-      background: #070f24;
-      border: 1px solid #162447;
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
       border-radius: 16px;
       overflow: hidden;
     }
@@ -1080,19 +1080,19 @@
       padding: 16px 20px;
       text-align: left;
       font-size: 13px;
-      border-bottom: 1px solid #132247;
+      border-bottom: 1px solid #0F172A;
     }
 
     .comp-table th {
-      background: #0a1532;
+      background: #0F172A;
       font-weight: 800;
       color: #ffffff;
     }
 
     .comp-table tr:last-child td { border-bottom: none; }
 
-    .tag-pro { color: #00e5ff; font-weight: 800; }
-    .tag-con { color: #ef4444; font-weight: 600; }
+    .tag-pro { color: #4F46E5; font-weight: 800; }
+    .tag-con { color: #4F46E5; font-weight: 600; }
 
     /* Modal Styling */
     .saas-modal-backdrop {
@@ -1115,8 +1115,8 @@
     }
 
     .saas-modal-window {
-      background: #08122c;
-      border: 1px solid rgba(0, 229, 255, 0.4);
+      background: #0F172A;
+      border: 1px solid rgba(79, 70, 229, 0.4);
       border-radius: 22px;
       max-width: 470px;
       width: 100%;
@@ -1124,7 +1124,7 @@
       overflow-y: auto;
       margin: auto;
       padding: 24px 22px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(0, 229, 255, 0.25);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(79, 70, 229, 0.25);
       position: relative;
       animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       box-sizing: border-box;
@@ -1138,11 +1138,11 @@
       border-radius: 8px;
     }
     .saas-modal-window::-webkit-scrollbar-thumb {
-      background: rgba(0, 229, 255, 0.35);
+      background: rgba(79, 70, 229, 0.35);
       border-radius: 8px;
     }
     .saas-modal-window::-webkit-scrollbar-thumb:hover {
-      background: rgba(0, 229, 255, 0.7);
+      background: rgba(79, 70, 229, 0.7);
     }
 
     @keyframes modalPop {
@@ -1167,7 +1167,7 @@
       justify-content: center;
     }
 
-    .modal-close-btn:hover { background: #ef4444; color: #fff; }
+    .modal-close-btn:hover { background: #4F46E5; color: #fff; }
 
     .saas-form-group {
       margin-bottom: 16px;
@@ -1178,7 +1178,7 @@
       display: block;
       font-size: 12px;
       font-weight: 700;
-      color: #cbd5e1;
+      color: #E2E8F0;
       margin-bottom: 6px;
     }
 
@@ -1186,8 +1186,8 @@
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
-      background: #04091a;
-      border: 1px solid #1a2c58;
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
       color: #ffffff;
       font-size: 14px;
       outline: none;
@@ -1196,8 +1196,8 @@
     }
 
     .saas-input:focus, .saas-select:focus {
-      border-color: #00e5ff;
-      box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+      border-color: #4F46E5;
+      box-shadow: 0 0 10px rgba(79, 70, 229, 0.25);
     }
 
     /* Provisioning Loader Steps */
@@ -1216,9 +1216,9 @@
       font-family: monospace;
       font-size: 16px;
       font-weight: 800;
-      background: #030718;
-      border: 1px dashed #00e5ff;
-      color: #00e5ff;
+      background: #0F172A;
+      border: 1px dashed #4F46E5;
+      color: #4F46E5;
       padding: 12px;
       border-radius: 8px;
       text-align: center;
@@ -1421,32 +1421,27 @@
 
   <!-- Structured Data JSON-LD (SoftwareApplication + Breadcrumb + FAQ) -->
   <style id="eeat-detail-styles">
-    .brand-text .brand-title { font-size: 18px; font-weight: 800; color: #ffffff; line-height: 1.1; }
-    .ds-eeat-section { padding: 72px 0; border-top: 1px solid rgba(255,255,255,0.06); }
-    .ds-eeat-section--alt { background: rgba(5, 11, 29, 0.72); }
+    .brand-text .brand-title { font-size: 18px; font-weight: 800; color: #0F172A; line-height: 1.1; }
+    .ds-eeat-section { padding: 72px 0; border-top: 1px solid #E2E8F0; background: #FFFFFF; }
+    .ds-eeat-section--alt { background: #F8FAFC; }
     .ds-eeat-head { text-align: center; max-width: 780px; margin: 0 auto 44px; }
-    .ds-eeat-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; color: #fff; margin: 12px 0 12px; letter-spacing: -0.02em; line-height: 1.18; }
-    .ds-eeat-head p { font-size: 15px; color: #94a3b8; line-height: 1.65; margin: 0; }
+    .ds-eeat-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 900; color: #0F172A; margin: 12px 0 12px; letter-spacing: -0.02em; line-height: 1.18; }
+    .ds-eeat-head p { font-size: 15px; color: #475569; line-height: 1.65; margin: 0; }
     .ds-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 22px; }
     .ds-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
-    .ds-eeat-card { background: rgba(11, 20, 50, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .2s; }
-    .ds-eeat-card:hover { border-color: rgba(0, 229, 255, 0.35); transform: translateY(-2px); }
-    .ds-eeat-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #00e5ff; background: rgba(0,229,255,0.09); border: 1px solid rgba(0,229,255,0.22); padding: 4px 10px; border-radius: 999px; width: fit-content; }
-    .ds-eeat-card h3 { font-size: 18px; font-weight: 800; color: #fff; margin: 2px 0; line-height: 1.3; }
-    .ds-eeat-card p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; margin: 0; }
-    .ds-step-num { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, rgba(0,229,255,0.18), rgba(37,99,235,0.22)); border: 1px solid rgba(0,229,255,0.35); color: #00e5ff; font-weight: 900; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
-    .ds-trust-box { margin-top: 38px; background: linear-gradient(135deg, rgba(0,229,255,0.07), rgba(16,185,129,0.06)); border: 1px solid rgba(0,229,255,0.25); border-radius: 20px; padding: 30px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center; }
+    .ds-eeat-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .2s; }
+    .ds-eeat-card:hover { border-color: #4F46E5; transform: translateY(-2px); }
+    .ds-eeat-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4F46E5; background: #EEF2FF; border: 1px solid #E2E8F0; padding: 4px 10px; border-radius: 999px; width: fit-content; }
+    .ds-eeat-card h3 { font-size: 18px; font-weight: 800; color: #0F172A; margin: 2px 0; line-height: 1.3; }
+    .ds-eeat-card p { font-size: 13.5px; color: #475569; line-height: 1.65; margin: 0; }
+    .ds-step-num { width: 34px; height: 34px; border-radius: 10px; background: #EEF2FF; border: 1px solid #E2E8F0; color: #4F46E5; font-weight: 900; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .ds-trust-box { margin-top: 38px; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 20px; padding: 30px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center; color: #FFFFFF; }
     .ds-trust-points { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .ds-trust-item { background: rgba(3, 6, 17, 0.55); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; font-size: 12.5px; color: #e2e8f0; line-height: 1.5; }
-    .ds-trust-item strong { display: block; color: #fff; font-size: 13px; margin-bottom: 4px; }
+    .ds-trust-item { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 14px; font-size: 12.5px; color: #E2E8F0; line-height: 1.5; }
+    .ds-trust-item strong { display: block; color: #FFFFFF; font-size: 13px; margin-bottom: 4px; }
     .ds-faq-wrap { max-width: 860px; margin: 0 auto; }
-    @media (max-width: 900px) {
-      .ds-trust-box { grid-template-columns: 1fr; padding: 22px; }
-    }
-    @media (max-width: 600px) {
-      .ds-eeat-section { padding: 52px 0; }
-      .ds-trust-points { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .ds-trust-box { grid-template-columns: 1fr; padding: 22px; } }
+    @media (max-width: 600px) { .ds-eeat-section { padding: 52px 0; } .ds-trust-points { grid-template-columns: 1fr; } }
   </style>
   <link rel="stylesheet" href="css/theme-hybrid.css">
 </head>
@@ -1751,7 +1746,7 @@
 
         <!-- POS Software with 4-Suite Mega Dropdown -->
         <div class="dropdown-parent">
-          <a href="cloud-pos-saas.html" class="nav-link active" style="color: #00e5ff; font-weight: 700;">POS Software &#9662;</a>
+          <a href="cloud-pos-saas.html" class="nav-link active" style="color: #4F46E5; font-weight: 700;">POS Software &#9662;</a>
           <div class="dropdown-menu dropdown-menu-software">
             <a href="clinics.html" class="dropdown-item">
               <span class="icon-box">&#127973;</span>
@@ -1803,7 +1798,7 @@
             </a>
             <div class="dropdown-footer">
               <a href="cloud-pos-saas.html">All 4 Software Overview &rarr;</a>
-              <a href="/portal/" style="color: #10b981;">&#128274; Client Portal Login &rarr;</a>
+              <a href="/portal/" style="color: #4F46E5;">&#128274; Client Portal Login &rarr;</a>
             </div>
           </div>
         </div>
@@ -1821,7 +1816,7 @@
             <span>&#9654;</span> Live Demo
           </button>
           <!-- PERMANENT LOGIN BUTTON -->
-          <button class="btn-saas-login" onclick="openLoginModal()" style="padding: 9px 18px; font-size: 13px; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.45); color: #00e5ff; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s ease;" onmouseover="this.style.background='rgba(0,229,255,0.18)'; this.style.borderColor='#00e5ff'; this.style.boxShadow='0 0 15px rgba(0,229,255,0.4)';" onmouseout="this.style.background='rgba(0,229,255,0.08)'; this.style.borderColor='rgba(0,229,255,0.45)'; this.style.boxShadow='none';">
+          <button class="btn-saas-login" onclick="openLoginModal()" style="padding: 9px 18px; font-size: 13px; background: #EEF2FF; border: 1px solid #E2E8F0; color: #4F46E5; border-radius: 9999px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s ease;" onmouseover="this.style.background='rgba(0,229,255,0.18)'; this.style.borderColor='#4F46E5'; this.style.boxShadow='0 0 15px rgba(0,229,255,0.4)';" onmouseout="this.style.background='rgba(0,229,255,0.08)'; this.style.borderColor='rgba(0,229,255,0.45)'; this.style.boxShadow='none';">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
             Login
           </button>
@@ -1847,7 +1842,7 @@
       </div>
       <nav class="drawer-nav">
         <a href="index.html">Home</a>
-        <a href="cloud-pos-saas.html" class="active" style="color: #00e5ff;">POS Software (4 Suites)</a>
+        <a href="cloud-pos-saas.html" class="active" style="color: #4F46E5;">POS Software (4 Suites)</a>
         <div class="drawer-sub-services">
           <a href="clinics.html">&#127973; Clinics &amp; Hospitals (HMS)</a>
           <a href="restaurants.html">&#127869; Restaurants &amp; Cafes POS</a>
@@ -1863,7 +1858,7 @@
       </nav>
     </div>
     <div style="padding: 20px 0; display: flex; flex-direction: column; gap: 10px;">
-      <button class="btn-saas-login" onclick="openLoginModal(); document.querySelector('.mobile-overlay').classList.remove('active'); document.querySelector('.mobile-nav-drawer').classList.remove('open');" style="width: 100%; justify-content: center; padding: 12px; background: rgba(0, 229, 255, 0.1); border: 1px solid #00e5ff; color: #00e5ff; border-radius: 10px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-size: 14px;">
+      <button class="btn-saas-login" onclick="openLoginModal(); document.querySelector('.mobile-overlay').classList.remove('active'); document.querySelector('.mobile-nav-drawer').classList.remove('open');" style="width: 100%; justify-content: center; padding: 12px; background: #EEF2FF; border: 1px solid #E2E8F0; color: #4F46E5; border-radius: 10px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-size: 14px;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         Login to My Portal
       </button>
@@ -1912,14 +1907,14 @@
       <div class="pos-terminal-mockup" id="pos-terminal">
         <div class="terminal-topbar">
           <div class="terminal-dots">
-            <span style="background: #ef4444;"></span>
-            <span style="background: #eab308;"></span>
-            <span style="background: #10b981;"></span>
+            <span style="background: #4F46E5;"></span>
+            <span style="background: #EEF2FF;"></span>
+            <span style="background: #4F46E5;"></span>
           </div>
           <div class="terminal-title" id="terminalSubdomainTitle">
             <span>&#128187;</span> portal.digitalsnova.com/pos-terminal
           </div>
-          <span id="terminalStatusBadge" style="background: rgba(16, 185, 129, 0.2); color: #10b981; font-size: 10px; padding: 4px 10px; border-radius: 9999px; font-weight: 800; white-space: nowrap;">
+          <span id="terminalStatusBadge" style="background: #EEF2FF; color: #EEF2FF; font-size: 10px; padding: 4px 10px; border-radius: 9999px; font-weight: 800; white-space: nowrap;">
             ● CLOUD SYNCED (99.99% UPTIME)
           </span>
         </div>
@@ -1947,35 +1942,35 @@
               <tr>
                 <td>
                   <div class="pos-item-name">
-                    <span style="color: #00e5ff;">&#128300;</span>
+                    <span style="color: #4F46E5;">&#128300;</span>
                     Dental Scaling &amp; Root Planing (Session 1/3)
                   </div>
                 </td>
                 <td>1</td>
                 <td>PKR 4,500</td>
-                <td style="color: #10b981; font-weight: 700;">PKR 4,500</td>
+                <td style="color: #EEF2FF; font-weight: 700;">PKR 4,500</td>
               </tr>
               <tr>
                 <td>
                   <div class="pos-item-name">
-                    <span style="color: #38bdf8;">&#128138;</span>
+                    <span style="color: #EEF2FF;">&#128138;</span>
                     Augmentin 625mg (Batch #AG-882 &bull; Exp: Nov 2027)
                   </div>
                 </td>
                 <td>2</td>
                 <td>PKR 385</td>
-                <td style="color: #10b981; font-weight: 700;">PKR 770</td>
+                <td style="color: #EEF2FF; font-weight: 700;">PKR 770</td>
               </tr>
               <tr>
                 <td>
                   <div class="pos-item-name">
-                    <span style="color: #a855f7;">&#129658;</span>
+                    <span style="color: #EEF2FF;">&#129658;</span>
                     Dermatology Laser Consultation (Dr. Asad)
                   </div>
                 </td>
                 <td>1</td>
                 <td>PKR 2,000</td>
-                <td style="color: #10b981; font-weight: 700;">PKR 2,000</td>
+                <td style="color: #EEF2FF; font-weight: 700;">PKR 2,000</td>
               </tr>
             </tbody>
           </table>
@@ -1984,11 +1979,11 @@
           <div class="pos-total-box">
             <div>
               <span style="font-size: 11px; color: #94a3b8; display: block;">Total Net Payable</span>
-              <strong style="font-size: 26px; color: #00e5ff; font-weight: 900;">PKR 7,270</strong>
+              <strong style="font-size: 26px; color: #FFFFFF; font-weight: 900;">PKR 7,270</strong>
             </div>
             <div style="text-align: right;">
-              <span style="font-size: 10px; color: #eab308; display: block;">Ledger Dues Balance: PKR 0.00</span>
-              <span style="font-size: 11px; color: #10b981; font-weight: 700;">&#128242; Auto-WhatsApp Dispatch Ready</span>
+              <span style="font-size: 10px; color: #94A3B8; display: block;">Ledger Dues Balance: PKR 0.00</span>
+              <span style="font-size: 11px; color: #EEF2FF; font-weight: 700;">&#128242; Auto-WhatsApp Dispatch Ready</span>
             </div>
           </div>
 
@@ -2182,7 +2177,7 @@
       <!-- Panel 1: Clinics & Hospitals -->
       <div class="industry-tab-panel active" id="tab-clinic">
         <div>
-          <span style="color: #00e5ff; font-size: 12px; font-weight: 800; text-transform: uppercase;">HEALTHCARE SUITE</span>
+          <span style="color: #4F46E5; font-size: 12px; font-weight: 800; text-transform: uppercase;">HEALTHCARE SUITE</span>
           <h3 style="font-size: 28px; font-weight: 800; color: #fff; margin: 10px 0 16px;">Clinic &amp; Hospital Management Portal</h3>
           <p style="font-size: 14px; color: #94a3b8; line-height: 1.6;">
             From walk-in OPD token registration to multi-visit surgical procedures and clinician commission settlements — entirely digitized and automated.
@@ -2198,28 +2193,28 @@
             <a href="clinics.html" class="btn-saas-secondary" style="font-size: 13px; padding: 11px 18px; text-decoration: none;">Explore Clinic HMS Suite &rarr;</a>
           </div>
         </div>
-        <div style="background: #081433; border: 1px solid #1c2b54; border-radius: 18px; padding: 24px;">
+        <div style="background: #0F172A; border: 1px solid #E2E8F0; border-radius: 18px; padding: 24px;">
           <h4 style="color: #fff; font-size: 16px; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between;">
             <span>OPD Patient Treatment Card</span>
-            <span style="color: #10b981; font-size: 11px;">#PAT-8849</span>
+            <span style="color: #4F46E5; font-size: 11px;">#PAT-8849</span>
           </h4>
-          <div style="background: rgba(13,27,62,0.8); padding: 14px; border-radius: 10px; margin-bottom: 12px; font-size: 12px;">
+          <div style="background: #0F172A; padding: 14px; border-radius: 10px; margin-bottom: 12px; font-size: 12px;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
               <span style="color: #94a3b8;">Patient Name:</span>
               <strong style="color: #fff;">Zainab Bibi (Age 34)</strong>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
               <span style="color: #94a3b8;">Selected Package:</span>
-              <span style="color: #00e5ff;">Skin Rejuvenation Protocol (3 Sessions)</span>
+              <span style="color: #4F46E5;">Skin Rejuvenation Protocol (3 Sessions)</span>
             </div>
             <div style="display: flex; justify-content: space-between;">
               <span style="color: #94a3b8;">Sessions Completed:</span>
-              <strong style="color: #10b981;">2 of 3 Done (Next: 04 Nov)</strong>
+              <strong style="color: #4F46E5;">2 of 3 Done (Next: 04 Nov)</strong>
             </div>
           </div>
-          <div style="background: #04091a; padding: 12px; border-radius: 8px; border: 1px solid rgba(0,229,255,0.2); font-size: 12px; display: flex; justify-content: space-between;">
+          <div style="background: #0F172A; padding: 12px; border-radius: 8px; border: 1px solid #E2E8F0; font-size: 12px; display: flex; justify-content: space-between;">
             <span>Outstanding Package Dues:</span>
-            <strong style="color: #eab308;">PKR 3,500 Remaining</strong>
+            <strong style="color: #4F46E5;">PKR 3,500 Remaining</strong>
           </div>
         </div>
       </div>
@@ -2227,7 +2222,7 @@
       <!-- Panel 2: Pharmacies & Medical Stores -->
       <div class="industry-tab-panel" id="tab-pharmacy">
         <div>
-          <span style="color: #38bdf8; font-size: 12px; font-weight: 800; text-transform: uppercase;">PHARMA ERP</span>
+          <span style="color: #4F46E5; font-size: 12px; font-weight: 800; text-transform: uppercase;">PHARMA ERP</span>
           <h3 style="font-size: 28px; font-weight: 800; color: #fff; margin: 10px 0 16px;">Pharmacy &amp; Medical Store POS</h3>
           <p style="font-size: 14px; color: #94a3b8; line-height: 1.6;">
             Pre-loaded with 100,000+ national pharmaceutical items, automated batch expiry alerts, and wholesale distributor credit ledgers.
@@ -2243,18 +2238,18 @@
             <a href="pharmacy.html" class="btn-saas-secondary" style="font-size: 13px; padding: 11px 18px; text-decoration: none;">Explore Pharmacy ERP Suite &rarr;</a>
           </div>
         </div>
-        <div style="background: #081433; border: 1px solid #1c2b54; border-radius: 18px; padding: 24px;">
+        <div style="background: #0F172A; border: 1px solid #E2E8F0; border-radius: 18px; padding: 24px;">
           <h4 style="color: #fff; font-size: 16px; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between;">
             <span>Medicine Expiry &amp; Margin Alert</span>
-            <span style="color: #eab308; font-size: 11px;">Batch Monitor</span>
+            <span style="color: #4F46E5; font-size: 11px;">Batch Monitor</span>
           </h4>
-          <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239,68,68,0.3); padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 12px;">
-            <strong style="color: #ef4444; display: block; margin-bottom: 4px;">&#9888; Expiring Soon: Panadol CF (12 Boxes)</strong>
+          <div style="background: #EEF2FF; border: 1px solid #E2E8F0; padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 12px;">
+            <strong style="color: #4F46E5; display: block; margin-bottom: 4px;">&#9888; Expiring Soon: Panadol CF (12 Boxes)</strong>
             <span style="color: #94a3b8;">Batch #PC-901 &bull; Expiry: 15 Nov 2026 &bull; Supplier: Glaxo Wholesalers</span>
           </div>
-          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16,185,129,0.3); padding: 12px; border-radius: 8px; font-size: 12px; display: flex; justify-content: space-between;">
+          <div style="background: #EEF2FF; border: 1px solid #E2E8F0; padding: 12px; border-radius: 8px; font-size: 12px; display: flex; justify-content: space-between;">
             <span>Avg Counter Gross Margin:</span>
-            <strong style="color: #10b981;">18.4% Clean Profit</strong>
+            <strong style="color: #4F46E5;">18.4% Clean Profit</strong>
           </div>
         </div>
       </div>
@@ -2262,7 +2257,7 @@
       <!-- Panel 3: Retail Marts & General Stores -->
       <div class="industry-tab-panel" id="tab-retail">
         <div>
-          <span style="color: #10b981; font-size: 12px; font-weight: 800; text-transform: uppercase;">RETAIL SPEED</span>
+          <span style="color: #4F46E5; font-size: 12px; font-weight: 800; text-transform: uppercase;">RETAIL SPEED</span>
           <h3 style="font-size: 28px; font-weight: 800; color: #fff; margin: 10px 0 16px;">Superstore &amp; Enterprise Retail POS</h3>
           <p style="font-size: 14px; color: #94a3b8; line-height: 1.6;">
             Engineered for high-velocity customer queues, laser barcode scanning, thermal receipt printing, and physical inventory audits.
@@ -2278,19 +2273,19 @@
             <a href="retail.html" class="btn-saas-secondary" style="font-size: 13px; padding: 11px 18px; text-decoration: none;">Explore Retail POS Suite &rarr;</a>
           </div>
         </div>
-        <div style="background: #081433; border: 1px solid #1c2b54; border-radius: 18px; padding: 24px;">
+        <div style="background: #0F172A; border: 1px solid #E2E8F0; border-radius: 18px; padding: 24px;">
           <h4 style="color: #fff; font-size: 16px; margin: 0 0 14px;">Superstore Counter Speed Metrics</h4>
           <div class="metrics-grid-2" style="gap: 10px; margin-bottom: 14px;">
-            <div style="background: #04091a; padding: 12px; border-radius: 8px; border: 1px solid #1a2c58; text-align: center;">
-              <span style="font-size: 24px; font-weight: 900; color: #00e5ff; display: block;">1.8s</span>
+            <div style="background: #0F172A; padding: 12px; border-radius: 8px; border: 1px solid #E2E8F0; text-align: center;">
+              <span style="font-size: 24px; font-weight: 900; color: #4F46E5; display: block;">1.8s</span>
               <span style="font-size: 11px; color: #94a3b8;">Avg Item Scan Speed</span>
             </div>
-            <div style="background: #04091a; padding: 12px; border-radius: 8px; border: 1px solid #1a2c58; text-align: center;">
-              <span style="font-size: 24px; font-weight: 900; color: #10b981; display: block;">PKR 0</span>
+            <div style="background: #0F172A; padding: 12px; border-radius: 8px; border: 1px solid #E2E8F0; text-align: center;">
+              <span style="font-size: 24px; font-weight: 900; color: #4F46E5; display: block;">PKR 0</span>
               <span style="font-size: 11px; color: #94a3b8;">Cash Drawer Discrepancy</span>
             </div>
           </div>
-          <div style="background: rgba(13,27,62,0.8); padding: 10px 14px; border-radius: 8px; font-size: 11px; color: #38bdf8;">
+          <div style="background: #0F172A; padding: 10px 14px; border-radius: 8px; font-size: 11px; color: #4F46E5;">
             &#128172; 100% of receipts delivered directly via WhatsApp to customers.
           </div>
         </div>
@@ -2299,7 +2294,7 @@
       <!-- Panel 4: Restaurants, Cafes & Food Outlets -->
       <div class="industry-tab-panel" id="tab-restaurant">
         <div>
-          <span style="color: #f59e0b; font-size: 12px; font-weight: 800; text-transform: uppercase;">FOOD &amp; HOSPITALITY ERP</span>
+          <span style="color: #4F46E5; font-size: 12px; font-weight: 800; text-transform: uppercase;">FOOD &amp; HOSPITALITY ERP</span>
           <h3 style="font-size: 28px; font-weight: 800; color: #fff; margin: 10px 0 16px;">Restaurant, Cafe &amp; Fast Food POS</h3>
           <p style="font-size: 14px; color: #94a3b8; line-height: 1.6;">
             Engineered for rapid dining room table management, thermal Kitchen Order Tickets (KOT/BOT), recipe-level ingredient inventory, and unified takeaway parcel billing.
@@ -2315,28 +2310,28 @@
             <a href="restaurants.html" class="btn-saas-secondary" style="font-size: 13px; padding: 11px 18px; text-decoration: none;">Explore Restaurant ERP Suite &rarr;</a>
           </div>
         </div>
-        <div style="background: #081433; border: 1px solid #1c2b54; border-radius: 18px; padding: 24px;">
+        <div style="background: #0F172A; border: 1px solid #E2E8F0; border-radius: 18px; padding: 24px;">
           <h4 style="color: #fff; font-size: 16px; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between;">
             <span>Active Dining Floor • Table T-04</span>
-            <span style="color: #f59e0b; font-size: 11px; background: rgba(245, 158, 11, 0.15); padding: 3px 8px; border-radius: 4px; font-weight: 800;">KOT #891 &bull; Active</span>
+            <span style="color: #4F46E5; font-size: 11px; background: #EEF2FF; padding: 3px 8px; border-radius: 4px; font-weight: 800;">KOT #891 &bull; Active</span>
           </h4>
-          <div style="background: rgba(13,27,62,0.8); padding: 14px; border-radius: 10px; margin-bottom: 12px; font-size: 12px;">
+          <div style="background: #0F172A; padding: 14px; border-radius: 10px; margin-bottom: 12px; font-size: 12px;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
               <span style="color: #94a3b8;">Guest / Order Mode:</span>
               <strong style="color: #fff;">Dine-In (4 Guests &bull; Server: Ali)</strong>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
               <span style="color: #94a3b8;">Running Items:</span>
-              <span style="color: #00e5ff;">Chicken Biryani x2, Mint Margarita x2, Naan x4</span>
+              <span style="color: #4F46E5;">Chicken Biryani x2, Mint Margarita x2, Naan x4</span>
             </div>
             <div style="display: flex; justify-content: space-between;">
               <span style="color: #94a3b8;">Kitchen Status:</span>
-              <strong style="color: #10b981;">🔥 Fired to Kitchen (Elapsed 12m)</strong>
+              <strong style="color: #4F46E5;">🔥 Fired to Kitchen (Elapsed 12m)</strong>
             </div>
           </div>
-          <div style="background: #04091a; padding: 12px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="background: #0F172A; padding: 12px; border-radius: 8px; border: 1px solid #E2E8F0; font-size: 12px; display: flex; justify-content: space-between; align-items: center;">
             <span>Running Table Total:</span>
-            <strong style="color: #00e5ff; font-size: 15px;">PKR 2,450 (Ready to Bill)</strong>
+            <strong style="color: #4F46E5; font-size: 15px;">PKR 2,450 (Ready to Bill)</strong>
           </div>
         </div>
       </div>
@@ -2363,7 +2358,7 @@
       </button>
       <button type="button" class="billing-toggle-option" id="btnBilling3Years" onclick="setBillingCycle('3_YEARS')">
         3-Year Enterprise
-        <span class="billing-discount-badge" style="background: rgba(245,158,11,0.2); color: #fbbf24; border-color: rgba(245,158,11,0.4);">&#9733; Best Value</span>
+        <span class="billing-discount-badge" style="background: #EEF2FF; color: #4F46E5; border-color: #4F46E5;">&#9733; Best Value</span>
       </button>
     </div>
 
@@ -2371,7 +2366,7 @@
       <!-- Plan 1: Retail Marts & General Stores -->
       <div class="pricing-plan-card" id="pricingCardRetail">
         <div>
-          <span style="color: #38bdf8; font-size: 11px; font-weight: 800; text-transform: uppercase;">RETAIL SPEED</span>
+          <span style="color: #4F46E5; font-size: 11px; font-weight: 800; text-transform: uppercase;">RETAIL SPEED</span>
           <h3 style="font-size: 21px; font-weight: 900; color: #fff; margin: 8px 0;">Retail Mart POS</h3>
           <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">Superstores, marts, grocery stores &amp; fast-paced retail boutiques.</p>
 
@@ -2385,24 +2380,24 @@
           </div>
 
           <ul class="plan-features-list">
-            <li><span style="color: #10b981;">&#10003;</span> High-Speed Barcode Gun Scanning</li>
-            <li><span style="color: #10b981;">&#10003;</span> 'Hold Bill' Multi-Customer Buffer [F4]</li>
-            <li><span style="color: #10b981;">&#10003;</span> 1-Click Automated Z-Report Cash Audit</li>
-            <li><span style="color: #10b981;">&#10003;</span> Daily Shelf Stock &amp; Shrinkage Audit</li>
-            <li><span style="color: #10b981;">&#10003;</span> Multi-Cashier Shift Handover &amp; Drawer Passwords</li>
-            <li><span style="color: #10b981;">&#10003;</span> Excel &amp; CSV Direct Data Export</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> High-Speed Barcode Gun Scanning</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> 'Hold Bill' Multi-Customer Buffer [F4]</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> 1-Click Automated Z-Report Cash Audit</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Daily Shelf Stock &amp; Shrinkage Audit</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Multi-Cashier Shift Handover &amp; Drawer Passwords</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Excel &amp; CSV Direct Data Export</li>
           </ul>
         </div>
         <button class="btn-saas-secondary" onclick="openTrialModal('Retail Mart / General Store')" style="width: 100%; justify-content: center; font-size: 13px; padding: 11px;">
           Start 3-Day Free Trial &rarr;
         </button>
-        <a href="retail.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #38bdf8; text-decoration: underline;">View Full Retail Architecture &rarr;</a>
+        <a href="retail.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #4F46E5; text-decoration: underline;">View Full Retail Architecture &rarr;</a>
       </div>
 
       <!-- Plan 2: Pharmacies & Medical Stores -->
       <div class="pricing-plan-card" id="pricingCardPharma">
         <div>
-          <span style="color: #10b981; font-size: 11px; font-weight: 800; text-transform: uppercase;">PHARMACY ERP</span>
+          <span style="color: #4F46E5; font-size: 11px; font-weight: 800; text-transform: uppercase;">PHARMACY ERP</span>
           <h3 style="font-size: 21px; font-weight: 900; color: #fff; margin: 8px 0;">Pharmacy &amp; Medical POS</h3>
           <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">Dispensaries, chemist stores, and pharmaceutical retail outlets.</p>
 
@@ -2411,29 +2406,29 @@
             <span class="price-number" id="priceVal2">5,999</span>
             <span class="price-period" id="pricePeriod2">/ month</span>
           </div>
-          <div class="price-yearly-subtext" id="priceSubtext2" style="color: #34d399;">
+          <div class="price-yearly-subtext" id="priceSubtext2" style="color: #4F46E5;">
             <span>Standard Monthly Billing (PKR 5,999 / mo)</span>
           </div>
 
           <ul class="plan-features-list">
-            <li><span style="color: #10b981;">&#10003;</span> Drug Formulary &amp; Generic Molecule Search</li>
-            <li><span style="color: #10b981;">&#10003;</span> Batch Expiry Countdown &amp; Dead Stock Quarantine</li>
-            <li><span style="color: #10b981;">&#10003;</span> Strip / Loose Tablet Unit Dispensing</li>
-            <li><span style="color: #10b981;">&#10003;</span> Controlled Medicine Prescription Register</li>
-            <li><span style="color: #10b981;">&#10003;</span> Automated Supplier Purchase Orders (PO)</li>
-            <li><span style="color: #10b981;">&#10003;</span> 1-Click Automated Z-Report Cash Balancing</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Drug Formulary &amp; Generic Molecule Search</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Batch Expiry Countdown &amp; Dead Stock Quarantine</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Strip / Loose Tablet Unit Dispensing</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Controlled Medicine Prescription Register</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Automated Supplier Purchase Orders (PO)</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> 1-Click Automated Z-Report Cash Balancing</li>
           </ul>
         </div>
         <button class="btn-saas-secondary" onclick="openTrialModal('Pharmacy & Medical Store')" style="width: 100%; justify-content: center; font-size: 13px; padding: 11px;">
           Start 3-Day Free Trial &rarr;
         </button>
-        <a href="pharmacy.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #10b981; text-decoration: underline;">View Full Pharmacy Architecture &rarr;</a>
+        <a href="pharmacy.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #4F46E5; text-decoration: underline;">View Full Pharmacy Architecture &rarr;</a>
       </div>
 
       <!-- Plan 3: Restaurants, Cafes & Food Outlets -->
       <div class="pricing-plan-card" id="pricingCardRestaurant">
         <div>
-          <span style="color: #f59e0b; font-size: 11px; font-weight: 800; text-transform: uppercase;">FOOD &amp; HOSPITALITY</span>
+          <span style="color: #4F46E5; font-size: 11px; font-weight: 800; text-transform: uppercase;">FOOD &amp; HOSPITALITY</span>
           <h3 style="font-size: 21px; font-weight: 900; color: #fff; margin: 8px 0;">Restaurant &amp; Cafe POS</h3>
           <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">Dine-in restaurants, cafes, fast food outlets &amp; delivery hubs.</p>
 
@@ -2442,30 +2437,30 @@
             <span class="price-number text-gradient-amber" id="priceVal3">6,999</span>
             <span class="price-period" id="pricePeriod3">/ month</span>
           </div>
-          <div class="price-yearly-subtext" id="priceSubtext3" style="color: #fbbf24;">
+          <div class="price-yearly-subtext" id="priceSubtext3" style="color: #4F46E5;">
             <span>Standard Monthly Billing (PKR 6,999 / mo)</span>
           </div>
 
           <ul class="plan-features-list">
-            <li><span style="color: #f59e0b;">&#10003;</span> Instant Kitchen Order Tickets (KOT/BOT) Print</li>
-            <li><span style="color: #f59e0b;">&#10003;</span> Interactive Floor Table Layout (T1–T10)</li>
-            <li><span style="color: #f59e0b;">&#10003;</span> Recipe-Level Raw Ingredient Stock Deduction</li>
-            <li><span style="color: #f59e0b;">&#10003;</span> Unified Dine-In, Takeaway &amp; Delivery Billing</li>
-            <li><span style="color: #f59e0b;">&#10003;</span> Split-Check &amp; Table Handover Settlement</li>
-            <li><span style="color: #f59e0b;">&#10003;</span> Daily Kitchen Drawer Z-Report &amp; Food Costs</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Instant Kitchen Order Tickets (KOT/BOT) Print</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Interactive Floor Table Layout (T1–T10)</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Recipe-Level Raw Ingredient Stock Deduction</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Unified Dine-In, Takeaway &amp; Delivery Billing</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Split-Check &amp; Table Handover Settlement</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Daily Kitchen Drawer Z-Report &amp; Food Costs</li>
           </ul>
         </div>
-        <button class="btn-saas-secondary" onclick="openTrialModal('Restaurants, Cafes & Food Outlets')" style="width: 100%; justify-content: center; font-size: 13px; padding: 11px; border-color: rgba(245,158,11,0.4); color: #f59e0b;">
+        <button class="btn-saas-secondary" onclick="openTrialModal('Restaurants, Cafes & Food Outlets')" style="width: 100%; justify-content: center; font-size: 13px; padding: 11px; border-color: #4F46E5; color: #4F46E5;">
           Start 3-Day Free Trial &rarr;
         </button>
-        <a href="restaurants.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #f59e0b; text-decoration: underline;">View Full Restaurant Architecture &rarr;</a>
+        <a href="restaurants.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #4F46E5; text-decoration: underline;">View Full Restaurant Architecture &rarr;</a>
       </div>
 
       <!-- Plan 4: Clinics & Hospitals (HMS) - Most Popular -->
       <div class="pricing-plan-card popular" id="pricingCardClinic">
         <div class="popular-ribbon">&#9733; MOST POPULAR &bull; HEALTHCARE</div>
         <div>
-          <span style="color: #00e5ff; font-size: 11px; font-weight: 800; text-transform: uppercase;">CLINIC &amp; HMS SUITE</span>
+          <span style="color: #4F46E5; font-size: 11px; font-weight: 800; text-transform: uppercase;">CLINIC &amp; HMS SUITE</span>
           <h3 style="font-size: 21px; font-weight: 900; color: #fff; margin: 8px 0;">Clinic &amp; Hospital Portal</h3>
           <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">Dental, Aesthetic, Skin, Ortho, Physio &amp; General OPD clinics.</p>
 
@@ -2474,23 +2469,23 @@
             <span class="price-number text-gradient-cyan" id="priceVal4">7,999</span>
             <span class="price-period" id="pricePeriod4">/ month</span>
           </div>
-          <div class="price-yearly-subtext" id="priceSubtext4" style="color: #00e5ff;">
+          <div class="price-yearly-subtext" id="priceSubtext4" style="color: #4F46E5;">
             <span>Standard Monthly Billing (PKR 7,999 / mo)</span>
           </div>
 
           <ul class="plan-features-list">
-            <li><span style="color: #00e5ff;">&#10003;</span> <strong>All Pharmacy &amp; Retail POS Features Included</strong></li>
-            <li><span style="color: #00e5ff;">&#10003;</span> Digital OPD Tokens &amp; Live Waiting Queue</li>
-            <li><span style="color: #00e5ff;">&#10003;</span> Patient Multi-Session Installment Dues Ledger</li>
-            <li><span style="color: #00e5ff;">&#10003;</span> Anti-Fraud 4-Digit Owner PIN Discount Lock</li>
-            <li><span style="color: #00e5ff;">&#10003;</span> Automated Branded WhatsApp &amp; SMS E-Receipts</li>
-            <li><span style="color: #00e5ff;">&#10003;</span> Doctor Fee Split &amp; Commission Settlements</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> <strong>All Pharmacy &amp; Retail POS Features Included</strong></li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Digital OPD Tokens &amp; Live Waiting Queue</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Patient Multi-Session Installment Dues Ledger</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Anti-Fraud 4-Digit Owner PIN Discount Lock</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Automated Branded WhatsApp &amp; SMS E-Receipts</li>
+            <li><span style="color: #4F46E5;">&#10003;</span> Doctor Fee Split &amp; Commission Settlements</li>
           </ul>
         </div>
         <button class="btn-saas-primary" onclick="openTrialModal('Clinic / Hospital')" style="width: 100%; justify-content: center; font-size: 13px; padding: 11px;">
           Start 3-Day Free Trial &rarr;
         </button>
-        <a href="clinics.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #00e5ff; text-decoration: underline;">View Full Healthcare Architecture &rarr;</a>
+        <a href="clinics.html" style="display: block; text-align: center; margin-top: 10px; font-size: 11px; color: #4F46E5; text-decoration: underline;">View Full Healthcare Architecture &rarr;</a>
       </div>
     </div>
   </section>
@@ -2509,7 +2504,7 @@
           <tr>
             <th>Key Operational Capabilities</th>
             <th>Legacy Desktop POS Programs</th>
-            <th style="color: #00e5ff;">DigitalsNova Cloud Portal</th>
+            <th style="color: #4F46E5;">DigitalsNova Cloud Portal</th>
           </tr>
         </thead>
         <tbody>
@@ -2557,7 +2552,7 @@
         <div>
           <span class="eyebrow">SECTOR-DEDICATED PORTAL SUITES</span>
           <h3 style="font-size: clamp(22px, 3vw, 28px); font-weight: 900; color: #fff; margin: 10px 0 10px;">Explore Dedicated Workflows by Industry</h3>
-          <p style="font-size: 14px; color: #cbd5e1; line-height: 1.65; margin: 0 0 16px;">Every business model runs its own dedicated interface—zero clutter from unrelated industries.</p>
+          <p style="font-size: 14px; color: #E2E8F0; line-height: 1.65; margin: 0 0 16px;">Every business model runs its own dedicated interface—zero clutter from unrelated industries.</p>
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
             <a href="clinics.html" class="btn-outline" style="padding:8px 14px; font-size:12.5px;">🏥 Clinics &amp; HMS &rarr;</a>
             <a href="restaurants.html" class="btn-outline" style="padding:8px 14px; font-size:12.5px;">🍽️ Restaurants &amp; KOT &rarr;</a>
@@ -2629,10 +2624,10 @@
   </section>
 
   <!-- SECTION: CTA BANNER -->
-  <section class="saas-hero" style="padding: 70px 0; background: radial-gradient(circle at 50% 50%, #0d2258 0%, #030718 100%);">
+  <section class="saas-hero ds-dark-section" style="padding: 70px 0; background: #0F172A;">
     <div style="max-width: 900px; margin: 0 auto; text-align: center; padding: 0 24px;">
       <span class="saas-badge-pill"><span class="pulse-green-dot"></span> NO RISK &bull; ZERO SETUP FEE &bull; 99.99% UPTIME</span>
-      <h2 style="font-size: 38px; font-weight: 900; color: #fff; margin: 16px 0 14px;">
+      <h2 style="font-size: 38px; font-weight: 900; color: #FFFFFF; margin: 16px 0 14px;">
         Upgrade Your Clinic or Retail Operations to Global Standards Today
       </h2>
       <p style="font-size: 15px; color: #94a3b8; line-height: 1.6; margin-bottom: 30px;">
@@ -2642,7 +2637,7 @@
         <button class="btn-saas-primary" onclick="openTrialModal('', 'TRIAL_3_DAYS')">
           Activate Free 3-Day Trial &rarr;
         </button>
-        <a href="https://wa.me/923019643900?text=Hello%20DigitalsNova%20Team%2C%20I%20would%20like%20to%20schedule%20a%20guided%20demonstration%20of%20the%20Cloud%20POS%20%26%20HMS%20Portal." target="_blank" class="btn-saas-secondary" style="border-color: rgba(37,211,102,0.5); color: #25d366;">
+        <a href="https://wa.me/923019643900?text=Hello%20DigitalsNova%20Team%2C%20I%20would%20like%20to%20schedule%20a%20guided%20demonstration%20of%20the%20Cloud%20POS%20%26%20HMS%20Portal." target="_blank" class="btn-saas-secondary">
           <span>&#128172;</span> Chat with Enterprise Specialist (+92 301 964 3900)
         </a>
       </div>
@@ -2689,7 +2684,7 @@
       <div class="footer-col">
         <h4 style="font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">POS Software &amp; Solutions</h4>
         <nav class="footer-nav-vertical">
-          <a href="cloud-pos-saas.html" style="color: #00e5ff; font-weight: 700;">&#9889; All 4 POS Software Suites</a>
+          <a href="cloud-pos-saas.html" style="color: #4F46E5; font-weight: 700;">&#9889; All 4 POS Software Suites</a>
           <a href="clinics.html">&bull; Clinics &amp; Hospital HMS</a>
           <a href="restaurants.html">&bull; Restaurants &amp; Cafes POS</a>
           <a href="pharmacy.html">&bull; Pharmacy &amp; Medical POS</a>
@@ -2716,14 +2711,14 @@
       <button class="modal-close-btn" onclick="closeLoginModal()">&times;</button>
       
       <div style="text-align: center; margin-bottom: 20px;">
-        <div style="width: 50px; height: 50px; border-radius: 14px; background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3); color: #00e5ff; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px;">
+        <div style="width: 50px; height: 50px; border-radius: 14px; background: #EEF2FF; border: 1px solid #E2E8F0; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px;">
           &#128274;
         </div>
         <h3 style="font-size: 22px; font-weight: 900; color: #ffffff; margin: 0 0 6px;">Sign In to DigitalsNova Portal</h3>
         <p style="color: #94a3b8; font-size: 13px; margin: 0;">Access your dedicated cloud POS, store, mart, pharmacy, or clinic workspace.</p>
       </div>
 
-      <div id="loginErrorMsg" style="display: none; background: rgba(239,68,68,0.18); border: 1.5px solid #ef4444; color: #fca5a5; font-size: 13px; font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; text-align: center; animation: modalPop 0.25s ease;"></div>
+      <div id="loginErrorMsg" style="display: none; background: #EEF2FF; border: 1.5px solid #4F46E5; color: #EEF2FF; font-size: 13px; font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; text-align: center; animation: modalPop 0.25s ease;"></div>
 
       <form id="loginForm" onsubmit="handleLoginSubmit(event)">
         <input type="hidden" id="loginSubdomain" value="">
@@ -2754,10 +2749,10 @@
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 12px;">
           <label style="display: flex; align-items: center; gap: 6px; color: #94a3b8; cursor: pointer;">
-            <input type="checkbox" id="loginRemember" checked style="accent-color: #00e5ff;">
+            <input type="checkbox" id="loginRemember" checked style="accent-color: #4F46E5;">
             Remember My Workspace
           </label>
-          <a href="https://wa.me/923019643900?text=Hello%20DigitalsNova%20Support,%20I%20forgot%20my%20Cloud%20POS%20portal%20subdomain%20and%20password." target="_blank" style="color: #00e5ff; text-decoration: none;">Forgot Credentials?</a>
+          <a href="https://wa.me/923019643900?text=Hello%20DigitalsNova%20Support,%20I%20forgot%20my%20Cloud%20POS%20portal%20subdomain%20and%20password." target="_blank" style="color: #4F46E5; text-decoration: none;">Forgot Credentials?</a>
         </div>
 
         <button type="submit" class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 15px; padding: 13px;">
@@ -2765,14 +2760,14 @@
         </button>
       </form>
 
-      <div style="margin-top: 18px; text-align: center; border-top: 1px solid #1a2c58; padding-top: 14px; font-size: 13px; color: #94a3b8; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+      <div style="margin-top: 18px; text-align: center; border-top: 1px solid #E2E8F0; padding-top: 14px; font-size: 13px; color: #94a3b8; display: flex; flex-direction: column; gap: 8px; align-items: center;">
         <div>
           Don't have an active facility account?
-          <button type="button" onclick="closeLoginModal(); openTrialModal('', 'TRIAL_3_DAYS');" style="background: none; border: none; color: #00e5ff; font-weight: 800; cursor: pointer; margin-left: 4px; text-decoration: underline; font-size: 13px;">
+          <button type="button" onclick="closeLoginModal(); openTrialModal('', 'TRIAL_3_DAYS');" style="background: none; border: none; color: #4F46E5; font-weight: 800; cursor: pointer; margin-left: 4px; text-decoration: underline; font-size: 13px;">
             Register New Account
           </button>
         </div>
-        <button type="button" onclick="closeLoginModal(); openTrialModal('', 'TRIAL_3_DAYS');" style="background: rgba(0,229,255,0.08); border: 1px dashed rgba(0,229,255,0.4); color: #00e5ff; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.background='rgba(0,229,255,0.18)'" onmouseout="this.style.background='rgba(0,229,255,0.08)'">
+        <button type="button" onclick="closeLoginModal(); openTrialModal('', 'TRIAL_3_DAYS');" style="background: #EEF2FF; border: 1px dashed rgba(79, 70, 229,0.4); color: #4F46E5; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.background='rgba(0,229,255,0.18)'" onmouseout="this.style.background='rgba(0,229,255,0.08)'">
           <span>✨</span> Start 3-Day Free Trial &rarr;
         </button>
       </div>
@@ -2848,29 +2843,29 @@
 
       <!-- Step 2: Provisioning Animation View -->
       <div id="modalLoadingView" style="display: none; text-align: center; padding: 20px 0;">
-        <div style="font-size: 38px; color: #00e5ff; margin-bottom: 16px; animation: spin 2s linear infinite;">&#9881;</div>
+        <div style="font-size: 38px; color: #4F46E5; margin-bottom: 16px; animation: spin 2s linear infinite;">&#9881;</div>
         <h4 style="color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 8px;">Provisioning Your Cloud Tenant...</h4>
         <p style="color: #94a3b8; font-size: 13px; margin-bottom: 24px;">Please wait while we allocate your cloud database schema and license keys.</p>
 
         <div style="text-align: left; max-width: 400px; margin: 0 auto;">
           <div class="provision-step-item" id="pstep1">
-            <span style="color: #00e5ff;">&#10003;</span> Setting up isolated Cloud SQL database schema...
+            <span style="color: #4F46E5;">&#10003;</span> Setting up isolated Cloud SQL database schema...
           </div>
           <div class="provision-step-item" id="pstep2" style="opacity: 0.4;">
-            <span style="color: #00e5ff;">&bull;</span> Generating 16-Character Master License API Key...
+            <span style="color: #4F46E5;">&bull;</span> Generating 16-Character Master License API Key...
           </div>
           <div class="provision-step-item" id="pstep3" style="opacity: 0.4;">
-            <span style="color: #00e5ff;">&bull;</span> Allocating Tenant Subdomain Routing...
+            <span style="color: #4F46E5;">&bull;</span> Allocating Tenant Subdomain Routing...
           </div>
           <div class="provision-step-item" id="pstep4" style="opacity: 0.4;">
-            <span style="color: #10b981;">&bull;</span> Activating 3-Day Full-Access Enterprise Free Trial!
+            <span style="color: #4F46E5;">&bull;</span> Activating 3-Day Full-Access Enterprise Free Trial!
           </div>
         </div>
       </div>
 
       <!-- Step 3: Success View with Generated License Key -->
       <div id="modalSuccessView" style="display: none; text-align: center;">
-        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); border: 2px solid #10b981; color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 16px;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: #EEF2FF; border: 2px solid #4F46E5; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 16px;">
           &#10003;
         </div>
         <h3 style="font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 6px;">Portal Successfully Provisioned!</h3>
@@ -2878,17 +2873,17 @@
           Your 3-day enterprise trial is fully active and ready for immediate deployment.
         </p>
 
-        <div style="text-align: left; background: #04091a; border: 1px solid #1a2c58; border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+        <div style="text-align: left; background: #0F172A; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 16px;">
           <div style="font-size: 11px; color: #64748b; margin-bottom: 4px; font-weight: 700;">YOUR UNIQUE 16-CHAR LICENSE KEY:</div>
           <div class="license-key-badge" id="displayLicenseKey">DNP-8892-4410-9124</div>
-          <div style="font-size: 12px; color: #cbd5e1; margin-top: 8px;">
-            <strong>Tenant URL:</strong> <span style="color: #00e5ff;" id="displayTenantUrl">https://clinic.digitalsnova.com</span>
-            <span style="background: rgba(16,185,129,0.15); color: #10b981; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">Cloud Allocated</span>
+          <div style="font-size: 12px; color: #E2E8F0; margin-top: 8px;">
+            <strong>Tenant URL:</strong> <span style="color: #4F46E5;" id="displayTenantUrl">https://clinic.digitalsnova.com</span>
+            <span style="background: #EEF2FF; color: #4F46E5; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">Cloud Allocated</span>
           </div>
-          <div id="modalSuccessStatus" style="font-size: 11px; color: #10b981; margin-top: 6px; font-weight: 700;">
+          <div id="modalSuccessStatus" style="font-size: 11px; color: #4F46E5; margin-top: 6px; font-weight: 700;">
             ● Status: Active (3 Days Remaining &bull; Zero Card Required)
           </div>
-          <div style="font-size: 11px; color: #94a3b8; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px;">
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 8px; border-top: 1px solid #E2E8F0; padding-top: 8px;">
             ℹ️ <em>Click below to launch your active cloud terminal session directly. (Live custom subdomains activate once Wildcard CNAME is mapped in cPanel).</em>
           </div>
         </div>
@@ -2897,7 +2892,7 @@
           <a id="btnLaunchWebApp" href="portal/index.html" class="btn-saas-primary" style="justify-content: center; font-size: 15px; padding: 13px;">
             &#128640; Launch Cloud POS Portal Web App &rarr;
           </a>
-          <a id="btnWhatsAppSave" href="#" target="_blank" class="btn-saas-secondary" style="justify-content: center; border-color: rgba(37,211,102,0.4); color: #25d366;">
+          <a id="btnWhatsAppSave" href="#" target="_blank" class="btn-saas-secondary" style="justify-content: center; border-color: #4F46E5; color: #4F46E5;">
             <span>&#128172;</span> Save Credentials on WhatsApp
           </a>
         </div>
@@ -2913,8 +2908,8 @@
       <h3 style="font-size: 22px; font-weight: 900; color: #fff; margin: 0 0 16px;">DigitalsNova Portal in Action</h3>
 
       <!-- Interactive Walkthrough Video Simulator Box -->
-      <div style="background: #020617; border: 1px solid #1a2c58; border-radius: 14px; padding: 30px; text-align: center; position: relative;">
-        <div style="font-size: 48px; color: #00e5ff; margin-bottom: 12px;">&#127916;</div>
+      <div style="background: #0F172A; border: 1px solid #E2E8F0; border-radius: 14px; padding: 30px; text-align: center; position: relative;">
+        <div style="font-size: 48px; color: #4F46E5; margin-bottom: 12px;">&#127916;</div>
         <h4 style="color: #fff; font-size: 18px; margin: 0 0 8px;">Real-Time POS Counter &amp; Clinical Ledger Walkthrough</h4>
         <p style="font-size: 13px; color: #94a3b8; max-width: 480px; margin: 0 auto 20px;">
           Watch how modern healthcare providers complete 1.8-second checkouts, track multi-session clinical treatment installments, and lock out unauthorized staff discounts.
@@ -3134,35 +3129,35 @@
       if (cycle === '3_YEARS') {
         if (p1) p1.innerText = Number(p.retailThreeYear || 139000).toLocaleString();
         if (pp1) pp1.innerText = '/ 3 years';
-        if (ps1) ps1.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #38bdf8;">Locked Zero-Hike Rate</strong>';
+        if (ps1) ps1.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #4F46E5;">Locked Zero-Hike Rate</strong>';
 
         if (p2) p2.innerText = Number(p.pharmacyThreeYear || 169000).toLocaleString();
         if (pp2) pp2.innerText = '/ 3 years';
-        if (ps2) ps2.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #10b981;">Complete Formulary Locked</strong>';
+        if (ps2) ps2.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #4F46E5;">Complete Formulary Locked</strong>';
 
         if (p3) p3.innerText = Number(p.restaurantThreeYear || 199000).toLocaleString();
         if (pp3) pp3.innerText = '/ 3 years';
-        if (ps3) ps3.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #f59e0b;">Full Table & KOT Suite</strong>';
+        if (ps3) ps3.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #4F46E5;">Full Table & KOT Suite</strong>';
 
         if (p4) p4.innerText = Number(p.clinicThreeYear || 229000).toLocaleString();
         if (pp4) pp4.innerText = '/ 3 years';
-        if (ps4) ps4.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #00e5ff;">Full Hospital OPD Locked</strong>';
+        if (ps4) ps4.innerHTML = '🏆 3-Year Enterprise License &bull; <strong style="color: #4F46E5;">Full Hospital OPD Locked</strong>';
       } else if (cycle === 'YEARLY') {
         if (p1) p1.innerText = Number(p.retailYearly || 49990).toLocaleString();
         if (pp1) pp1.innerText = '/ year';
-        if (ps1) ps1.innerHTML = '⚡ PKR ' + Number(p.retailYearly || 49990).toLocaleString() + ' / year &bull; <strong style="color: #10b981;">2 Months Completely Free</strong>';
+        if (ps1) ps1.innerHTML = '⚡ PKR ' + Number(p.retailYearly || 49990).toLocaleString() + ' / year &bull; <strong style="color: #4F46E5;">2 Months Completely Free</strong>';
 
         if (p2) p2.innerText = Number(p.pharmacyYearly || 59990).toLocaleString();
         if (pp2) pp2.innerText = '/ year';
-        if (ps2) ps2.innerHTML = '⚡ PKR ' + Number(p.pharmacyYearly || 59990).toLocaleString() + ' / year &bull; <strong style="color: #10b981;">2 Months Completely Free</strong>';
+        if (ps2) ps2.innerHTML = '⚡ PKR ' + Number(p.pharmacyYearly || 59990).toLocaleString() + ' / year &bull; <strong style="color: #4F46E5;">2 Months Completely Free</strong>';
 
         if (p3) p3.innerText = Number(p.restaurantYearly || 69990).toLocaleString();
         if (pp3) pp3.innerText = '/ year';
-        if (ps3) ps3.innerHTML = '⚡ PKR ' + Number(p.restaurantYearly || 69990).toLocaleString() + ' / year &bull; <strong style="color: #10b981;">2 Months Completely Free</strong>';
+        if (ps3) ps3.innerHTML = '⚡ PKR ' + Number(p.restaurantYearly || 69990).toLocaleString() + ' / year &bull; <strong style="color: #4F46E5;">2 Months Completely Free</strong>';
 
         if (p4) p4.innerText = Number(p.clinicYearly || 79990).toLocaleString();
         if (pp4) pp4.innerText = '/ year';
-        if (ps4) ps4.innerHTML = '⚡ PKR ' + Number(p.clinicYearly || 79990).toLocaleString() + ' / year &bull; <strong style="color: #10b981;">2 Months Completely Free</strong>';
+        if (ps4) ps4.innerHTML = '⚡ PKR ' + Number(p.clinicYearly || 79990).toLocaleString() + ' / year &bull; <strong style="color: #4F46E5;">2 Months Completely Free</strong>';
       } else {
         if (p1) p1.innerText = Number(p.retailMonthly || 4999).toLocaleString();
         if (pp1) pp1.innerText = '/ month';
@@ -3316,7 +3311,7 @@
         passInput.type = 'text';
         if (eyeShow) eyeShow.style.display = 'none';
         if (eyeHide) eyeHide.style.display = 'block';
-        if (toggleBtn) toggleBtn.style.color = '#00e5ff';
+        if (toggleBtn) toggleBtn.style.color = '#4F46E5';
       } else {
         passInput.type = 'password';
         if (eyeShow) eyeShow.style.display = 'block';
@@ -3607,7 +3602,7 @@
         if (!errBox) {
           errBox = document.createElement('div');
           errBox.id = 'obErrorMsg';
-          errBox.style.cssText = 'background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; font-size: 12px; font-weight: 700; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; text-align: center; animation: modalPop 0.25s ease;';
+          errBox.style.cssText = 'background: rgba(239,68,68,0.15); border: 1px solid #4F46E5; color: #EEF2FF; font-size: 12px; font-weight: 700; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; text-align: center; animation: modalPop 0.25s ease;';
           const form = document.getElementById('onboardingForm');
           form.insertBefore(errBox, form.firstChild);
         }
@@ -3767,14 +3762,14 @@
       // Server-first duplicate/reserved validation BEFORE persisting localStorage
       await new Promise(r => setTimeout(r, 400));
       document.getElementById('pstep2').style.opacity = '1';
-      document.getElementById('pstep2').innerHTML = '<span style="color: #00e5ff;">&#10003;</span> Generating 16-Character Master License API Key...';
+      document.getElementById('pstep2').innerHTML = '<span style="color: #4F46E5;">&#10003;</span> Generating 16-Character Master License API Key...';
 
       await new Promise(r => setTimeout(r, 400));
       document.getElementById('pstep3').style.opacity = '1';
-      document.getElementById('pstep3').innerHTML = '<span style="color: #00e5ff;">&#10003;</span> Validating Subdomain & Provisioning Cloud Store...';
+      document.getElementById('pstep3').innerHTML = '<span style="color: #4F46E5;">&#10003;</span> Validating Subdomain & Provisioning Cloud Store...';
 
       document.getElementById('pstep4').style.opacity = '1';
-      document.getElementById('pstep4').innerHTML = '<span style="color: #f59e0b;">⏳</span> Syncing Cloud Database & Welcome Email...';
+      document.getElementById('pstep4').innerHTML = '<span style="color: #4F46E5;">⏳</span> Syncing Cloud Database & Welcome Email...';
 
       let srvSavedTenant = null;
       try {
@@ -3865,7 +3860,7 @@
         console.warn('Local save warning:', e);
       }
 
-      document.getElementById('pstep4').innerHTML = '<span style="color: #10b981;">&#10003;</span> ' + planName + ' Active &amp; Credentials Emailed!';
+      document.getElementById('pstep4').innerHTML = '<span style="color: #4F46E5;">&#10003;</span> ' + planName + ' Active &amp; Credentials Emailed!';
 
       document.getElementById('displayLicenseKey').innerText = licenseKey;
       document.getElementById('displayTenantUrl').innerText = tenantUrl;

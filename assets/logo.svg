@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
     <linearGradient id="dsBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#091A45"/>
-      <stop offset="55%" stop-color="#040B22"/>
-      <stop offset="100%" stop-color="#020511"/>
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#0F172A"/>
     </linearGradient>
     <linearGradient id="dsFrame" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.95"/>
-      <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.95"/>
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#EEF2FF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.95"/>
     </linearGradient>
     <linearGradient id="dsCyanArc" x1="15" y1="17" x2="43" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#67E8F9"/>
-      <stop offset="45%" stop-color="#00E5FF"/>
-      <stop offset="100%" stop-color="#2563EB"/>
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="45%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
     </linearGradient>
     <linearGradient id="dsNovaWave" x1="25" y1="22" x2="39" y2="42" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="50%" stop-color="#6366F1"/>
-      <stop offset="100%" stop-color="#C084FC"/>
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
     </linearGradient>
     <linearGradient id="dsOrbitTrail" x1="11" y1="46" x2="50" y2="17" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
-      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#EEF2FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.85"/>
     </linearGradient>
     <radialGradient id="dsGlow" cx="42%" cy="42%" r="55%">
-      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
@@ -46,5 +46,5 @@
 
   <!-- Silky Curved 4-Point 'Nova' Spark at Apex -->
   <path d="M47.2 10.2Q47.8 16.4 53.8 17Q47.8 17.6 47.2 23.8Q46.6 17.6 40.6 17Q46.6 16.4 47.2 10.2Z" fill="#FFFFFF"/>
-  <circle cx="47.2" cy="17" r="1.9" fill="#00E5FF"/>
+  <circle cx="47.2" cy="17" r="1.9" fill="#4F46E5"/>
 </svg>

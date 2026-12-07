@@ -22,20 +22,20 @@
   // 1. Core Sphere Wireframe (Latitude & Longitude grid)
   const sphereGeo = new THREE.SphereGeometry(8.2, 36, 36);
   const wireframeMat = new THREE.MeshBasicMaterial({
-    color: 0x00d2ff,
+    color: 0x4f46e5,
     wireframe: true,
     transparent: true,
-    opacity: 0.22
+    opacity: 0.24
   });
   const sphereWire = new THREE.Mesh(sphereGeo, wireframeMat);
   globeGroup.add(sphereWire);
 
-  // 2. Inner Glowing Atmosphere Sphere
+  // 2. Inner Atmosphere Sphere (Soft Indigo tint on Crisp White hero)
   const innerGeo = new THREE.SphereGeometry(8.0, 32, 32);
   const innerMat = new THREE.MeshBasicMaterial({
-    color: 0x0a2560,
+    color: 0xeef2ff,
     transparent: true,
-    opacity: 0.4
+    opacity: 0.45
   });
   const innerSphere = new THREE.Mesh(innerGeo, innerMat);
   globeGroup.add(innerSphere);
@@ -46,9 +46,9 @@
   const positions = new Float32Array(particleCount * 3);
   const colors = new Float32Array(particleCount * 3);
 
-  const cyanColor = new THREE.Color(0x00f2fe);
-  const blueColor = new THREE.Color(0x3b82f6);
-  const purpleColor = new THREE.Color(0x8b5cf6);
+  const indigoColor = new THREE.Color(0x4f46e5);
+  const deepIndigoColor = new THREE.Color(0x4338ca);
+  const slateColor = new THREE.Color(0x0f172a);
 
   for (let i = 0; i < particleCount; i++) {
     // Distribute on sphere surface
@@ -64,9 +64,9 @@
     positions[i * 3 + 1] = y;
     positions[i * 3 + 2] = z;
 
-    // Gradient colors from cyan to blue to purple
+    // Palette-locked particles (Electric Indigo, Deep Indigo, Charcoal Slate)
     const mixRatio = Math.random();
-    const c = mixRatio < 0.6 ? cyanColor : (mixRatio < 0.85 ? blueColor : purpleColor);
+    const c = mixRatio < 0.6 ? indigoColor : (mixRatio < 0.88 ? deepIndigoColor : slateColor);
     colors[i * 3] = c.r;
     colors[i * 3 + 1] = c.g;
     colors[i * 3 + 2] = c.b;
@@ -80,20 +80,20 @@
     vertexColors: true,
     transparent: true,
     opacity: 0.85,
-    blending: THREE.AdditiveBlending
+    blending: THREE.NormalBlending
   });
 
   const particleMesh = new THREE.Points(particleGeo, particleMat);
   globeGroup.add(particleMesh);
 
-  // 4. Orbital Cyber Rings
+  // 4. Orbital Rings
   function createOrbitalRing(radius, tube, color, rotX, rotY) {
     const ringGeo = new THREE.TorusGeometry(radius, tube, 8, 80);
     const ringMat = new THREE.MeshBasicMaterial({
       color: color,
       transparent: true,
       opacity: 0.35,
-      blending: THREE.AdditiveBlending
+      blending: THREE.NormalBlending
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = rotX;
@@ -101,8 +101,8 @@
     return ring;
   }
 
-  const ring1 = createOrbitalRing(10.2, 0.04, 0x00f2fe, Math.PI / 3, Math.PI / 6);
-  const ring2 = createOrbitalRing(11.0, 0.03, 0x8b5cf6, -Math.PI / 4, Math.PI / 5);
+  const ring1 = createOrbitalRing(10.2, 0.04, 0x4f46e5, Math.PI / 3, Math.PI / 6);
+  const ring2 = createOrbitalRing(11.0, 0.03, 0x4338ca, -Math.PI / 4, Math.PI / 5);
   globeGroup.add(ring1);
   globeGroup.add(ring2);
 

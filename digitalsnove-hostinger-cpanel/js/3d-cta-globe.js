@@ -22,10 +22,10 @@
   // 1. Digital Wireframe Sphere (comfortably fits container, zero bottom cut)
   const sphereGeo = new THREE.SphereGeometry(6.5, 32, 32);
   const sphereMat = new THREE.MeshBasicMaterial({
-    color: 0x00d2ff,
+    color: 0x4f46e5,
     wireframe: true,
     transparent: true,
-    opacity: 0.28
+    opacity: 0.34
   });
   const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
   earthGroup.add(sphereMesh);
@@ -33,9 +33,9 @@
   // 2. Inner Glow Mesh
   const glowGeo = new THREE.SphereGeometry(6.3, 24, 24);
   const glowMat = new THREE.MeshBasicMaterial({
-    color: 0x0b256d,
+    color: 0x0f172a,
     transparent: true,
-    opacity: 0.5
+    opacity: 0.65
   });
   const glowMesh = new THREE.Mesh(glowGeo, glowMat);
   earthGroup.add(glowMesh);
@@ -46,9 +46,9 @@
   const nodePositions = new Float32Array(nodeCount * 3);
   const nodeColors = new Float32Array(nodeCount * 3);
 
-  const cyan = new THREE.Color(0x00f2fe);
-  const electric = new THREE.Color(0x3b82f6);
-  const purple = new THREE.Color(0xa855f7);
+  const softIndigo = new THREE.Color(0xeef2ff);
+  const electricIndigo = new THREE.Color(0x4f46e5);
+  const coolSlate = new THREE.Color(0xe2e8f0);
 
   for (let i = 0; i < nodeCount; i++) {
     const phi = Math.acos(-1 + (2 * i) / nodeCount);
@@ -59,7 +59,7 @@
     nodePositions[i * 3 + 1] = r * Math.sin(theta) * Math.sin(phi);
     nodePositions[i * 3 + 2] = r * Math.cos(phi);
 
-    const c = Math.random() < 0.7 ? cyan : (Math.random() < 0.9 ? electric : purple);
+    const c = Math.random() < 0.65 ? softIndigo : (Math.random() < 0.9 ? electricIndigo : coolSlate);
     nodeColors[i * 3] = c.r;
     nodeColors[i * 3 + 1] = c.g;
     nodeColors[i * 3 + 2] = c.b;
@@ -99,9 +99,9 @@
 
   lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
   const lineMat = new THREE.LineBasicMaterial({
-    color: 0x00f2fe,
+    color: 0xeef2ff,
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.28,
     blending: THREE.AdditiveBlending
   });
   const networkLines = new THREE.LineSegments(lineGeo, lineMat);

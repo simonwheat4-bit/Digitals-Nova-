@@ -213,20 +213,20 @@
 
 /* 1. Global Reset & Theme Variables */
 :root {
-  --bg-deep: #030611;
-  --bg-navy-dark: #050b1d;
-  --bg-card: #08102a;
-  --bg-card-hover: #0b173c;
-  --border-cyan: rgba(0, 229, 255, 0.25);
-  --border-cyan-glow: rgba(0, 229, 255, 0.6);
-  --border-blue: #1a3875;
-  --border-divider: #122044;
-  --accent-cyan: #00e5ff;
-  --accent-blue: #2563eb;
-  --accent-purple: #8b5cf6;
-  --text-primary: #ffffff;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --bg-deep: #FFFFFF;
+  --bg-navy-dark: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --border-cyan: #E2E8F0;
+  --border-cyan-glow: #4F46E5;
+  --border-blue: #E2E8F0;
+  --border-divider: #E2E8F0;
+  --accent-cyan: #4F46E5;
+  --accent-blue: #4F46E5;
+  --accent-purple: #4338CA;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
   --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
@@ -246,9 +246,9 @@ html {
 body {
   background-color: var(--bg-deep);
   background-image: 
-    radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.12) 0%, transparent 60%),
-    radial-gradient(circle at 100% 40%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 0% 80%, rgba(0, 229, 255, 0.08) 0%, transparent 50%);
+    radial-gradient(circle at 50% 0%, rgba(79, 70, 229, 0.12) 0%, transparent 60%),
+    radial-gradient(circle at 100% 40%, rgba(79, 70, 229, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 0% 80%, rgba(79, 70, 229, 0.08) 0%, transparent 50%);
   background-attachment: fixed;
   overflow-x: hidden;
   line-height: 1.6;
@@ -259,12 +259,12 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #030611;
+  background: #0F172A;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #0F172A;
   border-radius: 4px;
-  border: 1px solid rgba(0, 229, 255, 0.2);
+  border: 1px solid rgba(79, 70, 229, 0.2);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-cyan);
@@ -273,7 +273,7 @@ body {
 /* Selection */
 ::selection {
   background-color: var(--accent-cyan);
-  color: #030611;
+  color: #0F172A;
 }
 
 /* 2. Container & Grid Layout */
@@ -304,7 +304,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 50%, #8b5cf6 100%);
+  background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 50%, #4F46E5 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -316,7 +316,7 @@ body {
   gap: 8px;
   padding: 12px 28px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #00b4d8 0%, #2563eb 50%, #7c3aed 100%);
+  background: linear-gradient(90deg, #4F46E5 0%, #4F46E5 50%, #4338CA 100%);
   background-size: 200% auto;
   color: #ffffff;
   font-size: 13px;
@@ -324,13 +324,13 @@ body {
   text-decoration: none;
   border: none;
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 20px rgba(79, 70, 229, 0.35);
   transition: all 0.3s ease;
 }
 
 .btn-primary:hover {
   background-position: right center;
-  box-shadow: 0 0 30px rgba(0, 229, 255, 0.6), 0 0 15px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 0 30px rgba(79, 70, 229, 0.6), 0 0 15px rgba(79, 70, 229, 0.4);
   transform: translateY(-1px);
 }
 
@@ -340,8 +340,8 @@ body {
   gap: 8px;
   padding: 11px 24px;
   border-radius: 9999px;
-  background: #070e24;
-  border: 1px solid #1e3a78;
+  background: #0F172A;
+  border: 1px solid #E2E8F0;
   color: #e2e8f0;
   font-size: 13px;
   font-weight: 600;
@@ -353,8 +353,8 @@ body {
 .btn-outline:hover {
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
-  background: rgba(0, 229, 255, 0.08);
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
+  background: rgba(79, 70, 229, 0.08);
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.25);
   transform: translateY(-1px);
 }
 
@@ -365,7 +365,7 @@ header.site-header {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(3, 6, 17, 0.88);
+  background: rgba(15, 23, 42, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-divider);
@@ -375,8 +375,8 @@ header.site-header {
 
 header.site-header.scrolled {
   padding: 12px 0;
-  background: rgba(3, 6, 17, 0.96);
-  border-bottom-color: rgba(0, 229, 255, 0.2);
+  background: rgba(15, 23, 42, 0.96);
+  border-bottom-color: rgba(79, 70, 229, 0.2);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
 }
 
@@ -398,18 +398,18 @@ header.site-header.scrolled {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #00e5ff, #3b82f6, #8b5cf6);
+  background: linear-gradient(135deg, #4F46E5, #4F46E5, #4F46E5);
   padding: 1.5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.3);
 }
 
 .logo-inner {
   width: 100%;
   height: 100%;
-  background: #040714;
+  background: #0F172A;
   border-radius: 8.5px;
   display: flex;
   align-items: center;
@@ -444,7 +444,7 @@ header.site-header.scrolled {
 .nav-link {
   font-size: 13px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: #E2E8F0;
   text-decoration: none;
   position: relative;
   padding: 6px 0;
@@ -477,11 +477,11 @@ header.site-header.scrolled {
   left: 50%;
   transform: translateX(-50%) translateY(10px);
   width: min(640px, calc(100vw - 32px));
-  background: rgba(6, 11, 30, 0.98);
-  border: 1px solid rgba(0, 229, 255, 0.45);
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(79, 70, 229, 0.45);
   border-radius: 18px;
   padding: 20px;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 35px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 35px rgba(79, 70, 229, 0.25);
   display: none;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
@@ -523,25 +523,25 @@ header.site-header.scrolled {
   padding: 12px 14px;
   border-radius: 12px;
   text-decoration: none;
-  color: #cbd5e1;
+  color: #E2E8F0;
   transition: all 0.25s ease;
-  background: rgba(8, 16, 42, 0.65);
+  background: rgba(15, 23, 42, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .dropdown-item:hover {
-  background: #0d1a45;
-  border-color: rgba(0, 229, 255, 0.5);
+  background: #0F172A;
+  border-color: rgba(79, 70, 229, 0.5);
   color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(79, 70, 229, 0.25);
 }
 
 .dropdown-item .icon-box {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: #0f2256;
+  background: #0F172A;
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -552,9 +552,9 @@ header.site-header.scrolled {
 }
 
 .dropdown-item:hover .icon-box {
-  background: linear-gradient(135deg, #00e5ff, #3b82f6);
-  color: #030611;
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+  background: linear-gradient(135deg, #4F46E5, #4F46E5);
+  color: #0F172A;
+  box-shadow: 0 0 12px rgba(79, 70, 229, 0.5);
 }
 
 .dropdown-item-content {
@@ -592,8 +592,8 @@ header.site-header.scrolled {
 
 .dropdown-item:hover .dropdown-subtag {
   color: var(--accent-cyan);
-  background: rgba(0, 229, 255, 0.12);
-  border-color: rgba(0, 229, 255, 0.3);
+  background: rgba(79, 70, 229, 0.12);
+  border-color: rgba(79, 70, 229, 0.3);
 }
 
 .dropdown-footer {
@@ -681,7 +681,7 @@ header.site-header.scrolled {
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   padding-top: 24px;
-  border-top: 1px solid #13234d;
+  border-top: 1px solid #0F172A;
 }
 
 .trust-badge-item {
@@ -694,15 +694,15 @@ header.site-header.scrolled {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #0a1435;
-  border: 1px solid rgba(0, 229, 255, 0.4);
+  background: #0F172A;
+  border: 1px solid rgba(79, 70, 229, 0.4);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
   flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 0 10px rgba(79, 70, 229, 0.2);
 }
 
 .trust-badge-item h5 {
@@ -767,16 +767,16 @@ header.site-header.scrolled {
 }
 
 .laptop-screen {
-  background: #050a1b;
-  border: 5px solid #1c2744;
-  border-bottom: 2px solid #131d36;
+  background: #0F172A;
+  border: 5px solid #0F172A;
+  border-bottom: 2px solid #0F172A;
   border-radius: 14px 14px 2px 2px;
   height: 235px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(0, 229, 255, 0.25), inset 0 0 25px rgba(0, 229, 255, 0.08);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(79, 70, 229, 0.25), inset 0 0 25px rgba(79, 70, 229, 0.08);
   position: relative;
   overflow: hidden;
 }
@@ -788,9 +788,9 @@ header.site-header.scrolled {
   transform: translateX(-50%);
   width: 4px;
   height: 4px;
-  background: #00e5ff;
+  background: #4F46E5;
   border-radius: 50%;
-  box-shadow: 0 0 6px #00e5ff;
+  box-shadow: 0 0 6px #4F46E5;
   z-index: 10;
 }
 
@@ -813,9 +813,9 @@ header.site-header.scrolled {
   border-radius: 50%;
 }
 
-.dot.red { background: #ef4444; }
-.dot.yellow { background: #eab308; }
-.dot.green { background: #10b981; }
+.dot.red { background: #4F46E5; }
+.dot.yellow { background: #EEF2FF; }
+.dot.green { background: #4F46E5; }
 
 .laptop-url-pill {
   font-family: monospace;
@@ -830,22 +830,22 @@ header.site-header.scrolled {
 .live-status-pill {
   font-size: 8px;
   font-weight: 800;
-  color: #00e5ff;
+  color: #4F46E5;
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(0, 229, 255, 0.12);
+  background: rgba(79, 70, 229, 0.12);
   padding: 2px 7px;
   border-radius: 9999px;
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  border: 1px solid rgba(79, 70, 229, 0.3);
 }
 
 .pulse-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #00e5ff;
-  box-shadow: 0 0 8px #00e5ff;
+  background: #4F46E5;
+  box-shadow: 0 0 8px #4F46E5;
   animation: pulseDot 1.5s infinite;
 }
 
@@ -871,9 +871,9 @@ header.site-header.scrolled {
 .laptop-logo-row .ds-icon {
   font-size: 18px;
   font-weight: 900;
-  color: #00e5ff;
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(124, 58, 237, 0.2));
-  border: 1px solid rgba(0, 229, 255, 0.4);
+  color: #4F46E5;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(79, 70, 229, 0.2));
+  border: 1px solid rgba(79, 70, 229, 0.4);
   padding: 4px 8px;
   border-radius: 6px;
 }
@@ -894,8 +894,8 @@ header.site-header.scrolled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(8, 16, 40, 0.7);
-  border: 1px solid rgba(0, 229, 255, 0.2);
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(79, 70, 229, 0.2);
   border-radius: 8px;
   padding: 8px 12px;
   margin: 6px 0;
@@ -921,7 +921,7 @@ header.site-header.scrolled {
 
 .chart-bar {
   width: 5px;
-  background: linear-gradient(180deg, #00e5ff 0%, #3b82f6 100%);
+  background: linear-gradient(180deg, #4F46E5 0%, #4F46E5 100%);
   border-radius: 2px;
 }
 
@@ -940,18 +940,18 @@ header.site-header.scrolled {
   align-self: flex-start;
   padding: 5px 14px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #00e5ff, #7c3aed);
+  background: linear-gradient(90deg, #4F46E5, #4338CA);
   color: #ffffff;
   font-size: 10px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 14px rgba(79, 70, 229, 0.4);
   display: inline-block;
 }
 
 .laptop-base {
   height: 12px;
-  background: linear-gradient(180deg, #2b3956 0%, #0d1628 100%);
+  background: linear-gradient(180deg, #E2E8F0 0%, #0F172A 100%);
   border-radius: 0 0 16px 16px;
   box-shadow: 0 18px 35px rgba(0, 0, 0, 0.9);
   position: relative;
@@ -978,15 +978,15 @@ header.site-header.scrolled {
   bottom: 15px;
   width: 135px;
   height: 260px;
-  background: #040816;
-  border: 5px solid #1e2b4d;
+  background: #0F172A;
+  border: 5px solid #0F172A;
   border-radius: 26px;
   padding: 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   transform: rotateY(-18deg) rotateX(4deg) translateZ(50px);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.95), 0 0 30px rgba(0, 229, 255, 0.3);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.95), 0 0 30px rgba(79, 70, 229, 0.3);
   z-index: 8;
   animation: phoneFloat 5s ease-in-out infinite alternate;
 }
@@ -999,7 +999,7 @@ header.site-header.scrolled {
 .phone-speaker {
   width: 32px;
   height: 3px;
-  background: #334155;
+  background: #475569;
   border-radius: 2px;
   margin: 0 auto;
 }
@@ -1022,9 +1022,9 @@ header.site-header.scrolled {
 .phone-badge {
   font-size: 8px;
   font-weight: 800;
-  color: #00e5ff;
-  background: rgba(0, 229, 255, 0.15);
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: #4F46E5;
+  background: rgba(79, 70, 229, 0.15);
+  border: 1px solid rgba(79, 70, 229, 0.3);
   padding: 2px 8px;
   border-radius: 9999px;
   display: inline-block;
@@ -1041,7 +1041,7 @@ header.site-header.scrolled {
 
 .phone-mini-stat {
   background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(0, 229, 255, 0.2);
+  border: 1px solid rgba(79, 70, 229, 0.2);
   border-radius: 6px;
   padding: 4px 6px;
   margin-bottom: 10px;
@@ -1062,18 +1062,18 @@ header.site-header.scrolled {
   display: inline-block;
   padding: 5px 14px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #00e5ff, #7c3aed);
+  background: linear-gradient(90deg, #4F46E5, #4338CA);
   color: #ffffff;
   font-size: 9px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 12px rgba(79, 70, 229, 0.4);
 }
 
 .phone-home-indicator {
   width: 40px;
   height: 3px;
-  background: #334155;
+  background: #475569;
   border-radius: 2px;
   margin: 0 auto;
 }
@@ -1081,8 +1081,8 @@ header.site-header.scrolled {
 /* 5 Floating Holographic Badges with Individual Depths */
 .floating-badge {
   position: absolute;
-  background: rgba(6, 14, 38, 0.94);
-  border: 1px solid rgba(0, 229, 255, 0.45);
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(79, 70, 229, 0.45);
   border-radius: 12px;
   padding: 8px 14px;
   display: flex;
@@ -1090,7 +1090,7 @@ header.site-header.scrolled {
   gap: 8px;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 16px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 16px rgba(79, 70, 229, 0.25);
   z-index: 12;
   font-size: 11px;
   font-weight: 700;
@@ -1102,8 +1102,8 @@ header.site-header.scrolled {
 
 .floating-badge:hover {
   transform: translateY(-6px) scale(1.08) !important;
-  border-color: #00e5ff !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(0, 229, 255, 0.75) !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(79, 70, 229, 0.75) !important;
   z-index: 25;
 }
 
@@ -1117,17 +1117,17 @@ header.site-header.scrolled {
 .floating-badge.badge-web {
   top: 35px;
   right: -45px;
-  background: linear-gradient(135deg, rgba(8, 16, 42, 0.96), rgba(124, 58, 237, 0.45));
-  border-color: rgba(139, 92, 246, 0.7);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(139, 92, 246, 0.45);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(79, 70, 229, 0.45));
+  border-color: rgba(79, 70, 229, 0.7);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(79, 70, 229, 0.45);
   animation: floatSlow 5s ease-in-out infinite;
   animation-delay: 2.2s;
   z-index: 26;
 }
 
 .floating-badge.badge-web:hover {
-  border-color: #c084fc !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 28px rgba(192, 132, 252, 0.8) !important;
+  border-color: #EEF2FF !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 28px rgba(79, 70, 229, 0.8) !important;
 }
 
 .floating-badge.badge-ai {
@@ -1148,9 +1148,9 @@ header.site-header.scrolled {
 .floating-badge.badge-design {
   top: 140px;
   left: -45px;
-  background: linear-gradient(135deg, rgba(8, 16, 42, 0.96), rgba(236, 72, 153, 0.25));
-  border-color: rgba(236, 72, 153, 0.5);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(236, 72, 153, 0.35);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(79, 70, 229, 0.25));
+  border-color: rgba(79, 70, 229, 0.5);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(79, 70, 229, 0.35);
   animation: floatSlow 5.2s ease-in-out infinite;
   animation-delay: 1.8s;
 }
@@ -1163,7 +1163,7 @@ header.site-header.scrolled {
 /* 7. Services Section (2 Featured + Supporting Cards) */
 .services-section {
   padding: 80px 0;
-  background: #040714;
+  background: #0F172A;
 }
 
 .section-header-flex {
@@ -1202,7 +1202,7 @@ header.site-header.scrolled {
 
 .service-card:hover {
   border-color: var(--border-cyan-glow);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(79, 70, 229, 0.2);
   transform: translateY(-2px);
 }
 
@@ -1213,9 +1213,9 @@ header.site-header.scrolled {
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(0, 229, 255, 0.1);
+  background: rgba(79, 70, 229, 0.1);
   color: var(--accent-cyan);
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  border: 1px solid rgba(79, 70, 229, 0.3);
   margin-bottom: 14px;
 }
 
@@ -1243,7 +1243,7 @@ header.site-header.scrolled {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #cbd5e1;
+  color: #E2E8F0;
   margin-bottom: 8px;
 }
 
@@ -1251,7 +1251,7 @@ header.site-header.scrolled {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: rgba(0, 229, 255, 0.2);
+  background: rgba(79, 70, 229, 0.2);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -1265,7 +1265,7 @@ header.site-header.scrolled {
   align-items: flex-end;
   justify-content: space-between;
   padding-top: 16px;
-  border-top: 1px solid #13234d;
+  border-top: 1px solid #0F172A;
 }
 
 .card-link {
@@ -1288,7 +1288,7 @@ header.site-header.scrolled {
   max-width: 90px;
   max-height: 90px;
   object-fit: contain;
-  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.3));
+  filter: drop-shadow(0 0 10px rgba(79, 70, 229, 0.3));
 }
 
 .supporting-stack {
@@ -1334,9 +1334,9 @@ header.site-header.scrolled {
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(139, 92, 246, 0.2);
-  color: #c084fc;
-  border: 1px solid rgba(139, 92, 246, 0.4);
+  background: rgba(79, 70, 229, 0.2);
+  color: #EEF2FF;
+  border: 1px solid rgba(79, 70, 229, 0.4);
 }
 
 /* Services Dynamic Animated Carousel & Tabs Showcase */
@@ -1354,8 +1354,8 @@ header.site-header.scrolled {
 .services-nav-pill {
   padding: 8px 18px;
   border-radius: 9999px;
-  background: rgba(13, 27, 62, 0.7);
-  border: 1px solid rgba(0, 229, 255, 0.22);
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(79, 70, 229, 0.22);
   color: #94a3b8;
   font-size: 12px;
   font-weight: 700;
@@ -1367,10 +1367,10 @@ header.site-header.scrolled {
 
 .services-nav-pill:hover,
 .services-nav-pill.active {
-  background: rgba(0, 229, 255, 0.16);
-  border-color: #00e5ff;
+  background: rgba(79, 70, 229, 0.16);
+  border-color: #4F46E5;
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 16px rgba(79, 70, 229, 0.35);
 }
 
 .services-carousel-wrapper {
@@ -1404,7 +1404,7 @@ header.site-header.scrolled {
 
 .service-slide-card:hover {
   border-color: var(--border-cyan-glow);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(79, 70, 229, 0.25);
   transform: translateY(-4px);
 }
 
@@ -1424,8 +1424,8 @@ header.site-header.scrolled {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: #0F172A;
+  border: 1px solid #475569;
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -1433,9 +1433,9 @@ header.site-header.scrolled {
 .services-dot.active {
   width: 28px;
   border-radius: 9999px;
-  background: #00e5ff;
-  border-color: #00e5ff;
-  box-shadow: 0 0 10px #00e5ff;
+  background: #4F46E5;
+  border-color: #4F46E5;
+  box-shadow: 0 0 10px #4F46E5;
 }
 
 .services-nav-arrows {
@@ -1447,9 +1447,9 @@ header.site-header.scrolled {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #0d1b3e;
-  border: 1px solid rgba(0, 229, 255, 0.35);
-  color: #00e5ff;
+  background: #0F172A;
+  border: 1px solid rgba(79, 70, 229, 0.35);
+  color: #4F46E5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1459,15 +1459,15 @@ header.site-header.scrolled {
 }
 
 .services-arrow-btn:hover {
-  background: #00e5ff;
-  color: #040816;
-  box-shadow: 0 0 15px #00e5ff;
+  background: #4F46E5;
+  color: #0F172A;
+  box-shadow: 0 0 15px #4F46E5;
 }
 
 /* 8. About Section */
 .about-section {
   padding: 80px 0;
-  background: #030611;
+  background: #0F172A;
 }
 
 .about-grid {
@@ -1493,15 +1493,15 @@ header.site-header.scrolled {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #0a1538;
-  border: 1px solid rgba(0, 229, 255, 0.4);
+  background: #0F172A;
+  border: 1px solid rgba(79, 70, 229, 0.4);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 18px;
   flex-shrink: 0;
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 12px rgba(79, 70, 229, 0.25);
 }
 
 .stat-item h3 {
@@ -1533,7 +1533,7 @@ header.site-header.scrolled {
 /* 9. Featured Projects Section */
 .projects-section {
   padding: 80px 0;
-  background: #030611;
+  background: #0F172A;
 }
 
 .projects-grid {
@@ -1558,12 +1558,12 @@ header.site-header.scrolled {
 .project-card:hover {
   border-color: var(--border-cyan-glow);
   transform: translateY(-3px);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(79, 70, 229, 0.2);
 }
 
 .project-art {
   height: 150px;
-  background: #050b1d;
+  background: #0F172A;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1581,7 +1581,7 @@ header.site-header.scrolled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #13234d;
+  border-top: 1px solid #0F172A;
   gap: 10px;
 }
 
@@ -1596,8 +1596,8 @@ header.site-header.scrolled {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #00e5ff, #3b82f6);
-  color: #030611;
+  background: linear-gradient(135deg, #4F46E5, #4F46E5);
+  color: #0F172A;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1609,7 +1609,7 @@ header.site-header.scrolled {
 /* 10. Our Process Section */
 .process-section {
   padding: 80px 0;
-  background: #040714;
+  background: #0F172A;
   position: relative;
   overflow: hidden;
 }
@@ -1640,9 +1640,9 @@ header.site-header.scrolled {
   left: 60px;
   right: 60px;
   height: 3px;
-  background: linear-gradient(90deg, #00e5ff 0%, #3b82f6 25%, #a855f7 50%, #00e5ff 75%, #3b82f6 100%);
+  background: linear-gradient(90deg, #4F46E5 0%, #4F46E5 25%, #4F46E5 50%, #4F46E5 75%, #4F46E5 100%);
   background-size: 200% 100%;
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.7);
+  box-shadow: 0 0 14px rgba(79, 70, 229, 0.7);
   z-index: 1;
   animation: processFlowGradient 3s linear infinite;
 }
@@ -1661,8 +1661,8 @@ header.site-header.scrolled {
   width: 90px;
   height: 7px;
   border-radius: 4px;
-  background: linear-gradient(90deg, transparent 0%, #00e5ff 60%, #ffffff 100%);
-  box-shadow: 0 0 20px #00e5ff, 0 0 35px #00e5ff, 0 0 50px rgba(0, 229, 255, 0.9);
+  background: linear-gradient(90deg, transparent 0%, #4F46E5 60%, #ffffff 100%);
+  box-shadow: 0 0 20px #4F46E5, 0 0 35px #4F46E5, 0 0 50px rgba(79, 70, 229, 0.9);
   z-index: 2;
   animation: processLaserRun 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   pointer-events: none;
@@ -1702,15 +1702,15 @@ header.site-header.scrolled {
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: #060b1d;
-  border: 2px solid #1a2d5a;
+  background: #0F172A;
+  border: 2px solid #0F172A;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  color: #38bdf8;
+  color: #4F46E5;
   margin-bottom: 14px;
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.2);
   transition: all 0.3s;
 }
 
@@ -1723,29 +1723,29 @@ header.site-header.scrolled {
 
 @keyframes stepCirclePulse {
   0%, 100% {
-    border-color: #1a2d5a;
-    box-shadow: 0 0 0 rgba(0, 229, 255, 0);
+    border-color: #0F172A;
+    box-shadow: 0 0 0 rgba(79, 70, 229, 0);
     transform: scale(1);
-    color: #cbd5e1;
+    color: #E2E8F0;
   }
   20% {
-    border-color: #00e5ff;
-    box-shadow: 0 0 25px rgba(0, 229, 255, 0.7), inset 0 0 15px rgba(0, 229, 255, 0.4);
+    border-color: #4F46E5;
+    box-shadow: 0 0 25px rgba(79, 70, 229, 0.7), inset 0 0 15px rgba(79, 70, 229, 0.4);
     transform: scale(1.1);
-    color: #00e5ff;
+    color: #4F46E5;
   }
   40% {
-    border-color: #1a2d5a;
-    box-shadow: 0 0 0 rgba(0, 229, 255, 0);
+    border-color: #0F172A;
+    box-shadow: 0 0 0 rgba(79, 70, 229, 0);
     transform: scale(1);
-    color: #cbd5e1;
+    color: #E2E8F0;
   }
 }
 
 .process-step:hover .step-circle {
   border-color: var(--accent-cyan) !important;
   color: var(--accent-cyan) !important;
-  box-shadow: 0 0 25px rgba(0, 229, 255, 0.6) !important;
+  box-shadow: 0 0 25px rgba(79, 70, 229, 0.6) !important;
   transform: scale(1.12) !important;
 }
 
@@ -1774,7 +1774,7 @@ header.site-header.scrolled {
 /* 11. Why Choose Us Section with 3D Canvas Cubes */
 .why-section {
   padding: 80px 0;
-  background: #030611;
+  background: #0F172A;
 }
 
 .why-grid {
@@ -1800,8 +1800,8 @@ header.site-header.scrolled {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #0a1538;
-  border: 1px solid rgba(0, 229, 255, 0.4);
+  background: #0F172A;
+  border: 1px solid rgba(79, 70, 229, 0.4);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -1842,7 +1842,7 @@ header.site-header.scrolled {
 /* 12. Testimonials Section */
 .testimonials-section {
   padding: 80px 0;
-  background: #030611;
+  background: #0F172A;
   text-align: center;
 }
 
@@ -1859,8 +1859,8 @@ header.site-header.scrolled {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #08102a;
-  border: 1px solid #1e3a78;
+  background: #0F172A;
+  border: 1px solid #E2E8F0;
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -1872,12 +1872,12 @@ header.site-header.scrolled {
 
 .slider-nav-btn:hover {
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.3);
 }
 
 .testimonial-card {
   flex: 1;
-  background: #08102a;
+  background: #0F172A;
   border: 1px solid var(--border-blue);
   border-radius: 20px;
   padding: 28px 32px;
@@ -1917,7 +1917,7 @@ header.site-header.scrolled {
 }
 
 .star-rating {
-  color: #f59e0b;
+  color: #4F46E5;
   font-size: 12px;
   letter-spacing: 2px;
   margin-top: 2px;
@@ -1935,7 +1935,7 @@ header.site-header.scrolled {
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: #334155;
+  background: #475569;
   border: none;
   cursor: pointer;
   transition: all 0.2s;
@@ -1943,18 +1943,18 @@ header.site-header.scrolled {
 
 .dot.active {
   width: 24px;
-  background: linear-gradient(90deg, #00e5ff, #3b82f6);
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+  background: linear-gradient(90deg, #4F46E5, #4F46E5);
+  box-shadow: 0 0 8px rgba(79, 70, 229, 0.5);
 }
 
 /* 13. CTA Banner with 3D Cyber Earth Canvas */
 .cta-banner-section {
   padding: 60px 0;
-  background: #030611;
+  background: #0F172A;
 }
 
 .cta-banner-box {
-  background: linear-gradient(90deg, #0d1e56 0%, #081338 60%, #030718 100%);
+  background: linear-gradient(90deg, #0F172A 0%, #0F172A 60%, #0F172A 100%);
   border: 1px solid var(--border-blue);
   border-radius: 24px;
   padding: 48px;
@@ -1977,7 +1977,7 @@ header.site-header.scrolled {
 
 .cta-banner-box p {
   font-size: 14px;
-  color: #cbd5e1;
+  color: #E2E8F0;
   margin-bottom: 24px;
 }
 
@@ -1987,7 +1987,7 @@ header.site-header.scrolled {
   gap: 28px;
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid #132b5e;
+  border-top: 1px solid #0F172A;
 }
 
 .cta-contact-item {
@@ -2007,8 +2007,8 @@ header.site-header.scrolled {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #0d1f4d;
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  background: #0F172A;
+  border: 1px solid rgba(79, 70, 229, 0.3);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -2039,7 +2039,7 @@ header.site-header.scrolled {
 /* 14. FAQ Accordion Section */
 .faq-section {
   padding: 80px 0;
-  background: #030611;
+  background: #0F172A;
 }
 
 .faq-grid {
@@ -2051,11 +2051,11 @@ header.site-header.scrolled {
 
 .faq-support-card {
   margin-top: 24px;
-  background: rgba(13, 27, 62, 0.65);
-  border: 1px solid rgba(0, 229, 255, 0.25);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(79, 70, 229, 0.25);
   border-radius: 18px;
   padding: 24px;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 229, 255, 0.12);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(79, 70, 229, 0.12);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -2071,8 +2071,8 @@ header.site-header.scrolled {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 10px #10b981;
+  background: #4F46E5;
+  box-shadow: 0 0 10px #4F46E5;
   animation: pulseGreen 2s infinite;
 }
 
@@ -2098,8 +2098,8 @@ header.site-header.scrolled {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgba(0, 229, 255, 0.12);
-  border: 1px solid rgba(0, 229, 255, 0.25);
+  background: rgba(79, 70, 229, 0.12);
+  border: 1px solid rgba(79, 70, 229, 0.25);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -2119,9 +2119,9 @@ header.site-header.scrolled {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(37, 211, 102, 0.15);
-  border: 1px solid rgba(37, 211, 102, 0.4);
-  color: #25d366;
+  background: rgba(79, 70, 229, 0.15);
+  border: 1px solid rgba(79, 70, 229, 0.4);
+  color: #4F46E5;
   border-radius: 9999px;
   padding: 10px 18px;
   font-size: 12px;
@@ -2131,9 +2131,9 @@ header.site-header.scrolled {
 }
 
 .btn-whatsapp:hover {
-  background: #25d366;
-  color: #030718;
-  box-shadow: 0 0 15px rgba(37, 211, 102, 0.5);
+  background: #4F46E5;
+  color: #0F172A;
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
 }
 
 .accordion-list {
@@ -2151,7 +2151,7 @@ header.site-header.scrolled {
 }
 
 .accordion-item:hover {
-  border-color: rgba(0, 229, 255, 0.5);
+  border-color: rgba(79, 70, 229, 0.5);
 }
 
 .accordion-trigger {
@@ -2159,7 +2159,7 @@ header.site-header.scrolled {
   padding: 18px 20px;
   background: none;
   border: none;
-  color: #f1f5f9;
+  color: #F8FAFC;
   font-size: 13px;
   font-weight: 700;
   display: flex;
@@ -2173,7 +2173,7 @@ header.site-header.scrolled {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #0f1c42;
+  background: #0F172A;
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -2190,7 +2190,7 @@ header.site-header.scrolled {
   font-size: 12px;
   color: #94a3b8;
   line-height: 1.6;
-  border-top: 1px solid #13234d;
+  border-top: 1px solid #0F172A;
   padding-top: 12px;
 }
 
@@ -2200,12 +2200,12 @@ header.site-header.scrolled {
 
 .accordion-item.open .trigger-icon {
   transform: rotate(45deg);
-  background: rgba(0, 229, 255, 0.2);
+  background: rgba(79, 70, 229, 0.2);
 }
 
 /* 15. Single-Tier Compact Footer */
 footer.site-footer {
-  background: #030611;
+  background: #0F172A;
   border-top: 1px solid var(--border-divider);
   padding: 32px 0;
 }
@@ -2287,7 +2287,7 @@ footer.site-footer {
   align-items: center;
   gap: 14px;
   padding-left: 20px;
-  border-left: 1px solid #1e293b;
+  border-left: 1px solid #0F172A;
 }
 
 .social-links a {
@@ -2310,7 +2310,7 @@ footer.site-footer {
 .footer-nav a {
   font-size: 12px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: #E2E8F0;
   text-decoration: none;
   transition: color 0.2s;
 }
@@ -2340,7 +2340,7 @@ footer.site-footer {
 }
 
 .footer-legal-links a:hover {
-  color: #cbd5e1;
+  color: #E2E8F0;
 }
 
 /* 16. Responsive Media Queries & Cross-Page Fluid Rules */
@@ -2411,8 +2411,8 @@ img {
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: rgba(0, 229, 255, 0.08);
-    border: 1px solid rgba(0, 229, 255, 0.25);
+    background: rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(79, 70, 229, 0.25);
   }
   body {
     background-attachment: scroll !important;
@@ -2623,7 +2623,7 @@ img {
   right: -320px;
   width: 300px;
   height: 100vh;
-  background: #04091d;
+  background: #0F172A;
   border-left: 1px solid var(--border-cyan);
   box-shadow: -10px 0 30px rgba(0, 0, 0, 0.85);
   z-index: 1001;
@@ -2642,7 +2642,7 @@ img {
 .mobile-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(3, 6, 17, 0.75);
+  background: rgba(15, 23, 42, 0.75);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   z-index: 1000;
@@ -2662,7 +2662,7 @@ img {
   justify-content: space-between;
   margin-bottom: 28px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #13234d;
+  border-bottom: 1px solid #0F172A;
 }
 
 .drawer-close-btn {
@@ -2685,7 +2685,7 @@ img {
 }
 
 .drawer-nav a {
-  color: #cbd5e1;
+  color: #E2E8F0;
   text-decoration: none;
   font-size: 15px;
   font-weight: 600;
@@ -2716,7 +2716,7 @@ img {
 /* Page Hero Banner */
 .page-hero {
   padding: 130px 0 60px;
-  background: radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.15) 0%, transparent 60%), #030611;
+  background: radial-gradient(circle at 50% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 60%), #0F172A;
   border-bottom: 1px solid var(--border-divider);
   text-align: center;
   position: relative;
@@ -2764,14 +2764,14 @@ img {
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #cbd5e1;
+  color: #E2E8F0;
   margin-bottom: 8px;
 }
 
 .form-control {
   width: 100%;
   padding: 13px 16px;
-  background: #060c22;
+  background: #0F172A;
   border: 1px solid var(--border-blue);
   border-radius: 10px;
   color: #ffffff;
@@ -2783,8 +2783,8 @@ img {
 .form-control:focus {
   outline: none;
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
-  background: #08112e;
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.25);
+  background: #0F172A;
 }
 
 .form-row {
@@ -2817,9 +2817,9 @@ textarea.form-control {
 }
 
 .alert-success {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  background: rgba(79, 70, 229, 0.15);
+  border: 1px solid rgba(79, 70, 229, 0.4);
+  color: #EEF2FF;
 }
 
 /* Portfolio Filters */
@@ -2834,8 +2834,8 @@ textarea.form-control {
 .filter-btn {
   padding: 8px 20px;
   border-radius: 9999px;
-  background: #070e24;
-  border: 1px solid #1e3a78;
+  background: #0F172A;
+  border: 1px solid #E2E8F0;
   color: #94a3b8;
   font-size: 12px;
   font-weight: 600;
@@ -2844,10 +2844,10 @@ textarea.form-control {
 }
 
 .filter-btn:hover, .filter-btn.active {
-  background: linear-gradient(90deg, #00d2ff, #2563eb);
+  background: linear-gradient(90deg, #4F46E5, #4F46E5);
   color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.4);
 }
 
 /* Interactive Quote Options Grid */
@@ -2863,7 +2863,7 @@ textarea.form-control {
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  background: #060c22;
+  background: #0F172A;
   border: 1px solid var(--border-blue);
   border-radius: 12px;
   cursor: pointer;
@@ -2872,7 +2872,7 @@ textarea.form-control {
 
 .quote-option-label:hover {
   border-color: var(--accent-cyan);
-  background: rgba(0, 229, 255, 0.05);
+  background: rgba(79, 70, 229, 0.05);
 }
 
 .quote-option-label input[type="checkbox"],
@@ -2909,13 +2909,13 @@ textarea.form-control {
 .blog-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-cyan-glow);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(79, 70, 229, 0.2);
 }
 
 .blog-card-img {
   width: 100%;
   height: 180px;
-  background: #070e28;
+  background: #0F172A;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2958,70 +2958,43 @@ textarea.form-control {
   </style>
   <link rel="stylesheet" href="css/theme-hybrid.css">
   <style id="v4-theme-styles">
-
     /* =========================================================================
-       DIGITALSNOVE V4 — ADAPTED EXECUTIVE DARK-CYAN THEME
+       DIGITALSNOVE V4 — STRICT 3-COLOR THEME (#FFFFFF / #F8FAFC / #0F172A / #4F46E5)
        ========================================================================= */
     body {
-      background: #030816 !important;
-      color: #f8fafc !important;
+      background: #FFFFFF !important;
+      color: #475569 !important;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     }
 
     .v4-theme-root {
-      --v4-accent: #00e5ff;
-      --v4-sky: #38bdf8;
-      --v4-blue: #2563eb;
-      --v4-bg-1: #030816;
-      --v4-bg-2: #061028;
-      --v4-card: rgba(11, 22, 52, 0.86);
-      --v4-border: rgba(56, 189, 248, 0.22);
-      background: #030816;
-      color: #f8fafc;
+      --v4-accent: #4F46E5;
+      --v4-sky: #4F46E5;
+      --v4-blue: #4338CA;
+      --v4-bg-1: #FFFFFF;
+      --v4-bg-2: #F8FAFC;
+      --v4-card: #FFFFFF;
+      --v4-border: #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
       overflow-x: clip;
     }
 
-    .v4-theme-root * {
-      box-sizing: border-box;
-    }
+    .v4-theme-root * { box-sizing: border-box; }
+    .v4-theme-root a { text-decoration: none; }
+    .v4-theme-root .wrap { max-width: 1220px; margin: 0 auto; padding: 72px 24px; }
 
-    .v4-theme-root a {
-      text-decoration: none;
-    }
+    .v4-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: #64748B; margin-bottom: 18px; }
+    .v4-crumb a { color: #0F172A; transition: color 0.2s; }
+    .v4-crumb a:hover { color: #4F46E5; }
 
-    .v4-theme-root .wrap {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 72px 24px;
-    }
-
-    /* Breadcrumb inside hero */
-    .v4-crumb {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      color: #94a3b8;
-      margin-bottom: 18px;
-    }
-    .v4-crumb a {
-      color: #cbd5e1;
-      transition: color 0.2s;
-    }
-    .v4-crumb a:hover {
-      color: var(--v4-accent);
-    }
-
-    /* 1. Hero Section */
+    /* 1. Hero Section (Crisp White + Charcoal Headings + Dark 3D SVG Showcase Frame) */
     .v4-theme-root .hero {
       padding-top: 76px;
-      background:
-        radial-gradient(ellipse 68% 58% at 76% 42%, rgba(0, 229, 255, 0.14) 0%, rgba(37, 99, 235, 0.1) 42%, transparent 72%),
-        linear-gradient(180deg, #040c21 0%, #030816 100%);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+      background: radial-gradient(ellipse 68% 58% at 76% 42%, rgba(79, 70, 229, 0.08) 0%, transparent 72%),
+                  linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      border-bottom: 1px solid #E2E8F0;
     }
-
     .v4-theme-root .hero .wrap {
       min-height: 540px;
       display: grid;
@@ -3030,34 +3003,30 @@ textarea.form-control {
       gap: 36px;
       padding-block: 56px 68px;
     }
-
     .v4-theme-root .kicker {
       display: inline-block;
-      color: #38bdf8;
+      color: #4F46E5;
       font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       margin: 0 0 14px;
     }
-
     .v4-theme-root .hero .kicker {
-      background: rgba(14, 165, 233, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: #EEF2FF;
+      border: 1px solid #E2E8F0;
       border-radius: 999px;
       padding: 6px 14px;
-      color: #bae6fd;
+      color: #4F46E5;
     }
-
     .v4-theme-root h1 {
       font-size: clamp(34px, 4.6vw, 54px);
       font-weight: 900;
       line-height: 1.08;
       letter-spacing: -0.028em;
-      color: #ffffff;
+      color: #0F172A;
       margin: 0 0 18px;
     }
-
     .v4-theme-root h1 em {
       display: block;
       font-style: normal;
@@ -3066,46 +3035,21 @@ textarea.form-control {
       letter-spacing: -0.02em;
       line-height: 1.24;
       margin-top: 12px;
-      color: var(--v4-accent);
+      color: #4F46E5;
     }
-
     .v4-theme-root h2 {
       font-size: clamp(26px, 3.4vw, 40px);
       font-weight: 850;
       line-height: 1.15;
       letter-spacing: -0.022em;
-      color: #ffffff;
+      color: #0F172A;
       margin: 0 0 16px;
     }
+    .v4-theme-root h3 { font-size: 20px; font-weight: 800; line-height: 1.3; color: #0F172A; margin: 0 0 10px; }
+    .v4-theme-root p { color: #475569; font-size: 15px; line-height: 1.7; margin: 0 0 16px; }
+    .v4-theme-root .hero p:not(.kicker) { font-size: 16px; color: #475569; max-width: 540px; }
 
-    .v4-theme-root h3 {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.3;
-      color: #ffffff;
-      margin: 0 0 10px;
-    }
-
-    .v4-theme-root p {
-      color: #cbd5e1;
-      font-size: 15px;
-      line-height: 1.7;
-      margin: 0 0 16px;
-    }
-
-    .v4-theme-root .hero p:not(.kicker) {
-      font-size: 16px;
-      color: #cbd5e1;
-      max-width: 540px;
-    }
-
-    .v4-theme-root .actions {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-top: 24px;
-    }
-
+    .v4-theme-root .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
     .v4-theme-root .btn {
       display: inline-flex;
       align-items: center;
@@ -3114,32 +3058,32 @@ textarea.form-control {
       border-radius: 10px;
       font-size: 14px;
       font-weight: 800;
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      color: #ffffff;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
-      transition: transform 0.2s, box-shadow 0.2s;
+      background: #4F46E5;
+      color: #FFFFFF;
+      border: 1px solid #4F46E5;
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.25);
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
     }
-
     .v4-theme-root .btn:hover {
+      background: #4338CA;
+      border-color: #4338CA;
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(0, 229, 255, 0.35);
-      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(67, 56, 202, 0.32);
+      color: #FFFFFF;
     }
-
     .v4-theme-root .btn.ghost {
-      background: rgba(15, 29, 64, 0.72);
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.38);
-      box-shadow: none;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-
     .v4-theme-root .btn.ghost:hover {
-      border-color: var(--v4-accent);
-      background: rgba(15, 38, 84, 0.88);
+      border-color: #4F46E5;
+      background: #EEF2FF;
+      color: #4F46E5;
     }
 
-    /* Interactive 3D Hero SVG Container */
+    /* Interactive 3D Hero SVG Showcase Card (#0F172A Dark Card) */
     .v4-theme-root .visual,
     .v4-theme-root .v4-visual {
       position: relative;
@@ -3147,60 +3091,37 @@ textarea.form-control {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.16) 0%, rgba(37, 99, 235, 0.08) 46%, transparent 72%);
-      padding: 10px;
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.16);
     }
-
     .v4-theme-root .visual svg {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       height: auto;
       display: block;
-      transform: perspective(1100px) rotateY(-8deg) rotateX(5deg);
+      transform: perspective(1100px) rotateY(-6deg) rotateX(4deg);
       transition: transform 0.28s ease-out;
-      filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.75));
     }
-
     .v4-theme-root .caption {
       font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #94a3b8;
+      color: #94A3B8;
       margin: 12px 0 0;
       text-align: center;
     }
 
     /* 2. Sub-Page Sticky Anchor Nav */
-    .v4-theme-root .page-nav {
-      background: rgba(6, 14, 34, 0.94);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
-    }
+    .v4-theme-root .page-nav { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
+    .v4-theme-root .page-nav .wrap { padding-block: 16px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .v4-theme-root .page-nav a { font-size: 13px; font-weight: 700; color: #0F172A; transition: color 0.2s; }
+    .v4-theme-root .page-nav a:hover { color: #4F46E5; }
 
-    .v4-theme-root .page-nav .wrap {
-      padding-block: 16px;
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .v4-theme-root .page-nav a {
-      font-size: 13px;
-      font-weight: 700;
-      color: #cbd5e1;
-      transition: color 0.2s;
-    }
-
-    .v4-theme-root .page-nav a:hover {
-      color: var(--v4-accent);
-    }
-
-    /* 3. Value Pillars Strip */
-    .v4-theme-root .strip {
-      background: linear-gradient(90deg, #071330 0%, #0d2354 50%, #071330 100%);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
-    }
-
+    /* 3. Value Pillars Dark Strip (#0F172A) */
+    .v4-theme-root .strip { background: #0F172A; border-bottom: 1px solid #E2E8F0; }
     .v4-theme-root .strip .wrap {
       padding-block: 18px;
       display: flex;
@@ -3210,285 +3131,88 @@ textarea.form-control {
       flex-wrap: wrap;
       font-size: 13px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: #FFFFFF;
     }
 
     /* Alternating Section Surfaces */
-    .v4-theme-root .alt {
-      background: #061028;
-      border-block: 1px solid rgba(56, 189, 248, 0.14);
-    }
+    .v4-theme-root .alt { background: #F8FAFC; border-block: 1px solid #E2E8F0; }
 
     /* Split Grids */
-    .v4-theme-root .split {
-      display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-      gap: 56px;
-      align-items: center;
-    }
-
-    .v4-theme-root .problem {
-      padding: 20px 0;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
-      font-size: 20px;
-      font-weight: 700;
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-    }
-
-    .v4-theme-root .problem span {
-      color: var(--v4-accent);
-      margin-right: 16px;
-      font-weight: 900;
-    }
+    .v4-theme-root .split { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
+    .v4-theme-root .problem { padding: 20px 0; border-bottom: 1px solid #E2E8F0; font-size: 20px; font-weight: 700; color: #0F172A; display: flex; align-items: center; }
+    .v4-theme-root .problem span { color: #4F46E5; margin-right: 16px; font-weight: 900; }
 
     /* 4. Asymmetric 12-Col Bento Capabilities Grid */
-    .v4-theme-root .grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 34px;
-    }
-
+    .v4-theme-root .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
     .v4-theme-root .card {
       grid-column: span 4;
-      background: linear-gradient(155deg, rgba(14, 27, 62, 0.9), rgba(7, 15, 38, 0.96));
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
       border-radius: 18px;
       padding: 28px;
       min-height: 220px;
       position: relative;
-      transition: transform 0.2s, border-color 0.2s;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
-
-    .v4-theme-root .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(0, 229, 255, 0.6);
-    }
-
-    .v4-theme-root .card:first-child {
-      grid-column: span 7;
-      background: linear-gradient(145deg, #0b1e4d 0%, #071333 100%);
-      border-color: rgba(0, 229, 255, 0.48);
-    }
-
-    .v4-theme-root .card:nth-child(2) {
-      grid-column: span 5;
-      background: linear-gradient(145deg, #1d4ed8 0%, #0369a1 100%);
-      border-color: rgba(125, 211, 252, 0.65);
-    }
-
+    .v4-theme-root .card:hover { transform: translateY(-3px); border-color: #4F46E5; box-shadow: 0 18px 36px rgba(79, 70, 229, 0.12); }
+    .v4-theme-root .card:first-child { grid-column: span 7; background: #F8FAFC; border-color: #4F46E5; }
+    .v4-theme-root .card:nth-child(2) { grid-column: span 5; background: #4F46E5; border-color: #4338CA; }
     .v4-theme-root .card:nth-child(2) h3,
     .v4-theme-root .card:nth-child(2) p,
-    .v4-theme-root .card:nth-child(2) .num {
-      color: #ffffff;
-    }
-
+    .v4-theme-root .card:nth-child(2) .num,
+    .v4-theme-root .card:nth-child(2):after { color: #FFFFFF; }
     .v4-theme-root .card:nth-child(3),
     .v4-theme-root .card:nth-child(4),
     .v4-theme-root .card:nth-child(5),
-    .v4-theme-root .card:nth-child(6) {
-      grid-column: span 3;
-    }
-
-    .v4-theme-root .card .num {
-      display: block;
-      color: var(--v4-accent);
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 34px;
-    }
-
-    .v4-theme-root .card:after {
-      content: '↗';
-      position: absolute;
-      right: 22px;
-      top: 22px;
-      font-size: 18px;
-      color: rgba(125, 211, 252, 0.65);
-    }
+    .v4-theme-root .card:nth-child(6) { grid-column: span 3; }
+    .v4-theme-root .card .num { display: block; color: #4F46E5; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 34px; }
+    .v4-theme-root .card:after { content: '↗'; position: absolute; right: 22px; top: 22px; font-size: 18px; color: #64748B; }
 
     /* 5. Deliverables & Who We Help Grid */
-    .v4-theme-root .deliver {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
+    .v4-theme-root .deliver { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .v4-theme-root .deliver div { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 22px 20px; font-size: 15px; font-weight: 700; color: #0F172A; }
+    .v4-theme-root .deliver div:before { content: '✓  '; color: #4F46E5; font-weight: 900; }
 
-    .v4-theme-root .deliver div {
-      background: rgba(11, 23, 54, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      border-radius: 12px;
-      padding: 22px 20px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .v4-theme-root .deliver div:before {
-      content: '✓  ';
-      color: var(--v4-accent);
-      font-weight: 900;
-    }
-
-    /* 6. Measurement Editorial Band */
-    .v4-theme-root .editorial {
-      background: linear-gradient(135deg, #071535 0%, #040b1f 100%);
-      border-block: 1px solid rgba(56, 189, 248, 0.2);
-    }
-
-    .v4-theme-root .editorial .wrap {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 48px;
-      align-items: center;
-    }
-
-    .v4-theme-root .metric-list {
-      display: grid;
-      gap: 12px;
-    }
-
-    .v4-theme-root .metric-list div {
-      background: rgba(10, 21, 51, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 14px;
-      padding: 20px 22px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .v4-theme-root .metric-list b {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--v4-accent);
-    }
-
-    .v4-theme-root .metric-list span {
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    /* 6. Measurement Editorial Band (Charcoal Slate #0F172A) */
+    .v4-theme-root .editorial { background: #0F172A; border-block: 1px solid #E2E8F0; color: #FFFFFF; }
+    .v4-theme-root .editorial .kicker { color: #EEF2FF; }
+    .v4-theme-root .editorial h2,
+    .v4-theme-root .editorial h3 { color: #FFFFFF; }
+    .v4-theme-root .editorial p { color: #94A3B8; }
+    .v4-theme-root .editorial .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+    .v4-theme-root .metric-list { display: grid; gap: 12px; }
+    .v4-theme-root .metric-list div { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 18px; }
+    .v4-theme-root .metric-list b { font-size: 24px; font-weight: 900; color: #EEF2FF; }
+    .v4-theme-root .metric-list span { font-size: 16px; font-weight: 700; color: #FFFFFF; }
 
     /* 7. 4-Step Methodology */
-    .v4-theme-root .steps {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 34px;
-    }
-
-    .v4-theme-root .step {
-      background: rgba(11, 22, 52, 0.8);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-top: 2px solid var(--v4-accent);
-      border-radius: 14px;
-      padding: 24px 20px;
-    }
-
-    .v4-theme-root .step .num {
-      margin-bottom: 14px;
-      color: var(--v4-accent);
-      font-size: 12px;
-      font-weight: 800;
-      display: block;
-    }
+    .v4-theme-root .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
+    .v4-theme-root .step { background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3px solid #4F46E5; border-radius: 14px; padding: 24px 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04); }
+    .v4-theme-root .step .num { margin-bottom: 14px; color: #4F46E5; font-size: 12px; font-weight: 800; display: block; }
 
     /* 8. Tech Ecosystem Tags */
-    .v4-theme-root .tags {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .v4-theme-root .tags span {
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      background: rgba(12, 26, 60, 0.82);
-      padding: 12px 20px;
-      border-radius: 999px;
-      color: #e0f2fe;
-      font-size: 13.5px;
-      font-weight: 700;
-    }
+    .v4-theme-root .tags { display: flex; gap: 12px; flex-wrap: wrap; }
+    .v4-theme-root .tags span { border: 1px solid #E2E8F0; background: #EEF2FF; padding: 12px 20px; border-radius: 999px; color: #4F46E5; font-size: 13.5px; font-weight: 700; }
 
     /* 9. FAQ Accordions (<details>) */
-    .v4-theme-root details {
-      background: rgba(10, 21, 50, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      border-radius: 14px;
-      padding: 18px 22px;
-      margin-bottom: 12px;
-    }
-
-    .v4-theme-root summary {
-      cursor: pointer;
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .v4-theme-root summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .v4-theme-root summary::after {
-      content: '+';
-      color: var(--v4-accent);
-      font-size: 20px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .v4-theme-root details[open] summary::after {
-      content: '−';
-    }
-
-    .v4-theme-root details p {
-      padding-top: 12px;
-      margin: 0;
-      font-size: 14px;
-      color: #cbd5e1;
-      line-height: 1.7;
-    }
+    .v4-theme-root details { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 22px; margin-bottom: 12px; }
+    .v4-theme-root details:hover { border-color: #4F46E5; }
+    .v4-theme-root summary { cursor: pointer; font-size: 16px; font-weight: 800; color: #0F172A; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .v4-theme-root summary::-webkit-details-marker { display: none; }
+    .v4-theme-root summary::after { content: '+'; color: #4F46E5; font-size: 20px; font-weight: 700; flex-shrink: 0; }
+    .v4-theme-root details[open] summary::after { content: '−'; }
+    .v4-theme-root details p { padding-top: 12px; margin: 0; font-size: 14px; color: #475569; line-height: 1.7; }
 
     /* 10. Related Connected Services */
-    .v4-theme-root .related {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 24px;
-    }
+    .v4-theme-root .related { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+    .v4-theme-root .related a { padding: 16px 18px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; color: #0F172A; font-size: 13.5px; font-weight: 700; transition: border-color 0.2s, transform 0.2s, background 0.2s; }
+    .v4-theme-root .related a:hover { border-color: #4F46E5; background: #EEF2FF; transform: translateY(-2px); color: #4F46E5; }
 
-    .v4-theme-root .related a {
-      padding: 16px 18px;
-      background: rgba(11, 22, 52, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      border-radius: 12px;
-      color: #f8fafc;
-      font-size: 13.5px;
-      font-weight: 700;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .v4-theme-root .related a:hover {
-      border-color: var(--v4-accent);
-      transform: translateY(-2px);
-      color: #ffffff;
-    }
-
-    /* 11. Bottom CTA Card */
+    /* 11. Bottom CTA Card (#0F172A Dark Banner) */
     .v4-theme-root #contact .cta {
-      background: linear-gradient(110deg, #0b1c48 0%, #0e387a 55%, #071940 100%);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #0F172A;
+      border: 1px solid #E2E8F0;
       border-radius: 22px;
       padding: 40px 42px;
       display: flex;
@@ -3496,73 +3220,42 @@ textarea.form-control {
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
     }
+    .v4-theme-root #contact .cta .kicker { color: #EEF2FF; }
+    .v4-theme-root #contact .cta h2 { max-width: 660px; font-size: clamp(24px, 3vw, 34px); margin-bottom: 10px; color: #FFFFFF; }
+    .v4-theme-root #contact .cta p { margin: 0; color: #94A3B8; }
 
-    .v4-theme-root #contact .cta h2 {
-      max-width: 660px;
-      font-size: clamp(24px, 3vw, 34px);
-      margin-bottom: 10px;
-    }
-
-    .v4-theme-root #contact .cta p {
-      margin: 0;
-    }
-
-    /* Responsive Breakpoints */
     @media (max-width: 960px) {
       .v4-theme-root .hero .wrap,
       .v4-theme-root .split,
-      .v4-theme-root .editorial .wrap {
-        grid-template-columns: 1fr;
-        min-height: 0;
-        gap: 32px;
-      }
-      .v4-theme-root .visual svg {
-        transform: none;
-        max-width: 440px;
-      }
+      .v4-theme-root .editorial .wrap { grid-template-columns: 1fr; min-height: 0; gap: 32px; }
+      .v4-theme-root .visual svg { transform: none; max-width: 440px; }
       .v4-theme-root .card,
       .v4-theme-root .card:first-child,
       .v4-theme-root .card:nth-child(2),
       .v4-theme-root .card:nth-child(3),
       .v4-theme-root .card:nth-child(4),
       .v4-theme-root .card:nth-child(5),
-      .v4-theme-root .card:nth-child(6) {
-        grid-column: span 6;
-      }
+      .v4-theme-root .card:nth-child(6) { grid-column: span 6; }
       .v4-theme-root .steps,
-      .v4-theme-root .related {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .v4-theme-root .related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
     @media (max-width: 600px) {
-      .v4-theme-root .wrap {
-        padding: 48px 16px;
-      }
-      .v4-theme-root .hero .wrap {
-        padding-block: 36px 48px;
-      }
+      .v4-theme-root .wrap { padding: 48px 16px; }
+      .v4-theme-root .hero .wrap { padding-block: 36px 48px; }
       .v4-theme-root .card,
       .v4-theme-root .card:first-child,
       .v4-theme-root .card:nth-child(2),
       .v4-theme-root .card:nth-child(3),
       .v4-theme-root .card:nth-child(4),
       .v4-theme-root .card:nth-child(5),
-      .v4-theme-root .card:nth-child(6) {
-        grid-column: span 12;
-      }
-      .v4-theme-root .steps,
+      .v4-theme-root .card:nth-child(6),
       .v4-theme-root .deliver,
-      .v4-theme-root .related {
-        grid-template-columns: 1fr;
-      }
-      .v4-theme-root #contact .cta {
-        padding: 28px 22px;
-      }
+      .v4-theme-root .steps,
+      .v4-theme-root .related { grid-column: span 12; grid-template-columns: 1fr; }
+      .v4-theme-root #contact .cta { padding: 28px 20px; }
     }
-
   </style>
 </head>
 <body>
@@ -3861,7 +3554,7 @@ textarea.form-control {
         </div>
         <!-- POS Software with 4-Suite Mega Dropdown -->
         <div class="dropdown-parent">
-          <a href="cloud-pos-saas.html" class="nav-link" style="color: #00e5ff; font-weight: 700;">POS Software &#9662;</a>
+          <a href="cloud-pos-saas.html" class="nav-link" style="color: #4F46E5; font-weight: 700;">POS Software &#9662;</a>
           <div class="dropdown-menu dropdown-menu-software">
             <a href="clinics.html" class="dropdown-item">
               <span class="icon-box">&#127973;</span>
@@ -3913,7 +3606,7 @@ textarea.form-control {
             </a>
             <div class="dropdown-footer">
               <a href="cloud-pos-saas.html">Compare All 4 Software Plans &rarr;</a>
-              <a href="/portal/" style="color: #10b981;">&#128274; Client Portal Login &rarr;</a>
+              <a href="/portal/" style="color: #4F46E5;">&#128274; Client Portal Login &rarr;</a>
             </div>
           </div>
         </div>
@@ -3925,7 +3618,7 @@ textarea.form-control {
       </nav>
 
       <div style="display: flex; align-items: center; gap: 16px;">
-        <a href="cloud-pos-saas.html#pricing" class="btn-primary header-cta" style="background: linear-gradient(90deg, #00e5ff, #2563eb); color: #020617; font-weight: 800; box-shadow: 0 0 15px rgba(0, 229, 255, 0.35);">Get Started / Free Trial &rarr;</a>
+        <a href="cloud-pos-saas.html#pricing" class="btn-primary header-cta" style="background: #4F46E5; color: #FFFFFF; font-weight: 800; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.25);">Get Started / Free Trial &rarr;</a>
         <button class="mobile-toggle" aria-label="Toggle navigation menu">&#9776;</button>
       </div>
     </div>
@@ -3944,9 +3637,9 @@ textarea.form-control {
       </div>
       <nav class="drawer-nav">
         <a href="index.html">Home</a>
-                <a href="cloud-pos-saas.html" style="color: #00e5ff; font-weight: 700; display: flex; align-items: center; justify-content: space-between;">
+                <a href="cloud-pos-saas.html" style="color: #4F46E5; font-weight: 700; display: flex; align-items: center; justify-content: space-between;">
           POS Software (4 Suites)
-          <span style="background: linear-gradient(90deg, #00e5ff, #3b82f6); color: #020617; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900;">4 APPS</span>
+          <span style="background: #4F46E5; color: #FFFFFF; font-size: 9px; padding: 2px 6px; border-radius: 9999px; font-weight: 900;">4 APPS</span>
         </a>
         <div class="drawer-sub-services">
           <div class="drawer-srv-node">
@@ -4039,7 +3732,7 @@ textarea.form-control {
       </nav>
     </div>
     <div>
-      <a href="cloud-pos-saas.html#pricing" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 24px; background: linear-gradient(90deg, #00e5ff, #2563eb); color: #020617; font-weight: 800;">Get Started / Free Trial &rarr;</a>
+      <a href="cloud-pos-saas.html#pricing" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 24px; background: #4F46E5; color: #FFFFFF; font-weight: 800;">Get Started / Free Trial &rarr;</a>
       <p style="font-size: 11px; color: #64748b; text-align: center; margin-top: 14px;">&copy; 2026 DigitalSnove</p>
     </div>
   </aside>
@@ -4048,10 +3741,10 @@ textarea.form-control {
           <a href="index.html">Home</a> <span>/</span>
           <a href="services.html">Services</a> <span>/</span>
           <a href="service-digital-marketing.html">Digital Marketing</a> <span>/</span>
-          <span style="color:#00e5ff;font-weight:700;">GA4 & Attribution</span>
+          <span style="color: #4F46E5;font-weight:700;">GA4 & Attribution</span>
         </nav>
-        <p class="kicker">Digital marketing / GA4 & Marketing Analytics Services</p><h1>Connect the dots.<em>Know which marketing investments drive value.</em></h1><p>Build trustworthy measurement across websites, advertising platforms and CRM outcomes with consent-aware instrumentation.</p><div class="actions"><a class="btn" href="#contact">Request a free audit ↗</a><a class="btn ghost" href="#capabilities">Explore services ↓</a></div></div><div class="visual v4-visual"><svg viewBox="0 0 620 520" role="img" aria-label="Illustration of Measurement architecture"><defs><linearGradient id="top" x2="1" y2="1"><stop stop-color="#00e5ff" stop-opacity=".85"/><stop offset="1" stop-color="#23385a"/></linearGradient><linearGradient id="face" x2="0" y2="1"><stop stop-color="#253c59"/><stop offset="1" stop-color="#101a2c"/></linearGradient><radialGradient id="glow"><stop stop-color="#00e5ff" stop-opacity=".25"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="310" cy="300" rx="300" ry="210" fill="url(#glow)"/><g stroke="#00e5ff" stroke-opacity=".18" fill="none"><path d="M20 355 l260 145 M20 355 l260 -145"/><path d="M75 355 l260 145 M75 355 l260 -145"/><path d="M130 355 l260 145 M130 355 l260 -145"/><path d="M185 355 l260 145 M185 355 l260 -145"/><path d="M240 355 l260 145 M240 355 l260 -145"/><path d="M295 355 l260 145 M295 355 l260 -145"/><path d="M350 355 l260 145 M350 355 l260 -145"/></g><path d="M65 350 L310 220 555 350 310 482Z" fill="#16253c" stroke="#425673"/><path d="M65 350 L310 482 555 350 V370 L310 502 65 370Z" fill="#0b1424" stroke="#324861"/><path d="M310 250L120 130" stroke="#00e5ff" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(68 95)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#00e5ff"/><circle cx="52" cy="25" r="11" fill="#00e5ff"/><path d="M23 50h58" stroke="#a6bed6" stroke-width="4"/></g><path d="M310 250L310 75" stroke="#00e5ff" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(258 40)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#00e5ff"/><circle cx="52" cy="25" r="11" fill="#00e5ff"/><path d="M23 50h58" stroke="#a6bed6" stroke-width="4"/></g><path d="M310 250L500 140" stroke="#00e5ff" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(448 105)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#00e5ff"/><circle cx="52" cy="25" r="11" fill="#00e5ff"/><path d="M23 50h58" stroke="#a6bed6" stroke-width="4"/></g><path d="M310 250L120 350" stroke="#00e5ff" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(68 315)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#00e5ff"/><circle cx="52" cy="25" r="11" fill="#00e5ff"/><path d="M23 50h58" stroke="#a6bed6" stroke-width="4"/></g><path d="M310 250L500 350" stroke="#00e5ff" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(448 315)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#00e5ff"/><circle cx="52" cy="25" r="11" fill="#00e5ff"/><path d="M23 50h58" stroke="#a6bed6" stroke-width="4"/></g><circle cx="310" cy="250" r="75" fill="url(#top)" stroke="#00e5ff" stroke-width="3"/><ellipse cx="310" cy="250" rx="75" ry="24" fill="none" stroke="#d9faff"/><ellipse cx="310" cy="250" rx="25" ry="75" fill="none" stroke="#d9faff"/></svg><p class="caption">Measurement architecture · Interactive 3D Strategy Visualization</p></div></div></section><div class="page-nav"><div class="wrap"><a href="#capabilities">Capabilities</a><a href="#measurement">Measurement</a><a href="#process">Process</a><a href="#faq">FAQs</a><a href="#contact">Consultation ↗</a></div></div><div class="strip"><div class="wrap"><span>01 / Business-first strategy</span><span>02 / Client-owned accounts</span><span>03 / Transparent measurement</span><span>04 / Continuous improvement</span></div></div><section><div class="wrap split"><div><p class="kicker">The opportunity</p><h2>Where growth gets stuck.</h2><p>We start with the problems affecting your business, rather than applying a generic package. The audit establishes a baseline and identifies the work worth prioritizing.</p></div><div><div class="problem"><span>↗</span>Duplicate events</div><div class="problem"><span>↗</span>Missing revenue data</div><div class="problem"><span>↗</span>Conflicting reports</div></div></div></section><section class="alt" id="capabilities"><div class="wrap"><p class="kicker">What we do</p><h2>GA4 & Marketing Analytics Services, built around your goals.</h2><p>A modular scope designed around your business, existing infrastructure and the opportunities identified in discovery.</p><div class="grid"><article class="card"><span class="num">01 / CAPABILITY</span><h3>Measurement strategy</h3><p>Define events, business outcomes, ownership and naming conventions.</p></article><article class="card"><span class="num">02 / CAPABILITY</span><h3>GA4 implementation</h3><p>Configure appropriate events, key events and e-commerce parameters.</p></article><article class="card"><span class="num">03 / CAPABILITY</span><h3>Tag Manager</h3><p>Audit triggers, variables and tags; document changes and test releases.</p></article><article class="card"><span class="num">04 / CAPABILITY</span><h3>Server-side tracking</h3><p>Assess architecture, hosting and consent requirements before deployment.</p></article><article class="card"><span class="num">05 / CAPABILITY</span><h3>Attribution & CRM</h3><p>Join campaign identifiers and eligible lead outcomes to improve reporting.</p></article><article class="card"><span class="num">06 / CAPABILITY</span><h3>Dashboards & QA</h3><p>Build decision-ready views and monitor discrepancies, duplicates and missing events.</p></article></div></div></section><section><div class="wrap split"><div><p class="kicker">Deliverables</p><h2>Know exactly what you're getting.</h2><p>Agree the scope before work begins. Receive documented outputs and practical recommendations, not just activity reports.</p></div><div class="deliver"><div>Measurement plan</div><div>Event dictionary</div><div>QA evidence</div><div>Attribution dashboard</div></div></div></section><section class="editorial" id="measurement"><div class="wrap"><div><p class="kicker">Measure what matters</p><h2>Performance you can actually understand.</h2><p>We agree on success measures during discovery, establish a baseline and report progress in the context of your business goals. No invented benchmarks or guaranteed outcomes.</p></div><div class="metric-list"><div><b>01</b><span>Event coverage & quality</span></div><div><b>02</b><span>Attribution discrepancies</span></div><div><b>03</b><span>Revenue measurement</span></div></div></div></section><section class="alt" id="process"><div class="wrap"><p class="kicker">Our methodology</p><h2>From discovery to measurable progress.</h2><div class="steps"><article class="step"><span class="num">01</span><h3>Discover</h3><p>Review the business model, access, existing assets and measurement baseline.</p></article><article class="step"><span class="num">02</span><h3>Prioritize</h3><p>Agree a focused roadmap, responsibilities and success measures.</p></article><article class="step"><span class="num">03</span><h3>Execute</h3><p>Implement approved work with documented checks and feedback.</p></article><article class="step"><span class="num">04</span><h3>Improve</h3><p>Review outcomes, investigate gaps and refine the next cycle.</p></article></div></div></section><section><div class="wrap split"><div><p class="kicker">Who we help</p><h2>Built for real business challenges.</h2><p>We adapt the engagement to the sales cycle, available data, market and resources of your business.</p></div><div class="deliver"><div>E-commerce brands</div><div>Service businesses</div><div>Healthcare organizations</div><div>B2B & SaaS companies</div></div></div></section><section class="alt"><div class="wrap"><p class="kicker">Technology ecosystem</p><h2>Tools that support the strategy.</h2><div class="tags"><span>GA4</span><span>Google Tag Manager</span><span>Looker Studio</span><span>CRM</span></div><p style="margin-top:20px">Tool selection depends on your scope, access, privacy requirements and platform eligibility.</p></div></section><section id="faq"><div class="wrap split"><div><p class="kicker">Common questions</p><h2>Everything you need to know.</h2><p>Clear answers before you commit.</p></div><div><details open><summary>Why do platforms report different numbers?</summary><p>Attribution windows, identity, consent and modeling differ across systems.</p></details><details><summary>Does server-side tracking bypass consent?</summary><p>No. Consent and privacy requirements still apply.</p></details><details><summary>Can you track offline sales?</summary><p>Where lawful and technically supported, CRM outcomes can be linked to campaign identifiers.</p></details><details><summary>Will attribution be perfect?</summary><p>No. Measurement has uncertainty; we document limitations and improve consistency.</p></details></div></div></section><section class="alt"><div class="wrap"><p class="kicker">Connected services</p><h2>Build a complete growth system.</h2><div class="related">
-          <a href="service-digital-marketing.html" style="border-color:rgba(0,229,255,0.48);color:#00e5ff;">&larr; All Digital Marketing Services Hub</a><a href="service-seo.html">SEO Services ↗</a><a href="service-google-ads.html">Google Ads Management Services ↗</a><a href="service-meta-ads.html">Meta Ads Management Services ↗</a><a href="service-cro.html">Conversion Rate Optimization Services ↗</a><a href="service-local-seo.html">Local SEO Services ↗</a></div></div></section><section id="contact"><div class="wrap"><div class="cta"><div><p class="kicker">Start a conversation</p><h2>Ready to find your next growth opportunity?</h2><p>Share your goals and current challenges with the DigitalSnove team.</p></div><a class="btn" href="quote.html">Request consultation ↗</a></div></div></section>
+        <p class="kicker">Digital marketing / GA4 & Marketing Analytics Services</p><h1>Connect the dots.<em>Know which marketing investments drive value.</em></h1><p>Build trustworthy measurement across websites, advertising platforms and CRM outcomes with consent-aware instrumentation.</p><div class="actions"><a class="btn" href="#contact">Request a free audit ↗</a><a class="btn ghost" href="#capabilities">Explore services ↓</a></div></div><div class="visual v4-visual"><svg viewBox="0 0 620 520" role="img" aria-label="Illustration of Measurement architecture"><defs><linearGradient id="top" x2="1" y2="1"><stop stop-color="#4F46E5" stop-opacity=".85"/><stop offset="1" stop-color="#0F172A"/></linearGradient><linearGradient id="face" x2="0" y2="1"><stop stop-color="#0F172A"/><stop offset="1" stop-color="#0F172A"/></linearGradient><radialGradient id="glow"><stop stop-color="#4F46E5" stop-opacity=".25"/><stop offset="1" stop-color="#4F46E5" stop-opacity="0"/></radialGradient></defs><ellipse cx="310" cy="300" rx="300" ry="210" fill="url(#glow)"/><g stroke="#4F46E5" stroke-opacity=".18" fill="none"><path d="M20 355 l260 145 M20 355 l260 -145"/><path d="M75 355 l260 145 M75 355 l260 -145"/><path d="M130 355 l260 145 M130 355 l260 -145"/><path d="M185 355 l260 145 M185 355 l260 -145"/><path d="M240 355 l260 145 M240 355 l260 -145"/><path d="M295 355 l260 145 M295 355 l260 -145"/><path d="M350 355 l260 145 M350 355 l260 -145"/></g><path d="M65 350 L310 220 555 350 310 482Z" fill="#0F172A" stroke="#E2E8F0"/><path d="M65 350 L310 482 555 350 V370 L310 502 65 370Z" fill="#0F172A" stroke="#E2E8F0"/><path d="M310 250L120 130" stroke="#4F46E5" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(68 95)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#4F46E5"/><circle cx="52" cy="25" r="11" fill="#4F46E5"/><path d="M23 50h58" stroke="#EEF2FF" stroke-width="4"/></g><path d="M310 250L310 75" stroke="#4F46E5" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(258 40)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#4F46E5"/><circle cx="52" cy="25" r="11" fill="#4F46E5"/><path d="M23 50h58" stroke="#EEF2FF" stroke-width="4"/></g><path d="M310 250L500 140" stroke="#4F46E5" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(448 105)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#4F46E5"/><circle cx="52" cy="25" r="11" fill="#4F46E5"/><path d="M23 50h58" stroke="#EEF2FF" stroke-width="4"/></g><path d="M310 250L120 350" stroke="#4F46E5" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(68 315)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#4F46E5"/><circle cx="52" cy="25" r="11" fill="#4F46E5"/><path d="M23 50h58" stroke="#EEF2FF" stroke-width="4"/></g><path d="M310 250L500 350" stroke="#4F46E5" stroke-width="3" stroke-dasharray="5 8"/><g transform="translate(448 315)"><rect width="104" height="70" rx="12" fill="url(#face)" stroke="#4F46E5"/><circle cx="52" cy="25" r="11" fill="#4F46E5"/><path d="M23 50h58" stroke="#EEF2FF" stroke-width="4"/></g><circle cx="310" cy="250" r="75" fill="url(#top)" stroke="#4F46E5" stroke-width="3"/><ellipse cx="310" cy="250" rx="75" ry="24" fill="none" stroke="#EEF2FF"/><ellipse cx="310" cy="250" rx="25" ry="75" fill="none" stroke="#EEF2FF"/></svg><p class="caption">Measurement architecture · Interactive 3D Strategy Visualization</p></div></div></section><div class="page-nav"><div class="wrap"><a href="#capabilities">Capabilities</a><a href="#measurement">Measurement</a><a href="#process">Process</a><a href="#faq">FAQs</a><a href="#contact">Consultation ↗</a></div></div><div class="strip"><div class="wrap"><span>01 / Business-first strategy</span><span>02 / Client-owned accounts</span><span>03 / Transparent measurement</span><span>04 / Continuous improvement</span></div></div><section><div class="wrap split"><div><p class="kicker">The opportunity</p><h2>Where growth gets stuck.</h2><p>We start with the problems affecting your business, rather than applying a generic package. The audit establishes a baseline and identifies the work worth prioritizing.</p></div><div><div class="problem"><span>↗</span>Duplicate events</div><div class="problem"><span>↗</span>Missing revenue data</div><div class="problem"><span>↗</span>Conflicting reports</div></div></div></section><section class="alt" id="capabilities"><div class="wrap"><p class="kicker">What we do</p><h2>GA4 & Marketing Analytics Services, built around your goals.</h2><p>A modular scope designed around your business, existing infrastructure and the opportunities identified in discovery.</p><div class="grid"><article class="card"><span class="num">01 / CAPABILITY</span><h3>Measurement strategy</h3><p>Define events, business outcomes, ownership and naming conventions.</p></article><article class="card"><span class="num">02 / CAPABILITY</span><h3>GA4 implementation</h3><p>Configure appropriate events, key events and e-commerce parameters.</p></article><article class="card"><span class="num">03 / CAPABILITY</span><h3>Tag Manager</h3><p>Audit triggers, variables and tags; document changes and test releases.</p></article><article class="card"><span class="num">04 / CAPABILITY</span><h3>Server-side tracking</h3><p>Assess architecture, hosting and consent requirements before deployment.</p></article><article class="card"><span class="num">05 / CAPABILITY</span><h3>Attribution & CRM</h3><p>Join campaign identifiers and eligible lead outcomes to improve reporting.</p></article><article class="card"><span class="num">06 / CAPABILITY</span><h3>Dashboards & QA</h3><p>Build decision-ready views and monitor discrepancies, duplicates and missing events.</p></article></div></div></section><section><div class="wrap split"><div><p class="kicker">Deliverables</p><h2>Know exactly what you're getting.</h2><p>Agree the scope before work begins. Receive documented outputs and practical recommendations, not just activity reports.</p></div><div class="deliver"><div>Measurement plan</div><div>Event dictionary</div><div>QA evidence</div><div>Attribution dashboard</div></div></div></section><section class="editorial" id="measurement"><div class="wrap"><div><p class="kicker">Measure what matters</p><h2>Performance you can actually understand.</h2><p>We agree on success measures during discovery, establish a baseline and report progress in the context of your business goals. No invented benchmarks or guaranteed outcomes.</p></div><div class="metric-list"><div><b>01</b><span>Event coverage & quality</span></div><div><b>02</b><span>Attribution discrepancies</span></div><div><b>03</b><span>Revenue measurement</span></div></div></div></section><section class="alt" id="process"><div class="wrap"><p class="kicker">Our methodology</p><h2>From discovery to measurable progress.</h2><div class="steps"><article class="step"><span class="num">01</span><h3>Discover</h3><p>Review the business model, access, existing assets and measurement baseline.</p></article><article class="step"><span class="num">02</span><h3>Prioritize</h3><p>Agree a focused roadmap, responsibilities and success measures.</p></article><article class="step"><span class="num">03</span><h3>Execute</h3><p>Implement approved work with documented checks and feedback.</p></article><article class="step"><span class="num">04</span><h3>Improve</h3><p>Review outcomes, investigate gaps and refine the next cycle.</p></article></div></div></section><section><div class="wrap split"><div><p class="kicker">Who we help</p><h2>Built for real business challenges.</h2><p>We adapt the engagement to the sales cycle, available data, market and resources of your business.</p></div><div class="deliver"><div>E-commerce brands</div><div>Service businesses</div><div>Healthcare organizations</div><div>B2B & SaaS companies</div></div></div></section><section class="alt"><div class="wrap"><p class="kicker">Technology ecosystem</p><h2>Tools that support the strategy.</h2><div class="tags"><span>GA4</span><span>Google Tag Manager</span><span>Looker Studio</span><span>CRM</span></div><p style="margin-top:20px">Tool selection depends on your scope, access, privacy requirements and platform eligibility.</p></div></section><section id="faq"><div class="wrap split"><div><p class="kicker">Common questions</p><h2>Everything you need to know.</h2><p>Clear answers before you commit.</p></div><div><details open><summary>Why do platforms report different numbers?</summary><p>Attribution windows, identity, consent and modeling differ across systems.</p></details><details><summary>Does server-side tracking bypass consent?</summary><p>No. Consent and privacy requirements still apply.</p></details><details><summary>Can you track offline sales?</summary><p>Where lawful and technically supported, CRM outcomes can be linked to campaign identifiers.</p></details><details><summary>Will attribution be perfect?</summary><p>No. Measurement has uncertainty; we document limitations and improve consistency.</p></details></div></div></section><section class="alt"><div class="wrap"><p class="kicker">Connected services</p><h2>Build a complete growth system.</h2><div class="related">
+          <a href="service-digital-marketing.html" style="border-color: #4F46E5;color: #4F46E5;">&larr; All Digital Marketing Services Hub</a><a href="service-seo.html">SEO Services ↗</a><a href="service-google-ads.html">Google Ads Management Services ↗</a><a href="service-meta-ads.html">Meta Ads Management Services ↗</a><a href="service-cro.html">Conversion Rate Optimization Services ↗</a><a href="service-local-seo.html">Local SEO Services ↗</a></div></div></section><section id="contact"><div class="wrap"><div class="cta"><div><p class="kicker">Start a conversation</p><h2>Ready to find your next growth opportunity?</h2><p>Share your goals and current challenges with the DigitalSnove team.</p></div><a class="btn" href="quote.html">Request consultation ↗</a></div></div></section>
   </main>
   <!-- FOOTER -->
   <footer class="site-footer">
@@ -4089,7 +3782,7 @@ textarea.form-control {
       <div class="footer-col">
         <h4 style="font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">POS Software &amp; Solutions</h4>
         <nav class="footer-nav-vertical">
-          <a href="cloud-pos-saas.html" style="color: #00e5ff; font-weight: 700;">&#9889; All 4 POS Software Suites</a>
+          <a href="cloud-pos-saas.html" style="color: #4F46E5; font-weight: 700;">&#9889; All 4 POS Software Suites</a>
           <a href="clinics.html">&bull; Clinics &amp; Hospital HMS</a>
           <a href="restaurants.html">&bull; Restaurants &amp; Cafes POS</a>
           <a href="pharmacy.html">&bull; Pharmacy &amp; Medical POS</a>
