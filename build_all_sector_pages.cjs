@@ -14,7 +14,7 @@ const sectorsData = {
     metaDesc: 'Cloud Clinic & Hospital HMS for aesthetic, dental & OPD clinics. Thermal tokens, QR patient EMR, multi-session ledgers, doctor splits & daily Z-Reports.',
     heroEyebrow: '🏥 HEALTHCARE CLINIC & HOSPITAL SUITE (HMS)',
     heroH1: 'Clinic & Hospital Management Software Built for Daily OPD Speed',
-    heroDesc: 'Designed alongside aesthetic centers, dental practices, and busy outpatient clinics in Pakistan. Generate OPD tokens in under 2 seconds, manage multi-session treatment installments without paper registers, calculate doctor fee splits automatically, and keep every branch’s data strictly isolated.',
+    heroDesc: 'Designed alongside aesthetic centers, dental practices, and busy outpatient clinics worldwide. Generate OPD tokens in under 2 seconds, manage multi-session treatment installments without paper registers, calculate doctor fee splits automatically, and keep every branch’s data strictly isolated.',
     monthlyPriceNum: '7,999',
     annualPriceNum: '79,990',
     annualEquiv: '6,665',
@@ -169,7 +169,7 @@ const sectorsData = {
     eeat: {
       badge: 'FIELD-TESTED CLINICAL ARCHITECTURE • LAST REVIEWED DEC 2026',
       title: 'Engineered With Real Clinic Administrators & Reception Teams',
-      body: 'DigitalSnove Clinic HMS was refined directly alongside multi-branch dermatology, dental, and outpatient centers operating across Pakistan. Every control—from branch-scoped staff logins and cash drawer handovers to single-click treatment additions and calendar-day reporting—addresses real operational gaps observed at busy reception desks. You retain full ownership of your patient and financial records with one-click CSV/Excel exports anytime.'
+      body: 'DigitalSnove Clinic HMS was refined directly alongside multi-branch dermatology, dental, and outpatient centers worldwide. Every control—from branch-scoped staff logins and cash drawer handovers to single-click treatment additions and calendar-day reporting—addresses real operational gaps observed at busy reception desks. You retain full ownership of your patient and financial records with one-click CSV/Excel exports anytime.'
     },
     faqs: [
       {
@@ -363,7 +363,7 @@ const sectorsData = {
     eeat: {
       badge: 'HOSPITALITY OPERATIONS ARCHITECTURE • REVIEWED DEC 2026',
       title: 'Tested Against Real Peak-Hour Kitchen & Dining Workflows',
-      body: 'DigitalSnove Restaurant POS was designed around real Pakistani cafe, fast-food, and family dining workflows—where a single delayed KOT or missed table modifier frustrates both guests and chefs. With dual thermal printing, offline buffering, and PIN-protected voids, owners gain honest end-of-shift numbers without slowing down the counter.'
+      body: 'DigitalSnove Restaurant POS was designed around high-volume cafe, fast-food, and family dining workflows—where a single delayed KOT or missed table modifier frustrates both guests and chefs. With dual thermal printing, offline buffering, and PIN-protected voids, owners gain honest end-of-shift numbers without slowing down the counter.'
     },
     faqs: [
       {
@@ -2233,7 +2233,7 @@ function generateSectorPageHtml(data) {
           </div>
         </a>
         <p style="font-size: 12px; color: #94a3b8; margin: 12px 0 16px; line-height: 1.6; max-width: 320px;">
-          DigitalsNova Portal is Pakistan's reliable Cloud POS Software &amp; Healthcare SaaS, engineered by DigitalSnove.
+          DigitalsNova Portal is a global Cloud POS Software &amp; Healthcare SaaS, engineered by DigitalSnove.
         </p>
         <div class="social-links" style="padding-left: 0; border-left: none;">
           <a href="https://facebook.com" target="_blank" rel="noopener">&#9670; Facebook</a>

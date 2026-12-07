@@ -41,35 +41,13 @@
             "English",
             "Urdu"
           ],
-          "areaServed": [
-            "PK",
-            "AE",
-            "GB",
-            "US",
-            "CA"
-          ]
+          "areaServed": "Worldwide"
         }
       ],
       "areaServed": [
         {
           "@type": "Place",
           "name": "Worldwide"
-        },
-        {
-          "@type": "Country",
-          "name": "Pakistan"
-        },
-        {
-          "@type": "Country",
-          "name": "United Arab Emirates"
-        },
-        {
-          "@type": "Country",
-          "name": "United Kingdom"
-        },
-        {
-          "@type": "Country",
-          "name": "United States"
         }
       ],
       "knowsAbout": [
@@ -197,7 +175,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="DigitalsNova Cloud POS, Clinic HMS & Pharmacy ERP SaaS">
   <meta name="twitter:description" content="Enterprise Cloud POS, Clinic HMS, and Pharmacy ERP platform with sub-second barcode billing, Z-reports, session ledgers, and owner PIN controls.">
-  <meta name="keywords" content="cloud pos software, clinic management system, hospital pos system pakistan, pharmacy billing software, retail pos system, automated z report, multi-session treatment ledgers, digitalsnova portal">
+  <meta name="keywords" content="cloud pos software, clinic management system, hospital pos software, pharmacy billing software, retail pos system, automated z report, multi-session treatment ledgers, digitalsnova portal">
 
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -397,8 +375,10 @@
       background: #0b1736;
       padding: 12px 16px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-bottom: 1px solid #192a54;
     }
 
@@ -431,8 +411,10 @@
 
     .pos-counter-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: rgba(13, 27, 62, 0.6);
       padding: 10px 14px;
       border-radius: 10px;
@@ -1140,8 +1122,13 @@
         grid-template-columns: 1fr !important;
         gap: 36px !important;
       }
-      .features-grid-3 {
-        grid-template-columns: 1fr !important;
+      .hero-container > *,
+      .industry-tab-panel > * {
+        min-width: 0;
+      }
+      .features-grid-6 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 20px !important;
       }
       .industry-grid-2,
       .industry-tab-panel {
@@ -1161,6 +1148,10 @@
     }
 
     @media (max-width: 768px) {
+      .hero-container {
+        padding: 0 16px !important;
+        gap: 28px !important;
+      }
       .saas-features-section, .industry-section, .saas-pricing-section, .comparison-section {
         padding: 60px 0 !important;
       }
@@ -1170,6 +1161,20 @@
       }
       .section-heading-center h2 {
         font-size: clamp(24px, 6vw, 32px) !important;
+      }
+      .features-grid-6 {
+        grid-template-columns: 1fr !important;
+        padding: 0 16px !important;
+        gap: 18px !important;
+      }
+      .feature-card-saas {
+        padding: 24px 20px !important;
+      }
+      .industry-tabs-wrapper {
+        padding: 0 16px !important;
+      }
+      .comparison-table-wrapper {
+        padding: 0 16px !important;
       }
       .comp-table th, .comp-table td {
         padding: 12px 12px !important;
@@ -1240,11 +1245,17 @@
       .trust-strip-inner {
         grid-template-columns: 1fr !important;
       }
+      .metrics-grid-2 {
+        grid-template-columns: 1fr !important;
+      }
+      .industry-tab-panel {
+        padding: 20px 16px !important;
+      }
       .saas-hero {
         padding: 100px 0 50px !important;
       }
       .hero-container {
-        padding: 0 12px !important;
+        padding: 0 14px !important;
       }
       .saas-hero-title {
         font-size: 24px !important;
@@ -1726,7 +1737,7 @@
         </div>
 
         <h1 class="saas-hero-title">
-          Pakistan's Most Advanced Cloud POS &amp; <span class="text-gradient-cyan">Healthcare Management Platform</span>
+          Global Enterprise Cloud POS &amp; <span class="text-gradient-cyan">Healthcare Management Platform</span>
         </h1>
 
         <p class="saas-hero-desc">
@@ -1761,7 +1772,7 @@
           <div class="terminal-title" id="terminalSubdomainTitle">
             <span>&#128187;</span> portal.digitalsnova.com/pos-terminal
           </div>
-          <span id="terminalStatusBadge" style="background: rgba(16, 185, 129, 0.2); color: #10b981; font-size: 10px; padding: 2px 8px; border-radius: 9999px; font-weight: 800;">
+          <span id="terminalStatusBadge" style="background: rgba(16, 185, 129, 0.2); color: #10b981; font-size: 10px; padding: 4px 10px; border-radius: 9999px; font-weight: 800; white-space: nowrap;">
             ● CLOUD SYNCED (99.99% UPTIME)
           </span>
         </div>
@@ -2105,7 +2116,7 @@
         </div>
         <div style="background: #081433; border: 1px solid #1c2b54; border-radius: 18px; padding: 24px;">
           <h4 style="color: #fff; font-size: 16px; margin: 0 0 14px;">Superstore Counter Speed Metrics</h4>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+          <div class="metrics-grid-2" style="gap: 10px; margin-bottom: 14px;">
             <div style="background: #04091a; padding: 12px; border-radius: 8px; border: 1px solid #1a2c58; text-align: center;">
               <span style="font-size: 24px; font-weight: 900; color: #00e5ff; display: block;">1.8s</span>
               <span style="font-size: 11px; color: #94a3b8;">Avg Item Scan Speed</span>
@@ -2486,7 +2497,7 @@
           </div>
         </a>
         <p style="font-size: 12px; color: #94a3b8; margin: 12px 0 16px; line-height: 1.6; max-width: 320px;">
-          DigitalsNova Portal is Pakistan's leading Cloud POS &amp; Healthcare Management SaaS, engineered by DigitalSnove.
+          DigitalsNova Portal is a global enterprise Cloud POS &amp; Healthcare Management SaaS, engineered by DigitalSnove.
         </p>
         <div class="social-links" style="padding-left: 0; border-left: none;">
           <a href="https://facebook.com" target="_blank" rel="noopener">&#9670; Facebook</a>
@@ -3480,8 +3491,8 @@
         domain: slug + '.digitalsnova.com',
         name: business,
         logoUrl: '',
-        address: 'Main Commercial Avenue, Pakistan',
-        phone: phone || '+92-300-0000000',
+        address: 'Commercial Business District',
+        phone: phone || '+1-800-000-0000',
         receiptHeader: business,
         receiptFooter: 'Thank you for your visit!',
         adminPin: '1234',
