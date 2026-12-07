@@ -842,10 +842,6 @@ section.ds-slate-section {
   font-weight: 700 !important;
 }
 
-:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card:hover a:not(.btn-saas-primary):not(.btn-saas-secondary) {
-  color: #4F46E5 !important;
-}
-
 .btn-primary,
 .screen-cta,
 .phone-btn {
@@ -904,20 +900,7 @@ section.ds-slate-section {
   box-shadow: var(--ds-light-shadow) !important;
 }
 
-:is(section.ds-light-section, section.ds-slate-section) .service-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .service-slide-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .ds-eeat-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .saas-feature-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .industry-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .pricing-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .accordion-item:hover,
-:is(section.ds-light-section, section.ds-slate-section) .pain-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .role-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .blog-card:hover,
-:is(section.ds-light-section, section.ds-slate-section) .portfolio-item-card:hover {
-  border-color: #4F46E5 !important;
-  box-shadow: var(--ds-light-shadow-hover) !important;
-}
+/* Base light card border + shadow (hover styles unified cleanly in Section 5 below) */
 
 /* Keep Featured Pricing Card sharp and elevated on light background */
 :is(section.ds-light-section, section.ds-slate-section) .pricing-card.featured {
@@ -1083,21 +1066,7 @@ section.process-section.ds-light-section .step-num {
   color: var(--ds-ink-500) !important;
 }
 
-:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover {
-  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
-  border-color: rgba(79, 70, 229, 0.6) !important;
-  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34), 0 0 24px rgba(79, 70, 229, 0.2) !important;
-  transform: translateY(-4px) !important;
-}
-
-:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .testimonial-text,
-:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .author-role {
-  color: #E2E8F0 !important;
-}
-
-:is(section.ds-light-section, section.ds-slate-section) .testimonial-card:hover .author-name {
-  color: #ffffff !important;
-}
+/* Testimonial card dark hover unified cleanly in Section 5 below */
 
 :is(section.ds-light-section, section.ds-slate-section) .slider-nav-btn {
   background: #ffffff !important;
@@ -1387,32 +1356,7 @@ section.process-section.ds-light-section .step-num {
   box-shadow: 0 20px 44px rgba(79, 70, 229, 0.14);
 }
 
-.ds-scope-card:hover {
-  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
-  border-color: rgba(79, 70, 229, 0.6) !important;
-  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34), 0 0 24px rgba(79, 70, 229, 0.2) !important;
-  transform: translateY(-4px);
-}
-
-.ds-scope-card:hover :is(h3, strong, .ds-scope-meta) {
-  color: #ffffff !important;
-}
-
-.ds-scope-card:hover :is(p, li) {
-  color: #E2E8F0 !important;
-}
-
-.ds-scope-card:hover .ds-eeat-badge {
-  background: rgba(79, 70, 229, 0.16) !important;
-  color: #4F46E5 !important;
-  border-color: rgba(79, 70, 229, 0.45) !important;
-}
-
-.ds-scope-card:hover .btn-outline {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(79, 70, 229, 0.5) !important;
-  color: #ffffff !important;
-}
+/* Scope card dark hover unified cleanly in Section 5 below */
 
 .ds-service-comp-wrap {
   margin-top: 38px;
@@ -1665,32 +1609,7 @@ section.process-section.ds-light-section .step-num {
   color: #E2E8F0 !important;
 }
 
-/* Dark Cosmic Hover on .industry-tab-panel matching sitewide card hover */
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover {
-  background: linear-gradient(145deg, #0F172A 0%, #0F172A 100%) !important;
-  border-color: rgba(79, 70, 229, 0.6) !important;
-  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34), 0 0 24px rgba(79, 70, 229, 0.2) !important;
-}
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child > span {
-  color: #4F46E5 !important;
-}
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child h3,
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child .industry-checklist li strong {
-  color: #ffffff !important;
-}
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child p,
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover > div:first-child .industry-checklist li {
-  color: #E2E8F0 !important;
-}
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover .check-icon-green {
-  background: rgba(79, 70, 229, 0.16) !important;
-  color: #EEF2FF !important;
-}
-:is(section.ds-light-section, section.ds-slate-section) .industry-tab-panel:hover .btn-saas-secondary {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(79, 70, 229, 0.5) !important;
-  color: #ffffff !important;
-}
+/* Industry tab panel dark hover unified cleanly in Section 5 below */
 
 :is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card {
   background: #ffffff !important;
@@ -1952,10 +1871,19 @@ header.site-header .btn-saas-secondary,
 header.site-header .btn-outline:hover,
 header.site-header .btn-saas-secondary:hover,
 .btn-outline:hover,
-.btn-saas-secondary:hover {
-  background: #EEF2FF !important;
+.btn-saas-secondary:hover,
+.v4-theme-root .btn.ghost:hover,
+.dm-btn-ghost:hover,
+.services-arrow-btn:hover,
+.slider-nav-btn:hover,
+.ds-carousel-arrow:hover,
+.drawer-close:hover,
+.drawer-close-btn:hover {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
   border-color: #4F46E5 !important;
-  color: #4F46E5 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22) !important;
 }
 
 /* Mega Menu & POS Dropdown on Light */
@@ -1973,13 +1901,21 @@ header.site-header .btn-saas-secondary:hover,
   background: #F8FAFC !important;
   border: 1px solid #E2E8F0 !important;
   color: #0F172A !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
-.ds-srv-trigger:hover,
-.ds-srv-trigger.active,
-.dropdown-item:hover {
+.ds-srv-trigger.active {
   background: #EEF2FF !important;
   border-color: #4F46E5 !important;
   box-shadow: 0 6px 16px rgba(79, 70, 229, 0.1) !important;
+}
+.ds-srv-trigger:hover,
+.ds-srv-trigger.active:hover,
+.dropdown-item:hover {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.24), 0 0 0 1px #4F46E5 !important;
+  transform: translateY(-2px) !important;
 }
 .ds-srv-trigger-text strong,
 .ds-sub-pane-head h4,
@@ -1993,6 +1929,21 @@ header.site-header .btn-saas-secondary:hover,
 .dropdown-item-sub {
   color: #475569 !important;
 }
+.ds-srv-trigger:hover .ds-srv-trigger-text strong,
+.ds-srv-trigger:hover .dropdown-item-title,
+.dropdown-item:hover .dropdown-item-title,
+.ds-sub-card:hover strong {
+  color: #FFFFFF !important;
+}
+.ds-srv-trigger:hover .ds-srv-trigger-text small,
+.ds-srv-trigger:hover .dropdown-item-sub,
+.dropdown-item:hover .dropdown-item-sub,
+.ds-sub-card:hover small {
+  color: #E2E8F0 !important;
+}
+.ds-sub-card:hover strong span {
+  color: #EEF2FF !important;
+}
 .ds-srv-trigger .icon-box,
 .dropdown-item .icon-box,
 .ds-srv-caret-btn,
@@ -2005,6 +1956,7 @@ header.site-header .btn-saas-secondary:hover,
 .ds-srv-trigger:hover .icon-box,
 .dropdown-item:hover .icon-box,
 .ds-srv-trigger.active .ds-srv-caret-btn,
+.ds-srv-trigger:hover .ds-srv-caret-btn,
 .ds-sub-overview-link:hover {
   background: #4F46E5 !important;
   color: #FFFFFF !important;
@@ -2013,9 +1965,18 @@ header.site-header .btn-saas-secondary:hover,
 .ds-sub-card {
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
 .ds-sub-card:hover {
-  background: #EEF2FF !important;
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.24), 0 0 0 1px #4F46E5 !important;
+  transform: translateY(-2px) !important;
+}
+.ds-sub-card:hover .dropdown-subtag {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
   border-color: #4F46E5 !important;
 }
 .ds-sub-card strong span { color: #4F46E5 !important; }
@@ -2050,7 +2011,14 @@ header.site-header .btn-saas-secondary:hover,
   border-bottom-color: #E2E8F0 !important;
 }
 .drawer-nav a:hover,
-.drawer-srv-children a:hover { color: #4F46E5 !important; }
+.drawer-srv-row a:hover,
+.drawer-srv-children a:hover {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
 .drawer-srv-children { border-left-color: #4F46E5 !important; }
 .drawer-srv-children a { color: #475569 !important; }
 .drawer-srv-toggle {
@@ -2189,9 +2157,42 @@ header.site-header .btn-saas-secondary:hover,
   transition: color 0.22s ease !important;
 }
 @media (hover: hover) {
+  .trust-badge-item,
+  .ds-trust-item,
+  .dm-pillar {
+    transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease !important;
+  }
+  .trust-badge-item:hover,
+  .ds-trust-item:hover,
+  .dm-pillar:hover {
+    background: #0F172A !important;
+    background-color: #0F172A !important;
+    border-color: #4F46E5 !important;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.26), 0 0 0 1px #4F46E5 !important;
+    transform: translateY(-3px) !important;
+  }
+  .trust-badge-item:hover :is(h5, strong, span),
+  .ds-trust-item:hover :is(h5, strong, span),
+  .dm-pillar:hover :is(strong, h4, h5) {
+    color: #FFFFFF !important;
+  }
+  .trust-badge-item:hover p,
+  .ds-trust-item:hover p,
+  .dm-pillar:hover p {
+    color: #E2E8F0 !important;
+  }
+  .trust-badge-item:hover .badge-icon-circle,
+  .ds-trust-item:hover .badge-icon-circle {
+    background: #4F46E5 !important;
+    color: #FFFFFF !important;
+    border-color: #4F46E5 !important;
+  }
+
   :is(section.ds-light-section, section.ds-slate-section) :is(
     .service-card,
     .service-slide-card,
+    .ds-scope-card,
+    .testimonial-card,
     .supporting-card,
     .ds-eeat-card,
     .saas-feature-card,
@@ -2226,6 +2227,8 @@ header.site-header .btn-saas-secondary:hover,
   :is(section.ds-light-section, section.ds-slate-section) :is(
     .service-card,
     .service-slide-card,
+    .ds-scope-card,
+    .testimonial-card,
     .supporting-card,
     .ds-eeat-card,
     .saas-feature-card,
@@ -2249,12 +2252,14 @@ header.site-header .btn-saas-secondary:hover,
     .quote-option-label,
     .industry-tab-panel,
     .contact-grid > div:last-child > div:not(.ds-dark-card)
-  ):hover :is(h2, h3, h4, h5, strong, .accordion-trigger, .price-amount, .price-value, .price-number, .price-currency, #cardPriceMonthly, .ds-scope-meta) {
+  ):hover :is(h2, h3, h4, h5, strong, .accordion-trigger, .price-amount, .price-value, .price-number, .price-currency, #cardPriceMonthly, .ds-scope-meta, .author-name) {
     color: #FFFFFF !important;
   }
   :is(section.ds-light-section, section.ds-slate-section) :is(
     .service-card,
     .service-slide-card,
+    .ds-scope-card,
+    .testimonial-card,
     .supporting-card,
     .ds-eeat-card,
     .saas-feature-card,
@@ -2278,12 +2283,13 @@ header.site-header .btn-saas-secondary:hover,
     .quote-option-label,
     .industry-tab-panel,
     .contact-grid > div:last-child > div:not(.ds-dark-card)
-  ):hover :is(p, li, .card-desc, .subservice-list li, .accordion-content, .price-period, .price-yearly-subtext, .plan-features-list li, .blog-date span, .industry-checklist li) {
+  ):hover :is(p, li, .card-desc, .subservice-list li, .accordion-content, .price-period, .price-yearly-subtext, .plan-features-list li, .blog-date span, .industry-checklist li, .testimonial-text, .author-role) {
     color: #E2E8F0 !important;
   }
   :is(section.ds-light-section, section.ds-slate-section) :is(
     .service-card,
     .service-slide-card,
+    .ds-scope-card,
     .supporting-card,
     .ds-eeat-card,
     .pricing-plan-card,
@@ -2297,8 +2303,33 @@ header.site-header .btn-saas-secondary:hover,
     color: #EEF2FF !important;
   }
   :is(section.ds-light-section, section.ds-slate-section) :is(
+    .industry-tab-panel,
+    .pricing-plan-card,
+    .pricing-card,
+    .sector-plan-card
+  ):hover > div:first-child > span {
+    color: #EEF2FF !important;
+  }
+  :is(section.ds-light-section, section.ds-slate-section) :is(
+    .pricing-plan-card,
+    .pricing-card,
+    .sector-plan-card
+  ):hover :is(.price-number, .text-gradient-cyan, .text-gradient) {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+  }
+  :is(section.ds-light-section, section.ds-slate-section) :is(
+    .pricing-plan-card,
+    .pricing-card,
+    .sector-plan-card
+  ):hover :is(span[style*="4F46E5"], span[style*="4f46e5"]) {
+    color: #EEF2FF !important;
+  }
+  :is(section.ds-light-section, section.ds-slate-section) :is(
     .service-card,
     .service-slide-card,
+    .ds-scope-card,
+    .testimonial-card,
     .supporting-card,
     .ds-eeat-card,
     .feature-card-saas,
@@ -2319,6 +2350,7 @@ header.site-header .btn-saas-secondary:hover,
   :is(section.ds-light-section, section.ds-slate-section) :is(
     .service-card,
     .service-slide-card,
+    .ds-scope-card,
     .pricing-card,
     .pricing-plan-card,
     .sector-plan-card,
@@ -2340,11 +2372,13 @@ header.site-header .btn-saas-secondary:hover,
   :is(section.ds-light-section, section.ds-slate-section) .contact-grid > div:last-child > div:not(.ds-dark-card):hover :is(a, p) {
     color: #FFFFFF !important;
   }
-  :is(section.ds-light-section, section.ds-slate-section) :is(.service-card, .service-slide-card, .accordion-item, .portfolio-item-card):hover :is(.card-footer, .accordion-content) {
+  :is(section.ds-light-section, section.ds-slate-section) :is(.service-card, .service-slide-card, .ds-scope-card, .accordion-item, .portfolio-item-card):hover :is(.card-footer, .accordion-content) {
     border-top-color: rgba(255, 255, 255, 0.14) !important;
   }
-  /* 3D Service Card Mini Models Pop on Dark Hover */
-  .service-slide-card:hover .ds-service-3d-thumb {
+  /* 3D Mini Models & Artworks Pop on Dark Hover */
+  .service-slide-card:hover .ds-service-3d-thumb,
+  .project-card:hover .project-art svg,
+  .portfolio-item-card:hover .portfolio-visual-art svg {
     border-color: #4F46E5 !important;
     box-shadow: 0 14px 28px rgba(79, 70, 229, 0.35) !important;
     transform: perspective(480px) rotateY(-4deg) rotateX(3deg) translateY(-2px) scale(1.06) !important;
@@ -2399,10 +2433,17 @@ header.site-header .btn-saas-secondary:hover,
   border: 1px solid #E2E8F0 !important;
   color: #475569 !important;
 }
-:is(section.ds-light-section, section.ds-slate-section) :is(.services-nav-pill, .filter-btn, .industry-tab-btn, .billing-toggle-option):is(:hover, .active) {
+:is(section.ds-light-section, section.ds-slate-section) :is(.services-nav-pill, .filter-btn, .industry-tab-btn, .billing-toggle-option).active {
   background: #4F46E5 !important;
   border-color: #4F46E5 !important;
   color: #FFFFFF !important;
+}
+:is(section.ds-light-section, section.ds-slate-section) :is(.services-nav-pill, .filter-btn, .industry-tab-btn, .billing-toggle-option):not(.active):hover {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2) !important;
 }
 .industry-slider-controls {
   background: #FFFFFF !important;
@@ -2414,7 +2455,7 @@ header.site-header .btn-saas-secondary:hover,
   color: #0F172A !important;
 }
 .industry-slider-btn:hover {
-  background: #4F46E5 !important;
+  background: #0F172A !important;
   border-color: #4F46E5 !important;
   color: #FFFFFF !important;
 }
@@ -2447,11 +2488,11 @@ header.site-header .btn-saas-secondary:hover,
   color: #FFFFFF !important;
 }
 
-/* Comparison / Featured Pricing Plans */
-:is(section.ds-light-section, section.ds-slate-section) .pricing-card.featured,
-:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card.popular,
-:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card.featured,
-:is(section.ds-light-section, section.ds-slate-section) .ds-scope-card.featured {
+/* Comparison / Featured Pricing Plans (resting light state; hover flips dark above) */
+:is(section.ds-light-section, section.ds-slate-section) .pricing-card.featured:not(:hover),
+:is(section.ds-light-section, section.ds-slate-section) .pricing-plan-card.popular:not(:hover),
+:is(section.ds-light-section, section.ds-slate-section) .sector-plan-card.featured:not(:hover),
+:is(section.ds-light-section, section.ds-slate-section) .ds-scope-card.featured:not(:hover) {
   background: #FFFFFF !important;
   border: 2px solid #4F46E5 !important;
   box-shadow: 0 22px 48px rgba(79, 70, 229, 0.14) !important;
@@ -2604,6 +2645,15 @@ section.ds-dark-section .project-card .project-tag {
 }
 section.ds-dark-section .project-card:hover {
   border-color: #4F46E5 !important;
+  box-shadow: 0 22px 48px rgba(79, 70, 229, 0.25), 0 0 0 1px #4F46E5 !important;
+  transform: translateY(-5px) !important;
+}
+section.ds-dark-section .project-card:hover .project-tag {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+section.ds-dark-section .project-card:hover .project-link {
+  color: #FFFFFF !important;
 }
 .hero-mockup-card {
   background: #0F172A !important;
@@ -2647,20 +2697,21 @@ section.ds-slate-section .ds-dark-card p {
 }
 
 @media (hover: hover) {
-  .v4-theme-root :is(.card, .step, details, .related a, .deliver div):hover,
-  :is(.dm-srv-card, .dm-trans-card, .dm-tier-card:not(.featured), .dm-faq-list .accordion-item):hover {
+  .v4-theme-root :is(.card, .card:first-child, .card:nth-child(2), .grid .card, .step, details, .related a, .deliver div, .tags span, .pillar, .stat):hover,
+  :is(.dm-srv-card, .dm-trans-card, .dm-tier-card, .dm-tier-card.featured, .dm-case-tile, .dm-faq-list .accordion-item):hover {
     background: #0F172A !important;
     background-color: #0F172A !important;
     border-color: #4F46E5 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25), 0 0 0 1px #4F46E5 !important;
+    transform: translateY(-4px) !important;
+    box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28), 0 0 0 1px #4F46E5 !important;
   }
-  .v4-theme-root :is(.card, .step, details):hover :is(h3, h4, summary, strong),
-  :is(.dm-srv-card, .dm-trans-card, .dm-tier-card:not(.featured), .dm-faq-list .accordion-item):hover :is(h3, h4, strong, .accordion-trigger) {
+  .v4-theme-root :is(.card, .card:first-child, .card:nth-child(2), .step, details, .pillar, .stat):hover :is(h2, h3, h4, summary, strong),
+  :is(.dm-srv-card, .dm-trans-card, .dm-tier-card, .dm-tier-card.featured, .dm-case-tile, .dm-faq-list .accordion-item):hover :is(h2, h3, h4, strong, .accordion-trigger, .dm-tier-price) {
     color: #FFFFFF !important;
   }
-  .v4-theme-root :is(.card, .step, details):hover p,
-  :is(.dm-srv-card, .dm-trans-card, .dm-tier-card:not(.featured), .dm-faq-list .accordion-item):hover :is(p, li, .accordion-content) {
+  .v4-theme-root :is(.card, .card:first-child, .card:nth-child(2), .step, details, .pillar, .stat):hover :is(p, li, small, .sub, .meta),
+  :is(.dm-srv-card, .dm-trans-card, .dm-tier-card, .dm-tier-card.featured, .dm-case-tile, .dm-faq-list .accordion-item):hover :is(p, li, .dm-tier-list, .dm-tier-list li, .accordion-content) {
     color: #E2E8F0 !important;
   }
   .v4-theme-root :is(.card, .step):hover .num,
@@ -2668,9 +2719,15 @@ section.ds-slate-section .ds-dark-card p {
   :is(.dm-srv-card, .dm-trans-card):hover :is(.dm-srv-arrow, .dm-srv-card-cta) {
     color: #EEF2FF !important;
   }
-  .dm-srv-card:hover .dm-srv-icon {
+  .v4-theme-root :is(.card, .step, details):hover .badge,
+  .dm-srv-card:hover .dm-srv-icon,
+  .dm-tier-card:hover .dm-tier-badge {
     background: #4F46E5 !important;
     color: #FFFFFF !important;
     border-color: #4F46E5 !important;
+  }
+  .v4-theme-root .hero .visual:hover svg {
+    transform: perspective(600px) rotateY(-4deg) rotateX(3deg) translateY(-3px) scale(1.02) !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
 }
