@@ -682,8 +682,12 @@
       display: flex;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 40px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
+    }
+
+    .industry-tabs-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .industry-tab-btn {
@@ -709,6 +713,86 @@
       box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
     }
 
+    .industry-slider-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 8px 12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .industry-slider-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .industry-slider-btn:hover {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .industry-slider-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .industry-slider-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .industry-slider-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      border: none;
+      padding: 0;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .industry-slider-dot.active {
+      width: 26px;
+      background: #0284c7;
+    }
+
+    .industry-slider-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      letter-spacing: 0.02em;
+    }
+
+    .industry-slider-viewport {
+      overflow: hidden;
+      border-radius: 24px;
+      touch-action: pan-y;
+    }
+
     .industry-content-box {
       max-width: 1240px;
       margin: 0 auto;
@@ -731,6 +815,24 @@
       display: grid;
     }
 
+    .industry-tab-panel.slide-next {
+      animation: dsIndustrySlideNext 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .industry-tab-panel.slide-prev {
+      animation: dsIndustrySlidePrev 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dsIndustrySlideNext {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes dsIndustrySlidePrev {
+      from { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
     .industry-checklist {
       list-style: none;
       padding: 0;
@@ -738,15 +840,23 @@
     }
 
     .industry-checklist li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 14px;
+      display: block;
+      position: relative;
+      padding-left: 32px;
+      margin-bottom: 16px;
       font-size: 14px;
+      line-height: 1.6;
       color: #cbd5e1;
     }
 
+    .industry-checklist li strong {
+      color: #ffffff;
+    }
+
     .check-icon-green {
+      position: absolute;
+      left: 0;
+      top: 3px;
       width: 20px;
       height: 20px;
       border-radius: 50%;
@@ -759,7 +869,6 @@
       font-size: 11px;
       font-weight: 900;
       flex-shrink: 0;
-      margin-top: 2px;
     }
 
     /* Pricing Section */
@@ -1169,6 +1278,44 @@
       }
       .feature-card-saas {
         padding: 24px 20px !important;
+      }
+      .industry-content-box {
+        padding: 0 16px !important;
+      }
+      .industry-tabs-bar {
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory !important;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 10px !important;
+        padding: 4px 2px 10px !important;
+        margin-bottom: 14px !important;
+        scrollbar-width: none !important;
+      }
+      .industry-tabs-bar .industry-tab-btn {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        scroll-snap-align: center !important;
+        padding: 10px 16px !important;
+        font-size: 13px !important;
+      }
+      .industry-slider-controls {
+        padding: 6px 10px !important;
+        margin-bottom: 14px !important;
+      }
+      .industry-slider-btn {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 18px !important;
+      }
+      .industry-tab-panel {
+        padding: 24px 18px !important;
+        gap: 24px !important;
+      }
+      .industry-tab-panel h3 {
+        font-size: 23px !important;
+        line-height: 1.25 !important;
       }
       .industry-tabs-wrapper {
         padding: 0 16px !important;
@@ -1999,8 +2146,8 @@
     </div>
 
     <div class="industry-content-box">
-      <!-- Tabs Switcher -->
-      <div class="industry-tabs-bar">
+      <!-- Tabs Switcher (Swipeable Slider Strip on Mobile) -->
+      <div class="industry-tabs-bar" id="industryTabsBar">
         <button class="industry-tab-btn active" id="btn-tab-clinic" onclick="switchIndustryTab('clinic')">
           <span>&#127973;</span> Clinics &amp; Hospitals (HMS)
         </button>
@@ -2014,6 +2161,23 @@
           <span>🍽️</span> Restaurants, Cafes &amp; Food Outlets
         </button>
       </div>
+
+      <!-- Slider Controls (Arrows + Pagination Dots + Slide Counter) -->
+      <div class="industry-slider-controls" aria-label="Industry solutions slider controls">
+        <button type="button" class="industry-slider-btn" onclick="stepIndustrySlide(-1)" aria-label="Previous industry solution">&#8249;</button>
+        <div class="industry-slider-center">
+          <div class="industry-slider-dots" role="tablist" aria-label="Select industry slide">
+            <button type="button" class="industry-slider-dot active" data-tab="clinic" onclick="switchIndustryTab('clinic')" aria-label="Clinics &amp; Hospitals"></button>
+            <button type="button" class="industry-slider-dot" data-tab="pharmacy" onclick="switchIndustryTab('pharmacy')" aria-label="Pharmacies &amp; Medical Stores"></button>
+            <button type="button" class="industry-slider-dot" data-tab="retail" onclick="switchIndustryTab('retail')" aria-label="Retail Marts &amp; General Stores"></button>
+            <button type="button" class="industry-slider-dot" data-tab="restaurant" onclick="switchIndustryTab('restaurant')" aria-label="Restaurants, Cafes &amp; Food Outlets"></button>
+          </div>
+          <span class="industry-slider-status" id="industrySliderStatus">1 / 4 &bull; Swipe or tap arrows</span>
+        </div>
+        <button type="button" class="industry-slider-btn" onclick="stepIndustrySlide(1)" aria-label="Next industry solution">&#8250;</button>
+      </div>
+
+      <div class="industry-slider-viewport" id="industrySliderViewport">
 
       <!-- Panel 1: Clinics & Hospitals -->
       <div class="industry-tab-panel active" id="tab-clinic">
@@ -2175,6 +2339,7 @@
             <strong style="color: #00e5ff; font-size: 15px;">PKR 2,450 (Ready to Bill)</strong>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -2767,17 +2932,73 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    // Industry Tab Switcher
-    function switchIndustryTab(tabName) {
+    // Industry Tab & Interactive Slider Switcher
+    const INDUSTRY_SLIDES = ['clinic', 'pharmacy', 'retail', 'restaurant'];
+    let currentIndustryIndex = 0;
+
+    function switchIndustryTab(tabName, direction) {
+      const nextIdx = INDUSTRY_SLIDES.indexOf(tabName);
+      if (nextIdx === -1) return;
+
+      const resolvedDir = typeof direction === 'number'
+        ? direction
+        : (nextIdx >= currentIndustryIndex ? 1 : -1);
+      currentIndustryIndex = nextIdx;
+
       document.querySelectorAll('.industry-tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.industry-tab-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.industry-tab-panel').forEach(panel => {
+        panel.classList.remove('active', 'slide-next', 'slide-prev');
+      });
+      document.querySelectorAll('.industry-slider-dot').forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.tab === tabName);
+      });
 
       const activeBtn = document.getElementById('btn-tab-' + tabName);
-      if (activeBtn) activeBtn.classList.add('active');
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        if (window.innerWidth <= 768 && activeBtn.scrollIntoView) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
 
       const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.add('active');
+      if (target) {
+        target.classList.add('active', resolvedDir >= 0 ? 'slide-next' : 'slide-prev');
+      }
+
+      const statusEl = document.getElementById('industrySliderStatus');
+      if (statusEl) {
+        statusEl.innerHTML = (nextIdx + 1) + ' / ' + INDUSTRY_SLIDES.length + ' &bull; Swipe or tap arrows';
+      }
     }
+
+    function stepIndustrySlide(delta) {
+      const nextIdx = (currentIndustryIndex + delta + INDUSTRY_SLIDES.length) % INDUSTRY_SLIDES.length;
+      switchIndustryTab(INDUSTRY_SLIDES[nextIdx], delta);
+    }
+
+    // Touch swipe gesture for Industry Slider
+    (function initIndustryTouchSwipe() {
+      let startX = 0;
+      let startY = 0;
+      window.addEventListener('DOMContentLoaded', () => {
+        const vp = document.getElementById('industrySliderViewport');
+        if (!vp) return;
+        vp.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches[0]) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        vp.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            stepIndustrySlide(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      });
+    })();
 
     // Support deep link hash navigation (#clinic, #pharmacy, #retail)
     function handleHashRoute() {
