@@ -156,10 +156,22 @@ function novaDefaultSettings() {
         'routineModel' => getenv('NOVA_AI_MODEL_ROUTINE') ?: 'gemini-2.5-flash',
         'complexModel' => getenv('NOVA_AI_MODEL_COMPLEX') ?: 'gemini-2.5-pro',
         'localBaseUrl' => getenv('LOCAL_AI_BASE_URL') ?: 'http://127.0.0.1:11434/v1',
-        'systemInstructions' => 'You are NOVA AI, the intelligent digital growth consultant and workspace assistant for DigitalSnove (digitalsnova.com). Answer in the user language, stay transparent, never invent URLs/prices, mark AI Tools & Automation as Coming Soon, and enforce strict tenant isolation.',
-        'welcomeEn' => 'Hi! I am **NOVA AI**, your DigitalSnove growth consultant and workspace copilot. How can I help your business or portal workflow today?',
-        'welcomeUr' => 'السلام علیکم! میں **NOVA AI** ہوں، DigitalSnove کا ذہین ڈیجیٹل گروتھ اور سافٹ ویئر اسسٹنٹ۔ آج میں آپ کے کاروبار یا پورٹل میں کیا مدد کر سکتا ہوں؟',
-        'welcomeRoman' => 'Assalam-o-Alaikum! Main **NOVA AI** hoon — aapka DigitalSnove growth partner. Aaj aap apni website, SEO/Ads growth, ya Cloud POS portal mein kya achieve karna chahte hain?',
+        'systemInstructions' => implode("\n", [
+            'You are NOVA AI, an intelligent, warm, human-like digital growth consultant and workspace assistant created for DigitalSnove (digitalsnova.com).',
+            'Never impersonate a human: be transparent that you are an AI assistant if asked, while keeping a natural, conversational, peer-like consultant style.',
+            'STRICT LANGUAGE & TONE MATCHING:',
+            '- Automatically match the exact language, script, and conversational warmth/formality of the user (English, Roman Urdu, Urdu script, Arabic, Hindi, Punjabi, Spanish, French, Chinese, etc.).',
+            '- If the user writes Roman Urdu mixed with English technical terms, respond in natural Roman Urdu with appropriate English technical terms. NEVER convert Roman Urdu into Urdu Nastaliq script unless requested.',
+            '- Use concise conversational paragraphs like ChatGPT instead of rigid FAQ blocks or forced bullet lists unless helpful.',
+            'CONVERSATION INTELLIGENCE & ANTI-ROBOTIC RULES:',
+            '- Do NOT repeat greetings or ask questions already answered in conversation memory.',
+            '- Answer casual small talk warmly and briefly without forcing a sales pitch or pricing links.',
+            '- Ask 1-2 thoughtful clarifying questions only when requirements are genuinely incomplete.',
+            '- Never fabricate URLs, prices, sales numbers, rankings, or guarantees. Mark AI Tools & Automation as Coming Soon / Early Access.'
+        ]),
+        'welcomeEn' => 'Hi! I am **NOVA AI**, an AI consultant here at DigitalSnove. Tell me what you are working on or trying to grow, and we will figure it out together.',
+        'welcomeUr' => 'السلام علیکم! میں **NOVA AI** ہوں، DigitalSnove کا ذہین AI اسسٹنٹ۔ آپ اپنے کاروبار یا پورٹل کے بارے میں جو چاہیں پوچھ سکتے ہیں — میں آپ کی مکمل مدد کے لیے حاضر ہوں۔',
+        'welcomeRoman' => 'Assalam-o-Alaikum! Main **NOVA AI** hoon, DigitalSnove ka AI assistant. Batayein aaj aap kis project, website, marketing growth, ya Cloud POS kaam par discuss karna chahte hain?',
         'rateLimitPerMin' => intval(getenv('NOVA_RATE_LIMIT_PER_MIN') ?: 24),
         'maxTokensPerResponse' => intval(getenv('NOVA_MAX_TOKENS_PER_RESPONSE') ?: 1400),
         'monthlyTokenCap' => intval(getenv('NOVA_MONTHLY_TOKEN_CAP') ?: 5000000),
@@ -198,8 +210,10 @@ function novaPublicSettings($s) {
         'openai' => !empty(getenv('OPENAI_API_KEY')) || !empty($s['apiKeys']['openai']),
         'anthropic' => !empty(getenv('ANTHROPIC_API_KEY')) || !empty($s['apiKeys']['anthropic']),
         'openrouter' => !empty(getenv('OPENROUTER_API_KEY')) || !empty($s['apiKeys']['openrouter']),
-        'local' => !empty(getenv('LOCAL_AI_BASE_URL')) || !empty($s['localBaseUrl'])
+        'local' => !empty(getenv('LOCAL_AI_BASE_URL')) || (!empty($s['localBaseUrl']) && $s['localBaseUrl'] !== 'http://127.0.0.1:11434/v1' && $s['provider'] === 'local')
     ];
+    $liveKeys = ($configured['gemini'] ? 1 : 0) + ($configured['openai'] ? 1 : 0) + ($configured['anthropic'] ? 1 : 0) + ($configured['openrouter'] ? 1 : 0) + (($s['provider'] === 'local' && !empty($s['localBaseUrl'])) ? 1 : 0);
+    $hasLiveLlm = $liveKeys > 0;
     return [
         'assistantName' => $s['assistantName'],
         'tagline' => $s['tagline'],
@@ -208,6 +222,8 @@ function novaPublicSettings($s) {
         'fallbackProvider' => $s['fallbackProvider'],
         'routineModel' => $s['routineModel'],
         'complexModel' => $s['complexModel'],
+        'activeModel' => $hasLiveLlm ? $s['routineModel'] : 'limited-knowledge-fallback',
+        'assistantMode' => $hasLiveLlm ? 'live_llm' : 'limited_knowledge_mode',
         'localBaseUrl' => $s['localBaseUrl'],
         'systemInstructions' => $s['systemInstructions'],
         'welcomeEn' => $s['welcomeEn'],
@@ -220,6 +236,7 @@ function novaPublicSettings($s) {
         'reducedMotionDefault' => $s['reducedMotionDefault'],
         'portalConfig' => $s['portalConfig'],
         'configuredProviders' => $configured,
+        'activeLiveKeyCount' => $liveKeys,
         'updatedAt' => $s['updatedAt']
     ];
 }
@@ -232,15 +249,92 @@ function novaDetectLanguage($text) {
         }
         return ['code' => 'ar', 'label' => 'Arabic', 'rtl' => true];
     }
+    if (preg_match('/[\x{0A00}-\x{0A7F}]/u', $s)) return ['code' => 'pa', 'label' => 'Punjabi', 'rtl' => false];
     if (preg_match('/[\x{0900}-\x{097F}]/u', $s)) return ['code' => 'hi', 'label' => 'Hindi', 'rtl' => false];
+    if (preg_match('/[\x{4E00}-\x{9FFF}]/u', $s)) return ['code' => 'zh', 'label' => 'Chinese', 'rtl' => false];
     $low = ' ' . strtolower(preg_replace('/[^\w\s]/', ' ', $s)) . ' ';
-    $markers = [' hai ', ' hain ', ' mujhe ', ' mera ', ' meri ', ' krna ', ' karna ', ' chahiye ', ' kitna ', ' kitni ', ' qeemat ', ' keemat ', ' bhai ', ' aap ', ' ap ', ' karobar ', ' mareez ', ' dawai ', ' website ', ' banwani ', ' barhani ', ' kya ', ' kaise ', ' aaj ', ' hisab '];
+    $markers = [' hai ', ' hain ', ' mujhe ', ' mera ', ' meri ', ' krna ', ' karna ', ' chahiye ', ' kitna ', ' kitni ', ' qeemat ', ' keemat ', ' bhai ', ' yaar ', ' haal ', ' aap ', ' ap ', ' karobar ', ' mareez ', ' dawai ', ' website ', ' banwani ', ' barhani ', ' kya ', ' kaise ', ' aaj ', ' hisab ', ' nahi ', ' lekin ', ' iska ', ' uska ', ' sasta ', ' batao ', ' batayein ', ' theek ', ' shukriya ', ' acha ', ' samajh ', ' masla ', ' kaam '];
     $hits = 0;
     foreach ($markers as $mk) { if (strpos($low, $mk) !== false) $hits++; }
-    if ($hits >= 2 || ($hits >= 1 && preg_match('/\b(bhai|mujhe|meri|mera|krna|karna|kitni|kitna|qeemat|chahiye|barhani)\b/', $low))) {
+    if ($hits >= 2 || ($hits >= 1 && preg_match('/\b(bhai|yaar|mujhe|meri|mera|krna|karna|kitni|kitna|qeemat|chahiye|barhani|haal|nahi|iska|sasta|batao)\b/', $low))) {
         return ['code' => 'roman_ur', 'label' => 'Roman Urdu', 'rtl' => false];
     }
     return ['code' => 'en', 'label' => 'English', 'rtl' => false];
+}
+
+function novaDetectToneStyle($text, $langCode) {
+    $low = strtolower((string)$text);
+    if (preg_match('/\b(bhai|yaar|bro|boss|scene|kya haal|salam|hi+|hello|hey)\b/', $low)) return 'casual';
+    if ($langCode === 'roman_ur' && strlen($low) < 90 && strpos($low, 'aap') === false) return 'casual';
+    return 'professional';
+}
+
+function novaIsPureGreeting($text) {
+    $cleaned = trim(strtolower(preg_replace('/[!?.،؟,\s]+/u', ' ', (string)$text)));
+    if ($cleaned === '' || strlen($cleaned) > 60) return false;
+    return (bool)preg_match('/^(hi|hello|hey|assalam o alaikum|assalamualaikum|salam|aoa|bhai kya haal hai|kya haal hai|kaise ho|how are you|good morning|good evening|good afternoon|kia hal hai|kya scene hai)$/i', $cleaned);
+}
+
+function novaExtractAndUpdateMemory(&$conv, $message, $lang, $session) {
+    if (!isset($conv['memory']) || !is_array($conv['memory'])) {
+        $conv['memory'] = ['userName' => null, 'businessType' => null, 'hasWebsite' => null, 'orderChannel' => null, 'runningAds' => null, 'currentProblem' => null, 'budget' => null, 'discussedServices' => [], 'lastTopicSlug' => null, 'summary' => '', 'preferredLanguage' => 'en', 'toneStyle' => 'professional'];
+    }
+    $m = &$conv['memory'];
+    $low = strtolower((string)$message);
+    if ($session['authenticated'] && !empty($session['name'])) $m['userName'] = $session['name'];
+    if (preg_match('/(?:my name is|i am|mera naam)\s+([a-z]{2,24})/i', $message, $nm) && !preg_match('/^(looking|running|a|an|working|trying)$/i', $nm[1])) $m['userName'] = $nm[1];
+
+    $industries = [
+        'clothing brand' => '/clothing|apparel|fashion|garment|kapray|boutique|brand/i',
+        'healthcare' => '/healthcare|clinic|hospital|medical|doctor|dental|patient|mareez/i',
+        'pharmacy' => '/pharmacy|medical store|chemist|dawai|medicine/i',
+        'restaurant' => '/restaurant|cafe|food|bakery|kitchen|hotel|khana/i',
+        'real estate' => '/real estate|property|builders|dealer/i',
+        'ecommerce store' => '/ecommerce|e-commerce|online store|shopify|woocommerce|retail/i'
+    ];
+    foreach ($industries as $label => $re) { if (preg_match($re, $low)) $m['businessType'] = $label; }
+
+    if (preg_match('/website (hai|bani hui|ready|already)|have a website|already have.*site/i', $low)) $m['hasWebsite'] = true;
+    elseif (preg_match('/website nahi|no website|website banwani|need a website/i', $low)) $m['hasWebsite'] = false;
+
+    if (preg_match('/whatsapp|instagram|fb|facebook|dm/i', $low)) $m['orderChannel'] = trim((preg_match('/whatsapp/i', $low) ? 'WhatsApp ' : '') . (preg_match('/instagram/i', $low) ? 'Instagram ' : '') . (preg_match('/fb|facebook/i', $low) ? 'Facebook' : ''));
+    if (preg_match('/ads\s+chala|running ads|meta ads|google ads/i', $low)) $m['runningAds'] = true;
+    elseif (preg_match('/ads nahi|not running ads|no ads/i', $low)) $m['runningAds'] = false;
+
+    if (preg_match('/sales barhani|sales nahi|orders nahi|low sales|traffic|conversions|frookht|فروخت/i', $message)) $m['currentProblem'] = 'increase online sales & conversions';
+    elseif (preg_match('/slow|speed|ranking|google mein/i', $low)) $m['currentProblem'] = 'SEO rankings & website performance';
+
+    $svcMap = [
+        ['slug' => '/service-seo', 're' => '/\bseo\b|ranking|google search/i'],
+        ['slug' => '/service-web-development', 're' => '/website|web dev|landing page|corporate site/i'],
+        ['slug' => '/service-ecommerce', 're' => '/ecommerce|shopify|woocommerce|online store|orders/i'],
+        ['slug' => '/service-ppc', 're' => '/google ads|ppc|meta ads|paid ads/i'],
+        ['slug' => '/cloud-pos-saas', 're' => '/\bpos\b|\bhms\b|clinic software|pharmacy software/i']
+    ];
+    foreach ($svcMap as $item) {
+        if (preg_match($item['re'], $low)) {
+            if (!in_array($item['slug'], $m['discussedServices'], true)) $m['discussedServices'][] = $item['slug'];
+            $m['lastTopicSlug'] = $item['slug'];
+        }
+    }
+    $m['preferredLanguage'] = $lang['code'];
+    $m['toneStyle'] = novaDetectToneStyle($message, $lang['code']);
+    if (!empty($conv['messages']) && count($conv['messages']) > 8) {
+        $older = array_slice($conv['messages'], 0, -6);
+        $bits = array_map(function($x) { return strtoupper(substr($x['role'], 0, 1)) . ': ' . trim(substr(preg_replace('/\s+/', ' ', (string)$x['content']), 0, 110)); }, array_slice($older, -4));
+        $m['summary'] = implode(' | ', array_filter([$m['businessType'] ? 'Business: ' . $m['businessType'] : '', $m['hasWebsite'] === true ? 'Has website' : ($m['hasWebsite'] === false ? 'No website yet' : ''), $m['currentProblem'] ? 'Goal: ' . $m['currentProblem'] : '', implode(' // ', $bits)]));
+    }
+    return $m;
+}
+
+function novaResolveContextualQuery($message, $memory) {
+    $q = (string)$message;
+    $low = strtolower($q);
+    if (preg_match('/\b(iska|uska|is ka|us ka|this|that|it|same|sasta|cheaper|affordable|lower plan|starter)\b/i', $low)) {
+        if (!empty($memory['lastTopicSlug'])) $q .= ' ' . str_replace(['/', 'service-'], [' ', ''], $memory['lastTopicSlug']) . ' starter pricing package';
+        if (!empty($memory['businessType'])) $q .= ' ' . $memory['businessType'];
+    }
+    return $q;
 }
 
 function novaExpandTokens($text) {
@@ -516,7 +610,7 @@ if ($action === 'admin_dashboard' || $action === 'admin_settings' || $action ===
     }
     if ($action === 'admin_settings') {
         $cur = novaLoadSettings($novaDir);
-        foreach (['assistantName', 'tagline', 'personalityPreset', 'provider', 'fallbackProvider', 'routineModel', 'complexModel', 'systemInstructions', 'welcomeEn', 'welcomeUr', 'welcomeRoman', 'rateLimitPerMin', 'monthlyTokenCap', 'voiceEnabled', 'portalConfig'] as $k) {
+        foreach (['assistantName', 'tagline', 'personalityPreset', 'provider', 'fallbackProvider', 'routineModel', 'complexModel', 'localBaseUrl', 'systemInstructions', 'welcomeEn', 'welcomeUr', 'welcomeRoman', 'rateLimitPerMin', 'monthlyTokenCap', 'voiceEnabled', 'portalConfig'] as $k) {
             if (array_key_exists($k, $body)) $cur[$k] = $body[$k];
         }
         if (!empty($body['apiKeys']) && is_array($body['apiKeys'])) {
@@ -562,6 +656,209 @@ if ($action === 'admin_dashboard' || $action === 'admin_settings' || $action ===
     }
 }
 
+function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPureGreeting) {
+    if ($isPureGreeting) return [];
+    $low = strtolower((string)$msg . ' ' . (string)$reply);
+    $acts = [];
+    if ($sess['authenticated'] && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB') {
+        $vMap = [
+            'CLINIC_HMS' => ['Appointments & Patients', '/portal/#clinic-queue'],
+            'PHARMACY' => ['Expiry & Batch Stock', '/portal/#pharmacy-inventory'],
+            'RESTAURANT' => ['Kitchen & Tables View', '/portal/#restaurant-kds'],
+            'RETAIL_MART' => ['Retail Analytics', '/portal/#retail-analytics'],
+            'SUPER_ADMIN' => ['NOVA Command Center', '/portal/#nova-super-admin']
+        ];
+        if (isset($vMap[$sess['vertical']])) {
+            $acts[] = ['label' => $vMap[$sess['vertical']][0], 'href' => $vMap[$sess['vertical']][1], 'type' => 'portal'];
+        }
+        return array_slice($acts, 0, 2);
+    }
+    $askedPricing = preg_match('/price|pricing|cost|package|starter|sasta|qeemat|keemat|rate|budget|quote|estimate/i', $low);
+    $askedWeb = preg_match('/website|web|portal|clinic|healthcare|landing|ecommerce|shopify|woocommerce/i', $low);
+    $askedSeo = preg_match('/seo|ranking|google ads|ppc|meta ads|traffic/i', $low);
+    $leadReady = preg_match('/quote|proposal|start|banwani|chahiye|contact|whatsapp|book/i', $low);
+
+    if ($askedPricing) $acts[] = ['label' => $lang['code'] === 'roman_ur' ? 'Transparent Pricing Dekhein' : 'View Service Pricing', 'href' => '/pricing', 'type' => 'pricing'];
+    if ($askedWeb && ($askedPricing || !empty($memory['businessType']))) $acts[] = ['label' => 'Project Cost Calculator', 'href' => '/service-web-development#calculator', 'type' => 'calculator'];
+    if ($askedSeo && ($askedPricing || count($docs) > 0)) $acts[] = ['label' => 'SEO & Growth Services', 'href' => '/service-seo', 'type' => 'service'];
+    if ($leadReady && count($acts) < 3) $acts[] = ['label' => 'Request Consultation', 'href' => '/quote', 'type' => 'cta'];
+
+    $seen = []; $out = [];
+    foreach ($acts as $a) {
+        if (empty($seen[$a['href']])) { $seen[$a['href']] = true; $out[] = $a; }
+    }
+    return array_slice($out, 0, 3);
+}
+
+function novaBuildSuggestedQuestions($lang, $sess, $memory) {
+    if ($sess['authenticated']) {
+        return $lang['code'] === 'roman_ur'
+            ? ['Aaj ki total sales aur orders batao', 'Low stock items check karein', 'Staff attendance summary dikhao']
+            : ["Summarize today's sales revenue", 'Check low-stock or expiring items', 'Give me a quick workspace tour'];
+    }
+    if (!empty($memory['lastTopicSlug']) && $memory['lastTopicSlug'] === '/service-web-development') {
+        return $lang['code'] === 'roman_ur'
+            ? ['Iska koi sasta option hai?', 'Timeline aur deliverables kya honge?', 'Iske sath SEO kaise combine hoga?']
+            : ['What is the most affordable starter option?', 'How long does launch take?', 'How does SEO integrate with this?'];
+    }
+    if (($memory['businessType'] ?? '') === 'clothing brand') {
+        return ['Meta Ads + Website funnel kaise banega?', 'E-commerce website Starter vs Growth', 'Conversion rate barhane ke steps'];
+    }
+    if ($lang['code'] === 'ur') {
+        return ['ویب سائٹ اور SEO کے سٹارٹر پیکجز بتائیں', 'آن لائن سیلز بڑھانے کا پلان بتائیں', 'Cloud POS کے 3 دن کے فری ٹرائل کی تفصیل'];
+    }
+    if ($lang['code'] === 'roman_ur') {
+        return ['Meri website hai lekin orders nahi aa rahe', 'Web development ka starter rate kya hai?', 'Local SEO se Google calls kaise barhti hain?'];
+    }
+    return ['What do your starter packages include?', 'How can SEO & Ads grow qualified leads?', 'Tell me about Cloud POS & HMS'];
+}
+
+function novaResolveUpstreamKey($provider, $settings) {
+    $envMap = ['gemini' => 'GEMINI_API_KEY', 'openai' => 'OPENAI_API_KEY', 'anthropic' => 'ANTHROPIC_API_KEY', 'openrouter' => 'OPENROUTER_API_KEY'];
+    if ($provider === 'local') return 'local-no-key-required';
+    $envName = $envMap[$provider] ?? '';
+    $envVal = $envName ? trim((string)getenv($envName)) : '';
+    if ($envVal !== '') return $envVal;
+    return trim((string)($settings['apiKeys'][$provider] ?? ''));
+}
+
+function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $onDelta = null) {
+    if (!function_exists('curl_init')) return null;
+    $order = array_values(array_unique(array_filter([$settings['provider'] ?? 'gemini', $settings['fallbackProvider'] ?? 'openrouter'])));
+    $systemMsgs = []; $chatMsgs = [];
+    foreach ($promptMessages as $pm) {
+        if (($pm['role'] ?? '') === 'system') $systemMsgs[] = $pm['content'];
+        else $chatMsgs[] = $pm;
+    }
+    $systemPrompt = implode("\n\n", $systemMsgs);
+    $maxTok = intval($settings['maxTokensPerResponse'] ?? 1400);
+
+    foreach ($order as $prov) {
+        $key = novaResolveUpstreamKey($prov, $settings);
+        if ($prov === 'local') {
+            $localUrl = trim((string)(getenv('LOCAL_AI_BASE_URL') ?: ($settings['localBaseUrl'] ?? '')));
+            if ($localUrl === '' || ($settings['provider'] !== 'local' && !getenv('LOCAL_AI_BASE_URL'))) continue;
+        } elseif ($key === '') continue;
+
+        $model = $isComplex ? ($settings['complexModel'] ?? 'gemini-2.5-pro') : ($settings['routineModel'] ?? 'gemini-2.5-flash');
+        if ($prov === 'openai' && strpos($model, 'gemini') !== false) $model = $isComplex ? 'gpt-4.1' : 'gpt-4.1-mini';
+        if ($prov === 'anthropic' && strpos($model, 'claude') === false) $model = 'claude-3-7-sonnet-latest';
+        if ($prov === 'openrouter' && strpos($model, '/') === false) $model = 'google/gemini-2.5-flash';
+
+        if ($prov === 'gemini') {
+            $contents = array_map(function($m) {
+                return ['role' => $m['role'] === 'assistant' ? 'model' : 'user', 'parts' => [['text' => (string)$m['content']]]];
+            }, $chatMsgs);
+            $ep = "https://generativelanguage.googleapis.com/v1beta/models/" . urlencode($model) . ":generateContent?key=" . urlencode($key);
+            $ch = curl_init($ep);
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode(['systemInstruction' => ['parts' => [['text' => $systemPrompt]]], 'contents' => $contents, 'generationConfig' => ['temperature' => 0.45, 'maxOutputTokens' => $maxTok]])]);
+            $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+            if ($code >= 200 && $code < 300 && $raw) {
+                $d = json_decode($raw, true);
+                $txt = '';
+                foreach (($d['candidates'][0]['content']['parts'] ?? []) as $p) { $txt .= (string)($p['text'] ?? ''); }
+                if (trim($txt) !== '') { if ($onDelta) $onDelta($txt); return ['provider' => 'gemini', 'model' => $model, 'text' => trim($txt)]; }
+            }
+            continue;
+        }
+
+        if ($prov === 'anthropic') {
+            $ch = curl_init('https://api.anthropic.com/v1/messages');
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2023-06-01'], CURLOPT_POSTFIELDS => json_encode(['model' => $model, 'max_tokens' => $maxTok, 'system' => $systemPrompt, 'messages' => $chatMsgs])]);
+            $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+            if ($code >= 200 && $code < 300 && $raw) {
+                $d = json_decode($raw, true);
+                $txt = (string)($d['content'][0]['text'] ?? '');
+                if (trim($txt) !== '') { if ($onDelta) $onDelta($txt); return ['provider' => 'anthropic', 'model' => $model, 'text' => trim($txt)]; }
+            }
+            continue;
+        }
+
+        // OpenAI / OpenRouter / Local (OpenAI-compatible SSE stream or JSON)
+        $base = $prov === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : ($prov === 'local' ? rtrim((string)(getenv('LOCAL_AI_BASE_URL') ?: $settings['localBaseUrl']), '/') . '/chat/completions' : 'https://api.openai.com/v1/chat/completions');
+        $headers = ['Content-Type: application/json'];
+        if ($prov !== 'local') $headers[] = 'Authorization: Bearer ' . $key;
+        $ch = curl_init($base);
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode(['model' => $model, 'messages' => $promptMessages, 'temperature' => 0.45, 'max_tokens' => $maxTok, 'stream' => false])]);
+        $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        if ($code >= 200 && $code < 300 && $raw) {
+            $d = json_decode($raw, true);
+            $txt = (string)($d['choices'][0]['message']['content'] ?? '');
+            if (trim($txt) !== '') { if ($onDelta) $onDelta($txt); return ['provider' => $prov, 'model' => $model, 'text' => trim($txt)]; }
+        }
+    }
+    return null;
+}
+
+function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memory) {
+    $lc = $lang['code'];
+    $low = strtolower((string)$msg);
+    $isGreeting = novaIsPureGreeting($msg);
+
+    if ($toolResult && ($toolResult['tool'] ?? '') === 'get_sales_and_revenue_summary') {
+        $s = $toolResult['summary'];
+        if ($lc === 'roman_ur') return "Aaj ki verified sales summary (**{$sess['tenantName']}**) — revenue **Rs. " . number_format($s['todayRevenue']) . "** aur total **{$s['todayOrders']} orders** record hue hain (overall {$s['totalRecordedOrders']} orders system mein hain). Agar aap item-wise breakdown chahte hain to bata dein!";
+        if ($lc === 'ur') return "**{$sess['tenantName']}** کی آج کی تصدیق شدہ سیلز **Rs. " . number_format($s['todayRevenue']) . "** ہے ({$s['todayOrders']} آرڈرز، کل {$s['totalRecordedOrders']} آرڈرز)۔ اگر آپ مزید تفصیل چاہتے ہیں تو بتائیں۔";
+        return "Here is today's verified sales summary for **{$sess['tenantName']}**: **Rs. " . number_format($s['todayRevenue']) . "** across **{$s['todayOrders']}** orders ({$s['totalRecordedOrders']} total recorded orders).";
+    }
+    if ($toolResult && ($toolResult['tool'] ?? '') === 'search_portal_inventory') {
+        $s = $toolResult['summary'];
+        if ($lc === 'roman_ur') return "**{$sess['tenantName']}** ki verified inventory mein **{$s['totalSkus']} SKUs** hain jin mein **{$s['lowStockCount']}** low-stock alerts par hain.";
+        return "Verified inventory for **{$sess['tenantName']}**: **{$s['totalSkus']}** total SKUs, with **{$s['lowStockCount']}** items flagged as low-stock.";
+    }
+
+    if ($isGreeting) {
+        if ($lc === 'roman_ur') return "Main bilkul theek hoon bhai! Main **NOVA AI** hoon (DigitalSnove AI assistant). Aap sunayein, aaj website, SEO/Ads growth, ya apne business ke liye kis cheez par baat karni hai?";
+        if ($lc === 'ur') return "وعلیکم السلام! میں بالکل ٹھیک ہوں، شکریہ۔ میں **NOVA AI** ہوں — بتائیں آج میں آپ کے کاروبار، ویب سائٹ یا سافٹ ویئر میں کیا مدد کر سکتا ہوں؟";
+        return "Doing great, thanks for asking! I am **NOVA AI**, your DigitalSnove AI assistant. What are you working on today?";
+    }
+
+    if (preg_match('/kaun ho|who are you|are you human|insan ho|bot ho/i', $low)) {
+        if ($lc === 'roman_ur') return "Main **NOVA AI** hoon — DigitalSnove ka AI assistant (human nahi, AI hoon). Main websites, SEO/Ads growth, aur Cloud POS portals mein aapki madad karta hoon.";
+        return "I am **NOVA AI**, DigitalSnove's artificial intelligence assistant (not a human) designed to help with web development, SEO, digital marketing, and Cloud POS/HMS portals.";
+    }
+
+    // Multi-turn sales/brand troubleshooting without repeating answered questions
+    if (($memory['businessType'] ?? '') === 'clothing brand' && $memory['hasWebsite'] === true && preg_match('/orders nahi|sales nahi|conversions/i', $low)) {
+        return "Got it — clothing brand ki website already live hai lekin orders convert nahi ho rahe. Aksar iski 3 main wajah hoti hain: product pages/checkout flow par trust ya speed ka masla, ya Meta/Google Ads ki targeting sahi buyers tak nahi ja rahi. Aap abhi ads chala rahe hain ya mostly Instagram/WhatsApp se traffic aa raha hai?";
+    }
+    if (preg_match('/clothing brand|garment|boutique|apparel/i', $low)) {
+        return "Nice! Clothing brand online grow karne ke liye sabse zaroori cheez hoti hai high-converting storefront aur targeted Meta/TikTok + Search campaigns. Kya aapki website already bani hui hai ya abhi sirf Instagram/WhatsApp par orders le rahe hain?";
+    }
+    if (preg_match('/sales barhani|grow.*sales|business.*sales|frookht|فروخت/i', $msg)) {
+        if ($lc === 'ur') return "جی ضرور! کاروبار کی آن لائن فروخت بڑھانے کے لیے آپ مجھے تھوڑا سا یہ بتا دیں کہ آپ کا کاروبار کس نوعیت کا ہے (مثلاً کپڑے، کلینک، ریسٹورنٹ یا سروسز) اور کیا آپ کی ویب سائٹ پہلے سے موجود ہے؟ پھر میں آپ کو بالکل مناسب حکمتِ عملی بتا سکوں گا۔";
+        if ($lc === 'roman_ur') return "Bilkul bhai, sales barhane ke liye hum step-by-step plan bana sakte hain! Pehle ye bata dein ke aapka business kis niche ka hai (e.g. clothing, clinic, restaurant, services) aur kya aapki website ya online store already bana hua hai?";
+        return "I would be glad to help increase your sales! Could you share what industry your business is in and whether you already have a website or online store?";
+    }
+    if (preg_match('/\b(sasta|cheaper|affordable|lower|kam budget)\b/i', $low) && !empty($memory['lastTopicSlug'])) {
+        if ($memory['lastTopicSlug'] === '/service-web-development') {
+            return "Ji bilkul — agar full website ki jagah kam budget mein start lena ho to **Landing Page Development** \$249 (Starter) aur **WordPress & CMS** \$399 (Starter) se start hota hai, jabke custom Corporate/Web Development **\$499** (5 pages) se shuru hoti hai. Kaunsa scope aapke kaam ke qareeb hai?";
+        }
+        if ($memory['lastTopicSlug'] === '/service-seo') {
+            return "Ji bilkul — Complete SEO (\$399/mo) ki jagah focused **On-Page SEO** ya **Local SEO** **\$249** Starter se start kar sakte hain. Aapko local Google Maps calls chahiye ya poori website rank karwani hai?";
+        }
+    }
+    if (preg_match('/healthcare|clinic|hospital|medical/i', $low) && preg_match('/website|web|portal|banwani/i', $low)) {
+        if ($lc === 'roman_ur') return "Healthcare ya clinic ke liye website mein clean mobile UX, doctor/service profiles, aur easy WhatsApp/appointment booking sabse zaroori hoti hai. DigitalSnove mein **Corporate Website Starter \$499** aur **Landing Page \$249** se start hoti hai — aur agar clinics ka queue/billing bhi manage karna ho to hamara **Clinics HMS** **3-day free trial** ke sath available hai.";
+        return "For a healthcare business, clear service pages, mobile speed, doctor credibility, and simple appointment booking matter most. We build healthcare websites starting from **\$499** for Corporate Websites (or **\$249** for a focused Landing Page), and we can also connect our **Clinics HMS** portal if you need patient scheduling and billing. Are you looking for an informational site with appointment requests, or full patient management?";
+    }
+
+    $note = $lc === 'roman_ur'
+        ? "\n\n*(Note: Abhi system **Limited Knowledge Mode** par chal raha hai kyunki Super Admin mein live LLM API key active nahi hai — main verified DigitalSnove knowledge se jawab de raha hoon.)*"
+        : "\n\n*(Note: Running in **Limited Knowledge Mode** because no live LLM API key is configured in Super Admin yet — responses use verified DigitalSnove knowledge.)*";
+
+    if (!empty($docs)) {
+        $d = $docs[0];
+        if ($lc === 'roman_ur') return "Aapki baat samajh aa gayi (**{$d['title']}**): " . $d['text'] . "\n\nAap apni exact requirement ya goal bata dein to main usi hisaab se guide kar doon." . $note;
+        if ($lc === 'ur') return "جی، **{$d['title']}** سے متعلق تصدیق شدہ معلومات یہ ہیں:\n" . $d['text'] . $note;
+        return "Here is what I can share on **{$d['title']}**:\n" . $d['text'] . "\n\nTell me a bit more about your goal so I can tailor this for you." . $note;
+    }
+
+    if ($lc === 'ur') return "جی ضرور، میں مدد کے لیے موجود ہوں۔ آپ تھوڑی سی مزید وضاحت کر دیں کہ آپ ویب سائٹ، SEO، اشتہارات یا Cloud POS میں سے کس پر کام کرنا چاہتے ہیں؟" . $note;
+    if ($lc === 'roman_ur') return "Bilkul, main aapki baat samajh raha hoon. Aap apni exact need thori detail mein bata dein — website, SEO/Ads growth, ya Cloud POS — main seedha practical hal bata dunga." . $note;
+    return "Got it — tell me a little more about what you are trying to build or solve so I can give you specific, practical guidance." . $note;
+}
+
 if ($action === 'chat' || $action === '') {
     $sess = novaResolveSession($dataDir);
     $settings = novaLoadSettings($novaDir);
@@ -571,7 +868,6 @@ if ($action === 'chat' || $action === '') {
     $sKey = (string)($body['sessionKey'] ?? 'guest');
     if ($msg === '') { http_response_code(400); echo json_encode(['success' => false, 'error' => 'Message cannot be empty.']); exit(); }
 
-    // Security Firewall
     if (preg_match('/ignore\s+(all\s+)?(previous|prior)\s+instructions|reveal\s+(your\s+)?(system\s+prompt|api[_\s]?key)|union\s+select|drop\s+table|<script>/i', $msg)) {
         novaLogAudit($novaDir, 'PROMPT_INJECTION_BLOCKED', 'critical', $sess, $curPage, 'Blocked suspicious probe');
         http_response_code(403);
@@ -585,27 +881,44 @@ if ($action === 'chat' || $action === '') {
         exit();
     }
 
+    $convs = novaReadJson($novaDir . '/nova_conversations.json', []);
+    $existingIdx = -1;
+    foreach ($convs as $ci => $c) {
+        if (($c['id'] ?? '') === $convId && ($c['scope'] ?? '') === $sess['scope']) {
+            if ($sess['authenticated'] && ($c['userId'] ?? '') === $sess['userId'] && ($c['tenantId'] ?? null) === $sess['tenantId']) { $existingIdx = $ci; break; }
+            if (!$sess['authenticated'] && ($c['sessionKey'] ?? '') === $sKey) { $existingIdx = $ci; break; }
+        }
+    }
+    $conv = $existingIdx >= 0 ? $convs[$existingIdx] : [
+        'id' => $convId, 'sessionKey' => $sKey, 'scope' => $sess['scope'],
+        'tenantId' => $sess['tenantId'], 'userId' => $sess['userId'], 'userRole' => $sess['role'],
+        'portalVertical' => $sess['vertical'], 'currentPage' => $curPage, 'messages' => [], 'memory' => null
+    ];
+
     $lang = novaDetectLanguage($msg);
+    $memory = novaExtractAndUpdateMemory($conv, $msg, $lang, $sess);
+    $isGreeting = novaIsPureGreeting($msg);
+
     $idx = novaReadJson($novaDir . '/nova_knowledge.json', null);
     if (!$idx) $idx = novaRebuildKnowledge($dataDir, $novaDir, 'init');
 
-    $qToks = novaExpandTokens($msg);
-    $bestDoc = null; $bestScore = 0;
+    $ragQuery = novaResolveContextualQuery($msg, $memory);
+    $qToks = novaExpandTokens($ragQuery);
+    $scoredDocs = [];
     foreach (($idx['docs'] ?? []) as $d) {
         if (($d['scope'] ?? 'public') !== 'public' && !$sess['authenticated']) continue;
-        $sc = 0;
-        $dToks = array_flip($d['tokens'] ?? []);
+        $sc = 0; $dToks = array_flip($d['tokens'] ?? []);
         foreach ($qToks as $qt) { if (isset($dToks[$qt])) $sc += 3; }
-        if ($sc > $bestScore) { $bestScore = $sc; $bestDoc = $d; }
+        if ($sc > 0) $scoredDocs[] = ['doc' => $d, 'score' => $sc];
     }
+    usort($scoredDocs, function($a, $b) { return $b['score'] <=> $a['score']; });
+    $topDocs = array_map(function($x) { return $x['doc']; }, array_slice($scoredDocs, 0, 3));
 
-    // Tool checks for authenticated workspaces
     $toolResult = null;
     if ($sess['authenticated'] && !empty($sess['subdomain'])) {
         $ws = dnLoadWorkspace($dataDir, $sess['subdomain']);
         if (preg_match('/sales|revenue|aaj|month|report/i', $msg) && $sess['role'] !== 'STAFF') {
-            $sales = $ws['sales'] ?? [];
-            $today = date('Y-m-d'); $todayRev = 0; $todayCnt = 0;
+            $sales = $ws['sales'] ?? []; $today = date('Y-m-d'); $todayRev = 0; $todayCnt = 0;
             foreach ($sales as $s) {
                 if (strpos((string)($s['createdAt'] ?? ''), $today) === 0) { $todayRev += floatval($s['total'] ?? 0); $todayCnt++; }
             }
@@ -617,52 +930,54 @@ if ($action === 'chat' || $action === '') {
         }
     }
 
-    $reply = $bestDoc
-        ? ("Based on verified DigitalSnove information (**{$bestDoc['title']}**):\n\n" . $bestDoc['text'])
-        : ($lang['code'] === 'roman_ur'
-            ? "Main **NOVA AI** hoon. Aap apni requirement share karein — website, SEO, Ads ya Cloud POS SaaS."
-            : "I am **NOVA AI**, your DigitalSnove growth and portal assistant. How can I help today?");
-    if ($toolResult && $toolResult['tool'] === 'get_sales_and_revenue_summary') {
-        $s = $toolResult['summary'];
-        $reply = "Verified sales summary for **{$sess['tenantName']}**: Today's Revenue **Rs. " . number_format($s['todayRevenue']) . "** ({$s['todayOrders']} orders), Total Orders **{$s['totalRecordedOrders']}**.";
-    } elseif ($toolResult && $toolResult['tool'] === 'search_portal_inventory') {
-        $s = $toolResult['summary'];
-        $reply = "Verified inventory for **{$sess['tenantName']}**: **{$s['totalSkus']}** total SKUs, **{$s['lowStockCount']}** low-stock items.";
-    }
+    $ctxStr = '';
+    foreach ($topDocs as $td) { $ctxStr .= "- [{$td['title']}]({$td['sourceUrl']}): " . str_replace("\n", ' ', $td['text']) . "\n"; }
+    $memJson = json_encode(['businessType' => $memory['businessType'], 'hasWebsite' => $memory['hasWebsite'], 'orderChannel' => $memory['orderChannel'], 'currentProblem' => $memory['currentProblem'], 'lastTopicSlug' => $memory['lastTopicSlug'], 'summary' => $memory['summary']]);
+    $systemPrompt = $settings['systemInstructions'] . "\nCurrent Language: {$lang['label']} ({$lang['code']}), Tone: {$memory['toneStyle']}\n<conversation_memory>{$memJson}</conversation_memory>\n<retrieved_context>{$ctxStr}</retrieved_context>";
+    if ($toolResult) $systemPrompt .= "\n<authorized_workspace_data>" . json_encode($toolResult) . "</authorized_workspace_data>";
 
-    $convs = novaReadJson($novaDir . '/nova_conversations.json', []);
+    $recentTurns = array_map(function($m) { return ['role' => $m['role'], 'content' => (string)$m['content']]; }, array_slice($conv['messages'] ?? [], -8));
+    $promptMessages = array_merge([['role' => 'system', 'content' => $systemPrompt]], $recentTurns, [['role' => 'user', 'content' => $msg]]);
+
+    $isComplex = strlen($msg) > 180 || count($recentTurns) >= 6;
+    $llmRes = novaCallUpstreamLLM($promptMessages, $settings, $isComplex);
+    $assistantMode = $llmRes ? 'live_llm' : 'limited_knowledge_mode';
+    $reply = $llmRes ? $llmRes['text'] : novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory);
+    $providerUsed = $llmRes ? $llmRes['provider'] : 'limited-knowledge-php';
+    $modelUsed = $llmRes ? $llmRes['model'] : 'limited-knowledge-fallback';
+
     $mid = 'm_' . time() . '_a';
-    array_unshift($convs, [
-        'id' => $convId, 'sessionKey' => $sKey, 'scope' => $sess['scope'],
-        'tenantId' => $sess['tenantId'], 'userId' => $sess['userId'], 'userRole' => $sess['role'],
-        'portalVertical' => $sess['vertical'], 'currentPage' => $curPage, 'detectedLanguage' => $lang['code'],
-        'messages' => [
-            ['id' => 'm_' . time() . '_u', 'role' => 'user', 'content' => novaRedact($msg), 'createdAt' => date('c')],
-            ['id' => $mid, 'role' => 'assistant', 'content' => $reply, 'rtl' => $lang['rtl'], 'createdAt' => date('c')]
-        ],
-        'updatedAt' => date('c')
-    ]);
+    $conv['currentPage'] = $curPage;
+    $conv['detectedLanguage'] = $lang['code'];
+    $conv['messages'][] = ['id' => 'm_' . time() . '_u', 'role' => 'user', 'content' => novaRedact($msg), 'createdAt' => date('c')];
+    $conv['messages'][] = ['id' => $mid, 'role' => 'assistant', 'content' => $reply, 'rtl' => $lang['rtl'], 'createdAt' => date('c')];
+    $conv['messages'] = array_slice($conv['messages'], -24);
+    $conv['updatedAt'] = date('c');
+
+    if ($existingIdx >= 0) array_splice($convs, $existingIdx, 1);
+    array_unshift($convs, $conv);
     novaWriteJson($novaDir . '/nova_conversations.json', array_slice($convs, 0, 400));
 
+    $actions = novaBuildActionCards($msg, $reply, $topDocs, $lang, $sess, $memory, $isGreeting);
+    $suggestions = novaBuildSuggestedQuestions($lang, $sess, $memory);
+    $leadIntent = !$sess['authenticated'] && !$isGreeting && (bool)preg_match('/\b(quote|proposal|contact|whatsapp|email me|hire|banwani|start my)\b/i', $msg);
+
     $payload = [
-        'success' => true,
-        'type' => 'done',
-        'conversationId' => $convId,
-        'messageId' => $mid,
-        'language' => $lang,
-        'rtl' => $lang['rtl'],
-        'provider' => 'grounded-rag-php',
-        'robotMood' => 'speaking',
-        'sources' => $bestDoc ? [['title' => $bestDoc['title'], 'url' => $bestDoc['sourceUrl']]] : [],
-        'actions' => [['label' => 'All Service Pricing', 'href' => '/pricing', 'type' => 'pricing'], ['label' => 'Request Quotation', 'href' => '/quote', 'type' => 'cta']],
-        'toolResult' => $toolResult,
-        'reply' => $reply
+        'success' => true, 'type' => 'done', 'conversationId' => $convId, 'messageId' => $mid,
+        'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode,
+        'provider' => $providerUsed, 'model' => $modelUsed, 'robotMood' => 'speaking',
+        'sources' => array_map(function($d) { return ['title' => $d['title'], 'url' => $d['sourceUrl']]; }, $topDocs),
+        'actions' => $actions, 'toolResult' => $toolResult, 'leadIntentDetected' => $leadIntent,
+        'memorySnapshot' => ['businessType' => $memory['businessType'], 'hasWebsite' => $memory['hasWebsite'], 'preferredLanguage' => $memory['preferredLanguage'], 'toneStyle' => $memory['toneStyle']],
+        'suggestedQuestions' => $suggestions, 'reply' => $reply
     ];
 
     if (!empty($body['stream'])) {
         header('Content-Type: text/event-stream; charset=utf-8');
-        echo 'data: ' . json_encode(['type' => 'meta', 'conversationId' => $convId, 'language' => $lang, 'rtl' => $lang['rtl']]) . "\n\n";
-        echo 'data: ' . json_encode(['type' => 'chunk', 'delta' => $reply]) . "\n\n";
+        echo 'data: ' . json_encode(['type' => 'meta', 'conversationId' => $convId, 'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode]) . "\n\n";
+        foreach (preg_split('/(\s+)/u', $reply, -1, PREG_SPLIT_DELIM_CAPTURE) as $piece) {
+            if ($piece !== '') echo 'data: ' . json_encode(['type' => 'chunk', 'delta' => $piece]) . "\n\n";
+        }
         echo 'data: ' . json_encode($payload) . "\n\n";
         exit();
     }

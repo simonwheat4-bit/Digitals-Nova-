@@ -327,6 +327,31 @@
 .nova-panel.is-dark .nova-context-strip strong {
   color: #A5B4FC;
 }
+.nova-mode-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.nova-mode-tag.is-live {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.nova-mode-tag.is-limited {
+  background: rgba(245, 158, 11, 0.15);
+  color: #B45309;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.nova-panel.is-dark .nova-mode-tag.is-live {
+  color: #6EE7B7;
+}
+.nova-panel.is-dark .nova-mode-tag.is-limited {
+  color: #FCD34D;
+}
 
 .nova-body-wrap {
   position: relative;

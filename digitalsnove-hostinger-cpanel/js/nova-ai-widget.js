@@ -444,6 +444,7 @@
                   assistantPlaceholder.toolResult = ev.toolResult || null;
                   assistantPlaceholder.guidedTour = ev.guidedTour || null;
                   assistantPlaceholder.leadIntentDetected = Boolean(ev.leadIntentDetected);
+                  if (ev.assistantMode) updateContextLabel(ev.assistantMode, ev.model);
                   if (ev.suggestedQuestions) renderSuggestions(ev.suggestedQuestions);
                   setBotMood(ev.robotMood || 'idle', 2400);
                   renderMessages();
@@ -461,6 +462,7 @@
           assistantPlaceholder.toolResult = json.toolResult || null;
           assistantPlaceholder.guidedTour = json.guidedTour || null;
           assistantPlaceholder.leadIntentDetected = Boolean(json.leadIntentDetected);
+          if (json.assistantMode) updateContextLabel(json.assistantMode, json.model);
           if (json.suggestedQuestions) renderSuggestions(json.suggestedQuestions);
           setBotMood(json.robotMood || 'idle', 2400);
           renderMessages();
@@ -476,6 +478,22 @@
       }
     }
 
+    function updateContextLabel(assistantMode, activeModel) {
+      var ctxEl = doc.getElementById('novaContextLabel');
+      if (!ctxEl) return;
+      var s = state.session || {};
+      var mode = assistantMode || (state.assistantCfg && state.assistantCfg.assistantMode) || 'limited_knowledge_mode';
+      var modelName = activeModel || (state.assistantCfg && state.assistantCfg.activeModel) || '';
+      var modeBadge = mode === 'live_llm'
+        ? '<span class="nova-mode-tag is-live" title="Connected to live conversational LLM">' + esc(modelName || 'Live LLM') + '</span>'
+        : '<span class="nova-mode-tag is-limited" title="Configure an API key in Super Admin to enable full LLM intelligence">Limited Knowledge Mode</span>';
+      if (s.authenticated) {
+        ctxEl.innerHTML = 'Workspace: <strong>' + esc(s.tenantName || s.role) + ' (' + esc(s.vertical) + ')</strong>' + modeBadge;
+      } else {
+        ctxEl.innerHTML = 'Page: <strong>' + esc(currentPage === '/' ? 'Home' : currentPage.replace('/', '')) + '</strong>' + modeBadge;
+      }
+    }
+
     async function hydrateSession() {
       try {
         var res = await fetch(API_BASE + '?action=session', { method: 'GET', headers: getAuthHeaders(), cache: 'no-store' });
@@ -484,20 +502,17 @@
         if (data && data.session) {
           state.session = data.session;
           state.assistantCfg = data.assistant || {};
-          var ctxEl = doc.getElementById('novaContextLabel');
+          updateContextLabel(state.assistantCfg.assistantMode, state.assistantCfg.activeModel);
           if (data.session.authenticated) {
-            ctxEl.innerHTML = 'Workspace: <strong>' + esc(data.session.tenantName || data.session.role) + ' (' + esc(data.session.vertical) + ')</strong>';
             hoverBubble.textContent = 'Need help inside ' + (data.session.tenantName || 'your portal') + '?';
-          } else {
-            ctxEl.innerHTML = 'Page: <strong>' + esc(currentPage === '/' ? 'Home' : currentPage.replace('/', '')) + '</strong>';
           }
           if (state.messages.length === 0) {
             state.messages.push({
               id: 'welcome',
               role: 'assistant',
               content: data.session.authenticated
-                ? 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to your authorized **' + data.session.vertical + '** workspace. Ask for today’s sales, low-stock checks, or step-by-step navigation.'
-                : (state.assistantCfg.welcomeEn || 'Hi! I am **NOVA AI**, your DigitalSnove growth consultant.')
+                ? 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to your authorized **' + data.session.vertical + '** workspace. Ask for today’s sales, low-stock checks, or any workflow help.'
+                : (state.assistantCfg.welcomeEn || 'Hi! I am **NOVA AI**, an AI consultant here at DigitalSnove. Tell me what you are working on or trying to grow, and we will figure it out together.')
             });
             renderMessages();
           }
@@ -588,8 +603,9 @@
         body: JSON.stringify({ sessionKey: getSessionKey() })
       }).catch(function () {});
       state.conversationId = 'conv_' + Date.now();
-      state.messages = [{ id: 'welcome', role: 'assistant', content: 'Conversation memory cleared cleanly.' }];
+      state.messages = [{ id: 'welcome', role: 'assistant', content: 'Conversation memory cleared cleanly. Fresh start — what would you like to discuss?' }];
       renderMessages();
+      renderSuggestions();
     });
 
     doc.getElementById('novaVoiceOutToggle').addEventListener('change', function (e) {
