@@ -3158,11 +3158,96 @@ section.ds-slate-section .ds-dark-card p {
 }
 
 /* =========================================================================
-   SECTION 7: NESTED LEVEL-3 SEO SUB-SERVICES MEGA MENU & MOBILE DRAWER
+   SECTION 7: 3-COLUMN HOVER CASCADING SUB-PAGES MEGA MENU & MOBILE DRAWER
    ========================================================================= */
-.dropdown-menu.ds-services-mega.ds-mega--expanded {
-  width: min(860px, calc(100vw - 32px)) !important;
-  max-width: min(860px, calc(100vw - 32px)) !important;
+.dropdown-menu.ds-services-mega .ds-mega-col3 {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 14px;
+  border-left: 1px solid #E2E8F0;
+  min-width: 0;
+}
+.dropdown-menu.ds-services-mega.ds-mega--has-col3 {
+  width: min(1090px, calc(100vw - 24px)) !important;
+  max-width: min(1090px, calc(100vw - 24px)) !important;
+  grid-template-columns: 270px minmax(310px, 1fr) minmax(390px, 1.2fr) !important;
+  gap: 14px !important;
+}
+.ds-srv-trigger-text {
+  min-width: 0;
+  overflow: hidden;
+}
+.dropdown-menu.ds-services-mega.ds-mega--has-col3 .ds-mega-col3 {
+  display: flex !important;
+}
+.dropdown-menu.ds-services-mega.ds-mega--has-col3 .dropdown-footer {
+  grid-column: 1 / -1;
+}
+.ds-sub-card.is-col2-active {
+  background: #0F172A !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22), 0 0 0 1px #4F46E5 !important;
+}
+.ds-sub-card.is-col2-active strong {
+  color: #FFFFFF !important;
+}
+.ds-sub-card.is-col2-active small {
+  color: #E2E8F0 !important;
+}
+.ds-sub-card.is-col2-active .ds-sub-expand-pill {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+  border-color: #818CF8 !important;
+}
+.ds-col3-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E2E8F0;
+}
+.ds-col3-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #EEF2FF;
+  color: #4F46E5;
+  font-size: 10px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.ds-col3-head h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+}
+.ds-col3-head p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.35;
+}
+.ds-col3-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ds-col3-grid.ds-col3-grid--dense {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ds-col3-card {
+  padding: 9px 10px !important;
+}
+.ds-col3-card strong {
+  font-size: 11.5px !important;
+}
+.ds-col3-card small {
+  font-size: 10px !important;
 }
 .ds-sub-expand-pill {
   display: inline-flex;
@@ -3185,50 +3270,8 @@ section.ds-slate-section .ds-dark-card p {
   color: #FFFFFF !important;
   border-color: #818CF8 !important;
 }
-.ds-sub-head--nested {
-  align-items: center;
-  gap: 10px;
-}
-.ds-sub-head-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.ds-sub-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
-  border-radius: 8px;
-  border: 1px solid #CBD5E1;
-  background: #FFFFFF;
-  color: #0F172A;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-.ds-sub-back-btn:hover {
-  background: #0F172A !important;
-  color: #FFFFFF !important;
-  border-color: #4F46E5 !important;
-}
-.ds-sub-grid.ds-sub-grid--seo-9 {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-}
-.ds-sub-grid.ds-sub-grid--seo-9 .ds-sub-card {
-  padding: 9px 10px !important;
-}
-.ds-sub-grid.ds-sub-grid--seo-9 .ds-sub-card strong {
-  font-size: 11.5px !important;
-}
-.ds-sub-grid.ds-sub-grid--seo-9 .ds-sub-card small {
-  font-size: 10px !important;
-}
 
-/* Mobile Drawer Level-3 Nested SEO Accordion */
+/* Mobile Drawer Level-3 Nested Accordions (All Services) */
 .drawer-sub-nested {
   border-left: 2px solid #E2E8F0;
   margin: 4px 0 4px 4px;

@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // =========================================================================
-  // 2C. Interactive Per-Service Sub-Dropdown Switcher + Nested SEO Sub-Services
+  // 2C. Interactive 3-Column Hover-Activated Mega Menu & Mobile Sub-Services
   // =========================================================================
   const SEO_SUB_SERVICES = [
     { name: 'Technical SEO', href: 'service-technical-seo.html', desc: 'Crawlability, CWV & Schema' },
@@ -112,85 +112,584 @@ document.addEventListener('DOMContentLoaded', function () {
     { name: 'SEO Audits & GA4', href: 'service-seo-audit-analytics.html', desc: 'Audits, GSC & attribution' }
   ];
 
+  // Keyed by sub-service filename for instant hover drill-down across ALL hubs
+  const SUBPAGE_DRILLDOWN = {
+    'service-seo.html': {
+      title: 'SEO (Search Engine Optimization)',
+      subtitle: 'All 9 dedicated SEO sub-services & monthly plans',
+      badge: 'From $399/mo · 9 Pages',
+      overviewLabel: 'SEO Overview →',
+      items: SEO_SUB_SERVICES
+    },
+    'service-google-ads.html': {
+      title: 'PPC (Google Ads)',
+      subtitle: 'Campaign types, tracking & scoped management',
+      badge: 'Custom Quote · Ad Spend Separate',
+      overviewLabel: 'Google Ads Overview →',
+      items: [
+        { name: 'Search Campaigns', href: 'service-google-ads.html#capabilities', desc: 'High-intent keyword & negative architecture' },
+        { name: 'Shopping & Feeds', href: 'service-google-ads.html#capabilities', desc: 'Merchant Center & product tiers' },
+        { name: 'Performance Max', href: 'service-google-ads.html#capabilities', desc: 'Segmented PMax asset & feed groups' },
+        { name: 'Remarketing & Video', href: 'service-google-ads.html#capabilities', desc: 'Full-funnel YouTube & display recapture' },
+        { name: 'Conversion Tracking', href: 'service-google-ads.html#measurement', desc: 'Enhanced conversions, GTM & call logs' },
+        { name: 'Pricing & Spend Note', href: 'service-google-ads.html#pricing', desc: 'Management scope vs direct media spend' }
+      ]
+    },
+    'service-meta-ads.html': {
+      title: 'Paid Social (Meta Ads)',
+      subtitle: 'Creative testing, CAPI & acquisition scopes',
+      badge: 'Custom Quote · Ad Spend Separate',
+      overviewLabel: 'Meta Ads Overview →',
+      items: [
+        { name: 'Creative Strategy', href: 'service-meta-ads.html#capabilities', desc: 'Hook/angle matrices & ad direction' },
+        { name: 'Campaign Architecture', href: 'service-meta-ads.html#capabilities', desc: 'Prospecting, Advantage+ & retargeting' },
+        { name: 'Lead Generation', href: 'service-meta-ads.html#capabilities', desc: 'High-intent lead forms & landing pages' },
+        { name: 'E-Commerce Ads', href: 'service-meta-ads.html#capabilities', desc: 'Catalog DPA & ROAS measurement' },
+        { name: 'Pixel & Meta CAPI', href: 'service-meta-ads.html#measurement', desc: 'Server-side event match quality' },
+        { name: 'Pricing & Spend Note', href: 'service-meta-ads.html#pricing', desc: 'Management packages & ad spend rules' }
+      ]
+    },
+    'service-cro.html': {
+      title: 'Conversion Optimization (CRO)',
+      subtitle: 'Research, UX fixes & experimentation cadence',
+      badge: 'Custom Quote',
+      overviewLabel: 'CRO Overview →',
+      items: [
+        { name: 'Funnel Diagnostics', href: 'service-cro.html#capabilities', desc: 'Drop-off mapping across key flows' },
+        { name: 'Behavior Research', href: 'service-cro.html#capabilities', desc: 'Heatmaps, scroll & usability audits' },
+        { name: 'Landing Page Design', href: 'service-cro.html#capabilities', desc: 'Message-matched hero & trust UX' },
+        { name: 'Checkout & Forms', href: 'service-cro.html#capabilities', desc: 'Field reduction & mobile friction fixes' },
+        { name: 'Experimentation & QA', href: 'service-cro.html#measurement', desc: 'Hypothesis tracking & split tests' },
+        { name: 'CRO Pricing & Packages', href: 'service-cro.html#pricing', desc: 'Audit, sprint & retainer engagements' }
+      ]
+    },
+    'service-local-seo.html': {
+      title: 'Local SEO & Maps',
+      subtitle: 'Local visibility scopes + sibling SEO services',
+      badge: 'From $249/mo',
+      overviewLabel: 'Local SEO Overview →',
+      items: [
+        { name: 'Business Profile Setup', href: 'service-local-seo.html#expertise', desc: 'Categories, services & GBP completeness' },
+        { name: 'Location Landing Pages', href: 'service-local-seo.html#expertise', desc: 'City & service-area page architecture' },
+        { name: 'Citation Consistency', href: 'service-local-seo.html#expertise', desc: 'NAP cleanup & directory alignment' },
+        { name: 'Review Workflows', href: 'service-local-seo.html#process', desc: 'Authentic review request systems' },
+        { name: 'Local SEO Plans ($249/mo+)', href: 'service-local-seo.html#pricing', desc: 'Single-location, multi-city & custom' },
+        { name: 'All 9 SEO Sub-Pages →', href: 'service-seo.html', desc: 'Technical, On-Page, Content & GEO' }
+      ]
+    },
+    'service-analytics-attribution.html': {
+      title: 'Analytics & Attribution',
+      subtitle: 'GA4, GTM, server-side & CRM pipelines',
+      badge: 'Custom Quote',
+      overviewLabel: 'Analytics Overview →',
+      items: [
+        { name: 'Measurement Strategy', href: 'service-analytics-attribution.html#capabilities', desc: 'KPI framework tied to pipeline revenue' },
+        { name: 'GA4 Implementation', href: 'service-analytics-attribution.html#capabilities', desc: 'Clean events, funnels & key actions' },
+        { name: 'Tag Manager & Server-Side', href: 'service-analytics-attribution.html#measurement', desc: 'GTM containers & first-party signals' },
+        { name: 'CRM Attribution', href: 'service-analytics-attribution.html#measurement', desc: 'UTM capture & lead-to-close sync' },
+        { name: 'Dashboards & QA', href: 'service-analytics-attribution.html#process', desc: 'Looker Studio executive reporting' },
+        { name: 'Pricing & Packages', href: 'service-analytics-attribution.html#pricing', desc: 'Audit, setup & retainer models' }
+      ]
+    },
+    'service-corporate-websites.html': {
+      title: 'Corporate Websites',
+      subtitle: 'B2B flagship pages, IA, CRM sync & pricing',
+      badge: '$499 – $1,999',
+      overviewLabel: 'Corporate Websites →',
+      items: [
+        { name: 'IA & Sitemap Planning', href: 'service-corporate-websites.html#capabilities', desc: 'Clear positioning & navigation hierarchy' },
+        { name: 'Responsive Page System', href: 'service-corporate-websites.html#deliverables', desc: 'Mobile-first UI & modular components' },
+        { name: 'CRM & WhatsApp Routing', href: 'service-corporate-websites.html#deliverables', desc: 'Lead forms synced to calendar & CRM' },
+        { name: 'Technical SEO & Speed QA', href: 'service-corporate-websites.html#measurement', desc: 'Schema, canonicals & Core Web Vitals' },
+        { name: 'Pricing ($499 / $999 / $1,999)', href: 'service-corporate-websites.html#pricing', desc: 'Starter, Growth & Advanced builds' },
+        { name: 'Project Cost Calculator', href: 'pricing.html#calculator', desc: 'Estimate pages, design & add-ons live' }
+      ]
+    },
+    'service-landing-page-development.html': {
+      title: 'Landing Page Development',
+      subtitle: 'Campaign conversion architecture & packages',
+      badge: '$249 – $899',
+      overviewLabel: 'Landing Pages →',
+      items: [
+        { name: 'Message-Matched Hero', href: 'service-landing-page-development.html#capabilities', desc: 'Ad-aligned headline & proof stack' },
+        { name: 'Conversion Engineering', href: 'service-landing-page-development.html#deliverables', desc: 'Ultra-lightweight HTML/CSS/JS delivery' },
+        { name: 'Lead & WhatsApp Flows', href: 'service-landing-page-development.html#deliverables', desc: 'Validation, spam guard & routing' },
+        { name: 'GTM, GA4 & CAPI Hooks', href: 'service-landing-page-development.html#measurement', desc: 'Verified conversion attribution setup' },
+        { name: 'Pricing ($249 / $499 / $899)', href: 'service-landing-page-development.html#pricing', desc: 'Single page, 3-variant & funnel tiers' },
+        { name: 'Project Cost Calculator', href: 'pricing.html#calculator', desc: 'Interactive scope & add-on estimator' }
+      ]
+    },
+    'service-wordpress-development.html': {
+      title: 'WordPress & Custom CMS',
+      subtitle: 'Bloat-free custom blocks, security & pricing',
+      badge: '$399 – $1,699',
+      overviewLabel: 'WordPress & CMS →',
+      items: [
+        { name: 'Custom Theme & Blocks', href: 'service-wordpress-development.html#capabilities', desc: 'Native Gutenberg blocks without bloat' },
+        { name: 'Plugin Consolidation', href: 'service-wordpress-development.html#deliverables', desc: 'Lean stack for speed & stability' },
+        { name: 'Security & Backup Rules', href: 'service-wordpress-development.html#measurement', desc: 'Hardened headers & automated backups' },
+        { name: 'Editor Walkthrough', href: 'service-wordpress-development.html#process', desc: 'Team training & clean content docs' },
+        { name: 'Pricing ($399 / $899 / $1,699)', href: 'service-wordpress-development.html#pricing', desc: 'Starter, Growth & Advanced CMS' },
+        { name: 'Project Cost Calculator', href: 'pricing.html#calculator', desc: 'Estimate CMS & integration budget' }
+      ]
+    },
+    'service-web-applications.html': {
+      title: 'Web Applications & Portals',
+      subtitle: 'Multi-tenant portals, APIs & engagement models',
+      badge: 'Discovery / MVP / Enterprise',
+      overviewLabel: 'Web Applications →',
+      items: [
+        { name: 'Role Access & Isolation', href: 'service-web-applications.html#capabilities', desc: 'Tenant auth, RBAC & audit security' },
+        { name: 'Interactive Dashboards', href: 'service-web-applications.html#deliverables', desc: 'React / Next.js real-time interfaces' },
+        { name: 'REST API & Payments', href: 'service-web-applications.html#deliverables', desc: 'Stripe, webhooks & ERP integration' },
+        { name: 'Workflow & Data Modeling', href: 'service-web-applications.html#process', desc: 'Database schema & architecture blueprint' },
+        { name: 'Engagement Models (Custom)', href: 'service-web-applications.html#pricing', desc: 'Discovery, MVP Build & Enterprise' },
+        { name: 'Project Cost Calculator', href: 'pricing.html#calculator', desc: 'Route complex specs to custom quote' }
+      ]
+    },
+    'service-ui-ux-design.html': {
+      title: 'Responsive Design & UI/UX',
+      subtitle: 'User flows, Figma systems & design pricing',
+      badge: '$299 – $1,499',
+      overviewLabel: 'UI/UX Design →',
+      items: [
+        { name: 'User Flows & Journeys', href: 'service-ui-ux-design.html#capabilities', desc: 'Friction-free screen & funnel mapping' },
+        { name: 'Interactive Prototypes', href: 'service-ui-ux-design.html#deliverables', desc: 'Clickable Figma user-tested screens' },
+        { name: 'Token Component Library', href: 'service-ui-ux-design.html#deliverables', desc: 'AA contrast, responsive grids & states' },
+        { name: 'Dev Engineering Handoff', href: 'service-ui-ux-design.html#process', desc: 'Clean specs for rapid frontend build' },
+        { name: 'Pricing ($299 / $799 / $1,499)', href: 'service-ui-ux-design.html#pricing', desc: 'Audit/Redesign, Multi-Page & System' },
+        { name: 'Project Cost Calculator', href: 'pricing.html#calculator', desc: 'Add custom UI/UX to web builds' }
+      ]
+    },
+    'service-website-maintenance.html': {
+      title: 'Core Web Vitals & Maintenance',
+      subtitle: 'Ongoing care retainers, backups & CWV',
+      badge: '$99 – $499/mo',
+      overviewLabel: 'Maintenance Overview →',
+      items: [
+        { name: 'CWV Speed Diagnostics', href: 'service-website-maintenance.html#capabilities', desc: 'LCP, CLS & INP optimization sprints' },
+        { name: 'Staging Updates & Backups', href: 'service-website-maintenance.html#deliverables', desc: 'Safe updates tested before live deploy' },
+        { name: 'Uptime, Link & Form Checks', href: 'service-website-maintenance.html#measurement', desc: 'Broken link, SSL & form delivery QA' },
+        { name: 'Monthly Health Log', href: 'service-website-maintenance.html#process', desc: 'Plain-English report of fixes shipped' },
+        { name: 'Retainers ($99 / $249 / $499)', href: 'service-website-maintenance.html#pricing', desc: 'Monthly recurring care & SLA options' },
+        { name: 'Web Cost Calculator', href: 'service-web-development.html#calculator', desc: 'Include monthly care in estimate' }
+      ]
+    },
+    'service-logo-design.html': {
+      title: 'Logo & Visual Identity',
+      subtitle: 'Vector marks, guidelines & master source files',
+      badge: 'Custom Quote',
+      overviewLabel: 'Logo Design →',
+      items: [
+        { name: 'Custom Vector Marks', href: 'service-logo-design.html#capabilities', desc: 'Scalable marks for web, app & signage' },
+        { name: 'Color & Type System', href: 'service-logo-design.html#deliverables', desc: 'Cohesive digital & print brand rules' },
+        { name: 'Brand Guidelines PDF', href: 'service-logo-design.html#deliverables', desc: 'Spacing, contrast & usage dos/don’ts' },
+        { name: '100% Editable Source Files', href: 'service-logo-design.html#measurement', desc: 'AI, SVG, EPS & PNG deliverables' },
+        { name: 'Design Process', href: 'service-logo-design.html#process', desc: 'Audit, monochrome concepts & polish' },
+        { name: 'Pricing & Packages', href: 'service-logo-design.html#pricing', desc: 'Scoped identity & full brand tiers' }
+      ]
+    },
+    'service-social-media-design.html': {
+      title: 'Social Media Design',
+      subtitle: 'Carousels, Reels kits & Figma/Canva masters',
+      badge: 'Custom Quote',
+      overviewLabel: 'Social Media Design →',
+      items: [
+        { name: 'Carousel & Feed Systems', href: 'service-social-media-design.html#capabilities', desc: 'Scroll-stopping multi-slide layouts' },
+        { name: 'Story & Reel Cover Kits', href: 'service-social-media-design.html#deliverables', desc: 'Cohesive short-form brand framing' },
+        { name: 'B2B LinkedIn & YouTube', href: 'service-social-media-design.html#deliverables', desc: 'Thumbnails & executive carousel kits' },
+        { name: 'Editable Master Library', href: 'service-social-media-design.html#measurement', desc: 'Reusable Figma & Canva templates' },
+        { name: 'Creative Workflow', href: 'service-social-media-design.html#process', desc: 'Niche audit, stylescape & template rollout' },
+        { name: 'Pricing & Retainers', href: 'service-social-media-design.html#pricing', desc: 'Kit setup & monthly creative batches' }
+      ]
+    },
+    'service-advertising-creatives.html': {
+      title: 'Advertising Creatives',
+      subtitle: 'Multi-angle static packs & ad ratios',
+      badge: 'Custom Quote',
+      overviewLabel: 'Ad Creatives →',
+      items: [
+        { name: 'Multi-Angle Ad Concepts', href: 'service-advertising-creatives.html#capabilities', desc: 'Hook & objection test variations' },
+        { name: 'Cross-Format Ratios', href: 'service-advertising-creatives.html#deliverables', desc: '1:1, 4:5, 9:16 & GDN display cuts' },
+        { name: 'Motion-Ready Layers', href: 'service-advertising-creatives.html#deliverables', desc: 'Organized files for video/UGC editors' },
+        { name: 'Policy-Safe Layouts', href: 'service-advertising-creatives.html#measurement', desc: 'Meta & Google compliance hygiene' },
+        { name: 'Production Process', href: 'service-advertising-creatives.html#process', desc: 'Winning angle audit & sprint delivery' },
+        { name: 'Pricing & Batch Scopes', href: 'service-advertising-creatives.html#pricing', desc: 'Single pack, sprint & monthly creative' }
+      ]
+    },
+    'service-packaging-design.html': {
+      title: 'Packaging & Label Design',
+      subtitle: 'Dieline artwork, CMYK specs & 3D renders',
+      badge: 'Custom Quote',
+      overviewLabel: 'Packaging Design →',
+      items: [
+        { name: 'Dieline Structural Art', href: 'service-packaging-design.html#capabilities', desc: 'Press-verified box, pouch & bottle files' },
+        { name: 'Shelf & Label Hierarchy', href: 'service-packaging-design.html#deliverables', desc: 'Clear SKU, ingredients & barcode layout' },
+        { name: 'CMYK & Finish Specs', href: 'service-packaging-design.html#measurement', desc: 'Spot UV, foil, Pantone & bleed rules' },
+        { name: '3D Storefront Renders', href: 'service-packaging-design.html#deliverables', desc: 'Clean PDP mockups before print run' },
+        { name: 'SKU Production Process', href: 'service-packaging-design.html#process', desc: 'Dieline check, hero concept & prepress' },
+        { name: 'Pricing & SKU Scopes', href: 'service-packaging-design.html#pricing', desc: 'Single SKU, line extension & range' }
+      ]
+    },
+    'service-print-design.html': {
+      title: 'Print & Collateral',
+      subtitle: 'Brochures, stationery & booth signage',
+      badge: 'Custom Quote',
+      overviewLabel: 'Print Design →',
+      items: [
+        { name: 'Profiles & Brochures', href: 'service-print-design.html#capabilities', desc: 'Company profiles, catalogs & tri-folds' },
+        { name: 'Clinic, Menu & Inserts', href: 'service-print-design.html#deliverables', desc: 'Stationery, folders & box inserts' },
+        { name: 'Exhibition & Booths', href: 'service-print-design.html#deliverables', desc: 'Large-format banners & event signage' },
+        { name: 'Press-Ready PDF/X', href: 'service-print-design.html#measurement', desc: 'Trim, bleed & 300 DPI print QA' },
+        { name: 'Editorial Process', href: 'service-print-design.html#process', desc: 'Spec brief, grid layout & print proof' },
+        { name: 'Pricing & Scopes', href: 'service-print-design.html#pricing', desc: 'Individual piece & full collateral kit' }
+      ]
+    },
+    'service-pitch-deck-design.html': {
+      title: 'Pitch Deck & Presentations',
+      subtitle: 'Investor narratives, diagrams & editable decks',
+      badge: 'Custom Quote',
+      overviewLabel: 'Pitch Decks →',
+      items: [
+        { name: 'Narrative Arc & Flow', href: 'service-pitch-deck-design.html#capabilities', desc: 'Problem, traction & ask storytelling' },
+        { name: 'Custom Charts & Diagrams', href: 'service-pitch-deck-design.html#deliverables', desc: 'Clean financials & architecture visuals' },
+        { name: 'Branded Master Slides', href: 'service-pitch-deck-design.html#deliverables', desc: 'Consistent slide templates & icons' },
+        { name: 'PPT, Google Slides & PDF', href: 'service-pitch-deck-design.html#measurement', desc: '100% editable handover files' },
+        { name: 'Storyline Process', href: 'service-pitch-deck-design.html#process', desc: 'Metric review, art direction & polish' },
+        { name: 'Pricing & Slide Scopes', href: 'service-pitch-deck-design.html#pricing', desc: 'Sales deck, Seed/Series A & enterprise' }
+      ]
+    },
+    'service-ai-automation.html#service-scopes': {
+      title: 'AI Tools & Automation',
+      subtitle: 'Bots, CRM workflows, APIs & early access',
+      badge: 'Coming Soon · Custom Pilot',
+      overviewLabel: 'AI Hub Overview →',
+      items: [
+        { name: 'AI Customer & Booking Bots', href: 'service-ai-automation.html#service-scopes', desc: '24/7 WhatsApp & web triage workflows' },
+        { name: 'CRM & Lead Routing', href: 'service-ai-automation.html#service-scopes', desc: 'Auto-qualification & instant handoff' },
+        { name: 'Custom API & Webhooks', href: 'service-ai-automation.html#service-scopes', desc: 'Connect ERP, POS, Slack & billing' },
+        { name: 'AI Hub Portfolio Cases', href: 'service-ai-automation.html#service-portfolio', desc: 'Real workflow concepts & safeguards' },
+        { name: 'Pilot Pricing & Scopes', href: 'service-ai-automation.html#pricing', desc: 'Discovery, workflow build & retainer' },
+        { name: 'Join Early Access Waitlist', href: 'quote.html?service=ai-automation', desc: 'Reserve priority pilot onboarding' }
+      ]
+    },
+    'service-website-copywriting.html': {
+      title: 'Website Copywriting',
+      subtitle: 'Buyer messaging, wireframes & E-E-A-T copy',
+      badge: 'Custom Quote',
+      overviewLabel: 'Website Copy →',
+      items: [
+        { name: 'Positioning & Messaging', href: 'service-website-copywriting.html#capabilities', desc: 'Value prop & objection clarity' },
+        { name: 'Wireframe-Mapped Copy', href: 'service-website-copywriting.html#deliverables', desc: 'Section-by-section ready draft' },
+        { name: 'Micro-Copy & CTAs', href: 'service-website-copywriting.html#deliverables', desc: 'Form hints, buttons & trust lines' },
+        { name: 'On-Page E-E-A-T Headings', href: 'service-website-copywriting.html#measurement', desc: 'Semantic H1-H3 & search alignment' },
+        { name: 'Drafting Process', href: 'service-website-copywriting.html#process', desc: 'Messaging brief & stakeholder edits' },
+        { name: 'Pricing & Page Scopes', href: 'service-website-copywriting.html#pricing', desc: 'Landing, core site & full portal copy' }
+      ]
+    },
+    'service-seo-content-writing.html': {
+      title: 'SEO Articles & Thought Leadership',
+      subtitle: 'Search-intent briefs, clusters & E-E-A-T drafts',
+      badge: 'Custom Quote',
+      overviewLabel: 'SEO Content →',
+      items: [
+        { name: 'Information-Gain Briefs', href: 'service-seo-content-writing.html#capabilities', desc: 'Query intent, entities & SME angle' },
+        { name: 'Structured Editorial Drafts', href: 'service-seo-content-writing.html#deliverables', desc: 'Original research without fluff' },
+        { name: 'Cluster & Internal Linking', href: 'service-seo-content-writing.html#deliverables', desc: 'Hub-and-spoke commercial paths' },
+        { name: 'Meta & FAQ Readiness', href: 'service-seo-content-writing.html#measurement', desc: 'Clean snippet titles & structured answers' },
+        { name: 'Editorial Process', href: 'service-seo-content-writing.html#process', desc: 'Gap priority, outline & expert review' },
+        { name: 'Pricing & Content Packs', href: 'service-seo-content-writing.html#pricing', desc: 'Per-article batch & monthly cadence' }
+      ]
+    },
+    'service-email-copywriting.html': {
+      title: 'Email Marketing Sequences',
+      subtitle: 'Lifecycle flows, triggers & conversion copy',
+      badge: 'Custom Quote',
+      overviewLabel: 'Email Copywriting →',
+      items: [
+        { name: 'Lifecycle Flow Architecture', href: 'service-email-copywriting.html#capabilities', desc: 'Welcome, onboarding & winback triggers' },
+        { name: 'Subject & Preview Lines', href: 'service-email-copywriting.html#deliverables', desc: 'High-clarity A/B open variants' },
+        { name: 'Modular Sequence Copy', href: 'service-email-copywriting.html#deliverables', desc: 'Plain-text & designed HTML blocks' },
+        { name: 'Segmentation & Splits', href: 'service-email-copywriting.html#measurement', desc: 'Behavior-triggered personalization' },
+        { name: 'Funnel Mapping Process', href: 'service-email-copywriting.html#process', desc: 'Drop-off audit & flow wireframing' },
+        { name: 'Pricing & Flow Packages', href: 'service-email-copywriting.html#pricing', desc: 'Single sequence, core pack & lifecycle' }
+      ]
+    },
+    'service-ad-copywriting.html': {
+      title: 'Advertising Copywriting',
+      subtitle: 'Google RSAs, Meta hooks & compliant scripts',
+      badge: 'Custom Quote',
+      overviewLabel: 'Ad Copywriting →',
+      items: [
+        { name: 'Audience Hook Matrix', href: 'service-ad-copywriting.html#capabilities', desc: 'Problem, proof & offer test angles' },
+        { name: 'Google RSA Headline Packs', href: 'service-ad-copywriting.html#deliverables', desc: 'Tight-intent search pins & assets' },
+        { name: 'Meta & LinkedIn Variants', href: 'service-ad-copywriting.html#deliverables', desc: 'Short punchy vs long-form proof' },
+        { name: 'Policy-Compliant Review', href: 'service-ad-copywriting.html#measurement', desc: 'Zero banned claims or disapprovals' },
+        { name: 'Copy Testing Process', href: 'service-ad-copywriting.html#process', desc: 'Objection mining & matrix build' },
+        { name: 'Pricing & Copy Packs', href: 'service-ad-copywriting.html#pricing', desc: 'Search, social & full-funnel copy' }
+      ]
+    },
+    'service-video-scriptwriting.html': {
+      title: 'Video & Commercial Scripts',
+      subtitle: 'UGC hooks, dual-column scripts & CTAs',
+      badge: 'Custom Quote',
+      overviewLabel: 'Video Scripts →',
+      items: [
+        { name: '3-Second Hook Variants', href: 'service-video-scriptwriting.html#capabilities', desc: 'Scroll-stopping opening lines' },
+        { name: 'Audio & Visual Columns', href: 'service-video-scriptwriting.html#deliverables', desc: 'Shot notes synced to spoken script' },
+        { name: 'Natural Conversational Pacing', href: 'service-video-scriptwriting.html#deliverables', desc: 'Spoken-word rhythm without jargon' },
+        { name: 'Landing Page CTA Bridge', href: 'service-video-scriptwriting.html#measurement', desc: 'Seamless ad-to-offer continuation' },
+        { name: 'Scripting Process', href: 'service-video-scriptwriting.html#process', desc: 'Channel brief, hooks & storyboard pass' },
+        { name: 'Pricing & Script Packs', href: 'service-video-scriptwriting.html#pricing', desc: 'UGC batch, explainer & campaign set' }
+      ]
+    },
+    'service-case-study-writing.html': {
+      title: 'Case Studies & Whitepapers',
+      subtitle: 'Client interviews, architecture proofs & E-E-A-T',
+      badge: 'Custom Quote',
+      overviewLabel: 'Case Studies →',
+      items: [
+        { name: 'Structured Interview Guide', href: 'service-case-study-writing.html#capabilities', desc: '20-min stakeholder extraction prep' },
+        { name: 'Problem -> Proof Narrative', href: 'service-case-study-writing.html#deliverables', desc: 'B2B technical & commercial depth' },
+        { name: 'Executive Summary Cards', href: 'service-case-study-writing.html#deliverables', desc: 'Scannable outcomes for sales decks' },
+        { name: 'Honest Evidence Standards', href: 'service-case-study-writing.html#measurement', desc: 'Verified facts without exaggeration' },
+        { name: 'Extraction Process', href: 'service-case-study-writing.html#process', desc: 'Interview, draft & client sign-off' },
+        { name: 'Pricing & Packs', href: 'service-case-study-writing.html#pricing', desc: 'Single story, sales library & paper' }
+      ]
+    },
+    'service-shopify-development.html': {
+      title: 'Shopify & Shopify Plus',
+      subtitle: 'OS 2.0 custom Liquid themes, PDPs & POS sync',
+      badge: 'Custom Quote + Calc',
+      overviewLabel: 'Shopify Overview →',
+      items: [
+        { name: 'Custom OS 2.0 Liquid', href: 'service-shopify-development.html#capabilities', desc: 'Modular sections with clean speed' },
+        { name: 'Product & Collection UX', href: 'service-shopify-development.html#deliverables', desc: 'Swatches, size guides & bundle flows' },
+        { name: 'App, ERP & POS Sync', href: 'service-shopify-development.html#deliverables', desc: 'Inventory, courier & webhook setup' },
+        { name: 'Launch & Speed QA', href: 'service-shopify-development.html#measurement', desc: 'Checkout test & Core Web Vitals check' },
+        { name: 'Shopify Packages', href: 'service-shopify-development.html#pricing', desc: 'Store setup, custom theme & Plus' },
+        { name: 'eCommerce Cost Calculator', href: 'service-ecommerce.html#calculator', desc: 'Estimate SKUs, theme & integrations' }
+      ]
+    },
+    'service-woocommerce-development.html': {
+      title: 'WooCommerce & Headless',
+      subtitle: 'Fast custom stores, B2B rules & gateway sync',
+      badge: 'Custom Quote + Calc',
+      overviewLabel: 'WooCommerce Overview →',
+      items: [
+        { name: 'Custom WooCommerce Theme', href: 'service-woocommerce-development.html#capabilities', desc: 'Zero heavy page-builder overhead' },
+        { name: 'B2B & Wholesale Pricing', href: 'service-woocommerce-development.html#deliverables', desc: 'Role tiers, bulk rules & custom cart' },
+        { name: 'Database & Query Tuning', href: 'service-woocommerce-development.html#measurement', desc: 'Fast catalog filtering under load' },
+        { name: 'Gateways & POS Webhooks', href: 'service-woocommerce-development.html#deliverables', desc: 'Local & global payment routing' },
+        { name: 'WooCommerce Packages', href: 'service-woocommerce-development.html#pricing', desc: 'Store build, B2B & headless scopes' },
+        { name: 'eCommerce Cost Calculator', href: 'service-ecommerce.html#calculator', desc: 'Estimate store complexity & add-ons' }
+      ]
+    },
+    'service-checkout-optimization.html': {
+      title: 'Checkout Optimization',
+      subtitle: 'Cart drawers, mobile input & abandonment fixes',
+      badge: 'Custom Quote',
+      overviewLabel: 'Checkout CRO →',
+      items: [
+        { name: 'Cart-to-Order Diagnostic', href: 'service-checkout-optimization.html#capabilities', desc: 'Pinpoint mobile & payment drop-offs' },
+        { name: 'Slide-Out Cart & Progress', href: 'service-checkout-optimization.html#deliverables', desc: 'Threshold incentives & clean upsells' },
+        { name: 'Frictionless Mobile Inputs', href: 'service-checkout-optimization.html#deliverables', desc: 'Autofill, express pay & clear errors' },
+        { name: 'Trust & Delivery Clarity', href: 'service-checkout-optimization.html#measurement', desc: 'Upfront shipping, COD & return badges' },
+        { name: 'Optimization Process', href: 'service-checkout-optimization.html#process', desc: 'Drop-off audit, UX sprint & QA' },
+        { name: 'Pricing & Sprint Scopes', href: 'service-checkout-optimization.html#pricing', desc: 'Audit, implementation & CRO care' }
+      ]
+    },
+    'service-mobile-commerce.html': {
+      title: 'Mobile Commerce & Speed',
+      subtitle: 'Thumb-zone PDP UX & sub-2s mobile loads',
+      badge: 'Custom Quote',
+      overviewLabel: 'Mobile Commerce →',
+      items: [
+        { name: 'Mobile Thumb-Zone PDP', href: 'service-mobile-commerce.html#capabilities', desc: 'Sticky Add-to-Cart & swipe galleries' },
+        { name: 'Collection Filter UX', href: 'service-mobile-commerce.html#deliverables', desc: 'Instant drawer filters & quick-view' },
+        { name: 'Script & Media Pruning', href: 'service-mobile-commerce.html#measurement', desc: 'LCP/INP wins on 4G mobile networks' },
+        { name: 'PWA / App-Like Feel', href: 'service-mobile-commerce.html#deliverables', desc: 'Smooth transitions & home caching' },
+        { name: 'Telemetry Process', href: 'service-mobile-commerce.html#process', desc: 'Real-device audit & bottleneck fixes' },
+        { name: 'Pricing & Speed Scopes', href: 'service-mobile-commerce.html#pricing', desc: 'Mobile UX sprint & CWV tuning' }
+      ]
+    },
+    'service-ecommerce-seo.html': {
+      title: 'eCommerce SEO & Feeds',
+      subtitle: 'Category SEO, faceted URLs, Merchant feeds & SEO suite',
+      badge: 'From $499/mo',
+      overviewLabel: 'eCommerce SEO →',
+      items: [
+        { name: 'Category & Product SEO', href: 'service-ecommerce-seo.html#expertise', desc: 'High-intent collection & PDP mapping' },
+        { name: 'Faceted Navigation Rules', href: 'service-ecommerce-seo.html#expertise', desc: 'Clean canonicals & crawl budget control' },
+        { name: 'Product Schema & Feeds', href: 'service-ecommerce-seo.html#expertise', desc: 'Merchant Center, price & stock schema' },
+        { name: 'Out-of-Stock Strategy', href: 'service-ecommerce-seo.html#process', desc: 'Preserve equity for seasonal SKUs' },
+        { name: 'Monthly Plans ($499–$999/mo)', href: 'service-ecommerce-seo.html#pricing', desc: 'Growing catalog & multi-market tiers' },
+        { name: 'Explore All 9 SEO Sub-Pages →', href: 'service-seo.html', desc: 'Technical, On-Page, Content & GEO' }
+      ]
+    },
+    'service-global-commerce.html': {
+      title: 'Global Shipping & Multi-Currency',
+      subtitle: 'Cross-border markets, courier rules & hreflang',
+      badge: 'Custom Quote',
+      overviewLabel: 'Global Commerce →',
+      items: [
+        { name: 'Multi-Currency Routing', href: 'service-global-commerce.html#capabilities', desc: 'Shopify Markets & regional pricing' },
+        { name: 'Weight & Zone Matrix', href: 'service-global-commerce.html#deliverables', desc: 'Automated duties, courier & tax rules' },
+        { name: 'International Gateways', href: 'service-global-commerce.html#deliverables', desc: 'Stripe, PayPal & local wallet support' },
+        { name: 'Cross-Border Hreflang SEO', href: 'service-global-commerce.html#measurement', desc: 'Country subfolders & localized indexing' },
+        { name: 'Market Setup Process', href: 'service-global-commerce.html#process', desc: 'Margin scope & shipping rules QA' },
+        { name: 'Pricing & Market Scopes', href: 'service-global-commerce.html#pricing', desc: 'Single expansion & multi-region' }
+      ]
+    }
+  };
+
+  function getSubpageKey(href) {
+    if (!href) return '';
+    const raw = href.trim();
+    if (SUBPAGE_DRILLDOWN[raw]) return raw;
+    const base = raw.split('#')[0].split('?')[0];
+    if (SUBPAGE_DRILLDOWN[base]) return base;
+    if (raw.includes('service-ai-automation.html')) return 'service-ai-automation.html#service-scopes';
+    return '';
+  }
+
   document.querySelectorAll('.ds-services-mega').forEach((mega) => {
     const triggers = mega.querySelectorAll('.ds-srv-trigger');
+    const panes = mega.querySelectorAll('.ds-sub-pane');
     const rightCol = mega.querySelector('.ds-mega-right');
     const parentDropdown = mega.closest('.dropdown-parent');
-    const seoCard = mega.querySelector('.ds-sub-pane[data-srv="dm"] a.ds-sub-card[href*="service-seo"]');
+    const footerEl = mega.querySelector('.dropdown-footer');
 
-    // Build Level-3 SEO Sub-Services pane dynamically inside .ds-mega-right
-    if (rightCol && seoCard && !rightCol.querySelector('.ds-sub-pane[data-srv="seo-sub"]')) {
-      const spanArrow = seoCard.querySelector('strong span');
-      if (spanArrow) {
-        spanArrow.className = 'ds-sub-expand-pill';
-        spanArrow.innerHTML = '9 Services &#9656;';
+    // Create Column 3 container dynamically right after .ds-mega-right
+    let col3 = mega.querySelector('.ds-mega-col3');
+    if (!col3 && rightCol) {
+      col3 = document.createElement('div');
+      col3.className = 'ds-mega-col3';
+      col3.setAttribute('aria-live', 'polite');
+      if (footerEl) {
+        mega.insertBefore(col3, footerEl);
+      } else {
+        mega.appendChild(col3);
       }
-      seoCard.setAttribute('aria-expanded', 'false');
-      seoCard.setAttribute('title', 'Open all 9 SEO sub-services');
+    }
 
-      const seoSubPane = document.createElement('div');
-      seoSubPane.className = 'ds-sub-pane ds-sub-pane--nested';
-      seoSubPane.setAttribute('data-srv', 'seo-sub');
-      seoSubPane.innerHTML =
-        '<div class="ds-sub-pane-head ds-sub-head--nested">' +
-          '<div class="ds-sub-head-left">' +
-            '<button type="button" class="ds-sub-back-btn" aria-label="Back to Digital Marketing">&larr; Back</button>' +
-            '<div>' +
-              '<h4>SEO Sub-Services (9)</h4>' +
-              '<p>Select a dedicated SEO capability below</p>' +
-            '</div>' +
+    function clampMegaPosition() {
+      if (!parentDropdown) return;
+      const pRect = parentDropdown.getBoundingClientRect();
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      const targetW = mega.classList.contains('ds-mega--has-col3')
+        ? Math.min(1090, vw - 24)
+        : Math.min(760, vw - 32);
+      const minLeft = -pRect.left + 12;
+      const maxLeft = vw - pRect.left - targetW - 12;
+      const clampedLeft = Math.max(minLeft, Math.min(-32, maxLeft));
+      mega.style.setProperty('left', clampedLeft.toFixed(0) + 'px', 'important');
+    }
+
+    function clearCol3() {
+      mega.classList.remove('ds-mega--has-col3');
+      mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => c.classList.remove('is-col2-active'));
+      if (col3) col3.innerHTML = '';
+      clampMegaPosition();
+    }
+
+    function openCol3ForCard(card, hubKey) {
+      if (!col3 || !card) return;
+      const href = card.getAttribute('href') || '';
+      const key = getSubpageKey(href);
+      const data = SUBPAGE_DRILLDOWN[key];
+      if (!data) {
+        clearCol3();
+        return;
+      }
+
+      mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => c.classList.remove('is-col2-active'));
+      card.classList.add('is-col2-active');
+
+      const overviewHref = href;
+      const isNineGrid = data.items.length >= 9;
+      col3.innerHTML =
+        '<div class="ds-col3-head">' +
+          '<div>' +
+            '<div class="ds-col3-eyebrow">' + data.badge + '</div>' +
+            '<h4>' + data.title + '</h4>' +
+            '<p>' + data.subtitle + '</p>' +
           '</div>' +
-          '<a href="service-seo.html" class="ds-sub-overview-link">SEO Overview &rarr;</a>' +
+          '<a href="' + overviewHref + '" class="ds-sub-overview-link">' + (data.overviewLabel || 'Open Page →') + '</a>' +
         '</div>' +
-        '<div class="ds-sub-grid ds-sub-grid--seo-9">' +
-          SEO_SUB_SERVICES.map((s) =>
-            '<a href="' + s.href + '" class="ds-sub-card">' +
-              '<strong>' + s.name + ' <span>&rarr;</span></strong>' +
-              '<small>' + s.desc + '</small>' +
+        '<div class="ds-col3-grid' + (isNineGrid ? ' ds-col3-grid--dense' : '') + '">' +
+          data.items.map((item) =>
+            '<a href="' + item.href + '" class="ds-sub-card ds-col3-card">' +
+              '<strong>' + item.name + ' <span>&rarr;</span></strong>' +
+              '<small>' + item.desc + '</small>' +
             '</a>'
           ).join('') +
         '</div>';
-      rightCol.appendChild(seoSubPane);
+
+      mega.classList.add('ds-mega--has-col3');
+      mega.dataset.activeHub = hubKey || '';
+      clampMegaPosition();
     }
 
-    const panes = mega.querySelectorAll('.ds-sub-pane');
-
-    function activateServicePane(key, triggerKey) {
-      const leftKey = triggerKey || key;
-      triggers.forEach((tr) => tr.classList.toggle('active', tr.dataset.srv === leftKey));
-      panes.forEach((pn) => pn.classList.toggle('active', pn.dataset.srv === key));
-      mega.classList.toggle('ds-mega--expanded', key === 'seo-sub');
-      if (seoCard) {
-        seoCard.setAttribute('aria-expanded', key === 'seo-sub' ? 'true' : 'false');
+    function openDefaultCol3ForPane(paneEl, hubKey) {
+      if (!paneEl) return;
+      const firstCard = paneEl.querySelector('a.ds-sub-card');
+      if (firstCard) {
+        openCol3ForCard(firstCard, hubKey);
       }
     }
 
-    if (seoCard) {
-      seoCard.addEventListener('click', (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (parentDropdown) parentDropdown.classList.add('open');
-        activateServicePane('seo-sub', 'dm');
+    function activateServicePane(key) {
+      triggers.forEach((tr) => tr.classList.toggle('active', tr.dataset.srv === key));
+      let activePane = null;
+      panes.forEach((pn) => {
+        const match = pn.dataset.srv === key;
+        pn.classList.toggle('active', match);
+        if (match) activePane = pn;
       });
+      // Immediately populate Column 3 with the hovered hub's first sub-service (zero width jump!)
+      openDefaultCol3ForPane(activePane, key);
     }
 
-    const backBtn = mega.querySelector('.ds-sub-back-btn');
-    if (backBtn) {
-      backBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        activateServicePane('dm', 'dm');
+    // Add drill-down hover indicator on ALL Column 2 cards + open Column 3 automatically on hover/focus
+    panes.forEach((pane) => {
+      const hubKey = pane.dataset.srv;
+      pane.querySelectorAll('a.ds-sub-card').forEach((card) => {
+        const subKey = getSubpageKey(card.getAttribute('href') || '');
+        if (!subKey) return;
+        const badgeSpan = card.querySelector('strong span');
+        const info = SUBPAGE_DRILLDOWN[subKey];
+        if (badgeSpan && info) {
+          badgeSpan.className = 'ds-sub-expand-pill';
+          badgeSpan.innerHTML = info.items.length + ' &#9656;';
+        }
+        card.setAttribute('aria-haspopup', 'true');
+        card.addEventListener('mouseenter', () => openCol3ForCard(card, hubKey));
+        card.addEventListener('focus', () => openCol3ForCard(card, hubKey));
+        // On touch devices: first tap opens Column 3 sub-pages; second tap navigates
+        card.addEventListener('click', (e) => {
+          const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+          if (isTouch && !card.classList.contains('is-col2-active')) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (parentDropdown) parentDropdown.classList.add('open');
+            openCol3ForCard(card, hubKey);
+          }
+        });
       });
+    });
+
+    // Seed initial active pane + Column 3 immediately on load so hover NEVER jumps width!
+    const initialActiveTrigger = mega.querySelector('.ds-srv-trigger.active') || triggers[0];
+    if (initialActiveTrigger) {
+      activateServicePane(initialActiveTrigger.dataset.srv);
     }
 
     if (parentDropdown) {
+      parentDropdown.addEventListener('mouseenter', clampMegaPosition);
       parentDropdown.addEventListener('mouseleave', () => {
         if (window.matchMedia('(hover: hover)').matches) {
           parentDropdown.classList.remove('open');
-          if (mega.classList.contains('ds-mega--expanded')) {
-            activateServicePane('dm', 'dm');
-          }
         }
       });
     }
@@ -209,27 +708,30 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // Also nest all 9 SEO sub-services under Mobile Drawer -> Digital Marketing -> SEO
-  document.querySelectorAll('.drawer-srv-children a[href*="service-seo.html"]').forEach((seoLink) => {
-    const parentChildren = seoLink.closest('.drawer-srv-children');
-    if (!parentChildren || seoLink.closest('.drawer-sub-nested')) return;
+  // Expandable sub-page links inside Mobile Drawer across ALL service categories
+  document.querySelectorAll('.drawer-srv-children a').forEach((linkEl) => {
+    if (linkEl.closest('.drawer-sub-nested')) return;
+    const subKey = getSubpageKey(linkEl.getAttribute('href') || '');
+    const info = SUBPAGE_DRILLDOWN[subKey];
+    if (!info || !info.items || !info.items.length) return;
+
     const nestedWrap = document.createElement('div');
     nestedWrap.className = 'drawer-sub-nested';
     nestedWrap.innerHTML =
       '<div class="drawer-sub-nested-row"></div>' +
       '<div class="drawer-sub-nested-list">' +
-        SEO_SUB_SERVICES.map((s) => '<a href="' + s.href + '">&bull; ' + s.name + '</a>').join('') +
+        info.items.map((s) => '<a href="' + s.href + '">&bull; ' + s.name + '</a>').join('') +
       '</div>';
-    seoLink.parentNode.insertBefore(nestedWrap, seoLink);
-    const row = nestedWrap.querySelector('.drawer-sub-nested-row');
-    row.appendChild(seoLink);
+    linkEl.parentNode.insertBefore(nestedWrap, linkEl);
+    nestedWrap.querySelector('.drawer-sub-nested-row').appendChild(linkEl);
+
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     toggleBtn.className = 'drawer-sub-nested-toggle';
     toggleBtn.setAttribute('aria-expanded', 'false');
-    toggleBtn.setAttribute('aria-label', 'Toggle all 9 SEO sub-services');
-    toggleBtn.innerHTML = '9 &#9662;';
-    row.appendChild(toggleBtn);
+    toggleBtn.setAttribute('aria-label', 'Toggle ' + info.title + ' sub-items');
+    toggleBtn.innerHTML = info.items.length + ' &#9662;';
+    nestedWrap.querySelector('.drawer-sub-nested-row').appendChild(toggleBtn);
     toggleBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
