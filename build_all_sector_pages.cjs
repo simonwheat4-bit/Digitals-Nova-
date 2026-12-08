@@ -1403,6 +1403,7 @@ function generateSectorPageHtml(data) {
     }
   </style>
   <link rel="stylesheet" href="css/theme-hybrid.css">
+  <link rel="stylesheet" href="css/nova-ai.css">
 </head>
 
 <body class="dark-theme" style="background: #0F172A; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif;">
@@ -2815,6 +2816,8 @@ function generateSectorPageHtml(data) {
     }
   </script>
   <script src="js/main.js"></script>
+  <script defer src="js/nova-robot-3d.js"></script>
+  <script defer src="js/nova-ai-widget.js"></script>
 </body>
 </html>`;
 }

@@ -12,3 +12,9 @@ screenshot-*.cjs
 *.ps1
 scratch/
 *.bak.js
+.env
+.env.*
+!.env.example
+server/data/nova/
+api/data/nova/
+**/nova_auth_secret.key

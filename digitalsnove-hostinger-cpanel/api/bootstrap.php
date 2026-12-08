@@ -900,4 +900,105 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
     return $sent;
 }
 
+// ==============================================================================
+// NOVA AI — Cryptographic Server-Side Auth Tokens (Zero-Trust Identity)
+// ==============================================================================
+function dnGetNovaAuthSecret($dataDir) {
+    $envSecret = getenv('NOVA_AUTH_SECRET');
+    if ($envSecret && strlen(trim($envSecret)) >= 24) {
+        return trim($envSecret);
+    }
+    $secretFile = rtrim($dataDir, "/\\") . '/nova_auth_secret.key';
+    if (file_exists($secretFile)) {
+        $k = trim((string)@file_get_contents($secretFile));
+        if (strlen($k) >= 32) return $k;
+    }
+    $generated = bin2hex(random_bytes(32));
+    dnWriteJsonFile($secretFile, $generated);
+    // Write raw hex safely as string
+    @file_put_contents($secretFile, $generated, LOCK_EX);
+    return $generated;
+}
+
+function dnBase64UrlEncode($str) {
+    return rtrim(strtr(base64_encode($str), '+/', '-_'), '=');
+}
+
+function dnBase64UrlDecode($str) {
+    $pad = strlen($str) % 4;
+    if ($pad) $str .= str_repeat('=', 4 - $pad);
+    return base64_decode(strtr($str, '-_', '+/'));
+}
+
+function dnIssueNovaAuthToken($user, $dataDir, $ttlSeconds = 43200) {
+    $now = time();
+    $payload = [
+        'uid' => (string)($user['id'] ?? ''),
+        'role' => strtoupper((string)($user['role'] ?? 'STAFF')),
+        'tenantId' => (string)($user['tenantId'] ?? ''),
+        'subdomain' => dnSanitizeSubdomain((string)($user['subdomain'] ?? '')),
+        'vertical' => strtoupper((string)($user['vertical'] ?? '')),
+        'branchId' => (string)($user['branchId'] ?? 'ALL'),
+        'username' => (string)($user['username'] ?? ''),
+        'name' => (string)($user['name'] ?? ''),
+        'iat' => $now,
+        'exp' => $now + $ttlSeconds
+    ];
+    $h = dnBase64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'NOVA']));
+    $p = dnBase64UrlEncode(json_encode($payload));
+    $sig = dnBase64UrlEncode(hash_hmac('sha256', $h . '.' . $p, dnGetNovaAuthSecret($dataDir), true));
+    return $h . '.' . $p . '.' . $sig;
+}
+
+function dnVerifyNovaAuthToken($token, $dataDir) {
+    if (!is_string($token) || substr_count($token, '.') !== 2) {
+        return null;
+    }
+    [$h, $p, $sig] = explode('.', trim($token), 3);
+    $expectedSig = dnBase64UrlEncode(hash_hmac('sha256', $h . '.' . $p, dnGetNovaAuthSecret($dataDir), true));
+    if (!hash_equals($expectedSig, $sig)) {
+        return null;
+    }
+    $decoded = json_decode((string)dnBase64UrlDecode($p), true);
+    if (!is_array($decoded) || empty($decoded['role']) || intval($decoded['exp'] ?? 0) < time()) {
+        return null;
+    }
+    return $decoded;
+}
+
+function dnSetNovaAuthCookie($token, $ttlSeconds = 43200) {
+    if (php_sapi_name() === 'cli' || headers_sent()) return;
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+    @setcookie('dn_nova_token', $token, [
+        'expires' => time() + $ttlSeconds,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+}
+
+function dnClearNovaAuthCookie() {
+    if (php_sapi_name() === 'cli' || headers_sent()) return;
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+    @setcookie('dn_nova_token', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+}
+
+function dnExtractNovaAuthToken() {
+    $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+    if (preg_match('/Bearer\s+([A-Za-z0-9\-_\.]+)/i', $authHeader, $m)) {
+        return $m[1];
+    }
+    if (!empty($_COOKIE['dn_nova_token'])) {
+        return (string)$_COOKIE['dn_nova_token'];
+    }
+    return '';
+}
+
 

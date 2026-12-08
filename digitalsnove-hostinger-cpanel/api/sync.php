@@ -906,16 +906,20 @@ if ($action === 'login') {
             exit();
         }
         $sa = $saCheck['sa'];
+        $saUser = [
+            'id' => $sa['id'] ?? 'u_ubaid',
+            'name' => $sa['name'] ?? 'Ubaid Ur Rehman (Platform Owner)',
+            'username' => $sa['username'] ?? 'ubaid',
+            'email' => $sa['email'] ?? 'ubaidurrehman2200230@gmail.com',
+            'role' => 'SUPER_ADMIN',
+            'active' => true
+        ];
+        $novaToken = dnIssueNovaAuthToken($saUser, $dataDir);
+        dnSetNovaAuthCookie($novaToken);
         echo json_encode([
             'success' => true,
-            'user' => [
-                'id' => $sa['id'] ?? 'u_ubaid',
-                'name' => $sa['name'] ?? 'Ubaid Ur Rehman (Platform Owner)',
-                'username' => $sa['username'] ?? 'ubaid',
-                'email' => $sa['email'] ?? 'ubaidurrehman2200230@gmail.com',
-                'role' => 'SUPER_ADMIN',
-                'active' => true
-            ],
+            'novaToken' => $novaToken,
+            'user' => $saUser,
             'tenant' => null
         ]);
         exit();
@@ -995,20 +999,24 @@ if ($action === 'login') {
         }
 
         $resolvedRole = $matchedTenant['adminUser']['role'] ?? (($matchedTenant['vertical'] ?? '') === 'CLINIC_HMS' ? 'CLINIC_ADMIN' : 'STORE_ADMIN');
+        $adminUser = [
+            'id' => 'u_' . ($matchedTenant['subdomain'] ?? 'admin'),
+            'tenantId' => $matchedTenant['id'],
+            'name' => $matchedTenant['adminName'] ?? ($matchedTenant['adminUser']['name'] ?? $matchedTenant['name'] . ' Admin'),
+            'username' => $matchedTenant['adminUsername'] ?? ($matchedTenant['adminUser']['username'] ?? 'admin'),
+            'email' => $matchedTenant['email'] ?? '',
+            'phone' => $matchedTenant['phone'] ?? '',
+            'role' => $resolvedRole,
+            'subdomain' => $matchedTenant['subdomain'] ?? '',
+            'vertical' => $matchedTenant['vertical'] ?? 'RETAIL_MART',
+            'active' => true
+        ];
+        $novaToken = dnIssueNovaAuthToken($adminUser, $dataDir);
+        dnSetNovaAuthCookie($novaToken);
         echo json_encode([
             'success' => true,
-            'user' => [
-                'id' => 'u_' . ($matchedTenant['subdomain'] ?? 'admin'),
-                'tenantId' => $matchedTenant['id'],
-                'name' => $matchedTenant['adminName'] ?? ($matchedTenant['adminUser']['name'] ?? $matchedTenant['name'] . ' Admin'),
-                'username' => $matchedTenant['adminUsername'] ?? ($matchedTenant['adminUser']['username'] ?? 'admin'),
-                'email' => $matchedTenant['email'] ?? '',
-                'phone' => $matchedTenant['phone'] ?? '',
-                'role' => $resolvedRole,
-                'subdomain' => $matchedTenant['subdomain'] ?? '',
-                'vertical' => $matchedTenant['vertical'] ?? 'RETAIL_MART',
-                'active' => true
-            ],
+            'novaToken' => $novaToken,
+            'user' => $adminUser,
             'tenant' => $matchedTenant
         ]);
         exit();
@@ -1120,9 +1128,16 @@ if ($action === 'login') {
                 $s['branchId'] = 'ALL';
                 $s['branchName'] = 'All Branches (Combined)';
             }
+            if ($staffTenant) {
+                $s['vertical'] = $staffTenant['vertical'] ?? 'RETAIL_MART';
+                $s['subdomain'] = $staffTenant['subdomain'] ?? ($s['subdomain'] ?? '');
+            }
+            $novaToken = dnIssueNovaAuthToken($s, $dataDir);
+            dnSetNovaAuthCookie($novaToken);
 
             echo json_encode([
                 'success' => true,
+                'novaToken' => $novaToken,
                 'user' => $s,
                 'tenant' => $staffTenant ?: [
                     'id' => $sTid,

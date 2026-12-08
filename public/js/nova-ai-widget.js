@@ -1,0 +1,732 @@
+/**
+ * NOVA AI — Global Website & Portal Intelligent Assistant Widget
+ * Features: 3D Robot States, SSE Streaming, Multilingual RTL (Urdu/Arabic/Roman Urdu),
+ * Voice STT/TTS, Image/File Preview, Conversational Lead Qualification with Consent,
+ * Context-Aware Page/Portal Sync, Guided Tour Integration, Light/Dark Modes.
+ */
+(function (global, doc) {
+  'use strict';
+
+  var API_BASE = '/api/nova-ai.php';
+  var SESSION_STORAGE_KEY = 'dn_nova_guest_session_v1';
+  var THEME_STORAGE_KEY = 'dn_nova_widget_theme_v1';
+  var VOICE_OUT_KEY = 'dn_nova_voice_out_v1';
+
+  function getSessionKey() {
+    try {
+      var k = localStorage.getItem(SESSION_STORAGE_KEY);
+      if (!k) {
+        k = 'guest_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(SESSION_STORAGE_KEY, k);
+      }
+      return k;
+    } catch (_) {
+      return 'guest_ephemeral';
+    }
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatRichText(text) {
+    // Safe minimal Markdown (**bold**, links/newlines) after escaping HTML
+    var safe = esc(text);
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return safe;
+  }
+
+  function getAuthHeaders() {
+    var headers = { 'Content-Type': 'application/json' };
+    try {
+      var tok = localStorage.getItem('dn_nova_auth_token');
+      if (tok) headers.Authorization = 'Bearer ' + tok;
+    } catch (_) {}
+    return headers;
+  }
+
+  function bootNovaWidget() {
+    if (doc.getElementById('nova-launcher-root')) return;
+
+    var currentPage = (global.location && global.location.pathname) || '/';
+    var isMobile = global.innerWidth <= 640;
+    var launcherSize = isMobile ? 60 : 76;
+
+    // 1. Floating Bottom-Right 3D Robot Launcher
+    var launcherRoot = doc.createElement('div');
+    launcherRoot.id = 'nova-launcher-root';
+    launcherRoot.className = 'nova-launcher-root';
+    launcherRoot.innerHTML =
+      '<div class="nova-hover-bubble" id="novaHoverBubble" role="status">Hi! Need help growing your business?</div>' +
+      '<button type="button" class="nova-launcher-btn" id="novaLauncherBtn" aria-label="Open NOVA AI Intelligent Assistant">' +
+        '<span id="novaLauncherRobotSlot"></span>' +
+      '</button>';
+    doc.body.appendChild(launcherRoot);
+
+    var launcherBot = typeof global.createNovaRobot === 'function'
+      ? global.createNovaRobot(doc.getElementById('novaLauncherRobotSlot'), { size: launcherSize, interactiveTilt: !isMobile })
+      : null;
+
+    var hoverBubble = doc.getElementById('novaHoverBubble');
+    var launcherBtn = doc.getElementById('novaLauncherBtn');
+    var sleepTimer = null;
+
+    function resetSleepTimer() {
+      if (sleepTimer) clearTimeout(sleepTimer);
+      if (launcherBot && launcherBot.getMood() === 'sleep') launcherBot.setMood('idle');
+      sleepTimer = setTimeout(function () {
+        if (launcherBot && !panel.classList.contains('is-open')) launcherBot.setMood('sleep');
+      }, 45000);
+    }
+
+    launcherBtn.addEventListener('mouseenter', function () {
+      if (launcherBot) launcherBot.setMood('greeting');
+      hoverBubble.classList.add('is-visible');
+      resetSleepTimer();
+    });
+    launcherBtn.addEventListener('mouseleave', function () {
+      if (launcherBot) launcherBot.setMood('idle');
+      hoverBubble.classList.remove('is-visible');
+    });
+
+    // 2. Main Conversational Drawer
+    var panel = doc.createElement('section');
+    panel.id = 'novaAiPanel';
+    panel.className = 'nova-panel';
+    panel.setAttribute('aria-label', 'NOVA AI Intelligent Assistant');
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === 'dark') panel.classList.add('is-dark');
+    } catch (_) {}
+
+    panel.innerHTML =
+      '<header class="nova-header">' +
+        '<div class="nova-header-brand">' +
+          '<span id="novaHeaderRobotSlot"></span>' +
+          '<div class="nova-header-meta">' +
+            '<h3>NOVA AI <span class="nova-ai-pill">AI Copilot</span></h3>' +
+            '<div class="nova-header-sub" id="novaHeaderSubtitle">Your Digital Growth Partner</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="nova-header-controls">' +
+          '<button type="button" class="nova-icon-btn" id="novaHistoryBtn" title="Conversation History">&#128338;</button>' +
+          '<button type="button" class="nova-icon-btn" id="novaThemeBtn" title="Toggle Light/Dark Theme">&#9788;</button>' +
+          '<button type="button" class="nova-icon-btn" id="novaNewChatBtn" title="New Conversation">&#43;</button>' +
+          '<button type="button" class="nova-icon-btn" id="novaExpandBtn" title="Maximize / Fullscreen">&#9974;</button>' +
+          '<button type="button" class="nova-icon-btn" id="novaMinBtn" title="Minimize">&minus;</button>' +
+          '<button type="button" class="nova-icon-btn" id="novaCloseBtn" title="Close">&times;</button>' +
+        '</div>' +
+      '</header>' +
+      '<div class="nova-context-strip">' +
+        '<span id="novaContextLabel">Context: <strong>Public Website</strong></span>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:700;"><input type="checkbox" id="novaVoiceOutToggle" style="accent-color:#4F46E5;"> Voice Read</label>' +
+          '<button type="button" class="nova-mini-btn" id="novaClearMemoryBtn" title="Clear Saved Memory & History">Clear Memory</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nova-body-wrap">' +
+        '<div class="nova-history-drawer" id="novaHistoryDrawer"></div>' +
+        '<div class="nova-messages" id="novaMessages" aria-live="polite"></div>' +
+      '</div>' +
+      '<div class="nova-suggestions" id="novaSuggestions"></div>' +
+      '<form class="nova-composer" id="novaComposerForm">' +
+        '<div id="novaAttachmentBar" style="display:none;font-size:11px;color:#4F46E5;font-weight:700;"></div>' +
+        '<div class="nova-input-row">' +
+          '<label class="nova-icon-btn" style="background:#F8FAFC;color:#0F172A;border-color:#CBD5E1;width:36px;height:40px;" title="Attach Reference File or Image">&#128206;<input type="file" id="novaFileInput" accept=".txt,.md,.json,.csv,image/*" hidden></label>' +
+          '<button type="button" class="nova-icon-btn" id="novaMicBtn" style="background:#F8FAFC;color:#0F172A;border-color:#CBD5E1;width:36px;height:40px;" title="Voice Input (English / Urdu / Arabic)">&#127908;</button>' +
+          '<textarea class="nova-textarea" id="novaPromptInput" rows="1" placeholder="Ask NOVA in English, Urdu, or Roman Urdu..."></textarea>' +
+          '<button type="submit" class="nova-send-btn" id="novaSendBtn">Send &uarr;</button>' +
+        '</div>' +
+        '<div class="nova-composer-footer">' +
+          '<span>Transparent AI · Verified DigitalSnove Data</span>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" class="nova-mini-btn" id="novaLeadQuickBtn" style="color:#4F46E5;">Request Quote</button>' +
+            '<button type="button" class="nova-mini-btn" id="novaEscalateBtn">Human Support</button>' +
+          '</div>' +
+        '</div>' +
+      '</form>';
+
+    doc.body.appendChild(panel);
+
+    var headerBot = typeof global.createNovaRobot === 'function'
+      ? global.createNovaRobot(doc.getElementById('novaHeaderRobotSlot'), { size: 42 })
+      : null;
+
+    var state = {
+      session: { authenticated: false, role: 'GUEST', vertical: 'PUBLIC_WEB' },
+      assistantCfg: {},
+      conversationId: 'conv_' + Date.now(),
+      messages: [],
+      sending: false,
+      lastUserPrompt: '',
+      attachmentName: '',
+      sizeStep: 0, // 0=normal, 1=maximized, 2=fullscreen
+      voiceOut: false,
+      recognition: null,
+      isListening: false
+    };
+
+    try {
+      state.voiceOut = localStorage.getItem(VOICE_OUT_KEY) === '1';
+      doc.getElementById('novaVoiceOutToggle').checked = state.voiceOut;
+    } catch (_) {}
+
+    function setBotMood(mood, ms) {
+      if (launcherBot) launcherBot.setMood(mood, ms);
+      if (headerBot) headerBot.setMood(mood, ms);
+    }
+
+    function speakText(text, langCode) {
+      if (!state.voiceOut || !('speechSynthesis' in global)) return;
+      try {
+        global.speechSynthesis.cancel();
+        var clean = String(text || '').replace(/\*\*/g, '').replace(/#+\s/g, '').slice(0, 600);
+        var u = new SpeechSynthesisUtterance(clean);
+        u.lang = langCode === 'ur' ? 'ur-PK' : (langCode === 'ar' ? 'ar-SA' : 'en-US');
+        u.onstart = function () { setBotMood('speaking'); };
+        u.onend = function () { setBotMood('idle'); };
+        global.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function renderSuggestions(list) {
+      var box = doc.getElementById('novaSuggestions');
+      if (!box) return;
+      var items = Array.isArray(list) && list.length ? list : [
+        'Meri clothing brand hai, online sales barhani hain',
+        'Show transparent website & SEO pricing',
+        'Compare Clinics HMS vs Pharmacy POS'
+      ];
+      box.innerHTML = items.map(function (q) {
+        return '<button type="button" class="nova-suggest-chip">' + esc(q) + '</button>';
+      }).join('');
+      box.querySelectorAll('.nova-suggest-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          sendMessage(btn.textContent);
+        });
+      });
+    }
+
+    function renderMessages() {
+      var listEl = doc.getElementById('novaMessages');
+      if (!listEl) return;
+      listEl.innerHTML = state.messages.map(function (m) {
+        var isUser = m.role === 'user';
+        var dirAttr = m.rtl ? ' dir="rtl"' : '';
+        var html = '<div class="nova-msg-row ' + (isUser ? 'is-user' : 'is-assistant') + '">';
+        html += '<div class="nova-bubble"' + dirAttr + '>' + formatRichText(m.content) + '</div>';
+
+        if (!isUser && m.toolResult && m.toolResult.summary) {
+          var s = m.toolResult.summary;
+          var kv = Object.keys(s).map(function (k) {
+            return '<span><strong>' + esc(k.replace(/([A-Z])/g, ' $1')) + ':</strong> ' + esc(s[k]) + '</span>';
+          }).join(' &bull; ');
+          html += '<div class="nova-tool-card"><strong>&#128202; Verified Workspace Data:</strong><div style="margin-top:4px;line-height:1.5;">' + kv + '</div></div>';
+        }
+
+        if (!isUser && m.guidedTour) {
+          html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-run-tour" data-tour=\'' + esc(JSON.stringify(m.guidedTour)) + '\'>&#129517; ' + esc(m.guidedTour.buttonLabel) + ' &rarr;</button></div>';
+        }
+
+        if (!isUser && Array.isArray(m.actions) && m.actions.length) {
+          html += '<div class="nova-msg-actions">' + m.actions.map(function (a) {
+            return '<a href="' + esc(a.href) + '" class="nova-action-pill">' + esc(a.label) + ' &rarr;</a>';
+          }).join('') + '</div>';
+        }
+
+        if (!isUser && m.leadIntentDetected) {
+          html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-open-lead-preview">&#9993; Share Project Details With Team &rarr;</button></div>';
+        }
+
+        if (!isUser && m.id !== 'welcome') {
+          html += '<div class="nova-msg-tools">' +
+            '<button type="button" class="nova-mini-btn ds-copy-msg" data-id="' + esc(m.id) + '">Copy</button>' +
+            '<button type="button" class="nova-mini-btn ds-regen-msg">Regenerate</button>' +
+            '<button type="button" class="nova-mini-btn ds-speak-msg" data-id="' + esc(m.id) + '">Listen</button>' +
+            '<button type="button" class="nova-mini-btn ds-fb-btn" data-id="' + esc(m.id) + '" data-fb="up">&#128077;</button>' +
+            '<button type="button" class="nova-mini-btn ds-fb-btn" data-id="' + esc(m.id) + '" data-fb="down">&#128078;</button>' +
+          '</div>';
+        }
+        html += '</div>';
+        return html;
+      }).join('');
+
+      listEl.scrollTop = listEl.scrollHeight;
+
+      // Wire message tools
+      listEl.querySelectorAll('.ds-copy-msg').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var found = state.messages.find(function (x) { return x.id === b.dataset.id; });
+          if (found && navigator.clipboard) {
+            navigator.clipboard.writeText(found.content);
+            b.textContent = 'Copied';
+            setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+      listEl.querySelectorAll('.ds-regen-msg').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (state.lastUserPrompt && !state.sending) sendMessage(state.lastUserPrompt);
+        });
+      });
+      listEl.querySelectorAll('.ds-speak-msg').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var found = state.messages.find(function (x) { return x.id === b.dataset.id; });
+          if (found) {
+            var old = state.voiceOut;
+            state.voiceOut = true;
+            speakText(found.content, found.language);
+            state.voiceOut = old;
+          }
+        });
+      });
+      listEl.querySelectorAll('.ds-fb-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          fetch(API_BASE + '?action=feedback', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ conversationId: state.conversationId, messageId: b.dataset.id, feedback: b.dataset.fb })
+          }).catch(function () {});
+          b.style.color = '#4F46E5';
+        });
+      });
+      listEl.querySelectorAll('.ds-nova-run-tour').forEach(function (b) {
+        b.addEventListener('click', function () {
+          try {
+            var tour = JSON.parse(b.getAttribute('data-tour'));
+            if (global.dsRunNovaGuidedTour) global.dsRunNovaGuidedTour(tour);
+            else if (tour.route) global.location.href = tour.route;
+          } catch (_) {}
+        });
+      });
+      listEl.querySelectorAll('.ds-nova-open-lead-preview').forEach(function (b) {
+        b.addEventListener('click', showLeadConfirmationCard);
+      });
+    }
+
+    function showLeadConfirmationCard() {
+      var listEl = doc.getElementById('novaMessages');
+      if (!listEl || doc.getElementById('novaLeadConfirmCard')) return;
+      var card = doc.createElement('div');
+      card.id = 'novaLeadConfirmCard';
+      card.className = 'nova-confirm-box';
+      card.innerHTML =
+        '<strong>&#128221; Review &amp; Confirm Consultation Inquiry</strong>' +
+        '<p style="margin:4px 0 8px;color:#64748B;">Please verify your contact info before NOVA AI submits it to our team.</p>' +
+        '<input type="text" id="novaLeadHp" value="" style="display:none;" tabindex="-1">' +
+        '<input type="text" id="novaLeadName" placeholder="Full Name *" required>' +
+        '<input type="email" id="novaLeadEmail" placeholder="Work Email (or leave blank if WhatsApp provided)">' +
+        '<input type="text" id="novaLeadPhone" placeholder="Phone / WhatsApp (e.g. +92-300-...)">' +
+        '<input type="text" id="novaLeadService" placeholder="Required Service (e.g. Web Development, SEO, Cloud POS)">' +
+        '<input type="text" id="novaLeadBudget" placeholder="Estimated Budget (optional)">' +
+        '<label style="display:flex;align-items:flex-start;gap:6px;font-size:11px;margin:4px 0 8px;cursor:pointer;"><input type="checkbox" id="novaLeadConsent" style="width:auto;"> I consent to DigitalSnove storing this inquiry per our Privacy Policy.</label>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" class="nova-send-btn" id="novaLeadConfirmBtn" style="height:34px;">Confirm &amp; Submit</button>' +
+          '<button type="button" class="nova-action-pill" id="novaLeadCancelBtn">Cancel</button>' +
+        '</div>' +
+        '<div id="novaLeadStatus" style="margin-top:6px;font-weight:700;"></div>';
+      listEl.appendChild(card);
+      listEl.scrollTop = listEl.scrollHeight;
+
+      doc.getElementById('novaLeadCancelBtn').onclick = function () { card.remove(); };
+      doc.getElementById('novaLeadConfirmBtn').onclick = async function () {
+        var st = doc.getElementById('novaLeadStatus');
+        var consent = doc.getElementById('novaLeadConsent').checked;
+        if (!consent) { st.style.color = '#EF4444'; st.textContent = 'Please check consent first.'; return; }
+        var btn = doc.getElementById('novaLeadConfirmBtn');
+        btn.disabled = true;
+        try {
+          var res = await fetch(API_BASE + '?action=lead', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              website_hp: doc.getElementById('novaLeadHp').value,
+              consentAccepted: true,
+              name: doc.getElementById('novaLeadName').value,
+              email: doc.getElementById('novaLeadEmail').value,
+              phone: doc.getElementById('novaLeadPhone').value,
+              service: doc.getElementById('novaLeadService').value || state.lastUserPrompt,
+              budget: doc.getElementById('novaLeadBudget').value,
+              sourcePage: currentPage,
+              notes: 'Conversation ID: ' + state.conversationId + ' | Last Query: ' + state.lastUserPrompt
+            })
+          });
+          var data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.error || 'Submission rejected');
+          setBotMood('success', 2600);
+          card.remove();
+          state.messages.push({
+            id: 'm_lead_' + Date.now(),
+            role: 'assistant',
+            content: 'Confirmed! Your inquiry (`' + data.leadId + '`) has been logged for our team with Qualification Score **' + data.qualificationScore + '/100**. We will reply shortly.'
+          });
+          renderMessages();
+        } catch (err) {
+          setBotMood('error', 2000);
+          st.style.color = '#EF4444';
+          st.textContent = err.message || 'Submission failed.';
+        } finally {
+          btn.disabled = false;
+        }
+      };
+    }
+
+    async function sendMessage(rawText) {
+      var msg = String(rawText || '').trim();
+      if (!msg || state.sending) return;
+      state.sending = true;
+      state.lastUserPrompt = msg;
+      doc.getElementById('novaSendBtn').disabled = true;
+      doc.getElementById('novaPromptInput').value = '';
+
+      state.messages.push({ id: 'm_u_' + Date.now(), role: 'user', content: msg });
+      var assistantPlaceholder = { id: 'm_a_' + Date.now(), role: 'assistant', content: '...', rtl: false };
+      state.messages.push(assistantPlaceholder);
+      renderMessages();
+      setBotMood('thinking');
+
+      try {
+        var res = await fetch(API_BASE + '?action=chat', {
+          method: 'POST',
+          headers: Object.assign({ Accept: 'text/event-stream' }, getAuthHeaders()),
+          body: JSON.stringify({
+            message: msg,
+            conversationId: state.conversationId,
+            sessionKey: getSessionKey(),
+            currentPage: currentPage,
+            attachmentName: state.attachmentName || undefined,
+            stream: true
+          })
+        });
+
+        state.attachmentName = '';
+        doc.getElementById('novaAttachmentBar').style.display = 'none';
+
+        if (!res.ok) {
+          var errJson = await res.json().catch(function () { return {}; });
+          throw new Error(errJson.error || 'Unable to process request right now.');
+        }
+
+        var ctype = res.headers.get('content-type') || '';
+        if (ctype.indexOf('text/event-stream') >= 0 && res.body) {
+          var reader = res.body.getReader();
+          var decoder = new TextDecoder();
+          var buffer = '';
+          assistantPlaceholder.content = '';
+          setBotMood('speaking');
+
+          while (true) {
+            var chunk = await reader.read();
+            if (chunk.done) break;
+            buffer += decoder.decode(chunk.value, { stream: true });
+            var parts = buffer.split('\n\n');
+            buffer = parts.pop() || '';
+            parts.forEach(function (evBlock) {
+              var line = evBlock.replace(/^data:\s*/, '').trim();
+              if (!line) return;
+              try {
+                var ev = JSON.parse(line);
+                if (ev.type === 'meta') {
+                  if (ev.conversationId) state.conversationId = ev.conversationId;
+                  assistantPlaceholder.rtl = Boolean(ev.rtl);
+                } else if (ev.type === 'chunk') {
+                  assistantPlaceholder.content += ev.delta;
+                  renderMessages();
+                } else if (ev.type === 'done') {
+                  assistantPlaceholder.id = ev.messageId || assistantPlaceholder.id;
+                  assistantPlaceholder.language = ev.language?.code || 'en';
+                  assistantPlaceholder.rtl = Boolean(ev.rtl);
+                  assistantPlaceholder.actions = ev.actions || [];
+                  assistantPlaceholder.toolResult = ev.toolResult || null;
+                  assistantPlaceholder.guidedTour = ev.guidedTour || null;
+                  assistantPlaceholder.leadIntentDetected = Boolean(ev.leadIntentDetected);
+                  if (ev.suggestedQuestions) renderSuggestions(ev.suggestedQuestions);
+                  setBotMood(ev.robotMood || 'idle', 2400);
+                  renderMessages();
+                  speakText(assistantPlaceholder.content, assistantPlaceholder.language);
+                }
+              } catch (_) {}
+            });
+          }
+        } else {
+          var json = await res.json();
+          assistantPlaceholder.id = json.messageId || assistantPlaceholder.id;
+          assistantPlaceholder.content = json.reply || 'Done.';
+          assistantPlaceholder.rtl = Boolean(json.rtl);
+          assistantPlaceholder.actions = json.actions || [];
+          assistantPlaceholder.toolResult = json.toolResult || null;
+          assistantPlaceholder.guidedTour = json.guidedTour || null;
+          assistantPlaceholder.leadIntentDetected = Boolean(json.leadIntentDetected);
+          if (json.suggestedQuestions) renderSuggestions(json.suggestedQuestions);
+          setBotMood(json.robotMood || 'idle', 2400);
+          renderMessages();
+          speakText(assistantPlaceholder.content, json.language?.code);
+        }
+      } catch (err) {
+        assistantPlaceholder.content = 'Notice: ' + (err.message || 'Network or AI service temporarily unavailable.');
+        setBotMood('error', 2600);
+        renderMessages();
+      } finally {
+        state.sending = false;
+        doc.getElementById('novaSendBtn').disabled = false;
+      }
+    }
+
+    async function hydrateSession() {
+      try {
+        var res = await fetch(API_BASE + '?action=session', { method: 'GET', headers: getAuthHeaders(), cache: 'no-store' });
+        if (!res.ok) return;
+        var data = await res.json();
+        if (data && data.session) {
+          state.session = data.session;
+          state.assistantCfg = data.assistant || {};
+          var ctxEl = doc.getElementById('novaContextLabel');
+          if (data.session.authenticated) {
+            ctxEl.innerHTML = 'Workspace: <strong>' + esc(data.session.tenantName || data.session.role) + ' (' + esc(data.session.vertical) + ')</strong>';
+            hoverBubble.textContent = 'Need help inside ' + (data.session.tenantName || 'your portal') + '?';
+          } else {
+            ctxEl.innerHTML = 'Page: <strong>' + esc(currentPage === '/' ? 'Home' : currentPage.replace('/', '')) + '</strong>';
+          }
+          if (state.messages.length === 0) {
+            state.messages.push({
+              id: 'welcome',
+              role: 'assistant',
+              content: data.session.authenticated
+                ? 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to your authorized **' + data.session.vertical + '** workspace. Ask for today’s sales, low-stock checks, or step-by-step navigation.'
+                : (state.assistantCfg.welcomeEn || 'Hi! I am **NOVA AI**, your DigitalSnove growth consultant.')
+            });
+            renderMessages();
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Wire Launcher & Panel Controls
+    launcherBtn.addEventListener('click', function () {
+      panel.classList.add('is-open');
+      panel.classList.remove('is-minimized');
+      launcherRoot.style.display = 'none';
+      setBotMood('greeting', 1800);
+      hydrateSession();
+      renderSuggestions();
+      setTimeout(function () { doc.getElementById('novaPromptInput').focus(); }, 100);
+    });
+
+    doc.getElementById('novaCloseBtn').addEventListener('click', function () {
+      panel.classList.remove('is-open');
+      launcherRoot.style.display = 'flex';
+      setBotMood('idle');
+    });
+
+    doc.getElementById('novaMinBtn').addEventListener('click', function () {
+      panel.classList.toggle('is-minimized');
+    });
+
+    doc.getElementById('novaExpandBtn').addEventListener('click', function () {
+      state.sizeStep = (state.sizeStep + 1) % 3;
+      panel.classList.toggle('is-maximized', state.sizeStep === 1);
+      panel.classList.toggle('is-fullscreen', state.sizeStep === 2);
+    });
+
+    doc.getElementById('novaThemeBtn').addEventListener('click', function () {
+      panel.classList.toggle('is-dark');
+      try { localStorage.setItem(THEME_STORAGE_KEY, panel.classList.contains('is-dark') ? 'dark' : 'light'); } catch (_) {}
+    });
+
+    doc.getElementById('novaNewChatBtn').addEventListener('click', function () {
+      state.conversationId = 'conv_' + Date.now();
+      state.messages = [{
+        id: 'welcome',
+        role: 'assistant',
+        content: state.assistantCfg.welcomeEn || 'Started a new conversation. How can I help you today?'
+      }];
+      renderMessages();
+      doc.getElementById('novaHistoryDrawer').classList.remove('is-open');
+    });
+
+    doc.getElementById('novaHistoryBtn').addEventListener('click', async function () {
+      var drawer = doc.getElementById('novaHistoryDrawer');
+      var willOpen = !drawer.classList.contains('is-open');
+      drawer.classList.toggle('is-open', willOpen);
+      if (!willOpen) return;
+      drawer.innerHTML = '<strong>Loading recent history...</strong>';
+      try {
+        var r = await fetch(API_BASE + '?action=history&sessionKey=' + encodeURIComponent(getSessionKey()), { headers: getAuthHeaders() });
+        var d = await r.json();
+        var list = d.conversations || [];
+        if (!list.length) {
+          drawer.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>Conversation History</strong><button type="button" class="nova-action-pill" id="novaCloseHistBtn">Back</button></div><p style="font-size:12px;color:#64748B;">No saved conversations yet.</p>';
+        } else {
+          drawer.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>Recent Conversations</strong><button type="button" class="nova-action-pill" id="novaCloseHistBtn">Back</button></div>' +
+            list.map(function (c) {
+              var preview = (c.messages && c.messages[0] && c.messages[0].content) || 'Thread';
+              return '<button type="button" class="nova-tool-card ds-hist-item" data-cid="' + esc(c.id) + '" style="text-align:left;cursor:pointer;"><strong>' + esc(preview.slice(0, 60)) + '</strong><div style="font-size:10.5px;color:#64748B;">' + esc(c.detectedLanguage || 'en') + ' &bull; ' + esc(String(c.updatedAt || '').slice(0, 16)) + '</div></button>';
+            }).join('');
+          drawer.querySelectorAll('.ds-hist-item').forEach(function (btn, idx) {
+            btn.addEventListener('click', function () {
+              state.conversationId = list[idx].id;
+              state.messages = list[idx].messages || [];
+              drawer.classList.remove('is-open');
+              renderMessages();
+            });
+          });
+        }
+        doc.getElementById('novaCloseHistBtn').onclick = function () { drawer.classList.remove('is-open'); };
+      } catch (_) {
+        drawer.innerHTML = '<p>Unable to load history right now.</p>';
+      }
+    });
+
+    doc.getElementById('novaClearMemoryBtn').addEventListener('click', async function () {
+      await fetch(API_BASE + '?action=clear_history', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ sessionKey: getSessionKey() })
+      }).catch(function () {});
+      state.conversationId = 'conv_' + Date.now();
+      state.messages = [{ id: 'welcome', role: 'assistant', content: 'Conversation memory cleared cleanly.' }];
+      renderMessages();
+    });
+
+    doc.getElementById('novaVoiceOutToggle').addEventListener('change', function (e) {
+      state.voiceOut = Boolean(e.target.checked);
+      try { localStorage.setItem(VOICE_OUT_KEY, state.voiceOut ? '1' : '0'); } catch (_) {}
+      if (!state.voiceOut && 'speechSynthesis' in global) global.speechSynthesis.cancel();
+    });
+
+    // Optional Voice Mic Input (Never auto-activates!)
+    doc.getElementById('novaMicBtn').addEventListener('click', function () {
+      var SpeechRec = global.SpeechRecognition || global.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        state.messages.push({ id: 'm_mic_err', role: 'assistant', content: 'Voice microphone input requires a Chromium/Edge browser supporting Web Speech API. Please type your message below.' });
+        renderMessages();
+        return;
+      }
+      if (state.isListening && state.recognition) {
+        state.recognition.stop();
+        return;
+      }
+      var rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      state.recognition = rec;
+      state.isListening = true;
+      setBotMood('listening');
+      doc.getElementById('novaMicBtn').style.background = '#EEF2FF';
+      rec.onresult = function (ev) {
+        var transcript = ev.results?.[0]?.[0]?.transcript || '';
+        if (transcript) doc.getElementById('novaPromptInput').value = transcript;
+      };
+      rec.onerror = function () {
+        setBotMood('error', 1500);
+      };
+      rec.onend = function () {
+        state.isListening = false;
+        doc.getElementById('novaMicBtn').style.background = '';
+        setBotMood('idle');
+      };
+      rec.start();
+    });
+
+    doc.getElementById('novaFileInput').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      state.attachmentName = file.name;
+      var bar = doc.getElementById('novaAttachmentBar');
+      bar.style.display = 'flex';
+      bar.style.alignItems = 'center';
+      bar.style.gap = '8px';
+      bar.innerHTML = '<span>Attached: ' + esc(file.name) + ' (' + Math.round(file.size / 1024) + ' KB)</span>';
+      if (file.type && file.type.indexOf('image/') === 0 && typeof FileReader !== 'undefined') {
+        var fr = new FileReader();
+        fr.onload = function (ev) {
+          var img = doc.createElement('img');
+          img.src = ev.target.result;
+          img.alt = file.name;
+          img.style.cssText = 'width:32px;height:32px;object-fit:cover;border-radius:6px;border:1px solid #C7D2FE;';
+          bar.prepend(img);
+        };
+        fr.readAsDataURL(file);
+      }
+    });
+
+    doc.getElementById('novaLeadQuickBtn').addEventListener('click', showLeadConfirmationCard);
+    doc.getElementById('novaEscalateBtn').addEventListener('click', function () {
+      var listEl = doc.getElementById('novaMessages');
+      if (!listEl || doc.getElementById('novaEscalateConfirmCard')) return;
+      var card = doc.createElement('div');
+      card.id = 'novaEscalateConfirmCard';
+      card.className = 'nova-confirm-box';
+      card.innerHTML =
+        '<strong>&#128100; Confirm Escalation to DigitalSnove Human Specialist</strong>' +
+        '<p style="margin:4px 0 8px;color:#64748B;">NOVA AI will mark this conversation for specialist review and provide a WhatsApp handoff link.</p>' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" class="nova-send-btn" id="novaEscConfirmBtn" style="height:34px;">Confirm Escalation</button>' +
+          '<button type="button" class="nova-action-pill" id="novaEscCancelBtn">Cancel</button>' +
+        '</div>';
+      listEl.appendChild(card);
+      listEl.scrollTop = listEl.scrollHeight;
+      doc.getElementById('novaEscCancelBtn').onclick = function () { card.remove(); };
+      doc.getElementById('novaEscConfirmBtn').onclick = async function () {
+        var btn = doc.getElementById('novaEscConfirmBtn');
+        btn.disabled = true;
+        try {
+          var r = await fetch(API_BASE + '?action=escalate', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ conversationId: state.conversationId, reason: state.lastUserPrompt || 'Direct human specialist requested', currentPage: currentPage })
+          });
+          var d = await r.json();
+          if (!r.ok || !d.success) throw new Error(d.error || 'Escalation failed');
+          card.remove();
+          setBotMood('success', 2000);
+          state.messages.push({
+            id: 'm_esc_' + Date.now(),
+            role: 'assistant',
+            content: d.message || 'Escalated to DigitalSnove Human Support.',
+            actions: d.whatsappUrl ? [{ label: 'Continue on WhatsApp Support', href: d.whatsappUrl, type: 'cta' }] : []
+          });
+          renderMessages();
+        } catch (err) {
+          setBotMood('error', 1800);
+          card.innerHTML += '<p style="color:#EF4444;margin-top:6px;">Unable to escalate cleanly right now.</p>';
+        }
+      };
+    });
+
+    var form = doc.getElementById('novaComposerForm');
+    var textarea = doc.getElementById('novaPromptInput');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      sendMessage(textarea.value);
+    });
+    textarea.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(textarea.value);
+      }
+    });
+
+    resetSleepTimer();
+    global.dsNovaWidget = { open: function () { launcherBtn.click(); }, send: sendMessage, setMood: setBotMood };
+  }
+
+  // Lazy non-blocking init so Core Web Vitals (LCP / INP) are zero-impact
+  function scheduleBoot() {
+    if (typeof global.requestIdleCallback === 'function') {
+      global.requestIdleCallback(bootNovaWidget, { timeout: 1200 });
+    } else {
+      setTimeout(bootNovaWidget, 250);
+    }
+  }
+
+  if (doc.readyState === 'complete' || doc.readyState === 'interactive') {
+    scheduleBoot();
+  } else {
+    doc.addEventListener('DOMContentLoaded', scheduleBoot);
+  }
+})(window, document);

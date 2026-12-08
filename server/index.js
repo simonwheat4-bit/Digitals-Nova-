@@ -7,6 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { loadDB, saveDB, computeSubscriptionStatus } from './db.js';
+import { registerNovaRoutes } from './nova-ai.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2659,6 +2660,9 @@ app.get('/api/export/:type', (req, res) => {
 
   res.status(400).json({ error: 'Invalid export type requested.' });
 });
+
+// Mount Centralized NOVA AI Multi-Tenant Assistant API Routes
+registerNovaRoutes(app);
 
 // Serve Frontend Single Page Application on port 4000
 app.get('*', (req, res) => {

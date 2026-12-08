@@ -1,6 +1,15 @@
 const fs = require('fs');
 const path = require('path');
 
+// Keep portal/api PHP files mirrored from root api/
+['bootstrap.php', 'sync.php', 'nova-ai.php'].forEach(apiFile => {
+  const srcApi = path.join(__dirname, 'api', apiFile);
+  const dstApi = path.join(__dirname, 'portal', 'api', apiFile);
+  if (fs.existsSync(srcApi) && fs.existsSync(path.join(__dirname, 'portal', 'api'))) {
+    fs.copyFileSync(srcApi, dstApi);
+  }
+});
+
 // Ensure download packages and sector pages are freshly generated
 if (fs.existsSync(path.join(__dirname, 'generate_download_packages.cjs'))) {
   try { require('./generate_download_packages.cjs'); } catch(e) { console.warn(e); }
