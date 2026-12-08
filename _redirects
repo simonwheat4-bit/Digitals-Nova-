@@ -4,6 +4,7 @@
 /super-admin/*      /portal/index.html?view=super-admin 200
 /portal/super-admin /portal/index.html?view=super-admin 200
 /portal/admin       /portal/index.html?view=super-admin 200
+/pricing            /pricing.html           200
 /cloud-pos-saas     /cloud-pos-saas.html    200
 /clinics            /clinics.html           200
 /clinic             /clinics.html           200

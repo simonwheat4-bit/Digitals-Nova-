@@ -389,15 +389,82 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // =========================================================================
-  // 9. Get a Quote Form Handler (Live PHP Cloud Sync)
+  // 9. Get a Quote Form Handler + Pricing CTA Auto-Population (Live PHP Sync)
   // =========================================================================
   const quoteForm = document.getElementById('quote-form');
   if (quoteForm) {
+    // Auto-populate from URL params when navigated from pricing card or calculator
+    try {
+      const qParams = new URLSearchParams(window.location.search);
+      const pService = qParams.get('service') || '';
+      const pServiceName = qParams.get('serviceName') || '';
+      const pPkg = qParams.get('package') || '';
+      const pBilling = qParams.get('billing') || '';
+      const pBudget = qParams.get('budget') || '';
+      const pAddons = qParams.get('addons') || '';
+      const pReqs = qParams.get('requirements') || '';
+      const pSource = qParams.get('source') || '';
+
+      if (pService) {
+        const svcCb = quoteForm.querySelector('input[name="services"][value="' + pService + '"]');
+        if (svcCb) svcCb.checked = true;
+      }
+      if (pPkg || pServiceName || pBudget || pReqs) {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        setVal('quote-package', pPkg);
+        setVal('quote-billing', pBilling);
+        setVal('quote-est-budget', pBudget);
+        setVal('quote-addons', pAddons);
+        setVal('quote-source-page', pSource);
+
+        const summaryBox = document.getElementById('ds-selected-plan-summary');
+        const summaryTxt = document.getElementById('ds-selected-plan-text');
+        if (summaryBox && summaryTxt) {
+          summaryBox.style.display = 'block';
+          const parts = [];
+          if (pServiceName) parts.push('<strong>Service:</strong> ' + pServiceName.replace(/</g, '&lt;'));
+          if (pPkg) parts.push('<strong>Package:</strong> ' + pPkg.replace(/</g, '&lt;'));
+          if (pBudget) parts.push('<strong>Estimate:</strong> ' + pBudget.replace(/</g, '&lt;'));
+          if (pBilling) parts.push('<strong>Billing:</strong> ' + pBilling.replace(/</g, '&lt;'));
+          if (pAddons) parts.push('<strong>Add-Ons:</strong> ' + pAddons.replace(/</g, '&lt;'));
+          summaryTxt.innerHTML = parts.join(' &bull; ');
+        }
+
+        const notesEl = document.getElementById('quote-notes');
+        if (notesEl && !notesEl.value.trim()) {
+          const lines = [];
+          if (pServiceName) lines.push('Selected Service: ' + pServiceName);
+          if (pPkg) lines.push('Selected Package: ' + pPkg);
+          if (pBudget) lines.push('Estimated Budget: ' + pBudget);
+          if (pBilling) lines.push('Billing Model: ' + pBilling);
+          if (pAddons) lines.push('Selected Add-Ons: ' + pAddons);
+          if (pSource) lines.push('Source Page: ' + pSource);
+          if (pReqs) lines.push('Requirements / Calculator Selections:\n' + pReqs.replace(/\s*\|\s*/g, '\n'));
+          notesEl.value = lines.join('\n');
+        }
+      }
+    } catch (_) {}
+
     quoteForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       const submitBtn = quoteForm.querySelector('button[type="submit"]');
       const alertBox = document.getElementById('quote-alert-success');
       const origBtnHtml = submitBtn ? submitBtn.innerHTML : 'Submit Quote Request &rarr;';
+      const hpEl = document.getElementById('quote-hp');
+      const consentEl = document.getElementById('quote-consent');
+
+      if (hpEl && hpEl.value.trim() !== '') return;
+      if (consentEl && !consentEl.checked) {
+        if (alertBox) {
+          alertBox.className = 'alert-box';
+          alertBox.style.background = '#FEF2F2';
+          alertBox.style.border = '1px solid #FCA5A5';
+          alertBox.style.color = '#991B1B';
+          alertBox.style.display = 'flex';
+          alertBox.innerHTML = 'Please accept the Privacy Policy consent checkbox before submitting.';
+        }
+        return;
+      }
 
       const selectedServices = Array.from(quoteForm.querySelectorAll('input[name="services"]:checked')).map((el) => el.value);
       const budgetEl = quoteForm.querySelector('input[name="budget"]:checked');
@@ -407,6 +474,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const phoneEl = document.getElementById('quote-phone');
       const companyEl = document.getElementById('quote-company');
       const notesEl = document.getElementById('quote-notes');
+      const pkgEl = document.getElementById('quote-package');
+      const billEl = document.getElementById('quote-billing');
+      const estEl = document.getElementById('quote-est-budget');
+      const addEl = document.getElementById('quote-addons');
+      const srcEl = document.getElementById('quote-source-page');
 
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -418,8 +490,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const payload = {
         source: 'QUOTE_FORM',
+        website_hp: hpEl ? hpEl.value : '',
         services: selectedServices,
         budget: budgetEl ? budgetEl.value : '',
+        estimatedBudget: estEl && estEl.value ? estEl.value : (budgetEl ? budgetEl.value : ''),
+        package: pkgEl ? pkgEl.value : '',
+        billingModel: billEl ? billEl.value : '',
+        addons: addEl ? addEl.value : '',
+        sourcePage: srcEl ? srcEl.value : window.location.pathname,
         timeline: timelineEl ? timelineEl.value : '',
         name: nameEl ? nameEl.value.trim() : '',
         email: emailEl ? emailEl.value.trim() : '',
@@ -436,7 +514,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data || !data.success) {
-          throw new Error((data && data.error) || 'Failed to submit quote request. Please check your details and try again.');
+          throw new Error((data && data.error) || 'Failed to send request to server. Please email info@digitalsnove.com or message us directly.');
+        }
+        if (typeof window.dsTrackPricingEvent === 'function') {
+          window.dsTrackPricingEvent('generate_lead', {
+            lead_source: 'QUOTE_FORM',
+            package_name: payload.package || 'Custom Quote',
+            billing_model: payload.billingModel || 'Project'
+          });
         }
         if (alertBox) {
           alertBox.className = 'alert-box alert-success';
@@ -450,11 +535,11 @@ document.addEventListener('DOMContentLoaded', function () {
       } catch (err) {
         if (alertBox) {
           alertBox.className = 'alert-box';
-          alertBox.style.background = 'rgba(239, 68, 68, 0.15)';
-          alertBox.style.border = '1px solid rgba(239, 68, 68, 0.5)';
-          alertBox.style.color = '#fca5a5';
+          alertBox.style.background = '#FEF2F2';
+          alertBox.style.border = '1px solid #FCA5A5';
+          alertBox.style.color = '#991B1B';
           alertBox.style.display = 'flex';
-          alertBox.innerHTML = '&#9888; ' + ((err && err.message) || 'Network error while submitting quote request. Please try again.');
+          alertBox.innerHTML = '&#9888; ' + ((err && err.message) || 'Backend unavailable or network error. Your inquiry was NOT submitted — please email info@digitalsnove.com.');
         }
       } finally {
         if (submitBtn) {

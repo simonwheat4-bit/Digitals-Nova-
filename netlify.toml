@@ -23,6 +23,11 @@
   status = 200
 
 [[redirects]]
+  from = "/pricing"
+  to = "/pricing.html"
+  status = 200
+
+[[redirects]]
   from = "/cloud-pos-saas"
   to = "/cloud-pos-saas.html"
   status = 200

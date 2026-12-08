@@ -2762,3 +2762,397 @@ section.ds-slate-section .ds-dark-card p {
     transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
 }
+
+/* ==========================================================================
+   6. GLOBAL SERVICE PRICING SYSTEM & INTERACTIVE COST CALCULATOR
+   ========================================================================== */
+.ds-global-pricing-section {
+  background: #F8FAFC !important;
+  border-top: 1px solid #E2E8F0 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  padding: 72px 24px !important;
+  scroll-margin-top: 90px;
+}
+.ds-pricing-wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+.ds-pricing-head {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 38px;
+}
+.ds-pricing-head .ds-pr-eyebrow {
+  display: inline-block;
+  background: #EEF2FF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #4F46E5 !important;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.ds-pricing-head h2 {
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: 900;
+  color: #0F172A !important;
+  margin: 0 0 10px;
+  line-height: 1.15;
+}
+.ds-pricing-head p {
+  color: #475569 !important;
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0;
+}
+.ds-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.ds-pricing-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 20px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+.ds-pricing-card.ds-pricing-card--featured {
+  background: linear-gradient(180deg, #FFFFFF 0%, #EEF2FF 100%) !important;
+  border: 2px solid #4F46E5 !important;
+  box-shadow: 0 20px 44px rgba(79, 70, 229, 0.14) !important;
+}
+.ds-pr-tier-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.ds-pricing-card h3 {
+  font-size: 20px;
+  font-weight: 900;
+  color: #0F172A !important;
+  margin: 0 0 8px;
+}
+.ds-pr-sub {
+  font-size: 13.5px;
+  color: #475569 !important;
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+.ds-pr-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 0 4px;
+}
+.ds-pr-price {
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: #0F172A !important;
+  line-height: 1.1;
+}
+.ds-pr-period {
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748B !important;
+}
+.ds-pr-billing {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4F46E5 !important;
+  margin-bottom: 12px;
+}
+.ds-pr-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  font-size: 11.5px;
+  color: #475569;
+  margin-bottom: 18px;
+}
+.ds-pr-meta-row strong {
+  color: #0F172A;
+}
+.ds-pr-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 0 18px !important;
+  flex: 1;
+}
+.ds-pr-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid #E2E8F0;
+  font-size: 13px;
+  color: #475569 !important;
+  line-height: 1.45;
+}
+.ds-pr-list li:last-child {
+  border-bottom: none;
+}
+.ds-pr-check {
+  color: #4F46E5;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.ds-pr-limit {
+  font-size: 11.5px;
+  color: #64748B !important;
+  line-height: 1.45;
+  margin: 0 0 16px;
+}
+.ds-pr-limit strong {
+  color: #0F172A !important;
+}
+.ds-pr-cta {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 18px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  border-radius: 11px !important;
+}
+.ds-pricing-disclaimer {
+  margin: 24px auto 0;
+  max-width: 920px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #64748B !important;
+  line-height: 1.6;
+}
+
+/* Interactive Cost Calculator */
+.ds-calc-card {
+  margin-top: 34px;
+  background: #FFFFFF !important;
+  border: 1.5px solid #E2E8F0 !important;
+  border-radius: 22px;
+  padding: 30px 28px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.07);
+}
+.ds-calc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.ds-calc-top h3 {
+  font-size: 22px;
+  font-weight: 900;
+  color: #0F172A !important;
+  margin: 4px 0 6px;
+}
+.ds-calc-top p {
+  font-size: 13.5px;
+  color: #475569 !important;
+  margin: 0;
+  max-width: 680px;
+}
+.ds-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.ds-calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ds-calc-field span {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0F172A !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ds-calc-field select {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0 !important;
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ds-calc-field select:focus {
+  border-color: #4F46E5 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px #EEF2FF !important;
+  outline: none;
+}
+.ds-calc-result-bar {
+  margin-top: 22px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #0F172A !important;
+  border: 1px solid rgba(79, 70, 229, 0.45) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.ds-calc-outputs {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.ds-calc-metric small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94A3B8 !important;
+}
+.ds-calc-metric output {
+  display: block;
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 900;
+  color: #FFFFFF !important;
+  margin-top: 2px;
+}
+.ds-calc-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ds-calc-copy-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #FFFFFF !important;
+}
+.ds-calc-disclaimer {
+  font-size: 12px;
+  color: #64748B !important;
+  margin: 12px 0 0;
+}
+
+/* Catalog Page Cards (/pricing) */
+.ds-cat-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ds-cat-tier-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  font-size: 12.5px;
+  color: #0F172A;
+}
+.ds-cat-tier-price {
+  font-weight: 800;
+  color: #4F46E5;
+}
+
+/* Dark Charcoal Slate (#0F172A) Hover on Pricing & Catalog Cards */
+@media (hover: hover) {
+  .ds-pricing-card:hover,
+  .ds-catalog-card:hover {
+    background: #0F172A !important;
+    background-color: #0F172A !important;
+    border-color: #4F46E5 !important;
+    box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28), 0 0 0 1px #4F46E5 !important;
+    transform: translateY(-4px) !important;
+  }
+  .ds-pricing-card:hover :is(h3, .ds-pr-price, .ds-pr-meta-row strong, .ds-pr-limit strong),
+  .ds-catalog-card:hover :is(h3, .ds-cat-tier-row, .ds-cat-tier-row strong) {
+    color: #FFFFFF !important;
+  }
+  .ds-pricing-card:hover :is(.ds-pr-sub, .ds-pr-period, .ds-pr-list li, .ds-pr-meta-row, .ds-pr-limit),
+  .ds-catalog-card:hover :is(.card-desc, .card-link) {
+    color: #E2E8F0 !important;
+  }
+  .ds-pricing-card:hover .ds-pr-billing,
+  .ds-pricing-card:hover .ds-pr-check,
+  .ds-catalog-card:hover .ds-cat-tier-price {
+    color: #EEF2FF !important;
+  }
+  .ds-pricing-card:hover .ds-pr-tier-badge,
+  .ds-catalog-card:hover .card-num-badge {
+    background: #4F46E5 !important;
+    color: #FFFFFF !important;
+    border-color: #4F46E5 !important;
+  }
+  .ds-pricing-card:hover .ds-pr-meta-row,
+  .ds-catalog-card:hover .ds-cat-tier-row {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  .ds-pricing-card:hover .ds-pr-list li {
+    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  .ds-pricing-card:hover .btn-outline,
+  .ds-catalog-card:hover .btn-outline {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: #4F46E5 !important;
+    color: #FFFFFF !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .ds-pricing-grid,
+  .ds-calc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ds-global-pricing-section {
+    padding: 48px 16px !important;
+  }
+  .ds-pricing-grid,
+  .ds-calc-grid {
+    grid-template-columns: 1fr;
+  }
+  .ds-calc-card {
+    padding: 20px 16px;
+  }
+  .ds-calc-result-bar {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-pricing-card,
+  .ds-catalog-card,
+  .ds-seo-suite .panel.dashboard,
+  .v4-theme-root .visual svg {
+    transition: none !important;
+    transform: none !important;
+  }
+}

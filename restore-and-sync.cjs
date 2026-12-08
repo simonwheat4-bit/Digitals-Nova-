@@ -115,6 +115,7 @@ const redirectRules = `/admin              /portal/index.html?view=super-admin 2
 /super-admin/*      /portal/index.html?view=super-admin 200
 /portal/super-admin /portal/index.html?view=super-admin 200
 /portal/admin       /portal/index.html?view=super-admin 200
+/pricing            /pricing.html           200
 /cloud-pos-saas     /cloud-pos-saas.html    200
 /clinics            /clinics.html           200
 /clinic             /clinics.html           200
@@ -157,6 +158,11 @@ const tomlContent = `[build]
 [[redirects]]
   from = "/portal/admin"
   to = "/portal/index.html?view=super-admin"
+  status = 200
+
+[[redirects]]
+  from = "/pricing"
+  to = "/pricing.html"
   status = 200
 
 [[redirects]]

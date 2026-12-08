@@ -359,6 +359,13 @@ if ($action === 'clear_notifications' || $action === 'clear_feed') {
 }
 
 if ($action === 'submit_lead') {
+    $honeypot = trim((string)($body['website_hp'] ?? ($body['hp'] ?? '')));
+    if ($honeypot !== '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Spam check failed.']);
+        exit();
+    }
+
     $name = trim((string)($body['name'] ?? ($body['fullName'] ?? '')));
     $email = trim((string)($body['email'] ?? ''));
     $phone = trim((string)($body['phone'] ?? ''));
@@ -366,6 +373,11 @@ if ($action === 'submit_lead') {
     $service = $body['service'] ?? '';
     $servicesList = isset($body['services']) && is_array($body['services']) ? $body['services'] : (!empty($service) ? [$service] : []);
     $budget = trim((string)($body['budget'] ?? ''));
+    $estimatedBudget = trim((string)($body['estimatedBudget'] ?? $budget));
+    $packageName = trim((string)($body['package'] ?? ($body['selectedPackage'] ?? '')));
+    $billingModel = trim((string)($body['billingModel'] ?? ''));
+    $addons = trim((string)($body['addons'] ?? ''));
+    $sourcePage = trim((string)($body['sourcePage'] ?? ''));
     $timeline = trim((string)($body['timeline'] ?? ''));
     $message = trim((string)($body['message'] ?? ($body['notes'] ?? '')));
     $source = trim((string)($body['source'] ?? 'CONTACT_FORM'));
@@ -380,12 +392,17 @@ if ($action === 'submit_lead') {
     $lead = [
         'id' => $leadId,
         'source' => $source,
+        'sourcePage' => $sourcePage,
         'name' => $name,
         'email' => $email,
         'phone' => $phone,
         'company' => $company,
         'services' => $servicesList,
+        'package' => $packageName,
+        'billingModel' => $billingModel,
         'budget' => $budget,
+        'estimatedBudget' => $estimatedBudget,
+        'addons' => $addons,
         'timeline' => $timeline,
         'message' => $message,
         'createdAt' => date('c')
@@ -397,17 +414,18 @@ if ($action === 'submit_lead') {
 
     $notifications = getUnifiedNotifications($dataDir);
     $svcStr = !empty($servicesList) ? implode(', ', $servicesList) : 'General Inquiry';
+    $pkgTag = $packageName !== '' ? " • Plan: {$packageName}" : '';
     array_unshift($notifications, [
         'id' => 'notif_' . $leadId,
         'timestamp' => date('c'),
         'type' => 'NEW_LEAD',
-        'title' => ($source === 'QUOTE_FORM' ? 'New Quote Request: ' : 'New Contact Inquiry: ') . $name,
+        'title' => ($source === 'QUOTE_FORM' ? 'New Quote Request: ' : 'New Inquiry: ') . $name . ($packageName !== '' ? " ({$packageName})" : ''),
         'tenantName' => $company ?: $name,
         'subdomain' => '',
         'ownerName' => $name,
         'phone' => $phone,
         'email' => $email,
-        'message' => "{$name} ({$email}" . ($phone ? " / {$phone}" : '') . ") inquired about {$svcStr}" . ($budget ? " • Budget: {$budget}" : '') . ($message ? " — " . substr($message, 0, 140) : ''),
+        'message' => "{$name} ({$email}" . ($phone ? " / {$phone}" : '') . ") inquired about {$svcStr}{$pkgTag}" . ($estimatedBudget ? " • Budget: {$estimatedBudget}" : '') . ($message ? " — " . substr($message, 0, 140) : ''),
         'unread' => true
     ]);
     dnWriteJsonFile($notifsFile, array_slice($notifications, 0, 100));

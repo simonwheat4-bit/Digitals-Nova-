@@ -3251,6 +3251,7 @@ textarea.form-control {
 
         <a href="about.html" class="nav-link">About Us</a>
         <a href="portfolio.html" class="nav-link">Portfolio</a>
+        <a href="pricing.html" class="nav-link">Pricing</a>
         <a href="blog.html" class="nav-link">Blog</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
@@ -3365,6 +3366,7 @@ textarea.form-control {
         </div>
         <a href="about.html">About Us</a>
         <a href="portfolio.html">Portfolio</a>
+        <a href="pricing.html">Pricing</a>
         <a href="blog.html">Blog</a>
         <a href="contact.html">Contact</a>
       </nav>
@@ -3400,7 +3402,22 @@ textarea.form-control {
         <!-- Feedback Alert Box -->
         <div id="quote-alert-success" class="alert-box alert-success"></div>
 
+        <!-- Auto-Populated Package / Calculator Summary -->
+        <div id="ds-selected-plan-summary" style="display: none; background: #EEF2FF; border: 1.5px solid #4F46E5; border-radius: 14px; padding: 18px 20px; margin-bottom: 26px; color: #0F172A;">
+          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #4F46E5; margin-bottom: 6px;">Selected Plan / Calculator Scope</div>
+          <div id="ds-selected-plan-text" style="font-size: 13.5px; line-height: 1.6; color: #0F172A;"></div>
+        </div>
+
         <form id="quote-form">
+          <input type="hidden" id="quote-package" name="package" value="">
+          <input type="hidden" id="quote-billing" name="billingModel" value="">
+          <input type="hidden" id="quote-est-budget" name="estimatedBudget" value="">
+          <input type="hidden" id="quote-addons" name="addons" value="">
+          <input type="hidden" id="quote-source-page" name="sourcePage" value="">
+          <div aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden;">
+            <label for="quote-hp">Leave blank</label>
+            <input type="text" id="quote-hp" name="website_hp" tabindex="-1" autocomplete="off">
+          </div>
           
           <!-- STEP 1: SELECT SERVICES -->
           <div style="margin-bottom: 32px;">
@@ -3529,6 +3546,11 @@ textarea.form-control {
               <label class="form-label" for="quote-notes">Additional Project Requirements &amp; Notes</label>
               <textarea id="quote-notes" class="form-control" placeholder="Describe key deliverables, current website URL, or reference designs you love..."></textarea>
             </div>
+
+            <label style="display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:#475569;margin-top:14px;cursor:pointer;">
+              <input type="checkbox" id="quote-consent" required style="margin-top:3px;accent-color:#4F46E5;width:16px;height:16px;">
+              <span>I agree to DigitalSnove contacting me regarding this project inquiry and acknowledge the <a href="privacy-policy.html" style="color:#4F46E5;font-weight:700;text-decoration:underline;">Privacy Policy</a>.</span>
+            </label>
           </div>
 
           <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; font-size: 15px; padding: 16px;">
@@ -3581,6 +3603,7 @@ textarea.form-control {
           <a href="index.html">Home</a>
           <a href="about.html">About Us</a>
           <a href="portfolio.html">Portfolio</a>
+          <a href="pricing.html">Pricing</a>
           <a href="blog.html">Blog</a>
           <a href="contact.html">Contact Us</a>
           <a href="quote.html">Get a Quote</a>
@@ -3611,6 +3634,9 @@ textarea.form-control {
     </div>
   </footer>
 
+  
+  <script src="js/pricing-config.js"></script>
+  <script src="js/pricing-engine.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
