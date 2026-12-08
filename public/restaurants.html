@@ -507,23 +507,26 @@
     }
     .modal-close-btn {
       position: absolute;
-      top: 18px;
-      right: 18px;
-      background: rgba(255, 255, 255, 0.1);
-      border: none;
-      color: #fff;
+      top: 14px;
+      right: 14px;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      color: #0F172A;
       font-size: 22px;
+      font-weight: 800;
       line-height: 1;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
       transition: all 0.2s;
     }
-    .modal-close-btn:hover { background: rgba(79, 70, 229, 0.3); color: #4F46E5; }
+    .modal-close-btn:hover { background: #0F172A; border-color: #4F46E5; color: #FFFFFF; }
     @media (max-width: 768px) {
       .sector-desc { font-size: 14px; }
       .sector-plan-card { padding: 26px 20px; }
@@ -1583,28 +1586,28 @@
   <!-- MODAL 1: DOWNLOAD FOR WINDOWS PC -->
   <div class="saas-modal-backdrop" id="downloadAppModal">
     <div class="saas-modal-window" style="max-width: 540px;">
-      <button class="modal-close-btn" onclick="closeDownloadAppModal()">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeDownloadAppModal()" aria-label="Close download modal" title="Close">&times;</button>
 
       <div style="text-align: center; margin-bottom: 20px;">
         <span class="billing-discount-badge" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #E2E8F0; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
           💻 OFFICIAL DESKTOP APP &bull; WINDOWS 10 / 11 READY
         </span>
-        <h3 style="font-size: 22px; font-weight: 900; color: #fff; margin: 8px 0 6px;">
+        <h3 style="font-size: 22px; font-weight: 900; color: #0F172A; margin: 8px 0 6px;">
           Download Restaurants, Cafes & Food Outlets for PC
         </h3>
-        <p style="font-size: 13px; color: #94a3b8; margin: 0; line-height: 1.5;">
+        <p style="font-size: 13px; color: #475569; margin: 0; line-height: 1.5;">
           Standalone Desktop Launcher with Offline Local Failover, ESC/POS Thermal Receipt Printing &amp; Auto Cloud Sync.
         </p>
       </div>
 
-      <div id="downloadStatusBanner" style="display: none; background: #EEF2FF; border: 1px solid #E2E8F0; color: #EEF2FF; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.5; margin-bottom: 16px;"></div>
+      <div id="downloadStatusBanner" style="display: none; background: #EEF2FF; border: 1px solid #4F46E5; color: #0F172A; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.5; margin-bottom: 16px;"></div>
 
-      <div style="background: linear-gradient(145deg, #0F172A, #0F172A); border: 2px solid rgba(79, 70, 229, 0.5); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.12);">
+      <div style="background: #0F172A; border: 2px solid rgba(79, 70, 229, 0.5); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);">
         <div style="font-size: 40px; margin-bottom: 8px; line-height: 1;">🖥️</div>
-        <div style="color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 4px;">
+        <div style="color: #FFFFFF; font-size: 17px; font-weight: 800; margin-bottom: 4px;">
           DigitalsNova Restaurant POS
         </div>
-        <div style="color: #94a3b8; font-size: 12px; margin-bottom: 16px;">
+        <div style="color: #94A3B8; font-size: 12px; margin-bottom: 16px;">
           Windows Setup Launcher (.bat) &bull; Standalone Desktop App Mode
         </div>
 
@@ -1613,27 +1616,27 @@
         </a>
       </div>
 
-      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;">
+      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;">
         <div style="font-size: 11px; font-weight: 800; color: #4F46E5; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">
           Simple 3-Step Setup Instructions:
         </div>
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #E2E8F0; text-align: left;">
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569; text-align: left;">
           <div style="display: flex; align-items: flex-start; gap: 8px;">
-            <span style="background: #0F172A; color: #4F46E5; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">1</span>
-            <span>Click <strong>Download for Windows PC</strong> above to save your setup file.</span>
+            <span style="background: #4F46E5; color: #FFFFFF; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">1</span>
+            <span>Click <strong style="color: #0F172A;">Download for Windows PC</strong> above to save your setup file.</span>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 8px;">
-            <span style="background: #0F172A; color: #4F46E5; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">2</span>
-            <span>Open the downloaded <code>DigitalsNova-Restaurant-POS-Windows-Setup.bat</code> from your Downloads folder.</span>
+            <span style="background: #4F46E5; color: #FFFFFF; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">2</span>
+            <span>Open the downloaded <code style="background: #EEF2FF; color: #4F46E5; padding: 1px 5px; border-radius: 4px; font-weight: 700;">DigitalsNova-Restaurant-POS-Windows-Setup.bat</code> from your Downloads folder.</span>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 8px;">
-            <span style="background: #0F172A; color: #4F46E5; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">3</span>
+            <span style="background: #4F46E5; color: #FFFFFF; font-weight: 800; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;">3</span>
             <span>A dedicated Desktop shortcut is created automatically and the standalone POS opens instantly!</span>
           </div>
         </div>
       </div>
 
-      <div style="text-align: center; font-size: 12px; color: #94a3b8;">
+      <div style="text-align: center; font-size: 12px; color: #64748B;">
         Don't want to install software?
         <a href="/portal/?sector=RESTAURANT&mode=register" style="color: #4F46E5; font-weight: 700; text-decoration: underline; margin-left: 4px;">
           Launch in Web Browser instead &rarr;
@@ -1645,7 +1648,7 @@
   <!-- MODAL 2: 3-DAY FREE TRIAL ONBOARDING MODAL -->
   <div class="saas-modal-backdrop" id="trialModal">
     <div class="saas-modal-window">
-      <button class="modal-close-btn" onclick="closeTrialModal()">&times;</button>
+      <button type="button" class="modal-close-btn" onclick="closeTrialModal()" aria-label="Close trial modal" title="Close">&times;</button>
 
       <div id="modalFormView">
         <span id="modalPlanBadge" class="billing-discount-badge" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #E2E8F0; margin-bottom: 8px; display: inline-block;">

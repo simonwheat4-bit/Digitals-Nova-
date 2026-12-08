@@ -308,6 +308,7 @@ export default function ClinicAdminPanel({
   const [inventoryLowStockOnly, setInventoryLowStockOnly] = useState(false);
   const [stockModalItem, setStockModalItem] = useState(null);
   const [savingStock, setSavingStock] = useState(false);
+  const [invDetailModal, setInvDetailModal] = useState(null); // null | 'SKUS' | 'UNITS' | 'LOW_STOCK' | 'VALUATION'
 
   // Financial Pricing & Revenue Visibility Privacy Mode (Hidden by default for standard views)
   const [hideFinancialMetrics, setHideFinancialMetrics] = useState(() => {
@@ -2106,39 +2107,71 @@ export default function ClinicAdminPanel({
             </div>
           </div>
 
-          {/* 4 Key Inventory Metrics KPI Cards */}
+          {/* 4 Key Inventory Metrics KPI Cards (Clickable Detail Drill-Down) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Total Products / SKUs</div>
+            <button
+              type="button"
+              onClick={() => setInvDetailModal('SKUS')}
+              className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-teal hover:shadow-md transition cursor-pointer text-left w-full"
+              title="Click to open full Product / SKU catalog details & category breakdown"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] uppercase font-bold text-slate-400">Total Products / SKUs</div>
+                <span className="text-[10px] font-bold text-teal">Details &rarr;</span>
+              </div>
               <div className="text-2xl font-black text-navy mt-1">{inventory.length}</div>
               <div className="text-[11px] text-slate-500 mt-0.5">Active items in catalog</div>
-            </div>
+            </button>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Total Units in Stock</div>
+            <button
+              type="button"
+              onClick={() => setInvDetailModal('UNITS')}
+              className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-teal hover:shadow-md transition cursor-pointer text-left w-full"
+              title="Click to inspect units-in-stock breakdown across items & categories"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] uppercase font-bold text-slate-400">Total Units in Stock</div>
+                <span className="text-[10px] font-bold text-teal">Details &rarr;</span>
+              </div>
               <div className="text-2xl font-black text-teal mt-1">
                 {inventory.reduce((acc, i) => acc + Number(i.quantity || 0), 0).toLocaleString()}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">Combined available units</div>
-            </div>
+            </button>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Low Stock Alerts</div>
+            <button
+              type="button"
+              onClick={() => setInvDetailModal('LOW_STOCK')}
+              className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-teal hover:shadow-md transition cursor-pointer text-left w-full"
+              title="Click to inspect low-stock & out-of-stock alert items"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] uppercase font-bold text-slate-400">Low Stock Alerts</div>
+                <span className="text-[10px] font-bold text-teal">Details &rarr;</span>
+              </div>
               <div className={`text-2xl font-black mt-1 ${inventory.filter((i) => Number(i.quantity) <= Number(i.minStockAlert || 10)).length > 0 ? 'text-alert' : 'text-emerald-600'}`}>
                 {inventory.filter((i) => Number(i.quantity) <= Number(i.minStockAlert || 10)).length}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">&le; 10 units remaining</div>
-            </div>
+            </button>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Inventory Valuation</div>
+            <button
+              type="button"
+              onClick={() => setInvDetailModal('VALUATION')}
+              className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs hover:border-teal hover:shadow-md transition cursor-pointer text-left w-full"
+              title="Click to open inventory cost vs retail worth & profit valuation details"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] uppercase font-bold text-slate-400">Inventory Valuation</div>
+                <span className="text-[10px] font-bold text-teal">Details &rarr;</span>
+              </div>
               <div className="text-lg font-black text-navy mt-1">
                 Rs. {inventoryStockValue.toLocaleString()}
               </div>
               <div className="text-[10px] text-slate-500 mt-0.5">
                 Retail Worth: <strong className="text-teal">Rs. {inventoryRetailValue.toLocaleString()}</strong>
               </div>
-            </div>
+            </button>
           </div>
 
           {/* Search, Filter & Quick Filter Bar */}
@@ -2368,6 +2401,223 @@ export default function ClinicAdminPanel({
               )}
             </div>
           </div>
+
+          {invDetailModal && (() => {
+            const totalUnitsCount = inventory.reduce((acc, i) => acc + Number(i.quantity || 0), 0);
+            const lowStockItems = inventory
+              .filter((i) => Number(i.quantity || 0) <= Number(i.minStockAlert ?? 10))
+              .sort((aItem, bItem) => Number(aItem.quantity || 0) - Number(bItem.quantity || 0));
+            const outOfStockCount = inventory.filter((i) => Number(i.quantity || 0) <= 0).length;
+            const potentialProfit = Math.max(0, inventoryRetailValue - inventoryStockValue);
+            const avgMargin = inventoryRetailValue > 0 ? ((potentialProfit / inventoryRetailValue) * 100).toFixed(1) : '0.0';
+            const catMap = {};
+            inventory.forEach((it) => {
+              const cat = it.category || 'General';
+              if (!catMap[cat]) catMap[cat] = { cat, skus: 0, units: 0, cost: 0, retail: 0 };
+              const q = Number(it.quantity || 0);
+              catMap[cat].skus += 1;
+              catMap[cat].units += q;
+              catMap[cat].cost += Number(it.purchasePrice || 0) * q;
+              catMap[cat].retail += Number(it.sellingPrice || 0) * q;
+            });
+            const catList = Object.values(catMap).sort((aC, bC) => bC.retail - aC.retail);
+            const sortedUnits = [...inventory].sort((aU, bU) => Number(bU.quantity || 0) - Number(aU.quantity || 0));
+            const sortedValuation = [...inventory].sort(
+              (aV, bV) => (Number(bV.sellingPrice || 0) * Number(bV.quantity || 0)) - (Number(aV.sellingPrice || 0) * Number(aV.quantity || 0))
+            );
+            const tabMeta = {
+              SKUS: { title: 'Total Products / SKUs Details', sub: `${inventory.length} active catalog items across ${catList.length} categories` },
+              UNITS: { title: 'Total Units in Stock Breakdown', sub: `${totalUnitsCount.toLocaleString()} combined available units (${outOfStockCount} out of stock)` },
+              LOW_STOCK: { title: 'Low Stock Alerts & Restock List', sub: `${lowStockItems.length} items at or below minimum stock alert threshold` },
+              VALUATION: { title: 'Inventory Valuation & Margin Report', sub: `Cost Rs. ${inventoryStockValue.toLocaleString()} • Retail Worth Rs. ${inventoryRetailValue.toLocaleString()}` }
+            }[invDetailModal];
+            const activeRows = invDetailModal === 'UNITS' ? sortedUnits : invDetailModal === 'LOW_STOCK' ? lowStockItems : invDetailModal === 'VALUATION' ? sortedValuation : inventory;
+
+            return (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', backdropFilter: 'blur(4px)' }}
+                onClick={() => setInvDetailModal(null)}
+              >
+                <div
+                  className="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 text-slate-800"
+                  onClick={(ev) => ev.stopPropagation()}
+                >
+                  <div className="p-5 border-b border-slate-200 flex items-start justify-between gap-4 bg-slate-50">
+                    <div>
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal">Inventory KPI Breakdown</span>
+                      <h3 className="text-lg font-black text-navy mt-0.5">{tabMeta.title}</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">{tabMeta.sub}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setInvDetailModal(null)}
+                      className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-navy hover:text-white transition cursor-pointer"
+                      aria-label="Close detail modal"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="px-5 py-3 border-b border-slate-200 bg-white flex flex-wrap items-center gap-2">
+                    {[
+                      ['SKUS', `SKUs (${inventory.length})`],
+                      ['UNITS', `Units (${totalUnitsCount.toLocaleString()})`],
+                      ['LOW_STOCK', `Low Stock (${lowStockItems.length})`],
+                      ['VALUATION', `Valuation (Rs. ${inventoryStockValue.toLocaleString()})`]
+                    ].map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setInvDetailModal(key)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer border ${invDetailModal === key ? 'bg-navy text-white border-navy shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="p-5 overflow-y-auto space-y-5">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">{invDetailModal === 'VALUATION' ? 'Total Purchase Cost' : invDetailModal === 'LOW_STOCK' ? 'Out of Stock' : 'Active Categories'}</div>
+                        <div className="text-lg font-black text-navy mt-1">
+                          {invDetailModal === 'VALUATION' ? `Rs. ${inventoryStockValue.toLocaleString()}` : invDetailModal === 'LOW_STOCK' ? outOfStockCount : catList.length}
+                        </div>
+                      </div>
+                      <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">{invDetailModal === 'VALUATION' ? 'Total Retail Worth' : invDetailModal === 'LOW_STOCK' ? 'Critical Low Stock' : 'Total Available Units'}</div>
+                        <div className="text-lg font-black text-teal mt-1">
+                          {invDetailModal === 'VALUATION' ? `Rs. ${inventoryRetailValue.toLocaleString()}` : invDetailModal === 'LOW_STOCK' ? Math.max(0, lowStockItems.length - outOfStockCount) : totalUnitsCount.toLocaleString()}
+                        </div>
+                      </div>
+                      <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 col-span-2 md:col-span-1">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">{invDetailModal === 'VALUATION' ? 'Projected Profit & Margin' : 'Stock Health'}</div>
+                        <div className="text-lg font-black text-navy mt-1">
+                          {invDetailModal === 'VALUATION' ? `Rs. ${potentialProfit.toLocaleString()} (${avgMargin}%)` : `${Math.max(0, inventory.length - lowStockItems.length)} Healthy SKUs`}
+                        </div>
+                      </div>
+                    </div>
+
+                    {(invDetailModal === 'SKUS' || invDetailModal === 'VALUATION') && catList.length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-extrabold uppercase text-slate-500 mb-2">Category Breakdown</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          {catList.map((c) => (
+                            <div key={c.cat} className="rounded-xl border border-slate-200 p-3 bg-white flex items-center justify-between gap-2">
+                              <div>
+                                <div className="font-extrabold text-xs text-navy">{c.cat}</div>
+                                <div className="text-[11px] text-slate-500">{c.skus} SKUs • {c.units.toLocaleString()} units</div>
+                                <div className="text-[11px] font-bold text-teal mt-0.5">Retail: Rs. {c.retail.toLocaleString()}</div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => { setInventoryCategory(c.cat); setInvDetailModal(null); }}
+                                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-navy text-[10px] font-bold cursor-pointer transition"
+                              >
+                                Filter
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {activeRows.length === 0 ? (
+                      <div className="py-10 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 space-y-2">
+                        <div className="font-extrabold text-sm text-navy">
+                          {invDetailModal === 'LOW_STOCK' && inventory.length > 0 ? 'All items have healthy stock levels!' : 'No Inventory Items in Catalog Yet'}
+                        </div>
+                        <p className="text-xs text-slate-500 max-w-md mx-auto">
+                          {invDetailModal === 'LOW_STOCK' && inventory.length > 0
+                            ? 'Zero products are currently below their minimum stock threshold.'
+                            : 'Add a product or import your catalog CSV to view itemized breakdowns here.'}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto rounded-xl border border-slate-200">
+                        <table className="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500 font-extrabold">
+                              <th className="py-2.5 px-3">Product / SKU</th>
+                              <th className="py-2.5 px-3">Category</th>
+                              <th className="py-2.5 px-3 text-center">In Stock</th>
+                              <th className="py-2.5 px-3 text-right">Cost Value</th>
+                              <th className="py-2.5 px-3 text-right">Retail Value</th>
+                              <th className="py-2.5 px-3 text-center">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {activeRows.map((it) => {
+                              const q = Number(it.quantity || 0);
+                              const minA = Number(it.minStockAlert ?? 10);
+                              const cVal = Number(it.purchasePrice || 0) * q;
+                              const rVal = Number(it.sellingPrice || 0) * q;
+                              return (
+                                <tr key={it.id} className="hover:bg-slate-50">
+                                  <td className="py-2.5 px-3">
+                                    <div className="font-bold text-navy">{it.name}</div>
+                                    <div className="text-[10px] text-slate-400 font-mono">{it.barcode || 'NO-SKU'}</div>
+                                  </td>
+                                  <td className="py-2.5 px-3 text-slate-600">{it.category || 'General'}</td>
+                                  <td className="py-2.5 px-3 text-center">
+                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${q <= 0 ? 'bg-red-50 text-red-700' : q <= minA ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                                      {q} {it.unit || 'Pcs'}
+                                    </span>
+                                  </td>
+                                  <td className="py-2.5 px-3 text-right font-mono text-slate-700">Rs. {cVal.toLocaleString()}</td>
+                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-teal">Rs. {rVal.toLocaleString()}</td>
+                                  <td className="py-2.5 px-3 text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() => { setInvDetailModal(null); setStockModalItem({ ...it }); }}
+                                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-navy text-[10px] font-bold cursor-pointer transition"
+                                    >
+                                      Edit
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {invDetailModal === 'LOW_STOCK' && (
+                        <button
+                          type="button"
+                          onClick={() => { setInventoryLowStockOnly(true); setInvDetailModal(null); }}
+                          className="px-3 py-1.5 rounded-xl bg-teal text-white font-bold text-xs cursor-pointer"
+                        >
+                          Show Low Stock Only in Table
+                        </button>
+                      )}
+                      {onExportCsv && (
+                        <button
+                          type="button"
+                          onClick={() => onExportCsv('inventory')}
+                          className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-navy font-bold text-xs cursor-pointer hover:bg-slate-100"
+                        >
+                          Export Inventory CSV
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setInvDetailModal(null)}
+                      className="px-4 py-1.5 rounded-xl bg-navy text-white font-extrabold text-xs cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 

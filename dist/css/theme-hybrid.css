@@ -2606,6 +2606,37 @@ footer.site-footer .brand-text span {
   box-shadow: 0 0 0 3px #EEF2FF !important;
   outline: none !important;
 }
+.saas-modal-window .modal-close-btn,
+.ds-modal-card .modal-close-btn,
+.modal-close-btn {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 9999px !important;
+  background: #F8FAFC !important;
+  border: 1.5px solid #E2E8F0 !important;
+  color: #0F172A !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 30 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1) !important;
+  transition: all 0.2s ease !important;
+}
+.saas-modal-window .modal-close-btn:hover,
+.ds-modal-card .modal-close-btn:hover,
+.modal-close-btn:hover {
+  background: #0F172A !important;
+  border-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+  transform: scale(1.06) !important;
+}
 
 /* Final Contrast & Visibility Guards Across All Viewports & Templates */
 header.site-header .mobile-toggle,
