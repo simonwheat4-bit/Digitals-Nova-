@@ -98,15 +98,101 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // =========================================================================
-  // 2C. Interactive Per-Service Sub-Dropdown Switcher (Desktop & Mobile)
+  // 2C. Interactive Per-Service Sub-Dropdown Switcher + Nested SEO Sub-Services
   // =========================================================================
+  const SEO_SUB_SERVICES = [
+    { name: 'Technical SEO', href: 'service-technical-seo.html', desc: 'Crawlability, CWV & Schema' },
+    { name: 'On-Page SEO', href: 'service-on-page-seo.html', desc: 'Intent, metadata & links' },
+    { name: 'Local SEO', href: 'service-local-seo.html', desc: 'Google Business & Maps' },
+    { name: 'eCommerce SEO', href: 'service-ecommerce-seo.html', desc: 'Product feeds & categories' },
+    { name: 'Content SEO', href: 'service-content-seo.html', desc: 'Topic clusters & E-E-A-T' },
+    { name: 'Off-Page SEO', href: 'service-off-page-seo.html', desc: 'Digital PR & authority' },
+    { name: 'International SEO', href: 'service-international-seo.html', desc: 'Hreflang & global markets' },
+    { name: 'AI Search / GEO', href: 'service-ai-search-optimization.html', desc: 'AI answers & entity clarity' },
+    { name: 'SEO Audits & GA4', href: 'service-seo-audit-analytics.html', desc: 'Audits, GSC & attribution' }
+  ];
+
   document.querySelectorAll('.ds-services-mega').forEach((mega) => {
     const triggers = mega.querySelectorAll('.ds-srv-trigger');
+    const rightCol = mega.querySelector('.ds-mega-right');
+    const parentDropdown = mega.closest('.dropdown-parent');
+    const seoCard = mega.querySelector('.ds-sub-pane[data-srv="dm"] a.ds-sub-card[href*="service-seo"]');
+
+    // Build Level-3 SEO Sub-Services pane dynamically inside .ds-mega-right
+    if (rightCol && seoCard && !rightCol.querySelector('.ds-sub-pane[data-srv="seo-sub"]')) {
+      const spanArrow = seoCard.querySelector('strong span');
+      if (spanArrow) {
+        spanArrow.className = 'ds-sub-expand-pill';
+        spanArrow.innerHTML = '9 Services &#9656;';
+      }
+      seoCard.setAttribute('aria-expanded', 'false');
+      seoCard.setAttribute('title', 'Open all 9 SEO sub-services');
+
+      const seoSubPane = document.createElement('div');
+      seoSubPane.className = 'ds-sub-pane ds-sub-pane--nested';
+      seoSubPane.setAttribute('data-srv', 'seo-sub');
+      seoSubPane.innerHTML =
+        '<div class="ds-sub-pane-head ds-sub-head--nested">' +
+          '<div class="ds-sub-head-left">' +
+            '<button type="button" class="ds-sub-back-btn" aria-label="Back to Digital Marketing">&larr; Back</button>' +
+            '<div>' +
+              '<h4>SEO Sub-Services (9)</h4>' +
+              '<p>Select a dedicated SEO capability below</p>' +
+            '</div>' +
+          '</div>' +
+          '<a href="service-seo.html" class="ds-sub-overview-link">SEO Overview &rarr;</a>' +
+        '</div>' +
+        '<div class="ds-sub-grid ds-sub-grid--seo-9">' +
+          SEO_SUB_SERVICES.map((s) =>
+            '<a href="' + s.href + '" class="ds-sub-card">' +
+              '<strong>' + s.name + ' <span>&rarr;</span></strong>' +
+              '<small>' + s.desc + '</small>' +
+            '</a>'
+          ).join('') +
+        '</div>';
+      rightCol.appendChild(seoSubPane);
+    }
+
     const panes = mega.querySelectorAll('.ds-sub-pane');
 
-    function activateServicePane(key) {
-      triggers.forEach((tr) => tr.classList.toggle('active', tr.dataset.srv === key));
+    function activateServicePane(key, triggerKey) {
+      const leftKey = triggerKey || key;
+      triggers.forEach((tr) => tr.classList.toggle('active', tr.dataset.srv === leftKey));
       panes.forEach((pn) => pn.classList.toggle('active', pn.dataset.srv === key));
+      mega.classList.toggle('ds-mega--expanded', key === 'seo-sub');
+      if (seoCard) {
+        seoCard.setAttribute('aria-expanded', key === 'seo-sub' ? 'true' : 'false');
+      }
+    }
+
+    if (seoCard) {
+      seoCard.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (parentDropdown) parentDropdown.classList.add('open');
+        activateServicePane('seo-sub', 'dm');
+      });
+    }
+
+    const backBtn = mega.querySelector('.ds-sub-back-btn');
+    if (backBtn) {
+      backBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        activateServicePane('dm', 'dm');
+      });
+    }
+
+    if (parentDropdown) {
+      parentDropdown.addEventListener('mouseleave', () => {
+        if (window.matchMedia('(hover: hover)').matches) {
+          parentDropdown.classList.remove('open');
+          if (mega.classList.contains('ds-mega--expanded')) {
+            activateServicePane('dm', 'dm');
+          }
+        }
+      });
     }
 
     triggers.forEach((tr) => {
@@ -120,6 +206,36 @@ document.addEventListener('DOMContentLoaded', function () {
           activateServicePane(tr.dataset.srv);
         });
       }
+    });
+  });
+
+  // Also nest all 9 SEO sub-services under Mobile Drawer -> Digital Marketing -> SEO
+  document.querySelectorAll('.drawer-srv-children a[href*="service-seo.html"]').forEach((seoLink) => {
+    const parentChildren = seoLink.closest('.drawer-srv-children');
+    if (!parentChildren || seoLink.closest('.drawer-sub-nested')) return;
+    const nestedWrap = document.createElement('div');
+    nestedWrap.className = 'drawer-sub-nested';
+    nestedWrap.innerHTML =
+      '<div class="drawer-sub-nested-row"></div>' +
+      '<div class="drawer-sub-nested-list">' +
+        SEO_SUB_SERVICES.map((s) => '<a href="' + s.href + '">&bull; ' + s.name + '</a>').join('') +
+      '</div>';
+    seoLink.parentNode.insertBefore(nestedWrap, seoLink);
+    const row = nestedWrap.querySelector('.drawer-sub-nested-row');
+    row.appendChild(seoLink);
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'drawer-sub-nested-toggle';
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.setAttribute('aria-label', 'Toggle all 9 SEO sub-services');
+    toggleBtn.innerHTML = '9 &#9662;';
+    row.appendChild(toggleBtn);
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !nestedWrap.classList.contains('open');
+      nestedWrap.classList.toggle('open', willOpen);
+      toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     });
   });
 

@@ -3156,3 +3156,125 @@ section.ds-slate-section .ds-dark-card p {
     transform: none !important;
   }
 }
+
+/* =========================================================================
+   SECTION 7: NESTED LEVEL-3 SEO SUB-SERVICES MEGA MENU & MOBILE DRAWER
+   ========================================================================= */
+.dropdown-menu.ds-services-mega.ds-mega--expanded {
+  width: min(860px, calc(100vw - 32px)) !important;
+  max-width: min(860px, calc(100vw - 32px)) !important;
+}
+.ds-sub-expand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 9.5px !important;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #EEF2FF;
+  color: #4F46E5 !important;
+  border: 1px solid #C7D2FE;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.ds-sub-card:hover .ds-sub-expand-pill {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+  border-color: #818CF8 !important;
+}
+.ds-sub-head--nested {
+  align-items: center;
+  gap: 10px;
+}
+.ds-sub-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ds-sub-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ds-sub-back-btn:hover {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+}
+.ds-sub-grid.ds-sub-grid--seo-9 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.ds-sub-grid.ds-sub-grid--seo-9 .ds-sub-card {
+  padding: 9px 10px !important;
+}
+.ds-sub-grid.ds-sub-grid--seo-9 .ds-sub-card strong {
+  font-size: 11.5px !important;
+}
+.ds-sub-grid.ds-sub-grid--seo-9 .ds-sub-card small {
+  font-size: 10px !important;
+}
+
+/* Mobile Drawer Level-3 Nested SEO Accordion */
+.drawer-sub-nested {
+  border-left: 2px solid #E2E8F0;
+  margin: 4px 0 4px 4px;
+  padding-left: 6px;
+}
+.drawer-sub-nested-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.drawer-sub-nested-row a {
+  flex: 1;
+}
+.drawer-sub-nested-toggle {
+  padding: 4px 8px;
+  border-radius: 9999px;
+  border: 1px solid #C7D2FE;
+  background: #EEF2FF;
+  color: #4F46E5;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.drawer-sub-nested.open .drawer-sub-nested-toggle {
+  background: #4F46E5;
+  color: #FFFFFF;
+  border-color: #4F46E5;
+}
+.drawer-sub-nested-list {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0 6px 10px;
+}
+.drawer-sub-nested.open .drawer-sub-nested-list {
+  display: flex;
+}
+.drawer-sub-nested-list a {
+  font-size: 12px !important;
+  color: #475569 !important;
+  padding: 5px 8px !important;
+  border-radius: 6px;
+}
+.drawer-sub-nested-list a:hover {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+}
