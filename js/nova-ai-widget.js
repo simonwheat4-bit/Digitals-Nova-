@@ -344,8 +344,11 @@
           html += '<div class="nova-bubble' + (m.temporaryFailure ? ' is-temp-error' : '') + '"' + dirAttr + '>' + formatRichText(m.content) + '</div>';
         }
 
-        if (!isUser && m.temporaryFailure) {
-          html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-retry-msg" data-retry="' + esc(m.retryPrompt || state.lastUserPrompt || '') + '" data-mid="' + esc(m.id) + '">&#8635; Retry Request</button></div>';
+        if (!isUser && (m.temporaryFailure || m.truncated)) {
+          html += '<div class="nova-msg-actions">' +
+            (m.truncated ? '<button type="button" class="nova-action-pill ds-continue-msg">Continue Response &rarr;</button>' : '') +
+            '<button type="button" class="nova-action-pill ds-retry-msg" data-retry="' + esc(m.retryPrompt || state.lastUserPrompt || '') + '" data-mid="' + esc(m.id) + '">&#8635; Retry Request</button>' +
+          '</div>';
         }
 
         if (!isUser && m.toolResult && m.toolResult.summary) {
@@ -360,13 +363,22 @@
           html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-run-tour" data-tour=\'' + esc(JSON.stringify(m.guidedTour)) + '\'>&#129517; ' + esc(m.guidedTour.buttonLabel) + ' &rarr;</button></div>';
         }
 
-        if (!isUser && Array.isArray(m.actions) && m.actions.length) {
+        if (!isUser && !m.truncated && !m.temporaryFailure && Array.isArray(m.actions) && m.actions.length) {
           html += '<div class="nova-msg-actions">' + m.actions.map(function (a) {
+            if (a.type === 'compare') {
+              return '<button type="button" class="nova-action-pill ds-nova-compare-pkg" data-slug="' + esc(a.slug || 'service-seo') + '">' + esc(a.label) + ' &rarr;</button>';
+            }
+            if (a.type === 'quote') {
+              return '<button type="button" class="nova-action-pill ds-nova-quote-pkg" data-service="' + esc(a.service || '') + '">' + esc(a.label) + ' &rarr;</button>';
+            }
+            if (a.type === 'prompt') {
+              return '<button type="button" class="nova-action-pill ds-nova-action-prompt" data-prompt="' + esc(a.promptText || a.label) + '">' + esc(a.label) + ' &rarr;</button>';
+            }
             return '<a href="' + esc(a.href) + '" class="nova-action-pill">' + esc(a.label) + ' &rarr;</a>';
           }).join('') + '</div>';
         }
 
-        if (!isUser && Array.isArray(m.serviceCards) && m.serviceCards.length) {
+        if (!isUser && !m.truncated && !m.temporaryFailure && Array.isArray(m.serviceCards) && m.serviceCards.length) {
           html += '<div class="nova-svc-stack">' + m.serviceCards.map(function (sc) {
             var dels = Array.isArray(sc.deliverables) ? sc.deliverables.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') : '';
             return '<div class="nova-service-card">' +
@@ -383,11 +395,11 @@
           }).join('') + '</div>';
         }
 
-        if (!isUser && m.comparisonServiceSlug) {
+        if (!isUser && !m.truncated && !m.temporaryFailure && m.comparisonServiceSlug) {
           html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-compare-pkg" data-slug="' + esc(m.comparisonServiceSlug) + '">Open Side-by-Side Package Comparison &rarr;</button></div>';
         }
 
-        if (!isUser && m.leadIntentDetected && !(Array.isArray(m.serviceCards) && m.serviceCards.length)) {
+        if (!isUser && !m.truncated && !m.temporaryFailure && m.leadIntentDetected && !(Array.isArray(m.serviceCards) && m.serviceCards.length)) {
           html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-open-lead-preview">&#9993; Request Customized Quotation &rarr;</button></div>';
         }
 
@@ -460,6 +472,17 @@
       });
       listEl.querySelectorAll('.ds-nova-quote-pkg').forEach(function (b) {
         b.addEventListener('click', function () { showLeadConfirmationCard({ selectedService: b.getAttribute('data-service') || '' }); });
+      });
+      listEl.querySelectorAll('.ds-nova-action-prompt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var p = b.getAttribute('data-prompt') || b.textContent;
+          if (p && !state.sending) sendMessage(p);
+        });
+      });
+      listEl.querySelectorAll('.ds-continue-msg').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!state.sending) sendMessage('Please continue and complete your previous explanation cleanly without repeating what you already shared.');
+        });
       });
       listEl.querySelectorAll('.ds-retry-msg').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -680,8 +703,62 @@
           var reader = res.body.getReader();
           var decoder = new TextDecoder();
           var buffer = '';
+          var sawDone = false;
           assistantPlaceholder.content = '';
           setBotMood('speaking');
+
+          function handleSseBlock(evBlock) {
+            var line = String(evBlock || '').replace(/^data:\s*/, '').trim();
+            if (!line) return;
+            try {
+              var ev = JSON.parse(line);
+              if (ev.type === 'meta') {
+                if (ev.conversationId) state.conversationId = ev.conversationId;
+                assistantPlaceholder.rtl = Boolean(ev.rtl);
+              } else if (ev.type === 'status') {
+                if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
+                  assistantPlaceholder.thinkingState = ev.statusLabel || 'Reconnecting...';
+                  renderMessages();
+                }
+              } else if (ev.type === 'chunk') {
+                clearTimeout(prepTimer);
+                clearTimeout(reconnectTimer);
+                assistantPlaceholder.thinkingState = '';
+                assistantPlaceholder.content += ev.delta;
+                renderMessages();
+              } else if (ev.type === 'done') {
+                sawDone = true;
+                clearTimeout(prepTimer);
+                clearTimeout(reconnectTimer);
+                assistantPlaceholder.thinkingState = '';
+                assistantPlaceholder.id = ev.messageId || assistantPlaceholder.id;
+                assistantPlaceholder.language = ev.language?.code || 'en';
+                assistantPlaceholder.rtl = Boolean(ev.rtl);
+                assistantPlaceholder.temporaryFailure = Boolean(ev.temporaryFailure);
+                assistantPlaceholder.truncated = Boolean(ev.truncated);
+                assistantPlaceholder.retryPrompt = (ev.temporaryFailure || ev.truncated) ? msg : '';
+                if (!assistantPlaceholder.truncated && !assistantPlaceholder.temporaryFailure) {
+                  assistantPlaceholder.actions = ev.actions || [];
+                  assistantPlaceholder.serviceCards = ev.serviceCards || [];
+                  assistantPlaceholder.comparisonServiceSlug = ev.comparisonServiceSlug || null;
+                  assistantPlaceholder.leadIntentDetected = Boolean(ev.leadIntentDetected);
+                } else {
+                  assistantPlaceholder.actions = [];
+                  assistantPlaceholder.serviceCards = [];
+                  assistantPlaceholder.comparisonServiceSlug = null;
+                  assistantPlaceholder.leadIntentDetected = false;
+                }
+                assistantPlaceholder.toolResult = ev.toolResult || null;
+                assistantPlaceholder.guidedTour = ev.guidedTour || null;
+                if (ev.quotationPrefill) state.quotationPrefill = ev.quotationPrefill;
+                if (ev.assistantMode) updateContextLabel(ev.assistantMode, ev.statusLabel);
+                if (ev.suggestedQuestions) renderSuggestions(ev.suggestedQuestions);
+                setBotMood(ev.robotMood || 'idle', 2400);
+                renderMessages();
+                if (!ev.temporaryFailure && !ev.truncated) speakText(assistantPlaceholder.content, assistantPlaceholder.language);
+              }
+            } catch (_) {}
+          }
 
           while (true) {
             var chunk = await reader.read();
@@ -689,49 +766,23 @@
             buffer += decoder.decode(chunk.value, { stream: true });
             var parts = buffer.split('\n\n');
             buffer = parts.pop() || '';
-            parts.forEach(function (evBlock) {
-              var line = evBlock.replace(/^data:\s*/, '').trim();
-              if (!line) return;
-              try {
-                var ev = JSON.parse(line);
-                if (ev.type === 'meta') {
-                  if (ev.conversationId) state.conversationId = ev.conversationId;
-                  assistantPlaceholder.rtl = Boolean(ev.rtl);
-                } else if (ev.type === 'status') {
-                  if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
-                    assistantPlaceholder.thinkingState = ev.statusLabel || 'Reconnecting...';
-                    renderMessages();
-                  }
-                } else if (ev.type === 'chunk') {
-                  clearTimeout(prepTimer);
-                  clearTimeout(reconnectTimer);
-                  assistantPlaceholder.thinkingState = '';
-                  assistantPlaceholder.content += ev.delta;
-                  renderMessages();
-                } else if (ev.type === 'done') {
-                  clearTimeout(prepTimer);
-                  clearTimeout(reconnectTimer);
-                  assistantPlaceholder.thinkingState = '';
-                  assistantPlaceholder.id = ev.messageId || assistantPlaceholder.id;
-                  assistantPlaceholder.language = ev.language?.code || 'en';
-                  assistantPlaceholder.rtl = Boolean(ev.rtl);
-                  assistantPlaceholder.temporaryFailure = Boolean(ev.temporaryFailure);
-                  assistantPlaceholder.retryPrompt = ev.temporaryFailure ? msg : '';
-                  assistantPlaceholder.actions = ev.actions || [];
-                  assistantPlaceholder.serviceCards = ev.serviceCards || [];
-                  assistantPlaceholder.comparisonServiceSlug = ev.comparisonServiceSlug || null;
-                  assistantPlaceholder.toolResult = ev.toolResult || null;
-                  assistantPlaceholder.guidedTour = ev.guidedTour || null;
-                  assistantPlaceholder.leadIntentDetected = Boolean(ev.leadIntentDetected);
-                  if (ev.quotationPrefill) state.quotationPrefill = ev.quotationPrefill;
-                  if (ev.assistantMode) updateContextLabel(ev.assistantMode, ev.statusLabel);
-                  if (ev.suggestedQuestions) renderSuggestions(ev.suggestedQuestions);
-                  setBotMood(ev.robotMood || 'idle', 2400);
-                  renderMessages();
-                  if (!ev.temporaryFailure) speakText(assistantPlaceholder.content, assistantPlaceholder.language);
-                }
-              } catch (_) {}
-            });
+            parts.forEach(handleSseBlock);
+          }
+          if (buffer.trim()) handleSseBlock(buffer);
+          if (!sawDone) {
+            clearTimeout(prepTimer);
+            clearTimeout(reconnectTimer);
+            assistantPlaceholder.thinkingState = '';
+            assistantPlaceholder.truncated = true;
+            assistantPlaceholder.retryPrompt = msg;
+            assistantPlaceholder.actions = [];
+            assistantPlaceholder.serviceCards = [];
+            if (!assistantPlaceholder.content) {
+              assistantPlaceholder.content = 'Connection interrupted before response finished. Click Retry below to complete cleanly.';
+              assistantPlaceholder.temporaryFailure = true;
+            }
+            setBotMood('error', 2200);
+            renderMessages();
           }
         } else {
           clearTimeout(prepTimer);
@@ -742,10 +793,11 @@
           assistantPlaceholder.content = json.reply || 'Done.';
           assistantPlaceholder.rtl = Boolean(json.rtl);
           assistantPlaceholder.temporaryFailure = Boolean(json.temporaryFailure);
-          assistantPlaceholder.retryPrompt = json.temporaryFailure ? msg : '';
-          assistantPlaceholder.actions = json.actions || [];
-          assistantPlaceholder.serviceCards = json.serviceCards || [];
-          assistantPlaceholder.comparisonServiceSlug = json.comparisonServiceSlug || null;
+          assistantPlaceholder.truncated = Boolean(json.truncated);
+          assistantPlaceholder.retryPrompt = (json.temporaryFailure || json.truncated) ? msg : '';
+          assistantPlaceholder.actions = (!json.truncated && !json.temporaryFailure) ? (json.actions || []) : [];
+          assistantPlaceholder.serviceCards = (!json.truncated && !json.temporaryFailure) ? (json.serviceCards || []) : [];
+          assistantPlaceholder.comparisonServiceSlug = (!json.truncated && !json.temporaryFailure) ? (json.comparisonServiceSlug || null) : null;
           assistantPlaceholder.toolResult = json.toolResult || null;
           assistantPlaceholder.guidedTour = json.guidedTour || null;
           assistantPlaceholder.leadIntentDetected = Boolean(json.leadIntentDetected);

@@ -490,6 +490,26 @@ export function getDefaultSettings() {
       RETAIL_MART: { enabled: true, modules: ['products', 'barcode', 'stock', 'sales', 'z_reports', 'guided_tour'] },
       SUPER_ADMIN: { enabled: true, modules: ['ALL'] }
     },
+    salesIntelligence: {
+      objectionHandlingEnabled: true,
+      valueSellingEnabled: true,
+      benefitExplanationEnabled: true,
+      budgetRecommendationsEnabled: true,
+      contextualActionsEnabled: true,
+      persuasionTone: 'consultative_confident',
+      verifiedDifferentiators: [
+        '100% client ownership of domains, Git codebases, hosting, GA4, Meta Business Manager & Google Ads accounts (zero vendor lock-in)',
+        'Tested desktop & 375px mobile Core Web Vitals with clean semantic HTML and canonicals',
+        'White-hat Search compliance and buyer-focused SEO/Schema (never spam backlinks or doorway pages)',
+        'Modular packages starting from $249+ (Landing/On-Page/Local SEO) and $399+ (WordPress/Complete SEO) plus custom quotes',
+        '4 proprietary Cloud POS & HMS suites with 3-day free trial and <24h engineering discovery response'
+      ].join('\n'),
+      approvedServiceClaims: [
+        'Always explain exact included deliverables, technical work, and how performance is evaluated (GA4, Search Console, CTR, conversion UX)',
+        'Never fabricate years in business, client counts, testimonials, case study metrics, awards, or unauthorized discounts',
+        'Never guarantee #1 rankings, fixed traffic, backlinks, AI search citations, revenue, or profit'
+      ].join('\n')
+    },
     apiKeys: {
       gemini: '',
       openai: '',
@@ -521,6 +541,7 @@ export function loadNovaSettings() {
     ...def,
     ...stored,
     portalConfig: { ...def.portalConfig, ...(stored.portalConfig || {}) },
+    salesIntelligence: { ...def.salesIntelligence, ...(stored.salesIntelligence || {}) },
     discoveredModels: { ...def.discoveredModels, ...(stored.discoveredModels || {}) },
     discoveredModelsMeta: { ...def.discoveredModelsMeta, ...(stored.discoveredModelsMeta || {}) },
     connectionHealth: { ...def.connectionHealth, ...(stored.connectionHealth || {}) },
@@ -606,6 +627,7 @@ export function getPublicSafeSettings(settings, isSuperAdminAuthorized = false) 
     maxTokensPerResponse: s.maxTokensPerResponse,
     monthlyTokenCap: s.monthlyTokenCap,
     portalConfig: s.portalConfig,
+    salesIntelligence: s.salesIntelligence || getDefaultSettings().salesIntelligence,
     configuredProviders: resolvedKeys,
     keyHints,
     activeLiveKeyCount: liveKeyCount + (s.provider === 'local' && resolvedKeys.local ? 1 : 0)
@@ -719,6 +741,34 @@ export function rebuildNovaKnowledgeIndex(reason = 'manual') {
     contentHash: crypto.createHash('sha256').update(posText).digest('hex'),
     text: posText,
     tokens: expandQueryTokens(posText),
+    updatedAt: new Date().toISOString()
+  });
+
+  const diffText = 'Why DigitalsNova (Verified Standards from /about): 100% client ownership — domains, hosting, Git codebases, Google Ads, Meta Business Manager & GA4 properties stay under your own credentials and billing (zero vendor lock-in). Tested desktop & 375px mobile Core Web Vitals, white-hat SEO compliance, transparent deliverables, <24h discovery response, and 4 Cloud POS/HMS suites with 3-day free trial.';
+  docs.push({
+    id: 'doc_verified_differentiators',
+    scope: 'public',
+    tenantId: null,
+    sourceUrl: '/about',
+    title: 'Why Choose DigitalsNova — Verified Standards & Ownership',
+    category: 'Company Differentiators',
+    contentHash: crypto.createHash('sha256').update(diffText).digest('hex'),
+    text: diffText,
+    tokens: expandQueryTokens(diffText),
+    updatedAt: new Date().toISOString()
+  });
+
+  const roiText = 'Value Justification, Competitor Comparison & ROI Guide: Phased starters include On-Page SEO ($249), Local SEO ($249), Landing Page ($249), WordPress Starter ($399), Complete SEO ($399/mo), and Growth retainers ($499-$999). Compare agencies on deliverable scope, asset ownership, GA4 reporting cadence, and white-hat technical depth rather than headline price alone. ROI scenarios must be labeled illustrative and derived from customer traffic, conversion rate, average order value, and gross margin.';
+  docs.push({
+    id: 'doc_value_roi_guide',
+    scope: 'public',
+    tenantId: null,
+    sourceUrl: '/services',
+    title: 'Service Value, Phased Budgets & ROI Evaluation',
+    category: 'Consultation Guide',
+    contentHash: crypto.createHash('sha256').update(roiText).digest('hex'),
+    text: roiText,
+    tokens: expandQueryTokens(roiText),
     updatedAt: new Date().toISOString()
   });
 
@@ -1113,6 +1163,11 @@ function extractAndUpdateMemory(conv, message, lang, session) {
       buyingStage: 'general_info',
       selectedService: null,
       objection: null,
+      discussedObjections: [],
+      explainedBenefits: false,
+      lastShownServiceCards: [],
+      lastCardTurn: -99,
+      turnCount: 0,
       goals: [],
       preferredLanguage: lang.code,
       toneStyle: 'professional',
@@ -1123,6 +1178,9 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   }
   const m = conv.memory;
   if (!Array.isArray(m.goals)) m.goals = [];
+  if (!Array.isArray(m.discussedObjections)) m.discussedObjections = [];
+  if (!Array.isArray(m.lastShownServiceCards)) m.lastShownServiceCards = [];
+  m.turnCount = Number(m.turnCount || 0) + 1;
   if (!m.buyingStage) m.buyingStage = 'general_info';
   const s = String(message || '').trim();
   const sl = s.toLowerCase();
@@ -1199,13 +1257,32 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   const tlMatch = s.match(/\b(urgent|asap|this week|next week|1\s*month|2\s*weeks?|immediately|fauran)\b/i);
   if (tlMatch) m.timeline = tlMatch[1];
 
-  // Objection tracking so NOVA respects buyer stage & agency context
-  if (/\b(tight\s+budget|low\s+budget|limited\s+budget|kam\s+budget|sasta|mehnga|expensive|afford|small\s+budget)\b/i.test(sl)) {
-    m.objection = 'limited_budget';
-  } else if (/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency)\b/i.test(sl)) {
-    m.objection = 'existing_agency';
+  // Fine-grained current-turn objection tracking for consultative reasoning & non-repetitive CTAs
+  let currentObj = null;
+  if (/\b(half\s+the\s+price|cheaper\s+agency|another\s+agency.*cheap|other\s+agency.*(less|half|cheap)|dusri\s+company|doosri\s+company|kam\s+paiso\s*mai|saste\s+mein\s+kr|saste\s+me)\b/i.test(sl)) {
+    currentObj = 'competitor_cheaper';
+  } else if (/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency|wasted\s+money|paise\s+barbad)\b/i.test(sl)) {
+    currentObj = /wasted|barbad/i.test(sl) ? 'trust_skepticism' : 'existing_agency';
+  } else if (/\b(why\s+should\s+i\s+choose|why\s+choose|why\s+trust|bharosa|trust\s+your|makes\s+digitalsnova\s+different|khas\s+baat|kyu\s+lu|hi\s+kyu|what\s+if\s+i\s+do\s+not\s+get\s+results|no\s+results|agar\s+result\s+nhy|result\s+nahi)\b/i.test(sl)) {
+    currentObj = 'trust_skepticism';
+  } else if (/\b(do\s+this\s+myself|manage.*myself|khud\s+kar|khud\s+kr|\bdiy\b)\b/i.test(sl)) {
+    currentObj = 'diy_capability';
+  } else if (/\b(expensive|exapnsive|mehnga|menga|itna\s+menga|too\s+much|why\s+should\s+i\s+pay\s+this\s+much|so\s+costly|overpriced)\b/i.test(sl)) {
+    currentObj = 'price_expensive';
+  } else if (/\b(tight\s+budget|low\s+budget|limited\s+budget|kam\s+budget|smaller\s+budget|sasta\s+option|small\s+budget|kam\s+pais|afford)\b/i.test(sl)) {
+    currentObj = 'limited_budget';
+  } else if (/\b(what\s+benefits|how\s+will\s+your\s+service|will\s+seo\s+actually|actually\s+increase\s+sales|kia\s+faida|kya\s+faida|how\s+long\s+will\s+results|kitna\s+time|\broi\b|return\s+on)\b/i.test(sl)) {
+    currentObj = 'roi_proof';
+    m.explainedBenefits = true;
   } else if (/\b(not\s+ready|just\s+(asking|researching|curious)|baad\s+mein|abhi\s+nahi|don'?t\s+want\s+to\s+buy|exploring\s+only)\b/i.test(sl)) {
-    m.objection = 'not_ready';
+    currentObj = 'not_ready';
+  }
+  m.currentTurnObjection = currentObj;
+  if (currentObj) {
+    m.objection = currentObj;
+    if (!m.discussedObjections.includes(currentObj)) {
+      m.discussedObjections = m.discussedObjections.concat([currentObj]).slice(-5);
+    }
   }
 
   const topicMap = [
@@ -1327,19 +1404,9 @@ function buildSuggestedQuestions(session, currentPage, memory) {
   return ['How can I grow my online sales?', 'Compare SEO & Web packages', 'I need a customized quotation'];
 }
 
-function buildServiceCards(query, session, memory) {
-  if (session.authenticated && session.role !== 'SUPER_ADMIN') return [];
-  const stage = String(memory?.buyingStage || 'general_info');
+function resolveServiceSlugs(query, memory) {
   const q = String(query || '').toLowerCase();
-  if (stage === 'casual' || /^(hi|hello|hey|salam|assalam|bhai kya haal|kya haal|thanks|shukriya)[\s!?.]*$/i.test(q.trim())) return [];
-  const isNonBuying = memory?.objection === 'not_ready' || memory?.objection === 'existing_agency';
-  const asked = /\b(price|pricing|cost|package|packages|compare|quote|quotation|seo|shopify|ecommerce|website|ads|pos|lani|leni|krwani|karwani|chahiye|start|help|madad)\b/i.test(q);
-  if (isNonBuying && !/\b(price|pricing|package|quote)\b/i.test(q)) return [];
-  if (!asked && ['general_info', 'casual'].includes(stage)) return [];
-
-  const cfg = loadAgencyPricingConfig();
-  const services = cfg?.services || {};
-  const biz = memory?.businessType || 'your business';
+  const biz = memory?.businessType || '';
   const plat = memory?.platform || '';
   let slugs = [];
   if (memory?.selectedService) {
@@ -1354,9 +1421,41 @@ function buildServiceCards(query, session, memory) {
     else if (q.includes('ads') || q.includes('ppc')) slugs = ['service-google-ads', 'service-meta-ads'];
     else if (q.includes('shopify') || q.includes('ecommerce')) slugs = ['service-ecommerce', 'service-seo'];
   }
+  return Array.from(new Set(slugs)).slice(0, 2);
+}
+
+function buildServiceCards(query, session, memory, rawMessage = '') {
+  if (session.authenticated && session.role !== 'SUPER_ADMIN') return [];
+  const stage = String(memory?.buyingStage || 'general_info');
+  const rawLow = String(rawMessage || query || '').toLowerCase();
+  const q = String(query || '').toLowerCase();
+  if (stage === 'casual' || /^(hi|hello|hey|salam|assalam|bhai kya haal|kya haal|thanks|shukriya)[\s!?.]*$/i.test(rawLow.trim())) return [];
+
+  const curObj = String(memory?.currentTurnObjection || '');
+  const askedPackageTable = /\b(compare|packages|all plans|which package|starter\s+vs|quotation|send quote|request quote|how can we start|best for my business|konsa package)\b/i.test(rawLow);
+  if (['trust_skepticism', 'diy_capability', 'competitor_cheaper', 'not_ready', 'existing_agency'].includes(curObj) && !askedPackageTable) {
+    return [];
+  }
+
+  const slugs = resolveServiceSlugs(q, memory);
+  if (!slugs.length) return [];
+
+  const prevCards = Array.isArray(memory?.lastShownServiceCards) ? memory.lastShownServiceCards : [];
+  const sameAsLast = prevCards.length > 0 && slugs.length === prevCards.length && slugs.every((s) => prevCards.includes(s));
+  if (sameAsLast && (Number(memory?.turnCount || 1) - Number(memory?.lastCardTurn ?? -99)) <= 2 && (!askedPackageTable || curObj === 'price_expensive') && stage !== 'quotation_request') {
+    return [];
+  }
+
+  const asked = /\b(price|pricing|cost|package|packages|compare|quote|quotation|seo|shopify|ecommerce|website|ads|pos|lani|leni|krwani|karwani|chahiye|start|which package|best package)\b/i.test(rawLow);
+  if (!asked && ['general_info', 'casual'].includes(stage)) return [];
+
+  const cfg = loadAgencyPricingConfig();
+  const services = cfg?.services || {};
+  const biz = memory?.businessType || 'your business';
+  const plat = memory?.platform || '';
   const out = [];
   const isRom = memory?.preferredLanguage === 'roman_ur';
-  for (const sl of Array.from(new Set(slugs)).slice(0, 2)) {
+  for (const sl of slugs) {
     const svc = services[sl];
     if (!svc || !svc.plans?.length) continue;
     const starter = svc.plans[0];
@@ -1381,67 +1480,105 @@ function buildServiceCards(query, session, memory) {
   return out;
 }
 
-function buildConsultationStrategyXml(session, currentPage, memory) {
+function buildConsultationStrategyXml(session, currentPage, memory, settings = {}) {
   const isPortal = Boolean(session?.authenticated && session?.vertical && session.vertical !== 'PUBLIC_WEB');
+  const stage = String(memory?.buyingStage || 'general_info');
+  if (stage === 'casual') {
+    return '<consultation_strategy>MODE: CASUAL_CHAT. Reply warmly and concisely in the user\'s language/script. Do NOT volunteer provider/model names or pitch unsolicited packages.</consultation_strategy>';
+  }
+  const sales = settings?.salesIntelligence || {};
+  const tone = String(sales.persuasionTone || 'consultative_confident');
+  const toneDesc = tone === 'advisory_soft' ? 'advisory and low-pressure' : (tone === 'direct_conversion' ? 'confident, ROI-clear, conversion-oriented' : 'experienced senior consultant: helpful, transparent, value-driven');
+
   const lines = [
     '<consultation_strategy>',
     isPortal
       ? `MODE: AUTHENTICATED_PORTAL (${session.vertical}). Prioritize workflows, troubleshooting, and <verified_tool_data> metrics. Never invent numbers; separate real data from analysis. Recommend external services only when directly relevant.`
-      : 'MODE: PUBLIC_CONSULTANT. Guidance First, Sales Second.',
-    '- Understand business, stage, audience, budget, existing channels, and goal first; give complete practical advice (what/why/how, mistakes to avoid, priorities, DIY vs agency) before recommending packages.',
-    '- Tailor service benefits strictly to their exact business using verified <retrieved_context> facts; distinguish verified prices from estimates; never guarantee rankings, traffic, or sales.',
-    '- Handle tight budgets (priorities + verified starters), existing agencies (constructive checklist, zero competitor criticism), and non-buyers (zero pressure/CTAs) respectfully.',
-    '- Output clean Markdown (### headings, **bold**, lists, or comparison tables) when structured, or warm concise prose for casual chat.'
+      : `MODE: PUBLIC_CONSULTANT (BuyingStage=${stage}, PersuasionTone=${toneDesc}). Guidance First, Value-Justified Sales Second.`,
+    '- COMPLETE ANSWER FIRST: Fully diagnose WHY the customer asked, address their exact concern/objection, and give useful guidance before any next-step link. Never cut off mid-thought and never push generic package blurbs.',
+    '- DO NOT REPEAT: Use <conversation_memory>; never re-ask known details or repeat greetings. Match exact user language/script cleanly even with informal Roman Urdu spellings.'
   ];
-  if (memory?.objection) lines.push(`ACTIVE_CUSTOMER_CONTEXT: ${memory.objection}`);
+  if (!isPortal) {
+    if (sales.benefitExplanationEnabled !== false) {
+      lines.push('- FEATURE->BENEFIT->VALUE: Translate Technical Feature -> Practical Benefit -> Business Value -> Relevance to customer\'s business/platform.');
+    }
+    if (sales.objectionHandlingEnabled !== false || sales.valueSellingEnabled !== false) {
+      lines.push('- PRICE & VALUE OBJECTIONS: Never just repeat the price or call a package "affordable". Explain: (1) included deliverables, (2) engineering/SEO effort involved, (3) how performance is evaluated, (4) fit for their stage, and (5) phased Starter ($249-$399) or Custom Quote alternatives.');
+      lines.push('- TRUST, COMPETITOR & DIY OBJECTIONS: Compare agencies transparently on scope, ownership, deliverables, and reporting without bashing competitors. For DIY questions, distinguish independent tasks from complex technical work.');
+      lines.push('- ROI & RISK: Explain ROI using customer metrics (traffic, conversion rate, AOV, margin) with clearly labeled illustrative scenarios — NEVER guarantee rankings, traffic, backlinks, AI citations, or revenue.');
+    }
+    if (sales.verifiedDifferentiators) lines.push(`<verified_differentiators>\n${String(sales.verifiedDifferentiators).slice(0, 620)}\n</verified_differentiators>`);
+    if (sales.approvedServiceClaims) lines.push(`<approved_claims_rules>\n${String(sales.approvedServiceClaims).slice(0, 420)}\n</approved_claims_rules>`);
+  }
+  if (memory?.currentTurnObjection) lines.push(`ACTIVE_TURN_OBJECTION: ${memory.currentTurnObjection}`);
+  else if (memory?.objection) lines.push(`PRIOR_OBJECTION: ${memory.objection}`);
   if (currentPage) lines.push(`CURRENT_PAGE: ${currentPage}`);
+  lines.push('- Output clean Markdown (### headings, **bold**, lists, or comparison tables) cleanly.');
   lines.push('</consultation_strategy>');
   return lines.join('\n');
 }
 
-function buildActionCards(query, session, currentPage, validRoutes, memory) {
+function buildActionCards(query, session, currentPage, validRoutes, memory, settings = {}, rawMessage = '') {
+  const sales = settings?.salesIntelligence || {};
+  if (sales.contextualActionsEnabled === false) return [];
+  const rawLow = String(rawMessage || query || '').toLowerCase();
   const q = String(query || '').toLowerCase();
   const safeSet = new Set(validRoutes || ['/services', '/pricing', '/quote', '/portfolio', '/contact', '/cloud-pos-saas', '/portal/']);
-  const addCard = (cards, label, href, type = 'link') => {
+  const addCard = (cards, label, href, type = 'link', extra = {}) => {
     const clean = href.split('#')[0].split('?')[0];
     if (clean === '/' || clean === '/portal/' || safeSet.has(clean)) {
-      if (!cards.some((c) => c.href === href)) cards.push({ label, href, type });
+      if (!cards.some((c) => c.label === label && c.href === href)) cards.push({ label, href, type, ...extra });
     }
   };
   const cards = [];
-
-  // Never attach intrusive promo cards to pure casual greetings / small talk or non-buying objections
-  if (/^(hi|hello|hey|salam|assalam|bhai kya haal|kya haal|how are you|good morning|thanks|shukriya)[\s!?.]*$/i.test(q.trim())) {
+  if (/^(hi|hello|hey|salam|assalam|bhai kya haal|kya haal|how are you|good morning|thanks|shukriya)[\s!?.]*$/i.test(rawLow.trim())) {
     return [];
   }
-  if (session.authenticated) {
-    return []; // Guided tour buttons handle portal navigation cleanly without generic website cards
+  if (session.authenticated) return [];
+
+  const curObj = String(memory?.currentTurnObjection || '');
+  const stage = String(memory?.buyingStage || 'general_info');
+  const isRom = memory?.preferredLanguage === 'roman_ur';
+  const primarySlug = resolveServiceSlugs(q, memory)[0] || 'service-seo';
+
+  if (curObj === 'not_ready' || curObj === 'existing_agency') return [];
+  if (['price_expensive', 'limited_budget', 'competitor_cheaper'].includes(curObj)) {
+    addCard(cards, isRom ? 'Packages Compare Karein' : 'Compare Packages', `/${primarySlug}#pricing`, 'compare', { slug: primarySlug });
+    addCard(cards, isRom ? 'Budget-Friendly Solution Dekhein' : 'Find a Budget-Friendly Solution', '/pricing', 'prompt', { promptText: isRom ? 'Mere limited budget ke mutabiq sab se practical starting option suggest karein' : 'What is the most practical phased starter option for my budget?' });
+    addCard(cards, isRom ? 'Custom Quotation Mangwayein' : 'Request Customized Quotation', '/quote', 'quote', { service: primarySlug });
+    return cards;
+  }
+  if (curObj === 'trust_skepticism') {
+    addCard(cards, isRom ? 'Verified Portfolio Dekhein' : 'View Verified Portfolio', '/portfolio', 'route');
+    addCard(cards, isRom ? 'Humari Team Se Baat Karein' : 'Discuss With Our Team', '/contact', 'route');
+    return cards;
+  }
+  if (curObj === 'roi_proof' || curObj === 'diy_capability') {
+    addCard(cards, isRom ? 'Service Details Dekhein' : 'Explore Service Details', `/${primarySlug}`, 'route');
+    addCard(cards, isRom ? 'Personalized Recommendation Lein' : 'Get Personalized Recommendations', `/${primarySlug}`, 'prompt', { promptText: isRom ? 'Mere business aur budget ke mutabiq konsa package sab se behtar rahega aur kyun?' : 'Which package is best for my specific business and why?' });
+    return cards;
+  }
+  if (stage === 'high_purchase_intent' || stage === 'quotation_request') {
+    addCard(cards, isRom ? 'Requirements Confirm Karein' : 'Confirm Requirements', '/quote', 'quote', { service: primarySlug });
+    addCard(cards, isRom ? 'Project Shuru Karein' : 'Get Started', '/quote', 'route');
+    return cards;
   }
 
-  const wantsPricing = /\b(price|pricing|cost|qeemat|keemat|kharcha|budget|sasta|cheaper|package|packages|plan|plans|rate|rates)\b/i.test(q);
-  const wantsQuote = /\b(quote|quotation|hire|start|proposal|book|demo|contact|whatsapp)\b/i.test(q);
-  const isNonBuying = memory?.objection === 'not_ready' || memory?.objection === 'existing_agency';
-  if (isNonBuying && !wantsPricing && !wantsQuote) {
-    return [];
-  }
-
-  if ((/seo|ranking|organic/.test(q) && (wantsPricing || wantsQuote)) || (wantsPricing && memory?.lastTopicSlug?.includes('seo'))) {
+  const wantsPricing = /\b(price|pricing|cost|qeemat|keemat|kharcha|budget|sasta|cheaper|package|packages|plan|plans|rate|rates)\b/i.test(rawLow);
+  const wantsQuote = /\b(quote|quotation|hire|start|proposal|book|demo|contact|whatsapp)\b/i.test(rawLow);
+  if ((/seo|ranking|organic/.test(rawLow) && (wantsPricing || wantsQuote)) || (wantsPricing && memory?.lastTopicSlug?.includes('seo'))) {
     addCard(cards, 'Explore SEO Services', '/service-seo', 'route');
     if (wantsPricing) addCard(cards, 'View SEO Plans', '/service-seo#pricing', 'pricing');
   }
-  if (/web|website|shopify|ecommerce|landing|corporate|wordpress/.test(q) && (wantsPricing || wantsQuote)) {
+  if (/web|website|shopify|ecommerce|landing|corporate|wordpress/.test(rawLow) && (wantsPricing || wantsQuote)) {
     addCard(cards, 'Web Pricing & Calculator', '/service-web-development#pricing', 'calculator');
   }
-  if (/pos|clinic|pharmacy|restaurant|retail|trial/.test(q) && (wantsPricing || wantsQuote || /\bdemo\b|\btrial\b|\bpos\b|\bhms\b/.test(q))) {
+  if (/pos|clinic|pharmacy|restaurant|retail|trial/.test(rawLow) && (wantsPricing || wantsQuote || /\bdemo\b|\btrial\b|\bpos\b|\bhms\b/.test(rawLow))) {
     addCard(cards, 'Compare 4 POS Suites', '/cloud-pos-saas', 'route');
     addCard(cards, 'Start 3-Day Free Trial', '/portal/', 'cta');
   }
-  if (wantsPricing && cards.length === 0) {
-    addCard(cards, 'Compare All Pricing', '/pricing', 'pricing');
-  }
-  if (wantsQuote && !isNonBuying) {
-    addCard(cards, 'Request Tailored Quote', '/quote', 'cta');
-  }
+  if (wantsPricing && cards.length === 0) addCard(cards, 'Compare All Pricing', '/pricing', 'pricing');
+  if (wantsQuote) addCard(cards, 'Request Tailored Quote', '/quote', 'cta');
   return cards.slice(0, 3);
 }
 
@@ -1654,6 +1791,7 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
       }
       const firstData = await checkRes.json();
       const firstParts = firstData?.candidates?.[0]?.content?.parts || [];
+      const firstFinish = firstData?.candidates?.[0]?.finishReason || 'STOP';
       const fnCalls = firstParts.filter((p) => p.functionCall);
 
       if (fnCalls.length > 0) {
@@ -1675,7 +1813,7 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
         contents.push({ role: 'user', parts: fnResponses });
       } else if (firstParts[0]?.text && !onDelta) {
         const usage = firstData?.usageMetadata || {};
-        return { text: firstParts[0].text, provider: 'gemini', model, tokensIn: usage.promptTokenCount || 0, tokensOut: usage.candidatesTokenCount || 0, toolResults: toolResultsLog };
+        return { text: firstParts[0].text, finishReason: firstFinish, truncated: firstFinish === 'MAX_TOKENS', provider: 'gemini', model, tokensIn: usage.promptTokenCount || 0, tokensOut: usage.candidatesTokenCount || 0, toolResults: toolResultsLog };
       }
 
       if (onDelta || fnCalls.length > 0) {
@@ -1686,44 +1824,47 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sysMsg }] },
             contents,
-            generationConfig: { maxOutputTokens: settings.maxTokensPerResponse || 1200, temperature: temp }
+            generationConfig: { maxOutputTokens: Math.max(1200, settings.maxTokensPerResponse || 1600), temperature: temp }
           })
         });
         if (streamRes.ok && streamRes.body) {
           const reader = streamRes.body.getReader();
           const dec = new TextDecoder();
-          let buf = ''; let full = ''; let tokIn = 0; let tokOut = 0;
+          let buf = ''; let full = ''; let tokIn = 0; let tokOut = 0; let finReason = '';
+          const parseLine = (ln) => {
+            if (!ln.startsWith('data:')) return;
+            const jStr = ln.slice(5).trim();
+            if (!jStr) return;
+            try {
+              const pkt = JSON.parse(jStr);
+              if (pkt?.candidates?.[0]?.finishReason) finReason = pkt.candidates[0].finishReason;
+              const delta = pkt?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (delta) {
+                full += delta;
+                if (onDelta) onDelta(delta);
+              }
+              if (pkt?.usageMetadata) {
+                tokIn = pkt.usageMetadata.promptTokenCount || tokIn;
+                tokOut = pkt.usageMetadata.candidatesTokenCount || tokOut;
+              }
+            } catch {}
+          };
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
             buf += dec.decode(value, { stream: true });
             const lines = buf.split('\n');
             buf = lines.pop() || '';
-            for (const ln of lines) {
-              if (!ln.startsWith('data:')) continue;
-              const jStr = ln.slice(5).trim();
-              if (!jStr) continue;
-              try {
-                const pkt = JSON.parse(jStr);
-                const delta = pkt?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                if (delta) {
-                  full += delta;
-                  if (onDelta) onDelta(delta);
-                }
-                if (pkt?.usageMetadata) {
-                  tokIn = pkt.usageMetadata.promptTokenCount || tokIn;
-                  tokOut = pkt.usageMetadata.candidatesTokenCount || tokOut;
-                }
-              } catch {}
-            }
+            for (const ln of lines) parseLine(ln);
           }
-          if (full) return { text: full, provider: 'gemini', model, tokensIn: tokIn, tokensOut: tokOut, streamedLive: true, toolResults: toolResultsLog };
+          if (buf.trim()) parseLine(buf);
+          if (full) return { text: full, finishReason: finReason || 'STOP', truncated: finReason === 'MAX_TOKENS', provider: 'gemini', model, tokensIn: tokIn, tokensOut: tokOut, streamedLive: true, toolResults: toolResultsLog };
         }
       }
       if (firstParts[0]?.text) {
         const usage = firstData?.usageMetadata || {};
         if (onDelta) onDelta(firstParts[0].text);
-        return { text: firstParts[0].text, provider: 'gemini', model, tokensIn: usage.promptTokenCount || 0, tokensOut: usage.candidatesTokenCount || 0, toolResults: toolResultsLog };
+        return { text: firstParts[0].text, finishReason: firstFinish, truncated: firstFinish === 'MAX_TOKENS', provider: 'gemini', model, tokensIn: usage.promptTokenCount || 0, tokensOut: usage.candidatesTokenCount || 0, toolResults: toolResultsLog };
       }
     } finally {
       clearTimeout(timer);
@@ -1765,32 +1906,37 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
       if (onDelta && res.body) {
         const reader = res.body.getReader();
         const dec = new TextDecoder();
-        let buf = ''; let full = '';
+        let buf = ''; let full = ''; let fin = '';
+        const parseLine = (ln) => {
+          if (!ln.startsWith('data:')) return;
+          const raw = ln.slice(5).trim();
+          if (!raw || raw === '[DONE]') return;
+          try {
+            const pkt = JSON.parse(raw);
+            if (pkt?.choices?.[0]?.finish_reason) fin = pkt.choices[0].finish_reason;
+            const delta = pkt?.choices?.[0]?.delta?.content || '';
+            if (delta) {
+              full += delta;
+              onDelta(delta);
+            }
+          } catch {}
+        };
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
           buf += dec.decode(value, { stream: true });
           const lines = buf.split('\n');
           buf = lines.pop() || '';
-          for (const ln of lines) {
-            if (!ln.startsWith('data:')) continue;
-            const raw = ln.slice(5).trim();
-            if (!raw || raw === '[DONE]') continue;
-            try {
-              const pkt = JSON.parse(raw);
-              const delta = pkt?.choices?.[0]?.delta?.content || '';
-              if (delta) {
-                full += delta;
-                onDelta(delta);
-              }
-            } catch {}
-          }
+          for (const ln of lines) parseLine(ln);
         }
-        if (full) return { text: full, provider: provName, model: usedModel, tokensIn: 0, tokensOut: Math.ceil(full.length / 4), streamedLive: true, toolResults: toolResultsLog };
+        if (buf.trim()) parseLine(buf);
+        const mappedFin = fin === 'length' ? 'MAX_TOKENS' : (fin ? String(fin).toUpperCase() : 'STOP');
+        if (full) return { text: full, finishReason: mappedFin, truncated: mappedFin === 'MAX_TOKENS', provider: provName, model: usedModel, tokensIn: 0, tokensOut: Math.ceil(full.length / 4), streamedLive: true, toolResults: toolResultsLog };
       }
       const data = await res.json();
       const text = data?.choices?.[0]?.message?.content || '';
-      return text ? { text, provider: provName, model: usedModel, tokensIn: data?.usage?.prompt_tokens || 0, tokensOut: data?.usage?.completion_tokens || 0, toolResults: toolResultsLog } : null;
+      const finJson = data?.choices?.[0]?.finish_reason === 'length' ? 'MAX_TOKENS' : 'STOP';
+      return text ? { text, finishReason: finJson, truncated: finJson === 'MAX_TOKENS', provider: provName, model: usedModel, tokensIn: data?.usage?.prompt_tokens || 0, tokensOut: data?.usage?.completion_tokens || 0, toolResults: toolResultsLog } : null;
     } finally {
       clearTimeout(timer);
     }
@@ -2356,7 +2502,7 @@ export function registerNovaRoutes(app) {
       memory.summary ? `Earlier Conversation Summary: ${memory.summary}` : ''
     ].filter(Boolean).join('\n');
 
-    const consultationXml = buildConsultationStrategyXml(session, currentPage, memory);
+    const consultationXml = buildConsultationStrategyXml(session, currentPage, memory, settings);
 
     const sysPrompt = [
       settings.systemInstructions,
@@ -2444,7 +2590,13 @@ export function registerNovaRoutes(app) {
       tokensOut = Math.ceil(replyText.length / 4);
     }
 
-    const actionCards = temporaryFailure ? [] : buildActionCards(resolvedQuery, session, currentPage, validRoutes, memory);
+    const truncated = Boolean(llmResult?.truncated || llmResult?.finishReason === 'MAX_TOKENS');
+    const actionCards = (temporaryFailure || truncated) ? [] : buildActionCards(resolvedQuery, session, currentPage, validRoutes, memory, settings, cleanUserMsg);
+    const serviceCards = (temporaryFailure || truncated) ? [] : buildServiceCards(resolvedQuery, session, memory, cleanUserMsg);
+    if (serviceCards.length > 0) {
+      memory.lastShownServiceCards = serviceCards.map((c) => c.slug);
+      memory.lastCardTurn = Number(memory.turnCount || 1);
+    }
     const sources = ragHits.slice(0, 4).map((d) => ({ title: d.title, url: d.sourceUrl, category: d.category, scope: d.scope }));
     const latencyMs = Date.now() - startTime;
 
@@ -2495,9 +2647,8 @@ export function registerNovaRoutes(app) {
       language: lang.code
     });
 
-    const serviceCards = temporaryFailure ? [] : buildServiceCards(resolvedQuery, session, memory);
     const stage = String(memory.buyingStage || 'general_info');
-    const comparisonSlug = (!temporaryFailure && stage === 'package_comparison' && serviceCards[0]?.slug) ? serviceCards[0].slug : null;
+    const comparisonSlug = (!temporaryFailure && !truncated && stage === 'package_comparison' && serviceCards[0]?.slug) ? serviceCards[0].slug : null;
     const quotationPrefill = !session.authenticated ? {
       businessType: memory.businessType || '',
       platform: memory.platform || '',
@@ -2522,6 +2673,8 @@ export function registerNovaRoutes(app) {
       statusLabel: isRealLlm ? 'NOVA AI Online' : (temporaryFailure ? 'Temporary Delay' : 'NOVA AI Online'),
       temporaryFailure,
       retryable: temporaryFailure,
+      truncated,
+      canContinue: truncated,
       robotMood,
       sources,
       actions: actionCards,
@@ -2530,7 +2683,7 @@ export function registerNovaRoutes(app) {
       quotationPrefill,
       toolResult: assistantMsg.toolResult,
       guidedTour: assistantMsg.guidedTour,
-      leadIntentDetected: !temporaryFailure && !session.authenticated && ['high_purchase_intent', 'package_comparison', 'quotation_request'].includes(stage),
+      leadIntentDetected: !temporaryFailure && !truncated && !session.authenticated && ['high_purchase_intent', 'package_comparison', 'quotation_request'].includes(stage),
       memorySnapshot: {
         businessType: memory.businessType,
         platform: memory.platform || null,
@@ -2767,6 +2920,7 @@ export function registerNovaRoutes(app) {
       monthlyTokenCap: Number(incoming.monthlyTokenCap || current.monthlyTokenCap),
       voiceEnabled: typeof incoming.voiceEnabled === 'boolean' ? incoming.voiceEnabled : current.voiceEnabled,
       portalConfig: incoming.portalConfig ? { ...current.portalConfig, ...incoming.portalConfig } : current.portalConfig,
+      salesIntelligence: incoming.salesIntelligence ? { ...(current.salesIntelligence || getDefaultSettings().salesIntelligence), ...incoming.salesIntelligence } : (current.salesIntelligence || getDefaultSettings().salesIntelligence),
       apiKeys: mergedKeys,
       updatedAt: new Date().toISOString()
     };

@@ -1,5 +1,5 @@
 // DigitalsNova Enterprise POS Offline Service Worker & PWA Cache
-const CACHE_NAME = 'digitalsnova-pos-v26-nova';
+const CACHE_NAME = 'digitalsnova-pos-v27-nova';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -14,8 +14,8 @@ const PRECACHE_ASSETS = [
   './assets/index-Db2yxC1M.css',
   './assets/index-Db2yxC1M.css?v=20261127v24',
   '/css/nova-ai.css?v=20261209v30',
-  '/js/nova-ai-widget.js?v=20261209v30',
-  '/js/nova-admin-panel.js?v=20261209v30',
+  '/js/nova-ai-widget.js?v=20261209v31',
+  '/js/nova-admin-panel.js?v=20261209v31',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap'
 ];
 

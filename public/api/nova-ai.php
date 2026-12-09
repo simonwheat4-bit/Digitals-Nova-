@@ -307,6 +307,16 @@ function novaDefaultSettings() {
             'RETAIL_MART' => ['enabled' => true],
             'SUPER_ADMIN' => ['enabled' => true]
         ],
+        'salesIntelligence' => [
+            'objectionHandlingEnabled' => true,
+            'valueSellingEnabled' => true,
+            'benefitExplanationEnabled' => true,
+            'budgetRecommendationsEnabled' => true,
+            'contextualActionsEnabled' => true,
+            'persuasionTone' => 'consultative_confident',
+            'verifiedDifferentiators' => "100% client ownership of domains, Git codebases, hosting, GA4, Meta Business Manager & Google Ads accounts (zero vendor lock-in)\nTested desktop & 375px mobile Core Web Vitals with clean semantic HTML and canonicals\nWhite-hat Search compliance and buyer-focused SEO/Schema (never spam backlinks or doorway pages)\nModular packages starting from $249+ (Landing/On-Page/Local SEO) and $399+ (WordPress/Complete SEO) plus custom quotes\n4 proprietary Cloud POS & HMS suites with 3-day free trial and <24h engineering discovery response",
+            'approvedServiceClaims' => "Always explain exact included deliverables, technical work, and how performance is evaluated (GA4, Search Console, CTR, conversion UX)\nNever fabricate years in business, client counts, testimonials, case study metrics, awards, or unauthorized discounts\nNever guarantee #1 rankings, fixed traffic, backlinks, AI search citations, revenue, or profit"
+        ],
         'apiKeys' => ['gemini' => '', 'openai' => '', 'anthropic' => '', 'openrouter' => ''],
         'updatedAt' => date('c')
     ];
@@ -333,6 +343,7 @@ function novaLoadSettings($novaDir, $dataDir = '') {
         }
     }
     $merged['portalConfig'] = array_merge($def['portalConfig'], is_array($stored['portalConfig'] ?? null) ? $stored['portalConfig'] : []);
+    $merged['salesIntelligence'] = array_merge($def['salesIntelligence'], is_array($stored['salesIntelligence'] ?? null) ? $stored['salesIntelligence'] : []);
     $merged['discoveredModels'] = array_merge($def['discoveredModels'], is_array($stored['discoveredModels'] ?? null) ? $stored['discoveredModels'] : []);
     $merged['discoveredModelsMeta'] = array_merge($def['discoveredModelsMeta'], is_array($stored['discoveredModelsMeta'] ?? null) ? $stored['discoveredModelsMeta'] : []);
     $merged['connectionHealth'] = array_merge($def['connectionHealth'], is_array($stored['connectionHealth'] ?? null) ? $stored['connectionHealth'] : []);
@@ -422,6 +433,7 @@ function novaPublicSettings($s, $dataDir = '', $novaDir = '', $isSuperAdminAutho
         'maxTokensPerResponse' => $s['maxTokensPerResponse'],
         'monthlyTokenCap' => $s['monthlyTokenCap'],
         'portalConfig' => $s['portalConfig'],
+        'salesIntelligence' => $s['salesIntelligence'] ?? novaDefaultSettings()['salesIntelligence'],
         'configuredProviders' => $configured,
         'keyHints' => $keyHints,
         'activeLiveKeyCount' => $liveKeys
@@ -464,13 +476,16 @@ function novaIsPureGreeting($text) {
 
 function novaExtractAndUpdateMemory(&$conv, $message, $lang, $session) {
     if (!isset($conv['memory']) || !is_array($conv['memory'])) {
-        $conv['memory'] = ['userName' => null, 'businessName' => null, 'businessType' => null, 'businessStage' => null, 'platform' => null, 'websiteUrl' => null, 'targetAudience' => null, 'hasWebsite' => null, 'orderChannel' => null, 'runningAds' => null, 'currentProblem' => null, 'budget' => null, 'timeline' => null, 'buyingStage' => 'general_info', 'selectedService' => null, 'objection' => null, 'goals' => [], 'discussedServices' => [], 'lastTopicSlug' => null, 'summary' => '', 'preferredLanguage' => 'en', 'toneStyle' => 'professional'];
+        $conv['memory'] = ['userName' => null, 'businessName' => null, 'businessType' => null, 'businessStage' => null, 'platform' => null, 'websiteUrl' => null, 'targetAudience' => null, 'hasWebsite' => null, 'orderChannel' => null, 'runningAds' => null, 'currentProblem' => null, 'budget' => null, 'timeline' => null, 'buyingStage' => 'general_info', 'selectedService' => null, 'objection' => null, 'discussedObjections' => [], 'explainedBenefits' => false, 'lastShownServiceCards' => [], 'lastCardTurn' => -99, 'turnCount' => 0, 'goals' => [], 'discussedServices' => [], 'lastTopicSlug' => null, 'summary' => '', 'preferredLanguage' => 'en', 'toneStyle' => 'professional'];
     }
     $m = &$conv['memory'];
     if (!isset($m['goals']) || !is_array($m['goals'])) $m['goals'] = [];
+    if (!isset($m['discussedObjections']) || !is_array($m['discussedObjections'])) $m['discussedObjections'] = [];
+    if (!isset($m['lastShownServiceCards']) || !is_array($m['lastShownServiceCards'])) $m['lastShownServiceCards'] = [];
+    $m['turnCount'] = intval($m['turnCount'] ?? 0) + 1;
     $low = strtolower((string)$message);
     if ($session['authenticated'] && !empty($session['name'])) $m['userName'] = $session['name'];
-    if (preg_match('/(?:my name is|i am|mera naam)\s+([a-z]{2,24})/i', $message, $nm) && !preg_match('/^(looking|running|a|an|working|trying|online)$/i', $nm[1])) $m['userName'] = $nm[1];
+    if (preg_match('/(?:my name is|i am|mera naam)\s+([a-z]{2,24})/i', $message, $nm) && !preg_match('/^(looking|running|a|an|working|trying|online|interested|not)$/i', $nm[1])) $m['userName'] = $nm[1];
 
     if (preg_match('/\b(online\s+pharmacy|e-?pharmacy)\b/i', $low) || (preg_match('/\bonline\b/i', $low) && preg_match('/pharmacy|chemist|dawai|medicine/i', $low))) {
         $m['businessType'] = 'online pharmacy';
@@ -521,12 +536,32 @@ function novaExtractAndUpdateMemory(&$conv, $message, $lang, $session) {
         if (!in_array('search_visibility', $m['goals'], true)) $m['goals'][] = 'search_visibility';
     }
 
-    if (preg_match('/\b(tight\s+budget|low\s+budget|limited\s+budget|kam\s+budget|sasta|mehnga|expensive|afford|small\s+budget)\b/i', $low)) {
-        $m['objection'] = 'limited_budget';
-    } elseif (preg_match('/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency)\b/i', $low)) {
-        $m['objection'] = 'existing_agency';
+    // Fine-grained current-turn objection / concern tracking (feeds adaptive prompt guidance & smart CTAs)
+    $currentObj = null;
+    if (preg_match('/\b(half\s+the\s+price|cheaper\s+agency|another\s+agency.*cheap|other\s+agency.*(less|half|cheap)|dusri\s+company|doosri\s+company|kam\s+paiso\s*mai|saste\s+mein\s+kr|saste\s+me)\b/i', $low)) {
+        $currentObj = 'competitor_cheaper';
+    } elseif (preg_match('/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency|wasted\s+money|paise\s+barbad)\b/i', $low)) {
+        $currentObj = strpos($low, 'wasted') !== false || strpos($low, 'barbad') !== false ? 'trust_skepticism' : 'existing_agency';
+    } elseif (preg_match('/\b(why\s+should\s+i\s+choose|why\s+choose|why\s+trust|bharosa|trust\s+your|makes\s+digitalsnova\s+different|khas\s+baat|kyu\s+lu|hi\s+kyu|what\s+if\s+i\s+do\s+not\s+get\s+results|no\s+results|agar\s+result\s+nhy|result\s+nahi)\b/i', $low)) {
+        $currentObj = 'trust_skepticism';
+    } elseif (preg_match('/\b(do\s+this\s+myself|manage.*myself|khud\s+kar|khud\s+kr|\bdiy\b)\b/i', $low)) {
+        $currentObj = 'diy_capability';
+    } elseif (preg_match('/\b(expensive|exapnsive|mehnga|menga|itna\s+menga|too\s+much|why\s+should\s+i\s+pay\s+this\s+much|so\s+costly|overpriced)\b/i', $low)) {
+        $currentObj = 'price_expensive';
+    } elseif (preg_match('/\b(tight\s+budget|low\s+budget|limited\s+budget|kam\s+budget|smaller\s+budget|sasta\s+option|small\s+budget|kam\s+pais|afford)\b/i', $low)) {
+        $currentObj = 'limited_budget';
+    } elseif (preg_match('/\b(what\s+benefits|how\s+will\s+your\s+service|will\s+seo\s+actually|actually\s+increase\s+sales|kia\s+faida|kya\s+faida|how\s+long\s+will\s+results|kitna\s+time|\broi\b|return\s+on)\b/i', $low)) {
+        $currentObj = 'roi_proof';
+        $m['explainedBenefits'] = true;
     } elseif (preg_match('/\b(not\s+ready|just\s+(asking|researching|curious)|baad\s+mein|abhi\s+nahi|don\'?t\s+want\s+to\s+buy|exploring\s+only)\b/i', $low)) {
-        $m['objection'] = 'not_ready';
+        $currentObj = 'not_ready';
+    }
+    $m['currentTurnObjection'] = $currentObj;
+    if ($currentObj !== null) {
+        $m['objection'] = $currentObj;
+        if (!in_array($currentObj, $m['discussedObjections'], true)) {
+            $m['discussedObjections'] = array_slice(array_merge($m['discussedObjections'], [$currentObj]), -5);
+        }
     }
 
     $svcMap = [
@@ -675,6 +710,17 @@ function novaExpandTokens($text) {
         'madad' => ['services', 'solutions', 'seo', 'web', 'ecommerce', 'growth'],
         'company' => ['digitalsnova', 'services', 'solutions', 'pricing'],
         'clothing' => ['ecommerce', 'shopify', 'woocommerce', 'meta', 'ads'],
+        'mehnga' => ['pricing', 'package', 'starter', 'value', 'about'],
+        'menga' => ['pricing', 'package', 'starter', 'value', 'about'],
+        'expensive' => ['pricing', 'package', 'starter', 'value', 'deliverables'],
+        'exapnsive' => ['pricing', 'package', 'starter', 'value', 'deliverables'],
+        'faida' => ['benefits', 'value', 'services', 'roi'],
+        'bharosa' => ['about', 'portfolio', 'ownership', 'standards'],
+        'trust' => ['about', 'portfolio', 'ownership', 'standards'],
+        'different' => ['about', 'portfolio', 'ownership', 'standards'],
+        'agency' => ['about', 'pricing', 'deliverables', 'comparison'],
+        'roi' => ['analytics', 'cro', 'seo', 'pricing'],
+        'result' => ['seo', 'analytics', 'about', 'process'],
         'aaj' => ['today', 'sales', 'summary']
     ];
     $raw = preg_split('/\s+/u', strtolower(preg_replace('/[^\p{L}\p{N}\s-]/u', ' ', (string)$text)));
@@ -751,6 +797,30 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
         'category' => 'SaaS POS Software',
         'text' => $posText,
         'tokens' => novaExpandTokens($posText),
+        'updatedAt' => date('c')
+    ];
+
+    $diffText = "Why DigitalsNova (Verified Standards from /about): 100% client ownership — domains, hosting, Git codebases, Google Ads, Meta Business Manager & GA4 properties stay under your own credentials and billing (zero vendor lock-in). Verified desktop & 375px mobile Core Web Vitals, clean semantic HTML, white-hat SEO compliance (no doorway pages or spam backlink schemes), transparent written deliverables per package, <24h engineering discovery response, and 4 Cloud POS/HMS SaaS suites with a 3-day free trial.";
+    $docs[] = [
+        'id' => 'doc_verified_differentiators',
+        'scope' => 'public',
+        'sourceUrl' => '/about',
+        'title' => 'Why Choose DigitalsNova — Verified Standards & Ownership',
+        'category' => 'Company Differentiators',
+        'text' => $diffText,
+        'tokens' => novaExpandTokens($diffText),
+        'updatedAt' => date('c')
+    ];
+
+    $roiText = "Value Justification, Competitor Comparison & ROI Guide: Starter options include On-Page SEO ($249), Local SEO ($249), Landing Page ($249), WordPress Starter ($399), Complete SEO ($399/mo), and Growth retainers ($499-$999). When comparing providers, compare full deliverable scope, GA4 attribution, asset ownership, reporting cadence, and white-hat technical depth rather than headline price alone. ROI depends strictly on visitor volume, conversion rate, average order value, and gross margin; illustrative scenarios are never guarantees.";
+    $docs[] = [
+        'id' => 'doc_value_roi_guide',
+        'scope' => 'public',
+        'sourceUrl' => '/services',
+        'title' => 'Service Value, Phased Budgets & ROI Evaluation',
+        'category' => 'Consultation Guide',
+        'text' => $roiText,
+        'tokens' => novaExpandTokens($roiText),
         'updatedAt' => date('c')
     ];
 
@@ -1021,6 +1091,19 @@ if (in_array($action, $adminActions, true)) {
         foreach (['enabled', 'assistantName', 'tagline', 'personalityPreset', 'provider', 'fallbackProvider', 'routineModel', 'complexModel', 'temperature', 'localBaseUrl', 'systemInstructions', 'welcomeEn', 'welcomeUr', 'welcomeRoman', 'rateLimitPerMin', 'dailyRequestLimit', 'maxTokensPerResponse', 'monthlyTokenCap', 'voiceEnabled', 'portalConfig'] as $k) {
             if (array_key_exists($k, $body)) $cur[$k] = $body[$k];
         }
+        if (isset($body['salesIntelligence']) && is_array($body['salesIntelligence'])) {
+            $defSales = novaDefaultSettings()['salesIntelligence'];
+            $cur['salesIntelligence'] = array_merge($cur['salesIntelligence'] ?? $defSales, [
+                'objectionHandlingEnabled' => !empty($body['salesIntelligence']['objectionHandlingEnabled']),
+                'valueSellingEnabled' => !empty($body['salesIntelligence']['valueSellingEnabled']),
+                'benefitExplanationEnabled' => !empty($body['salesIntelligence']['benefitExplanationEnabled']),
+                'budgetRecommendationsEnabled' => !empty($body['salesIntelligence']['budgetRecommendationsEnabled']),
+                'contextualActionsEnabled' => !empty($body['salesIntelligence']['contextualActionsEnabled']),
+                'persuasionTone' => in_array($body['salesIntelligence']['persuasionTone'] ?? '', ['consultative_confident', 'advisory_soft', 'direct_conversion'], true) ? $body['salesIntelligence']['persuasionTone'] : 'consultative_confident',
+                'verifiedDifferentiators' => trim((string)($body['salesIntelligence']['verifiedDifferentiators'] ?? $defSales['verifiedDifferentiators'])),
+                'approvedServiceClaims' => trim((string)($body['salesIntelligence']['approvedServiceClaims'] ?? $defSales['approvedServiceClaims']))
+            ]);
+        }
         $cur['enabled'] = !empty($cur['enabled']);
         $cur['temperature'] = max(0.0, min(1.5, floatval($cur['temperature'] ?? 0.55)));
         $cur['maxTokensPerResponse'] = max(128, min(8192, intval($cur['maxTokensPerResponse'] ?? 1400)));
@@ -1147,44 +1230,53 @@ if (in_array($action, $adminActions, true)) {
     }
 }
 
-function novaConsultationStrategyXml($sess, $curPage, $memory) {
+function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = []) {
     $isPortal = !empty($sess['authenticated']) && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB';
     $stage = (string)($memory['buyingStage'] ?? 'general_info');
     if ($stage === 'casual') {
         return '<consultation_strategy>MODE: CASUAL_CHAT. Reply warmly and concisely in the user\'s language/script. Do NOT mention external AI providers/models unless explicitly asked. No unsolicited sales pitch.</consultation_strategy>';
     }
+    $sales = is_array($settings['salesIntelligence'] ?? null) ? $settings['salesIntelligence'] : [];
+    $tone = (string)($sales['persuasionTone'] ?? 'consultative_confident');
+    $toneDesc = $tone === 'advisory_soft'
+        ? 'advisory and low-pressure'
+        : ($tone === 'direct_conversion' ? 'confident, ROI-clear, conversion-oriented' : 'experienced senior consultant: helpful, transparent, value-driven');
+
     $modeLine = $isPortal
         ? "MODE: AUTHENTICATED_PORTAL ({$sess['vertical']}). Prioritize workspace workflows, troubleshooting, and <authorized_workspace_data> metrics. Never invent numbers; separate real data from analysis."
-        : "MODE: PUBLIC_CONSULTANT (BuyingStage={$stage}). Guidance First, Natural Conversion Second. Identify as DigitalsNova's NOVA AI (never volunteer external provider/model names unless asked).";
+        : "MODE: PUBLIC_CONSULTANT (BuyingStage={$stage}, PersuasionTone={$toneDesc}). Guidance First, Value-Justified Sales Second. Identify strictly as DigitalsNova's NOVA AI.";
     $lines = [
         '<consultation_strategy>',
         $modeLine,
-        '- Understand business, platform, audience, budget, and goal before pitching. Give complete actionable DIY + strategic steps first.',
-        '- If buying stage is high_purchase_intent, package_comparison, or quotation_request: acknowledge intent, recommend matching verified DigitalsNova packages/deliverables tailored to their business/platform, ask ONLY missing details, and guide to Compare Packages or Request Quotation.',
-        '- Always explain WHY a service fits, WHICH problem it solves, WHAT deliverables apply, and realistic benefits without guaranteeing rankings, traffic, or sales. Never fabricate prices/discounts.',
-        '- Output clean Markdown (### headings, **bold**, lists, tables) when helpful.'
+        '- COMPLETE ANSWER FIRST: Fully diagnose WHY the customer asked, address their exact concern/objection, and give useful guidance before any next-step link. Never cut off mid-thought and never push generic package blurbs.',
+        '- DO NOT REPEAT: Use <memory> context (businessType, platform, budget, currentTurnObjection); never re-ask known details or repeat greetings.',
+        '- COMPLETE PROPERLY IN USER SCRIPT: Match exact user language/script even with informal Roman Urdu typos (e.g., "EXAPNSIVE", "ITNA MENGA KYU"). Keep English tech terms natural in Roman Urdu.'
     ];
+    if (!$isPortal) {
+        if (!empty($sales['benefitExplanationEnabled'])) {
+            $lines[] = '- FEATURE->BENEFIT->VALUE: For any service mentioned, translate Technical Feature -> Practical Benefit -> Business Value -> Relevance to customer\'s business/platform.';
+        }
+        if (!empty($sales['objectionHandlingEnabled']) || !empty($sales['valueSellingEnabled'])) {
+            $lines[] = '- PRICE & VALUE OBJECTIONS: Never just repeat the price or call a package "affordable". Explain: (1) included deliverables, (2) work/engineering effort involved, (3) how performance is evaluated (GA4, Search Console, conversion UX), (4) fit for their stage, and (5) phased Starter ($249-$399) or Custom Quote alternatives.';
+            $lines[] = '- TRUST, COMPETITOR & DIY OBJECTIONS: When asked "why choose you" or compared to a cheaper agency, compare providers transparently on deliverables, ownership, reporting, and technical standards without bashing competitors. For DIY questions, clearly explain what they can do themselves vs when an agency saves time/prevents costly technical errors.';
+            $lines[] = '- ROI & RISK EVALUATION: If evaluating ROI or "no results", explain using customer-provided metrics (traffic, conversion rate, AOV, margin) with clearly labeled illustrative assumptions and realistic SEO timelines — NEVER guarantee rankings, traffic, backlinks, AI citations, or revenue.';
+        }
+        $diffs = trim((string)($sales['verifiedDifferentiators'] ?? ''));
+        $claims = trim((string)($sales['approvedServiceClaims'] ?? ''));
+        if ($diffs !== '') $lines[] = "<verified_differentiators>\n" . substr($diffs, 0, 620) . "\n</verified_differentiators>";
+        if ($claims !== '') $lines[] = "<approved_claims_rules>\n" . substr($claims, 0, 420) . "\n</approved_claims_rules>";
+    }
     if (!$isPortal && !empty($memory['platform'])) $lines[] = "CUSTOMER_PLATFORM: {$memory['platform']}";
-    if (!empty($memory['objection'])) $lines[] = "CUSTOMER_OBJECTION: {$memory['objection']}";
+    if (!empty($memory['currentTurnObjection'])) $lines[] = "ACTIVE_TURN_OBJECTION: {$memory['currentTurnObjection']}";
+    elseif (!empty($memory['objection'])) $lines[] = "PRIOR_OBJECTION: {$memory['objection']}";
+    $lines[] = '- Output clean Markdown (### headings, **bold**, lists, tables) cleanly.';
     $lines[] = '</consultation_strategy>';
     return implode("\n", $lines);
 }
 
-function novaBuildServiceCards($msg, $lang, $sess, $memory) {
-    if (!empty($sess['authenticated']) && ($sess['role'] ?? '') !== 'SUPER_ADMIN') return [];
-    $stage = (string)($memory['buyingStage'] ?? 'general_info');
-    if ($stage === 'casual' || novaIsPureGreeting($msg)) return [];
-    $isNonBuying = in_array($memory['objection'] ?? '', ['not_ready', 'existing_agency'], true);
+function novaResolveServiceSlugs($msg, $memory) {
     $low = strtolower((string)$msg);
-    $askedExplicitly = (bool)preg_match('/\b(price|pricing|cost|package|packages|compare|quote|quotation|seo|shopify|ecommerce|website|ads|pos|lani|leni|krwani|karwani|chahiye|start|help|madad)\b/i', $low);
-    if ($isNonBuying && !preg_match('/\b(price|pricing|package|quote)\b/i', $low)) return [];
-    if (!$askedExplicitly && in_array($stage, ['general_info', 'casual'], true)) return [];
-
-    $cat = novaLoadPricingCatalog();
-    $services = $cat['services'] ?? [];
-    if (empty($services)) return [];
-
-    $biz = trim((string)($memory['businessType'] ?? 'your business'));
+    $biz = trim((string)($memory['businessType'] ?? ''));
     $plat = trim((string)($memory['platform'] ?? ''));
     $targetSlugs = [];
     if (!empty($memory['selectedService'])) {
@@ -1198,8 +1290,8 @@ function novaBuildServiceCards($msg, $lang, $sess, $memory) {
         elseif (empty($targetSlugs)) $targetSlugs = ['service-seo', 'service-ecommerce'];
     } elseif ($biz === 'clothing brand' && empty($targetSlugs)) {
         $targetSlugs = ['service-meta-ads', 'service-ecommerce'];
-    } elseif (strpos($biz, 'clinic') !== false || strpos($biz, 'healthcare') !== false) {
-        if (empty($targetSlugs)) $targetSlugs = ['service-local-seo', 'service-web-development'];
+    } elseif ((strpos($biz, 'clinic') !== false || strpos($biz, 'healthcare') !== false) && empty($targetSlugs)) {
+        $targetSlugs = ['service-local-seo', 'service-web-development'];
     }
     if (empty($targetSlugs)) {
         if (strpos($low, 'seo') !== false) $targetSlugs = ['service-seo'];
@@ -1207,18 +1299,53 @@ function novaBuildServiceCards($msg, $lang, $sess, $memory) {
         elseif (strpos($low, 'ads') !== false || strpos($low, 'ppc') !== false) $targetSlugs = ['service-google-ads', 'service-meta-ads'];
         elseif (strpos($low, 'ecommerce') !== false || strpos($low, 'shopify') !== false) $targetSlugs = ['service-ecommerce', 'service-seo'];
     }
+    return array_slice(array_values(array_unique($targetSlugs)), 0, 2);
+}
 
+function novaBuildServiceCards($msg, $lang, $sess, $memory) {
+    if (!empty($sess['authenticated']) && ($sess['role'] ?? '') !== 'SUPER_ADMIN') return [];
+    $stage = (string)($memory['buyingStage'] ?? 'general_info');
+    if ($stage === 'casual' || novaIsPureGreeting($msg)) return [];
+
+    $curObj = (string)($memory['currentTurnObjection'] ?? '');
+    $low = strtolower((string)$msg);
+    $askedPackageTable = (bool)preg_match('/\b(compare|packages|all plans|which package|starter\s+vs|quotation|send quote|request quote|how can we start|best for my business|konsa package)\b/i', $low);
+
+    // Suppress repetitive package cards on trust, DIY, competitor, or non-buying turns unless comparison explicitly asked
+    if (in_array($curObj, ['trust_skepticism', 'diy_capability', 'competitor_cheaper', 'not_ready', 'existing_agency'], true) && !$askedPackageTable) {
+        return [];
+    }
+    $targetSlugs = novaResolveServiceSlugs($msg, $memory);
+    if (empty($targetSlugs)) return [];
+
+    $prevCards = is_array($memory['lastShownServiceCards'] ?? null) ? $memory['lastShownServiceCards'] : [];
+    $lastCardTurn = intval($memory['lastCardTurn'] ?? -99);
+    $curTurn = intval($memory['turnCount'] ?? 1);
+    $sameAsLast = !empty($prevCards) && empty(array_diff($targetSlugs, $prevCards)) && empty(array_diff($prevCards, $targetSlugs));
+    if ($sameAsLast && ($curTurn - $lastCardTurn) <= 2 && (!$askedPackageTable || $curObj === 'price_expensive') && $stage !== 'quotation_request') {
+        return [];
+    }
+
+    $askedExplicitly = (bool)preg_match('/\b(price|pricing|cost|package|packages|compare|quote|quotation|seo|shopify|ecommerce|website|ads|pos|lani|leni|krwani|karwani|chahiye|start|which package|best package)\b/i', $low);
+    if (!$askedExplicitly && in_array($stage, ['general_info', 'casual'], true)) return [];
+
+    $cat = novaLoadPricingCatalog();
+    $services = $cat['services'] ?? [];
+    if (empty($services)) return [];
+
+    $biz = trim((string)($memory['businessType'] ?? 'your business'));
+    $plat = trim((string)($memory['platform'] ?? ''));
     $cards = [];
     $isRom = ($lang['code'] ?? '') === 'roman_ur';
-    foreach (array_slice(array_unique($targetSlugs), 0, 2) as $slug) {
+    foreach ($targetSlugs as $slug) {
         $svc = $services[$slug] ?? null;
         if (!$svc || empty($svc['plans'])) continue;
         $starter = $svc['plans'][0];
         $growth = $svc['plans'][1] ?? $starter;
-        $recTier = (!empty($memory['objection']) && $memory['objection'] === 'limited_budget') ? $starter : $starter;
+        $recTier = ($curObj === 'limited_budget') ? $starter : $starter;
         $benefit = $plat !== ''
-            ? ($isRom ? "{$biz} ({$plat}) par search visibility, page speed aur conversion UX improve karne ke liye tailored." : "Tailored for {$biz} on {$plat} to strengthen discoverability and customer conversion.")
-            : ($isRom ? "{$biz} ke liye verified deliverables aur step-by-step growth execution." : "Structured verified deliverables tailored to {$biz} growth goals.");
+            ? ($isRom ? "{$biz} ({$plat}) par search visibility, technical UX aur conversion rate improve karne ke liye tailored." : "Tailored for {$biz} on {$plat} to strengthen discoverability and customer conversion.")
+            : ($isRom ? "{$biz} ke liye verified deliverables aur transparent step-by-step growth execution." : "Structured verified deliverables tailored to {$biz} growth goals.");
         $cards[] = [
             'slug' => $slug,
             'serviceName' => $svc['name'] ?? $slug,
@@ -1237,8 +1364,12 @@ function novaBuildServiceCards($msg, $lang, $sess, $memory) {
     return $cards;
 }
 
-function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPureGreeting) {
+function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPureGreeting, $settings = []) {
     if ($isPureGreeting) return [];
+    $sales = is_array($settings['salesIntelligence'] ?? null) ? $settings['salesIntelligence'] : [];
+    if (array_key_exists('contextualActionsEnabled', $sales) && empty($sales['contextualActionsEnabled'])) {
+        return [];
+    }
     $low = strtolower((string)$msg);
     $acts = [];
     // STRICT ISOLATION: Portal / Super Admin action pills NEVER appear on public website sessions
@@ -1255,22 +1386,53 @@ function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPur
         }
         return array_slice($acts, 0, 2);
     }
+
+    $curObj = (string)($memory['currentTurnObjection'] ?? '');
+    $stage = (string)($memory['buyingStage'] ?? 'general_info');
+    $lc = $lang['code'] ?? 'en';
+    $isRom = $lc === 'roman_ur';
+    $slugs = novaResolveServiceSlugs($msg, $memory);
+    $primarySlug = !empty($slugs[0]) ? $slugs[0] : 'service-seo';
+
+    if ($curObj === 'not_ready' || $curObj === 'existing_agency') {
+        return [];
+    }
+
+    if (in_array($curObj, ['price_expensive', 'limited_budget', 'competitor_cheaper'], true)) {
+        $acts[] = ['label' => $isRom ? 'Packages Compare Karein' : 'Compare Packages', 'href' => '/' . $primarySlug . '#pricing', 'type' => 'compare', 'slug' => $primarySlug];
+        $acts[] = ['label' => $isRom ? 'Budget-Friendly Solution Dekhein' : 'Find a Budget-Friendly Solution', 'href' => '/pricing', 'type' => 'prompt', 'promptText' => $isRom ? 'Mere limited budget ke mutabiq sab se practical starting option suggest karein' : 'What is the most practical phased starter option for my budget?'];
+        $acts[] = ['label' => $isRom ? 'Custom Quotation Mangwayein' : 'Request Customized Quotation', 'href' => '/quote', 'type' => 'quote', 'service' => $primarySlug];
+        return $acts;
+    }
+    if ($curObj === 'trust_skepticism') {
+        $acts[] = ['label' => $isRom ? 'Verified Portfolio Dekhein' : 'View Verified Portfolio', 'href' => '/portfolio', 'type' => 'route'];
+        $acts[] = ['label' => $isRom ? 'Humari Team Se Baat Karein' : 'Discuss With Our Team', 'href' => '/contact', 'type' => 'route'];
+        return $acts;
+    }
+    if ($curObj === 'roi_proof' || $curObj === 'diy_capability') {
+        $acts[] = ['label' => $isRom ? 'Service Details Dekhein' : 'Explore Service Details', 'href' => '/' . $primarySlug, 'type' => 'route'];
+        $acts[] = ['label' => $isRom ? 'Personalized Recommendation Lein' : 'Get Personalized Recommendations', 'href' => '/' . $primarySlug, 'type' => 'prompt', 'promptText' => $isRom ? 'Mere business aur budget ke mutabiq konsa package sab se behtar rahega aur kyun?' : 'Which package is best for my specific business and why?'];
+        return $acts;
+    }
+    if (in_array($stage, ['high_purchase_intent', 'quotation_request'], true)) {
+        $acts[] = ['label' => $isRom ? 'Requirements Confirm Karein' : 'Confirm Requirements', 'href' => '/quote', 'type' => 'quote', 'service' => $primarySlug];
+        $acts[] = ['label' => $isRom ? 'Project Shuru Karein' : 'Get Started', 'href' => '/quote', 'type' => 'route'];
+        return $acts;
+    }
+
     $askedPricing = preg_match('/price|pricing|cost|package|starter|sasta|qeemat|keemat|rate|budget|quote|estimate/i', $low);
     $leadReady = preg_match('/quote|quotation|proposal|start|banwani|chahiye|lani|leni|krwani|karwani|contact|whatsapp|book|demo/i', $low);
-    $isNonBuying = in_array($memory['objection'] ?? '', ['not_ready', 'existing_agency'], true);
-    if ($isNonBuying && !$askedPricing && !$leadReady) return [];
-
     if (preg_match('/pos|clinic software|pharmacy pos|restaurant pos|retail pos|trial/i', $low)) {
-        $acts[] = ['label' => ($lang['code'] ?? '') === 'roman_ur' ? 'POS Suites Compare Karein' : 'Compare POS Suites', 'href' => '/cloud-pos-saas', 'type' => 'route'];
-        $acts[] = ['label' => ($lang['code'] ?? '') === 'roman_ur' ? '3-Day Free Trial Shuru Karein' : 'Start 3-Day Free Trial', 'href' => '/portal/', 'type' => 'cta'];
+        $acts[] = ['label' => $isRom ? 'POS Suites Compare Karein' : 'Compare POS Suites', 'href' => '/cloud-pos-saas', 'type' => 'route'];
+        $acts[] = ['label' => $isRom ? '3-Day Free Trial Shuru Karein' : 'Start 3-Day Free Trial', 'href' => '/portal/', 'type' => 'cta'];
     }
     if ($askedPricing) {
-        $acts[] = ['label' => ($lang['code'] ?? '') === 'roman_ur' ? 'Verified Pricing Dekhein' : 'View All Pricing', 'href' => '/pricing', 'type' => 'pricing'];
+        $acts[] = ['label' => $isRom ? 'Verified Pricing Dekhein' : 'View All Pricing', 'href' => '/pricing', 'type' => 'pricing'];
     }
     if (preg_match('/website|web|shopify|ecommerce/i', $low) && ($askedPricing || $leadReady)) {
-        $acts[] = ['label' => ($lang['code'] ?? '') === 'roman_ur' ? 'Cost Calculator Open Karein' : 'Project Cost Calculator', 'href' => '/service-web-development#calculator', 'type' => 'calculator'];
+        $acts[] = ['label' => $isRom ? 'Cost Calculator Open Karein' : 'Project Cost Calculator', 'href' => '/service-web-development#calculator', 'type' => 'calculator'];
     }
-    return array_slice($acts, 0, 2);
+    return array_slice($acts, 0, 3);
 }
 
 function novaBuildSuggestedQuestions($lang, $sess, $memory) {
@@ -1520,11 +1682,40 @@ function novaStreamGeminiSSE($ep, $payloadArr, $timeoutSec = 55, $connectTimeout
     $fullText = '';
     $tokensIn = 0;
     $tokensOut = 0;
+    $finishReason = '';
     $errRaw = '';
     $retryAfterSec = 0;
     $startedStream = false;
     $firstTokenWall = null;
     $tReqStart = microtime(true);
+
+    $processSseLine = function($line) use (&$fullText, &$tokensIn, &$tokensOut, &$finishReason, &$startedStream, &$firstTokenWall, $tReqStart, $onFirstDelta, $onDelta) {
+        $line = trim((string)$line);
+        if (strpos($line, 'data:') !== 0) return;
+        $jsonStr = trim(substr($line, 5));
+        if ($jsonStr === '' || $jsonStr === '[DONE]') return;
+        $pkt = json_decode($jsonStr, true);
+        if (!is_array($pkt)) return;
+        if (!empty($pkt['usageMetadata'])) {
+            $tokensIn = intval($pkt['usageMetadata']['promptTokenCount'] ?? $tokensIn);
+            $tokensOut = intval($pkt['usageMetadata']['candidatesTokenCount'] ?? $tokensOut);
+        }
+        if (!empty($pkt['candidates'][0]['finishReason'])) {
+            $finishReason = (string)$pkt['candidates'][0]['finishReason'];
+        }
+        foreach (($pkt['candidates'][0]['content']['parts'] ?? []) as $p) {
+            $delta = (string)($p['text'] ?? '');
+            if ($delta !== '') {
+                if (!$startedStream) {
+                    $startedStream = true;
+                    $firstTokenWall = intval(round((microtime(true) - $tReqStart) * 1000));
+                    if ($onFirstDelta) $onFirstDelta();
+                }
+                $fullText .= $delta;
+                if ($onDelta) $onDelta($delta);
+            }
+        }
+    };
 
     $ch = curl_init($ep);
     $opts = [
@@ -1546,7 +1737,7 @@ function novaStreamGeminiSSE($ep, $payloadArr, $timeoutSec = 55, $connectTimeout
             }
             return strlen($hdrLine);
         },
-        CURLOPT_WRITEFUNCTION => function($curl, $chunk) use (&$sseBuf, &$fullText, &$tokensIn, &$tokensOut, &$errRaw, &$startedStream, &$firstTokenWall, $tReqStart, $onFirstDelta, $onDelta) {
+        CURLOPT_WRITEFUNCTION => function($curl, $chunk) use (&$sseBuf, &$errRaw, $processSseLine) {
             $httpCode = intval(curl_getinfo($curl, CURLINFO_HTTP_CODE));
             if ($httpCode >= 400 || $httpCode === 0) {
                 $errRaw .= $chunk;
@@ -1554,31 +1745,9 @@ function novaStreamGeminiSSE($ep, $payloadArr, $timeoutSec = 55, $connectTimeout
             }
             $sseBuf .= $chunk;
             while (($pos = strpos($sseBuf, "\n")) !== false) {
-                $line = trim(substr($sseBuf, 0, $pos));
+                $line = substr($sseBuf, 0, $pos);
                 $sseBuf = substr($sseBuf, $pos + 1);
-                if (strpos($line, 'data:') === 0) {
-                    $jsonStr = trim(substr($line, 5));
-                    if ($jsonStr === '' || $jsonStr === '[DONE]') continue;
-                    $pkt = json_decode($jsonStr, true);
-                    if (is_array($pkt)) {
-                        if (!empty($pkt['usageMetadata'])) {
-                            $tokensIn = intval($pkt['usageMetadata']['promptTokenCount'] ?? $tokensIn);
-                            $tokensOut = intval($pkt['usageMetadata']['candidatesTokenCount'] ?? $tokensOut);
-                        }
-                        foreach (($pkt['candidates'][0]['content']['parts'] ?? []) as $p) {
-                            $delta = (string)($p['text'] ?? '');
-                            if ($delta !== '') {
-                                if (!$startedStream) {
-                                    $startedStream = true;
-                                    $firstTokenWall = intval(round((microtime(true) - $tReqStart) * 1000));
-                                    if ($onFirstDelta) $onFirstDelta();
-                                }
-                                $fullText .= $delta;
-                                if ($onDelta) $onDelta($delta);
-                            }
-                        }
-                    }
-                }
+                $processSseLine($line);
             }
             return strlen($chunk);
         }
@@ -1589,6 +1758,11 @@ function novaStreamGeminiSSE($ep, $payloadArr, $timeoutSec = 55, $connectTimeout
     }
     curl_setopt_array($ch, $opts);
     curl_exec($ch);
+    // Flush any remaining partial line in SSE buffer after socket completes
+    if (trim($sseBuf) !== '') {
+        $processSseLine($sseBuf);
+        $sseBuf = '';
+    }
     $code = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
     $errno = curl_errno($ch);
     $cerr = curl_error($ch);
@@ -1600,6 +1774,7 @@ function novaStreamGeminiSSE($ep, $payloadArr, $timeoutSec = 55, $connectTimeout
         'text' => $fullText,
         'tokensIn' => $tokensIn,
         'tokensOut' => $tokensOut,
+        'finishReason' => $finishReason,
         'raw' => $errRaw,
         'code' => $code,
         'errno' => $errno,
@@ -1629,9 +1804,9 @@ function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir = 
         else $chatMsgs[] = $pm;
     }
     $systemPrompt = implode("\n\n", $systemMsgs);
-    $maxTok = intval($settings['maxTokensPerResponse'] ?? 1200);
+    $maxTok = intval($settings['maxTokensPerResponse'] ?? 1600);
     if (!empty($streamHooks['maxOutputTokens'])) $maxTok = intval($streamHooks['maxOutputTokens']);
-    $maxTok = max(180, min(2048, $maxTok));
+    $maxTok = max(220, min(3072, $maxTok));
     $temp = max(0.0, min(1.5, floatval($settings['temperature'] ?? 0.55)));
     $lastError = '';
     $lastDiag = [];
@@ -1687,10 +1862,13 @@ function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir = 
                         $res['text'] = trim($txt);
                         $res['tokensIn'] = intval($u['promptTokenCount'] ?? 0);
                         $res['tokensOut'] = intval($u['candidatesTokenCount'] ?? 0);
+                        $res['finishReason'] = (string)($d['candidates'][0]['finishReason'] ?? 'STOP');
                     }
                 }
+                $finReason = (string)($res['finishReason'] ?? '');
                 $lastDiag = [
                     'provider' => 'gemini', 'model' => $model, 'httpStatus' => $res['code'],
+                    'finishReason' => $finReason,
                     'curlErrno' => $res['errno'], 'attempts' => $attempts, 'retriesUsed' => $totalRetriesUsed,
                     'connectTimeMs' => $res['connectTimeMs'], 'ttfbMs' => $res['ttfbMs'],
                     'totalLatencyMs' => $res['totalLatencyMs'], 'bytesReceived' => $res['bytesReceived'],
@@ -1702,6 +1880,8 @@ function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir = 
                         'provider' => 'gemini', 'model' => $model, 'text' => trim((string)$res['text']),
                         'tokensIn' => intval($res['tokensIn'] ?? 0),
                         'tokensOut' => intval($res['tokensOut'] ?? 0),
+                        'finishReason' => $finReason,
+                        'truncated' => ($finReason === 'MAX_TOKENS'),
                         'streamedToClient' => !empty($res['streamedToClient']),
                         'diagnostics' => $lastDiag
                     ];
@@ -2023,7 +2203,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     $baseSys = strlen((string)$settings['systemInstructions']) > 1600
         ? (novaDefaultSettings()['systemInstructions'])
         : (string)$settings['systemInstructions'];
-    $consultXml = novaConsultationStrategyXml($sess, $curPage, $memory);
+    $consultXml = novaConsultationStrategyXml($sess, $curPage, $memory, $settings);
     $systemPrompt = $baseSys . "\n\n" . $consultXml . "\nLang: {$lang['label']} ({$lang['code']}), Tone: {$memory['toneStyle']}, Page: {$curPage}\n<memory>{$memJson}</memory>";
     if ($ctxStr !== '') $systemPrompt .= "\n<retrieved_context>{$ctxStr}</retrieved_context>";
     if ($toolResult) $systemPrompt .= "\n<authorized_workspace_data>" . json_encode($toolResult) . "</authorized_workspace_data>";
@@ -2044,9 +2224,10 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     }
     $promptMessages = array_merge([['role' => 'system', 'content' => $systemPrompt]], $recentTurns, [['role' => 'user', 'content' => $msg]]);
 
-    // Fix model routing: simple short follow-ups ("SHOPIFY HAI", "OK MUJA SEO LANI HAI") stay on fast routineModel!
+    // Fix model routing & ensure complete un-truncated responses for objections, value justifications & comparisons
     $isComplex = (strlen($msg) > 260) || (strlen($msg) > 85 && preg_match('/\b(architecture|roadmap|full audit|strategy plan|compare packages|analytics)\b/i', $msg)) || ($toolResult !== null);
-    $adaptiveMaxTok = $isGreeting ? 240 : ($isComplex ? 1400 : 850);
+    $hasObjectionOrDeepQ = !empty($memory['currentTurnObjection']) || in_array($memory['buyingStage'] ?? '', ['package_comparison', 'pricing_inquiry'], true);
+    $adaptiveMaxTok = $isGreeting ? 280 : ($isComplex ? 1850 : ($hasObjectionOrDeepQ ? 1600 : 1200));
     $hasLiveKey = novaHasConfiguredProviderKey($settings, $dataDir, $novaDir);
     $wantsSseStream = !empty($body['stream']) && !$isPlayground;
 
@@ -2123,6 +2304,14 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     }
 
     $mid = 'm_' . time() . '_a';
+    $truncated = !empty($llmRes['truncated']) || (($llmRes['finishReason'] ?? '') === 'MAX_TOKENS');
+    $actions = ($temporaryFailure || $truncated) ? [] : novaBuildActionCards($msg, $reply, $topDocs, $lang, $sess, $memory, $isGreeting, $settings);
+    $serviceCards = ($temporaryFailure || $truncated) ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory);
+    $suggestions = novaBuildSuggestedQuestions($lang, $sess, $memory);
+    if (!empty($serviceCards)) {
+        $conv['memory']['lastShownServiceCards'] = array_map(function($c) { return $c['slug']; }, $serviceCards);
+        $conv['memory']['lastCardTurn'] = intval($conv['memory']['turnCount'] ?? 1);
+    }
     $conv['currentPage'] = $curPage;
     $conv['detectedLanguage'] = $lang['code'];
     $lastExisting = !empty($conv['messages']) ? end($conv['messages']) : null;
@@ -2130,7 +2319,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         $conv['messages'][] = ['id' => 'm_' . time() . '_u', 'role' => 'user', 'content' => novaRedact($msg), 'createdAt' => date('c')];
     }
     if (!$temporaryFailure) {
-        $conv['messages'][] = ['id' => $mid, 'role' => 'assistant', 'content' => $reply, 'rtl' => $lang['rtl'], 'provider' => $providerUsed, 'model' => $modelUsed, 'createdAt' => date('c')];
+        $conv['messages'][] = ['id' => $mid, 'role' => 'assistant', 'content' => $reply, 'rtl' => $lang['rtl'], 'provider' => $providerUsed, 'model' => $modelUsed, 'truncated' => $truncated, 'createdAt' => date('c')];
     }
     $conv['messages'] = array_slice($conv['messages'], -24);
     $conv['updatedAt'] = date('c');
@@ -2139,12 +2328,9 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     array_unshift($convs, $conv);
     novaWriteJson($novaDir . '/nova_conversations.json', array_slice($convs, 0, 400));
 
-    $actions = $temporaryFailure ? [] : novaBuildActionCards($msg, $reply, $topDocs, $lang, $sess, $memory, $isGreeting);
-    $serviceCards = $temporaryFailure ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory);
-    $suggestions = novaBuildSuggestedQuestions($lang, $sess, $memory);
     $stage = (string)($memory['buyingStage'] ?? 'general_info');
-    $leadIntent = !$temporaryFailure && !$sess['authenticated'] && !$isGreeting && in_array($stage, ['high_purchase_intent', 'package_comparison', 'quotation_request'], true);
-    $comparisonSlug = (!$temporaryFailure && $stage === 'package_comparison' && !empty($serviceCards[0]['slug'])) ? $serviceCards[0]['slug'] : null;
+    $leadIntent = !$temporaryFailure && !$truncated && !$sess['authenticated'] && !$isGreeting && in_array($stage, ['high_purchase_intent', 'package_comparison', 'quotation_request'], true);
+    $comparisonSlug = (!$temporaryFailure && !$truncated && $stage === 'package_comparison' && !empty($serviceCards[0]['slug'])) ? $serviceCards[0]['slug'] : null;
     $quotationPrefill = !$sess['authenticated'] ? array_filter([
         'businessType' => $memory['businessType'] ?? '',
         'platform' => $memory['platform'] ?? '',
@@ -2162,7 +2348,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         'contextSurface' => novaIsPortalPage($curPage) ? 'portal' : 'public_website',
         'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode, 'isRealLlm' => $isRealLlm,
         'statusLabel' => $isRealLlm ? 'NOVA AI Online' : ($temporaryFailure ? 'Temporary Delay' : 'NOVA AI Online'),
-        'temporaryFailure' => $temporaryFailure, 'retryable' => $temporaryFailure,
+        'temporaryFailure' => $temporaryFailure, 'retryable' => $temporaryFailure, 'truncated' => $truncated, 'canContinue' => $truncated,
         'robotMood' => $temporaryFailure ? 'error' : 'speaking',
         'sources' => array_map(function($x) { return ['title' => $x['doc']['title'], 'url' => $x['doc']['sourceUrl'], 'scope' => $x['doc']['scope'], 'score' => $x['score']]; }, array_slice($scoredDocs, 0, 3)),
         'actions' => $actions, 'serviceCards' => $serviceCards, 'comparisonServiceSlug' => $comparisonSlug,
@@ -2183,6 +2369,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     if ($isSuperAdminView) {
         $payload['provider'] = $providerUsed;
         $payload['model'] = $modelUsed;
+        $payload['finishReason'] = $llmRes['finishReason'] ?? '';
         $payload['latencyMs'] = $latMs;
         $payload['tokensIn'] = $tokIn;
         $payload['tokensOut'] = $tokOut;

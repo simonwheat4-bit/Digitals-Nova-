@@ -305,6 +305,28 @@
               '<label style="font-weight:700;">Monthly Token Cap<input type="number" id="cfgMonthlyCap" min="10000" value="' + esc(cfg.monthlyTokenCap || 5000000) + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;"></label>' +
             '</div>' +
             '<label style="font-weight:700;">Global System Instructions<textarea id="cfgSysPrompt" rows="3" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;font-size:12px;">' + esc(cfg.systemInstructions || '') + '</textarea></label>' +
+            (function () {
+              var si = cfg.salesIntelligence || {};
+              return '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;display:grid;gap:10px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+                  '<strong style="font-size:13px;color:#0F172A;">Sales Intelligence &amp; Objection Reasoning</strong>' +
+                  '<select id="cfgSalesTone" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font-size:11.5px;font-weight:700;">' +
+                    [['consultative_confident', 'Tone: Consultative & Confident'], ['advisory_soft', 'Tone: Advisory (Soft Touch)'], ['direct_conversion', 'Tone: ROI-Clear Conversion']].map(function (t) {
+                      return '<option value="' + t[0] + '"' + ((si.persuasionTone || 'consultative_confident') === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+                    }).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;font-size:11.5px;">' +
+                  '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cfgSalesObjection"' + (si.objectionHandlingEnabled !== false ? ' checked' : '') + '> Objection Handling Engine</label>' +
+                  '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cfgSalesValue"' + (si.valueSellingEnabled !== false ? ' checked' : '') + '> Value-Based Selling</label>' +
+                  '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cfgSalesBenefit"' + (si.benefitExplanationEnabled !== false ? ' checked' : '') + '> Feature &rarr; Benefit &rarr; Value</label>' +
+                  '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cfgSalesBudget"' + (si.budgetRecommendationsEnabled !== false ? ' checked' : '') + '> Budget Recommendations</label>' +
+                  '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cfgSalesActions"' + (si.contextualActionsEnabled !== false ? ' checked' : '') + '> Contextual Action Pills</label>' +
+                '</div>' +
+                '<label style="font-weight:700;font-size:11.5px;color:#334155;">Verified DigitalsNova Differentiators (grounding for "Why Choose Us?")<textarea id="cfgSalesDiffs" rows="3" style="margin-top:4px;width:100%;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font-size:11.5px;">' + esc(si.verifiedDifferentiators || '') + '</textarea></label>' +
+                '<label style="font-weight:700;font-size:11.5px;color:#334155;">Approved Claims &amp; Guardrails<textarea id="cfgSalesClaims" rows="2" style="margin-top:4px;width:100%;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font-size:11.5px;">' + esc(si.approvedServiceClaims || '') + '</textarea></label>' +
+              '</div>';
+            })() +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-top:4px;">' +
               '<label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;"><input type="checkbox" id="cfgVoice"' + (cfg.voiceEnabled ? ' checked' : '') + '> Voice STT / TTS Enabled</label>' +
               '<div style="display:flex;gap:8px;">' +
@@ -681,6 +703,16 @@
             monthlyTokenCap: Number(doc.getElementById('cfgMonthlyCap').value || 5000000),
             localBaseUrl: doc.getElementById('cfgLocalUrl') ? doc.getElementById('cfgLocalUrl').value : undefined,
             systemInstructions: doc.getElementById('cfgSysPrompt').value,
+            salesIntelligence: {
+              objectionHandlingEnabled: doc.getElementById('cfgSalesObjection') ? doc.getElementById('cfgSalesObjection').checked : true,
+              valueSellingEnabled: doc.getElementById('cfgSalesValue') ? doc.getElementById('cfgSalesValue').checked : true,
+              benefitExplanationEnabled: doc.getElementById('cfgSalesBenefit') ? doc.getElementById('cfgSalesBenefit').checked : true,
+              budgetRecommendationsEnabled: doc.getElementById('cfgSalesBudget') ? doc.getElementById('cfgSalesBudget').checked : true,
+              contextualActionsEnabled: doc.getElementById('cfgSalesActions') ? doc.getElementById('cfgSalesActions').checked : true,
+              persuasionTone: doc.getElementById('cfgSalesTone') ? doc.getElementById('cfgSalesTone').value : 'consultative_confident',
+              verifiedDifferentiators: doc.getElementById('cfgSalesDiffs') ? doc.getElementById('cfgSalesDiffs').value : '',
+              approvedServiceClaims: doc.getElementById('cfgSalesClaims') ? doc.getElementById('cfgSalesClaims').value : ''
+            },
             voiceEnabled: doc.getElementById('cfgVoice').checked,
             apiKeys: apiKeysObj
           });
