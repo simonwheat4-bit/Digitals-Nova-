@@ -1660,7 +1660,7 @@
           Instantly provision your isolated cloud tenant and 16-character license key. No credit card required.
         </p>
 
-        <div id="obErrorMsg" style="display: none; background: #EEF2FF; border: 1.5px solid #4F46E5; color: #EEF2FF; font-size: 13px; font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; text-align: center;"></div>
+        <div id="obErrorMsg" style="display: none; background: #FEF2F2; border: 1.5px solid #DC2626; color: #991B1B; font-size: 13px; font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; text-align: center; line-height: 1.45;"></div>
 
         <form id="onboardingForm" onsubmit="handleOnboardingSubmit(event)">
           <div style="margin-bottom: 14px;">
@@ -1964,18 +1964,8 @@
       const sub = business.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || ('store' + Math.floor(Math.random() * 8999 + 1000));
       const cleanPhone = phone.replace(/[^0-9]/g, '');
       const cleanEmail = email.toLowerCase().trim();
-
-      let existingLocal = [], deletedIds = [];
-      try { existingLocal = JSON.parse(localStorage.getItem('digitalsnova_registered_tenants') || '[]'); } catch {}
-      try { deletedIds = JSON.parse(localStorage.getItem('digitalsnova_deleted_tenant_ids') || '[]'); } catch {}
-      existingLocal = existingLocal.filter(t => !deletedIds.includes(t.id) && !deletedIds.includes((t.subdomain || '').toLowerCase()));
-      if (existingLocal.some(t => {
-        const tP = (t.phone || '').replace(/[^0-9]/g, '');
-        const tE = (t.email || t.adminUser?.email || '').trim().toLowerCase();
-        const tS = (t.subdomain || '').toLowerCase();
-        return (cleanPhone && tP && cleanPhone === tP) || (cleanEmail && tE && cleanEmail === tE) || (sub && tS && sub === tS);
-      })) {
-        showObErr('An account with this email, phone, or store subdomain already exists. Please sign in instead.');
+      if (!name || !business || cleanPhone.length < 7 || !cleanEmail || password.length < 6) {
+        showObErr('Please fill all required fields cleanly (valid WhatsApp phone & password of at least 6 characters).');
         return;
       }
 
@@ -2080,11 +2070,28 @@
         if (srvData.tenant) srvTenant = srvData.tenant;
       } catch(netErr) {
         console.warn('Offline fallback registration:', netErr);
+        let existingLocal = [], deletedIds = [];
+        try { existingLocal = JSON.parse(localStorage.getItem('digitalsnova_registered_tenants') || '[]'); } catch {}
+        try { deletedIds = JSON.parse(localStorage.getItem('digitalsnova_deleted_tenant_ids') || '[]'); } catch {}
+        existingLocal = existingLocal.filter(t => !deletedIds.includes(t.id) && !deletedIds.includes((t.subdomain || '').toLowerCase()));
+        if (existingLocal.some(t => {
+          const tP = (t.phone || '').replace(/[^0-9]/g, '');
+          const tE = (t.email || t.adminUser?.email || '').trim().toLowerCase();
+          const tS = (t.subdomain || '').toLowerCase();
+          return (cleanPhone && tP && cleanPhone === tP) || (cleanEmail && tE && cleanEmail === tE) || (sub && tS && sub === tS);
+        })) {
+          showObErr('An offline local account with this email, phone, or store name already exists. Connect to the internet or sign in instead.');
+          return;
+        }
       }
 
       const finalTenant = srvTenant || newTenant;
       const finalSub = (finalTenant.subdomain || sub).toLowerCase();
       try {
+        try {
+          const dIds = JSON.parse(localStorage.getItem('digitalsnova_deleted_tenant_ids') || '[]');
+          localStorage.setItem('digitalsnova_deleted_tenant_ids', JSON.stringify(dIds.filter(x => x !== finalTenant.id && String(x).toLowerCase() !== finalSub)));
+        } catch(e) {}
         const stored = JSON.parse(localStorage.getItem('digitalsnova_registered_tenants') || '[]').filter(t => (t.subdomain || '').toLowerCase() !== finalSub && t.id !== finalTenant.id);
         stored.push(finalTenant);
         localStorage.setItem('digitalsnova_registered_tenants', JSON.stringify(stored));

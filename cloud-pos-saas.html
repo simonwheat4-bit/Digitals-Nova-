@@ -3610,7 +3610,7 @@
         if (!errBox) {
           errBox = document.createElement('div');
           errBox.id = 'obErrorMsg';
-          errBox.style.cssText = 'background: rgba(239,68,68,0.15); border: 1px solid #4F46E5; color: #EEF2FF; font-size: 12px; font-weight: 700; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; text-align: center; animation: modalPop 0.25s ease;';
+          errBox.style.cssText = 'background: #FEF2F2; border: 1.5px solid #DC2626; color: #991B1B; font-size: 13px; font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; text-align: center; line-height: 1.45; animation: modalPop 0.25s ease;';
           const form = document.getElementById('onboardingForm');
           form.insertBefore(errBox, form.firstChild);
         }
@@ -3620,27 +3620,8 @@
 
       const prevErr = document.getElementById('obErrorMsg');
       if (prevErr) { prevErr.style.display = 'none'; prevErr.innerText = ''; }
-
-      let regTenants = [], deletedTenantIds = [];
-      try {
-        regTenants = JSON.parse(localStorage.getItem('digitalsnova_registered_tenants') || '[]');
-      } catch { regTenants = []; }
-      try {
-        deletedTenantIds = JSON.parse(localStorage.getItem('digitalsnova_deleted_tenant_ids') || '[]');
-      } catch { deletedTenantIds = []; }
-      regTenants = regTenants.filter(t => !deletedTenantIds.includes(t.id) && !deletedTenantIds.includes((t.subdomain || '').toLowerCase()));
-
-      const isDuplicate = regTenants.some(t => {
-        const tP = (t.phone || '').replace(/[^0-9]/g, '');
-        const tE = (t.email || t.adminUser?.email || '').trim().toLowerCase();
-        const tS = (t.subdomain || '').toLowerCase();
-        return (cleanPhone && tP && cleanPhone === tP) ||
-               (cleanEmail && tE && cleanEmail === tE) ||
-               (cleanSlug && tS && cleanSlug === tS);
-      });
-
-      if (isDuplicate) {
-        showObError('An account with this email/phone already exists.');
+      if (!name || !business || cleanPhone.length < 7 || !cleanEmail || password.length < 6) {
+        showObError('Please fill all required fields cleanly (valid WhatsApp phone & password of at least 6 characters).');
         return;
       }
 
@@ -3801,6 +3782,19 @@
         if (srvJson.tenant) srvSavedTenant = srvJson.tenant;
       } catch (netErr) {
         console.warn('Offline fallback registration:', netErr);
+        let regTenants = [], deletedTenantIds = [];
+        try { regTenants = JSON.parse(localStorage.getItem('digitalsnova_registered_tenants') || '[]'); } catch { regTenants = []; }
+        try { deletedTenantIds = JSON.parse(localStorage.getItem('digitalsnova_deleted_tenant_ids') || '[]'); } catch { deletedTenantIds = []; }
+        regTenants = regTenants.filter(t => !deletedTenantIds.includes(t.id) && !deletedTenantIds.includes((t.subdomain || '').toLowerCase()));
+        if (regTenants.some(t => {
+          const tP = (t.phone || '').replace(/[^0-9]/g, '');
+          const tE = (t.email || t.adminUser?.email || '').trim().toLowerCase();
+          const tS = (t.subdomain || '').toLowerCase();
+          return (cleanPhone && tP && cleanPhone === tP) || (cleanEmail && tE && cleanEmail === tE) || (cleanSlug && tS && cleanSlug === tS);
+        })) {
+          showObError('An offline local account with this email or phone already exists. Connect to internet or sign in instead.');
+          return;
+        }
       }
 
       const finalTenant = srvSavedTenant || newTenantRecord;

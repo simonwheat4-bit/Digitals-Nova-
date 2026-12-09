@@ -2606,6 +2606,11 @@ footer.site-footer .brand-text span {
   box-shadow: 0 0 0 3px #EEF2FF !important;
   outline: none !important;
 }
+#obErrorMsg {
+  background: #FEF2F2 !important;
+  border: 1.5px solid #DC2626 !important;
+  color: #991B1B !important;
+}
 .saas-modal-window .modal-close-btn,
 .ds-modal-card .modal-close-btn,
 .modal-close-btn {
