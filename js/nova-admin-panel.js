@@ -16,6 +16,8 @@
   var pgLastMeta = null;
   var statusBanner = null;
   var triggerBtn = null;
+  var autoDiscoverTried = {};
+  var discoveringNow = false;
 
   var SUBPAGES = [
     { id: 'overview', label: 'AI Overview' },
@@ -130,9 +132,14 @@
     var health = cfg.connectionHealth || {};
     var hints = cfg.keyHints || {};
     var prov = cfg.provider || 'gemini';
-    var modelList = (cfg.discoveredModels && cfg.discoveredModels[prov]) || ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
-    if (cfg.routineModel && modelList.indexOf(cfg.routineModel) === -1) modelList = [cfg.routineModel].concat(modelList);
-    if (cfg.complexModel && modelList.indexOf(cfg.complexModel) === -1) modelList = modelList.concat([cfg.complexModel]);
+    var modelMeta = (cfg.discoveredModelsMeta && cfg.discoveredModelsMeta[prov]) || {};
+    var modelList = Array.isArray(cfg.discoveredModels && cfg.discoveredModels[prov])
+      ? cfg.discoveredModels[prov].slice()
+      : [];
+    var routineInList = cfg.routineModel && modelList.indexOf(cfg.routineModel) !== -1;
+    var complexInList = cfg.complexModel && modelList.indexOf(cfg.complexModel) !== -1;
+    var isCustomRoutine = Boolean(cfg.routineModel && !routineInList);
+    var isCustomComplex = Boolean(cfg.complexModel && !complexInList);
 
     // 1. AI OVERVIEW
     if (activeSubpage === 'overview') {
@@ -166,7 +173,7 @@
             '<div style="font-size:12px;color:#334155;display:grid;gap:6px;">' +
               '<div><strong>Status:</strong> <span style="font-weight:800;color:' + (health.status === 'connected' ? '#047857' : (health.status === 'error' ? '#DC2626' : '#D97706')) + ';">' + esc(String(health.status || 'untested').toUpperCase()) + '</span></div>' +
               '<div><strong>Last Successful API Call:</strong> ' + esc(health.lastSuccessAt ? String(health.lastSuccessAt).replace('T', ' ').slice(0, 19) : 'None recorded yet') + '</div>' +
-              '<div><strong>Active Model:</strong> <code>' + esc(cfg.routineModel || 'gemini-2.5-flash') + '</code></div>' +
+              '<div><strong>Active Model:</strong> <code>' + esc(cfg.routineModel || 'Not selected yet — Refresh Models') + '</code></div>' +
               (health.lastError ? '<div style="color:#DC2626;background:#FEF2F2;padding:6px 8px;border-radius:8px;font-size:11px;"><strong>Error:</strong> ' + esc(health.lastError) + '</div>' : '') +
             '</div>' +
           '</div>' +
@@ -214,18 +221,37 @@
               '</div>' +
               (prov === 'local' ? '<label style="display:block;margin-top:8px;font-weight:700;">Local Base URL<input id="cfgLocalUrl" value="' + esc(cfg.localBaseUrl || 'http://127.0.0.1:11434/v1') + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;"></label>' : '') +
             '</div>' +
-            '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;">' +
-              '<label style="font-weight:700;color:#334155;">Primary Model' +
-                '<select id="cfgRoutineModel" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">' +
-                  modelList.map(function (m) { return '<option value="' + esc(m) + '"' + (cfg.routineModel === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
-                '</select>' +
-              '</label>' +
-              '<label style="font-weight:700;color:#334155;">Reasoning / Complex Model' +
-                '<select id="cfgComplexModel" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">' +
-                  modelList.map(function (m) { return '<option value="' + esc(m) + '"' + (cfg.complexModel === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
-                '</select>' +
-              '</label>' +
-              '<button type="button" id="cfgDiscoverBtn" style="height:37px;padding:0 12px;border-radius:10px;border:1px solid #4F46E5;background:#EEF2FF;color:#4F46E5;font-size:12px;font-weight:800;cursor:pointer;">Discover Models</button>' +
+            '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;display:grid;gap:10px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+                '<div style="font-size:11.5px;color:#475569;">' +
+                  '<strong>Available Models (' + modelList.length + ')</strong>' +
+                  (modelMeta.fetchedAt ? ' &bull; Synced ' + esc(String(modelMeta.fetchedAt).replace('T', ' ').slice(0, 16)) : '') +
+                  (prov === 'gemini' && modelMeta.verifiedFlashLite ? ' <span style="margin-left:4px;padding:2px 7px;border-radius:999px;background:#ECFDF5;color:#047857;font-size:10px;font-weight:800;">gemini-3.5-flash-lite verified</span>' : '') +
+                '</div>' +
+                '<button type="button" id="cfgDiscoverBtn" ' + (discoveringNow ? 'disabled' : '') + ' style="padding:6px 12px;border-radius:8px;border:1px solid #4F46E5;background:#EEF2FF;color:#4F46E5;font-size:11.5px;font-weight:800;cursor:pointer;">' + (discoveringNow ? 'Refreshing...' : '&#8635; Refresh Models') + '</button>' +
+              '</div>' +
+              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">' +
+                '<div>' +
+                  '<label style="font-weight:700;color:#334155;display:block;">Primary Model' +
+                    '<select id="cfgRoutineModel" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;">' +
+                      (modelList.length ? '' : '<option value="">-- Click Refresh Models or enter Custom ID --</option>') +
+                      modelList.map(function (m) { return '<option value="' + esc(m) + '"' + (cfg.routineModel === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
+                      '<option value="__custom__"' + (isCustomRoutine ? ' selected' : '') + '>Custom Model ID...</option>' +
+                    '</select>' +
+                  '</label>' +
+                  '<input id="cfgCustomRoutineModel" value="' + esc(isCustomRoutine ? cfg.routineModel : '') + '" placeholder="Custom Primary Model ID (e.g. gemini-3.5-flash-lite)" style="margin-top:6px;width:100%;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font-size:11.5px;display:' + (isCustomRoutine || !modelList.length ? 'block' : 'none') + ';">' +
+                '</div>' +
+                '<div>' +
+                  '<label style="font-weight:700;color:#334155;display:block;">Reasoning / Complex Model' +
+                    '<select id="cfgComplexModel" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;">' +
+                      (modelList.length ? '' : '<option value="">-- Click Refresh Models or enter Custom ID --</option>') +
+                      modelList.map(function (m) { return '<option value="' + esc(m) + '"' + (cfg.complexModel === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
+                      '<option value="__custom__"' + (isCustomComplex ? ' selected' : '') + '>Custom Model ID...</option>' +
+                    '</select>' +
+                  '</label>' +
+                  '<input id="cfgCustomComplexModel" value="' + esc(isCustomComplex ? cfg.complexModel : '') + '" placeholder="Custom Complex Model ID (e.g. gemini-3.5-flash)" style="margin-top:6px;width:100%;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;font-size:11.5px;display:' + (isCustomComplex || !modelList.length ? 'block' : 'none') + ';">' +
+                '</div>' +
+              '</div>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">' +
               '<label style="font-weight:700;">Max Tokens<input type="number" id="cfgMaxTokens" min="128" max="8192" value="' + esc(cfg.maxTokensPerResponse || 1400) + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;"></label>' +
@@ -472,13 +498,35 @@
       };
     });
 
+    function resolveModelChoice(selId, customId) {
+      var sel = doc.getElementById(selId);
+      var cust = doc.getElementById(customId);
+      var custVal = cust ? cust.value.trim() : '';
+      if (!sel) return custVal;
+      if (sel.value === '__custom__' || sel.value === '') return custVal;
+      return sel.value.trim();
+    }
+
+    ['cfgRoutineModel', 'cfgComplexModel'].forEach(function (sid, i) {
+      var selEl = doc.getElementById(sid);
+      var custEl = doc.getElementById(i === 0 ? 'cfgCustomRoutineModel' : 'cfgCustomComplexModel');
+      if (selEl && custEl) {
+        selEl.onchange = function () {
+          custEl.style.display = (selEl.value === '__custom__' || selEl.value === '') ? 'block' : 'none';
+          if (selEl.value === '__custom__') custEl.focus();
+        };
+      }
+    });
+
     // AI Configuration handlers
     var cfgProvider = doc.getElementById('cfgProvider');
     if (cfgProvider && dashboardData?.settings) {
       cfgProvider.onchange = function () {
-        dashboardData.settings.provider = cfgProvider.value;
-        var defModels = { gemini: 'gemini-2.5-flash', openai: 'gpt-4.1-mini', anthropic: 'claude-3-5-haiku-latest', openrouter: 'google/gemini-2.5-flash', local: 'llama3.1' };
-        dashboardData.settings.routineModel = defModels[cfgProvider.value] || dashboardData.settings.routineModel;
+        var nextProv = cfgProvider.value;
+        dashboardData.settings.provider = nextProv;
+        var nextList = (dashboardData.settings.discoveredModels && dashboardData.settings.discoveredModels[nextProv]) || [];
+        dashboardData.settings.routineModel = nextList[0] || '';
+        dashboardData.settings.complexModel = nextList[1] || nextList[0] || '';
         renderHost();
       };
     }
@@ -504,25 +552,36 @@
       };
     }
 
-    var discoverBtn = doc.getElementById('cfgDiscoverBtn');
-    if (discoverBtn) {
-      discoverBtn.onclick = async function () {
-        discoverBtn.disabled = true; discoverBtn.textContent = 'Discovering...';
-        try {
-          var prov = doc.getElementById('cfgProvider').value;
-          var keyInput = doc.getElementById('cfgActiveApiKey').value.trim();
-          var res = await apiPost('admin_discover_models', { provider: prov, apiKey: keyInput || undefined });
-          if (!res.success) throw new Error(res.error || 'Discovery failed');
+    async function runModelDiscovery(isAuto) {
+      if (discoveringNow) return;
+      discoveringNow = true;
+      var discoverBtn = doc.getElementById('cfgDiscoverBtn');
+      if (discoverBtn) { discoverBtn.disabled = true; discoverBtn.textContent = 'Refreshing...'; }
+      try {
+        var prov = (doc.getElementById('cfgProvider') && doc.getElementById('cfgProvider').value) || dashboardData?.settings?.provider || 'gemini';
+        var keyInput = (doc.getElementById('cfgActiveApiKey') && doc.getElementById('cfgActiveApiKey').value.trim()) || '';
+        var res = await apiPost('admin_discover_models', { provider: prov, apiKey: keyInput || undefined });
+        if (!res.success) throw new Error(res.error || 'Discovery failed');
+        if (res.settings) {
+          dashboardData.settings = res.settings;
+        } else {
           dashboardData.settings.discoveredModels = dashboardData.settings.discoveredModels || {};
           dashboardData.settings.discoveredModels[prov] = res.models;
-          if (res.models && res.models.length) dashboardData.settings.routineModel = res.models[0];
-          setBanner(true, 'Discovered ' + res.models.length + ' model(s) from ' + prov.toUpperCase() + '.');
-        } catch (ex) {
-          setBanner(false, ex.message || 'Model discovery failed.');
-        } finally {
-          renderHost();
+          if (res.recommendedRoutine) dashboardData.settings.routineModel = res.recommendedRoutine;
+          if (res.recommendedComplex) dashboardData.settings.complexModel = res.recommendedComplex;
         }
-      };
+        setBanner(true, 'Synced ' + res.models.length + ' live model(s) from ' + prov.toUpperCase() + (res.verifiedFlashLite ? ' (gemini-3.5-flash-lite verified).' : '.'));
+      } catch (ex) {
+        if (!isAuto) setBanner(false, ex.message || 'Model discovery failed.');
+      } finally {
+        discoveringNow = false;
+        renderHost();
+      }
+    }
+
+    var discoverBtn = doc.getElementById('cfgDiscoverBtn');
+    if (discoverBtn) {
+      discoverBtn.onclick = function () { runModelDiscovery(false); };
     }
 
     var testBtn = doc.getElementById('cfgTestBtn');
@@ -531,7 +590,7 @@
         testBtn.disabled = true; testBtn.textContent = 'Testing...';
         try {
           var prov = doc.getElementById('cfgProvider').value;
-          var model = doc.getElementById('cfgRoutineModel').value;
+          var model = resolveModelChoice('cfgRoutineModel', 'cfgCustomRoutineModel');
           var keyInput = doc.getElementById('cfgActiveApiKey').value.trim();
           var res = await apiPost('admin_test_connection', { provider: prov, model: model, apiKey: keyInput || undefined });
           await loadDashboard();
@@ -559,12 +618,14 @@
           var keyVal = doc.getElementById('cfgActiveApiKey').value.trim();
           var apiKeysObj = {};
           if (keyVal) apiKeysObj[prov] = keyVal;
+          var nextRoutine = resolveModelChoice('cfgRoutineModel', 'cfgCustomRoutineModel');
+          var nextComplex = resolveModelChoice('cfgComplexModel', 'cfgCustomComplexModel');
           await apiPost('admin_settings', {
             enabled: doc.getElementById('cfgEnabled').checked,
             provider: prov,
             fallbackProvider: doc.getElementById('cfgFallback').value,
-            routineModel: doc.getElementById('cfgRoutineModel').value,
-            complexModel: doc.getElementById('cfgComplexModel').value,
+            routineModel: nextRoutine,
+            complexModel: nextComplex,
             maxTokensPerResponse: Number(doc.getElementById('cfgMaxTokens').value || 1400),
             temperature: Number(doc.getElementById('cfgTemp').value || 0.55),
             dailyRequestLimit: Number(doc.getElementById('cfgDailyLimit').value || 1500),
@@ -582,6 +643,17 @@
           renderHost();
         }
       };
+    }
+
+    // Auto-refresh live models when opening AI Configuration with an already-configured key
+    if (activeSubpage === 'configuration' && dashboardData?.settings) {
+      var curP = dashboardData.settings.provider || 'gemini';
+      var hasCred = Boolean(dashboardData.settings.configuredProviders && dashboardData.settings.configuredProviders[curP]);
+      var metaSrc = dashboardData.settings.discoveredModelsMeta?.[curP]?.source || 'none';
+      if (hasCred && metaSrc !== 'live_api' && !autoDiscoverTried[curP]) {
+        autoDiscoverTried[curP] = true;
+        runModelDiscovery(true);
+      }
     }
 
     // Knowledge Base handlers

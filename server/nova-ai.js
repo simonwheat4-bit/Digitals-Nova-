@@ -428,18 +428,21 @@ export function getDefaultSettings() {
     tagline: 'Your Intelligent Digital Growth Partner',
     personalityPreset: 'consultative',
     provider: process.env.NOVA_AI_PROVIDER || 'gemini',
-    fallbackProvider: process.env.NOVA_AI_FALLBACK_PROVIDER || 'openrouter',
-    routineModel: process.env.NOVA_AI_MODEL_ROUTINE || 'gemini-2.5-flash',
-    complexModel: process.env.NOVA_AI_MODEL_COMPLEX || 'gemini-2.5-pro',
+    fallbackProvider: process.env.NOVA_AI_FALLBACK_PROVIDER || '',
+    routineModel: process.env.NOVA_AI_MODEL_ROUTINE || '',
+    complexModel: process.env.NOVA_AI_MODEL_COMPLEX || '',
     temperature: Number(process.env.NOVA_TEMPERATURE || 0.55),
     embeddingModel: process.env.NOVA_EMBEDDING_MODEL || 'text-embedding-004',
     localBaseUrl: process.env.LOCAL_AI_BASE_URL || 'http://127.0.0.1:11434/v1',
     discoveredModels: {
-      gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+      gemini: [],
       openai: ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini'],
       anthropic: ['claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'],
-      openrouter: ['google/gemini-2.5-flash', 'openai/gpt-4o-mini'],
+      openrouter: ['openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet'],
       local: ['llama3.1', 'qwen2.5']
+    },
+    discoveredModelsMeta: {
+      gemini: { source: 'none', fetchedAt: null, verifiedFlashLite: false }
     },
     connectionHealth: {
       status: 'untested',
@@ -501,9 +504,20 @@ export function loadNovaSettings() {
     ...stored,
     portalConfig: { ...def.portalConfig, ...(stored.portalConfig || {}) },
     discoveredModels: { ...def.discoveredModels, ...(stored.discoveredModels || {}) },
+    discoveredModelsMeta: { ...def.discoveredModelsMeta, ...(stored.discoveredModelsMeta || {}) },
     connectionHealth: { ...def.connectionHealth, ...(stored.connectionHealth || {}) },
     apiKeys: mergedKeys
   };
+  const legacyGem = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+  if ((out.discoveredModelsMeta?.gemini?.source || 'none') !== 'live_api') {
+    const filtered = (out.discoveredModels.gemini || []).filter((m) => !legacyGem.includes(m));
+    if (filtered.length !== (out.discoveredModels.gemini || []).length) {
+      out.discoveredModels.gemini = filtered;
+      migrated = true;
+    }
+    if (legacyGem.includes(String(out.routineModel || ''))) { out.routineModel = ''; migrated = true; }
+    if (legacyGem.includes(String(out.complexModel || ''))) { out.complexModel = ''; migrated = true; }
+  }
   if (migrated) writeJson(filePath, out);
   return out;
 }
@@ -544,6 +558,7 @@ export function getPublicSafeSettings(settings) {
     embeddingModel: s.embeddingModel,
     localBaseUrl: s.localBaseUrl,
     discoveredModels: s.discoveredModels,
+    discoveredModelsMeta: s.discoveredModelsMeta || {},
     connectionHealth: s.connectionHealth,
     assistantMode: hasLiveLlm ? 'live_llm' : 'limited_knowledge_mode',
     activeModel: hasLiveLlm ? s.routineModel : 'limited-rag',
@@ -1247,25 +1262,64 @@ function resolveProviderKey(provName, settings, overrideKeys = {}) {
   return decryptSecret(settings.apiKeys?.[provName] || '');
 }
 
+function rankGeminiModel(id) {
+  const m = String(id || '').match(/gemini-(\d+(?:\.\d+)?)/i);
+  const ver = m ? parseFloat(m[1]) : 0;
+  let tier = 0;
+  const low = String(id || '').toLowerCase();
+  if (low.includes('flash-lite')) tier = 0.35;
+  else if (low.includes('flash')) tier = 0.30;
+  else if (low.includes('pro')) tier = 0.25;
+  if (low.includes('latest') || /-\d{3}$/.test(low) || low.includes('exp') || low.includes('preview')) tier -= 0.05;
+  return -(ver * 10 + tier);
+}
+
 async function discoverProviderModels({ provider, apiKey, localBaseUrl }) {
   if (provider === 'anthropic') {
-    return { success: true, provider: 'anthropic', models: ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'], source: 'catalog' };
+    return { success: true, provider: 'anthropic', models: ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'], recommendedRoutine: 'claude-3-5-haiku-latest', recommendedComplex: 'claude-3-7-sonnet-latest', source: 'catalog' };
   }
   if (provider === 'gemini') {
     if (!apiKey) return { success: false, error: 'Enter or save a Gemini API key before discovering models.', models: [] };
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-    const raw = await r.text();
-    if (r.ok) {
-      const d = JSON.parse(raw);
-      const list = (d.models || [])
-        .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
-        .map((m) => String(m.name || '').replace(/^models\//, ''))
-        .filter((id) => id && !id.toLowerCase().includes('embedding'));
-      const rank = (x) => (x.includes('2.5-flash') ? 0 : x.includes('2.5-pro') ? 1 : x.includes('2.0-flash') ? 2 : x.includes('flash') ? 3 : 5);
-      list.sort((a, b) => rank(a) - rank(b));
-      if (list.length) return { success: true, provider: 'gemini', models: Array.from(new Set(list)).slice(0, 20), source: 'live_api' };
+    const found = new Set();
+    let pageToken = '';
+    let lastStatus = 0; let lastRaw = '';
+    for (let page = 0; page < 5; page++) {
+      let url = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`;
+      if (pageToken) url += `&pageToken=${encodeURIComponent(pageToken)}`;
+      const r = await fetch(url);
+      lastStatus = r.status;
+      lastRaw = await r.text();
+      if (!r.ok) break;
+      const d = JSON.parse(lastRaw);
+      for (const m of (d.models || [])) {
+        if (!(m.supportedGenerationMethods || []).includes('generateContent')) continue;
+        const id = String(m.name || '').replace(/^models\//, '');
+        if (!id || /embedding|imagen|veo|tts|aqa|lyria|robotics/i.test(id)) continue;
+        found.add(id);
+      }
+      pageToken = String(d.nextPageToken || '');
+      if (!pageToken) break;
     }
-    return { success: false, error: redactSensitiveText(`Gemini discovery (${r.status}): ${raw.slice(0, 220)}`, [apiKey]), models: [] };
+    let verifiedFlashLite = found.has('gemini-3.5-flash-lite');
+    if (!verifiedFlashLite && lastStatus >= 200 && lastStatus < 300) {
+      try {
+        const r2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite?key=${encodeURIComponent(apiKey)}`);
+        if (r2.ok) {
+          const m2 = await r2.json();
+          if ((m2.supportedGenerationMethods || []).includes('generateContent')) {
+            found.add('gemini-3.5-flash-lite');
+            verifiedFlashLite = true;
+          }
+        }
+      } catch {}
+    }
+    const list = Array.from(found).sort((a, b) => rankGeminiModel(a) - rankGeminiModel(b)).slice(0, 30);
+    if (list.length) {
+      const recRoutine = verifiedFlashLite ? 'gemini-3.5-flash-lite' : list[0];
+      const recComplex = list.find((x) => x.includes('pro') || (x.includes('flash') && !x.includes('lite'))) || list[0];
+      return { success: true, provider: 'gemini', models: list, recommendedRoutine: recRoutine, recommendedComplex: recComplex, verifiedFlashLite, source: 'live_api' };
+    }
+    return { success: false, error: redactSensitiveText(`Gemini discovery (${lastStatus}): ${lastRaw.slice(0, 220)}`, [apiKey]), models: [] };
   }
   const url = provider === 'openrouter'
     ? 'https://openrouter.ai/api/v1/models'
@@ -1279,15 +1333,18 @@ async function discoverProviderModels({ provider, apiKey, localBaseUrl }) {
   const raw = await r.text();
   if (r.ok) {
     const d = JSON.parse(raw);
-    const list = (d.data || []).map((m) => m.id).filter(Boolean);
-    if (list.length) return { success: true, provider, models: list.slice(0, 25), source: 'live_api' };
+    const list = (d.data || []).map((m) => m.id).filter(Boolean).slice(0, 30);
+    if (list.length) return { success: true, provider, models: list, recommendedRoutine: list[0], recommendedComplex: list[0], source: 'live_api' };
   }
   return { success: false, error: redactSensitiveText(`${provider} discovery (${r.status}): ${raw.slice(0, 200)}`, [apiKey]), models: [] };
 }
 
 async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta, overrideKeys = {} }) {
   const provider = String(settings.provider || 'gemini').toLowerCase();
-  const model = isComplex ? (settings.complexModel || 'gemini-2.5-pro') : (settings.routineModel || 'gemini-2.5-flash');
+  let model = String(isComplex ? (settings.complexModel || '') : (settings.routineModel || '')).trim();
+  if (provider === 'gemini' && !model) {
+    model = settings.discoveredModels?.gemini?.[0] || 'gemini-3.5-flash-lite';
+  }
   const temp = Math.max(0, Math.min(1.5, Number(settings.temperature ?? 0.55)));
   const timeoutMs = Number(process.env.NOVA_REQUEST_TIMEOUT_SEC || 25) * 1000;
   const toolResultsLog = [];
@@ -1410,7 +1467,7 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
       : provName === 'openrouter'
         ? 'https://openrouter.ai/api/v1/chat/completions'
         : `${(process.env.LOCAL_AI_BASE_URL || settings.localBaseUrl).replace(/\/$/, '')}/chat/completions`;
-    const usedModel = provName === 'openai' ? (model.includes('gpt') ? model : (isComplex ? 'gpt-4.1' : 'gpt-4.1-mini')) : (provName === 'openrouter' ? 'google/gemini-2.5-flash' : (process.env.LOCAL_AI_MODEL || 'llama3.1'));
+    const usedModel = provName === 'openai' ? (model.includes('gpt') ? model : (isComplex ? 'gpt-4.1' : 'gpt-4.1-mini')) : (provName === 'openrouter' ? 'openai/gpt-4o-mini' : (process.env.LOCAL_AI_MODEL || 'llama3.1'));
     const headers = { 'Content-Type': 'application/json' };
     if (key && key !== 'local') headers.Authorization = `Bearer ${key}`;
 
@@ -2297,7 +2354,12 @@ export function registerNovaRoutes(app) {
     const out = await discoverProviderModels({ provider: prov, apiKey: rawKey, localBaseUrl: cur.localBaseUrl });
     if (out.success && out.models?.length) {
       cur.discoveredModels = { ...(cur.discoveredModels || {}), [prov]: out.models };
+      cur.discoveredModelsMeta = { ...(cur.discoveredModelsMeta || {}), [prov]: { source: out.source || 'live_api', fetchedAt: new Date().toISOString(), verifiedFlashLite: Boolean(out.verifiedFlashLite), count: out.models.length } };
+      if (!cur.routineModel || !out.models.includes(cur.routineModel)) cur.routineModel = out.recommendedRoutine || out.models[0];
+      if (!cur.complexModel || !out.models.includes(cur.complexModel)) cur.complexModel = out.recommendedComplex || out.models[1] || out.models[0];
+      cur.updatedAt = new Date().toISOString();
       writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), cur);
+      out.settings = getPublicSafeSettings(cur);
     }
     res.json(out);
   });
@@ -2307,7 +2369,11 @@ export function registerNovaRoutes(app) {
     if (!admin) return;
     const cur = loadNovaSettings();
     const prov = String(req.body?.provider || cur.provider || 'gemini').toLowerCase();
-    const model = String(req.body?.model || cur.routineModel || 'gemini-2.5-flash');
+    let model = String(req.body?.model || cur.routineModel || '').trim();
+    if (!model && cur.discoveredModels?.[prov]?.[0]) model = cur.discoveredModels[prov][0];
+    if (!model) {
+      return res.json({ success: false, status: 'error', provider: prov, model: '', latencyMs: 0, error: 'No model selected. Click Refresh Models or enter a custom model ID first.' });
+    }
     const tempKey = String(req.body?.apiKey || '').trim();
     const rawKey = (tempKey && !tempKey.includes('***') && !tempKey.includes('••')) ? tempKey : resolveProviderKey(prov, cur);
     if (prov !== 'local' && !rawKey) {

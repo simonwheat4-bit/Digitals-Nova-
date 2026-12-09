@@ -222,17 +222,20 @@ function novaDefaultSettings() {
         'tagline' => 'Your Intelligent Digital Growth Partner',
         'personalityPreset' => 'consultative',
         'provider' => getenv('NOVA_AI_PROVIDER') ?: 'gemini',
-        'fallbackProvider' => getenv('NOVA_AI_FALLBACK_PROVIDER') ?: 'openrouter',
-        'routineModel' => getenv('NOVA_AI_MODEL_ROUTINE') ?: 'gemini-2.5-flash',
-        'complexModel' => getenv('NOVA_AI_MODEL_COMPLEX') ?: 'gemini-2.5-pro',
+        'fallbackProvider' => getenv('NOVA_AI_FALLBACK_PROVIDER') ?: '',
+        'routineModel' => getenv('NOVA_AI_MODEL_ROUTINE') ?: '',
+        'complexModel' => getenv('NOVA_AI_MODEL_COMPLEX') ?: '',
         'temperature' => floatval(getenv('NOVA_TEMPERATURE') ?: 0.55),
         'localBaseUrl' => getenv('LOCAL_AI_BASE_URL') ?: 'http://127.0.0.1:11434/v1',
         'discoveredModels' => [
-            'gemini' => ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+            'gemini' => [],
             'openai' => ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini'],
             'anthropic' => ['claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'],
-            'openrouter' => ['google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet'],
+            'openrouter' => ['openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet'],
             'local' => ['llama3.1', 'qwen2.5']
+        ],
+        'discoveredModelsMeta' => [
+            'gemini' => ['source' => 'none', 'fetchedAt' => null, 'verifiedFlashLite' => false]
         ],
         'connectionHealth' => [
             'status' => 'untested',
@@ -298,10 +301,30 @@ function novaLoadSettings($novaDir, $dataDir = '') {
             $migrated = true;
         }
     }
-    if ($migrated) novaWriteJson($file, $merged);
     $merged['portalConfig'] = array_merge($def['portalConfig'], is_array($stored['portalConfig'] ?? null) ? $stored['portalConfig'] : []);
     $merged['discoveredModels'] = array_merge($def['discoveredModels'], is_array($stored['discoveredModels'] ?? null) ? $stored['discoveredModels'] : []);
+    $merged['discoveredModelsMeta'] = array_merge($def['discoveredModelsMeta'], is_array($stored['discoveredModelsMeta'] ?? null) ? $stored['discoveredModelsMeta'] : []);
     $merged['connectionHealth'] = array_merge($def['connectionHealth'], is_array($stored['connectionHealth'] ?? null) ? $stored['connectionHealth'] : []);
+
+    // Purge legacy hardcoded 2.x Gemini placeholders when not returned from live discovery
+    $legacyGem = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+    $gemSrc = $merged['discoveredModelsMeta']['gemini']['source'] ?? 'none';
+    if ($gemSrc !== 'live_api') {
+        $filtered = array_values(array_diff($merged['discoveredModels']['gemini'] ?? [], $legacyGem));
+        if (count($filtered) !== count($merged['discoveredModels']['gemini'] ?? [])) {
+            $merged['discoveredModels']['gemini'] = $filtered;
+            $migrated = true;
+        }
+        if (in_array((string)($merged['routineModel'] ?? ''), $legacyGem, true)) {
+            $merged['routineModel'] = '';
+            $migrated = true;
+        }
+        if (in_array((string)($merged['complexModel'] ?? ''), $legacyGem, true)) {
+            $merged['complexModel'] = '';
+            $migrated = true;
+        }
+    }
+    if ($migrated) novaWriteJson($file, $merged);
     return $merged;
 }
 
@@ -339,6 +362,7 @@ function novaPublicSettings($s, $dataDir = '', $novaDir = '') {
         'assistantMode' => $hasLiveLlm ? 'live_llm' : 'limited_knowledge_mode',
         'localBaseUrl' => $s['localBaseUrl'],
         'discoveredModels' => $s['discoveredModels'] ?? [],
+        'discoveredModelsMeta' => $s['discoveredModelsMeta'] ?? [],
         'connectionHealth' => $s['connectionHealth'] ?? [],
         'systemInstructions' => $s['systemInstructions'],
         'welcomeEn' => $s['welcomeEn'],
@@ -764,7 +788,21 @@ if (in_array($action, $adminActions, true)) {
         $res = novaDiscoverProviderModels($prov, $key, $cur['localBaseUrl'] ?? '');
         if (!empty($res['success']) && !empty($res['models'])) {
             $cur['discoveredModels'][$prov] = $res['models'];
+            $cur['discoveredModelsMeta'][$prov] = [
+                'source' => $res['source'] ?? 'live_api',
+                'fetchedAt' => date('c'),
+                'verifiedFlashLite' => !empty($res['verifiedFlashLite']),
+                'count' => count($res['models'])
+            ];
+            if (empty($cur['routineModel']) || !in_array($cur['routineModel'], $res['models'], true)) {
+                $cur['routineModel'] = $res['recommendedRoutine'] ?? $res['models'][0];
+            }
+            if (empty($cur['complexModel']) || !in_array($cur['complexModel'], $res['models'], true)) {
+                $cur['complexModel'] = $res['recommendedComplex'] ?? ($res['models'][1] ?? $res['models'][0]);
+            }
+            $cur['updatedAt'] = date('c');
             novaWriteJson($novaDir . '/nova_settings.json', $cur);
+            $res['settings'] = novaPublicSettings($cur, $dataDir, $novaDir);
         }
         echo json_encode($res);
         exit();
@@ -772,13 +810,18 @@ if (in_array($action, $adminActions, true)) {
     if ($action === 'admin_test_connection') {
         $cur = novaLoadSettings($novaDir, $dataDir);
         $prov = trim((string)($body['provider'] ?? $cur['provider'] ?? 'gemini'));
-        $model = trim((string)($body['model'] ?? $cur['routineModel'] ?? 'gemini-2.5-flash'));
+        $model = trim((string)($body['model'] ?? $cur['routineModel'] ?? ''));
+        if ($model === '' && !empty($cur['discoveredModels'][$prov][0])) {
+            $model = $cur['discoveredModels'][$prov][0];
+        }
         $rawTempKey = trim((string)($body['apiKey'] ?? ''));
         $key = ($rawTempKey !== '' && strpos($rawTempKey, '***') === false && strpos($rawTempKey, '••') === false)
             ? $rawTempKey
             : novaResolveUpstreamKey($prov, $cur, $dataDir, $novaDir);
         $t0 = microtime(true);
-        $probe = novaTestProviderConnection($prov, $model, $key, $cur);
+        $probe = $model !== ''
+            ? novaTestProviderConnection($prov, $model, $key, $cur)
+            : ['success' => false, 'status' => 'error', 'provider' => $prov, 'model' => '', 'error' => 'No model selected. Click Refresh Models or enter a valid model ID first.'];
         $lat = intval(round((microtime(true) - $t0) * 1000));
         $cur['connectionHealth'] = [
             'status' => !empty($probe['success']) ? 'connected' : 'error',
@@ -905,39 +948,97 @@ function novaResolveUpstreamKey($provider, $settings, $dataDir = '', $novaDir = 
     return novaDecryptSecret($raw, $dataDir, $novaDir);
 }
 
+function novaRankGeminiModel($id) {
+    $ver = 0.0;
+    if (preg_match('/gemini-(\d+(?:\.\d+)?)/i', $id, $m)) {
+        $ver = floatval($m[1]);
+    }
+    // Highest version first; prefer 3.5-flash-lite / flash-lite & flash over older versions
+    $tier = 0.0;
+    if (stripos($id, 'flash-lite') !== false) $tier = 0.35;
+    elseif (stripos($id, 'flash') !== false) $tier = 0.30;
+    elseif (stripos($id, 'pro') !== false) $tier = 0.25;
+    if (stripos($id, 'latest') !== false || preg_match('/-\d{3}$/', $id) || stripos($id, 'exp') !== false || stripos($id, 'preview') !== false) {
+        $tier -= 0.05;
+    }
+    return -($ver * 10 + $tier);
+}
+
 function novaDiscoverProviderModels($provider, $key, $localBaseUrl = '') {
     if (!function_exists('curl_init')) return ['success' => false, 'error' => 'cURL extension unavailable on server', 'models' => []];
     if ($provider === 'anthropic') {
-        return ['success' => true, 'provider' => 'anthropic', 'models' => ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'], 'source' => 'catalog'];
+        $m = ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'];
+        return ['success' => true, 'provider' => 'anthropic', 'models' => $m, 'recommendedRoutine' => 'claude-3-5-haiku-latest', 'recommendedComplex' => 'claude-3-7-sonnet-latest', 'source' => 'catalog'];
     }
     if ($provider === 'gemini') {
         if ($key === '') return ['success' => false, 'error' => 'Enter or save a Gemini API key before discovering models.', 'models' => []];
-        $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models?key=' . urlencode($key));
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
-        $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
-        if ($code >= 200 && $code < 300 && $raw) {
+        $allModels = [];
+        $pageToken = '';
+        $lastCode = 0; $lastErr = ''; $lastRaw = '';
+        for ($page = 0; $page < 5; $page++) {
+            $ep = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=' . urlencode($key);
+            if ($pageToken !== '') $ep .= '&pageToken=' . urlencode($pageToken);
+            $ch = curl_init($ep);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+            $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
+            $lastCode = $code; $lastErr = $cerr; $lastRaw = (string)$raw;
+            if ($code < 200 || $code >= 300 || !$raw) break;
             $d = json_decode($raw, true);
-            $models = [];
             foreach (($d['models'] ?? []) as $m) {
                 $methods = $m['supportedGenerationMethods'] ?? [];
                 if (!in_array('generateContent', $methods, true)) continue;
                 $id = str_replace('models/', '', (string)($m['name'] ?? ''));
-                if ($id !== '' && stripos($id, 'embedding') === false) $models[] = $id;
+                if ($id === '' || preg_match('/embedding|imagen|veo|tts|aqa|lyria|robotics/i', $id)) continue;
+                $allModels[$id] = true;
             }
-            usort($models, function($a, $b) {
-                $score = function($x) {
-                    if (stripos($x, '2.5-flash') !== false) return 0;
-                    if (stripos($x, '2.5-pro') !== false) return 1;
-                    if (stripos($x, '2.0-flash') !== false) return 2;
-                    if (stripos($x, 'flash') !== false) return 3;
-                    return 5;
-                };
-                return $score($a) <=> $score($b);
-            });
-            if (!empty($models)) return ['success' => true, 'provider' => 'gemini', 'models' => array_slice(array_values(array_unique($models)), 0, 20), 'source' => 'live_api'];
+            $pageToken = (string)($d['nextPageToken'] ?? '');
+            if ($pageToken === '') break;
         }
-        $errMsg = novaRedact($cerr ?: ($raw ? substr(strip_tags($raw), 0, 240) : "HTTP {$code}"), [$key]);
-        return ['success' => false, 'error' => "Gemini model discovery failed ({$code}): {$errMsg}", 'models' => []];
+        $models = array_keys($allModels);
+
+        // Verify gemini-3.5-flash-lite compatibility explicitly on the configured account
+        $verifiedFlashLite = in_array('gemini-3.5-flash-lite', $models, true);
+        if (!$verifiedFlashLite && $lastCode >= 200 && $lastCode < 300) {
+            $ch2 = curl_init('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite?key=' . urlencode($key));
+            curl_setopt_array($ch2, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+            $r2 = curl_exec($ch2); $c2 = curl_getinfo($ch2, CURLINFO_HTTP_CODE); curl_close($ch2);
+            if ($c2 >= 200 && $c2 < 300 && $r2) {
+                $m2 = json_decode($r2, true);
+                if (in_array('generateContent', $m2['supportedGenerationMethods'] ?? [], true)) {
+                    $models[] = 'gemini-3.5-flash-lite';
+                    $verifiedFlashLite = true;
+                }
+            }
+        }
+
+        if (!empty($models)) {
+            $models = array_values(array_unique($models));
+            usort($models, function($a, $b) {
+                $ra = novaRankGeminiModel($a);
+                $rb = novaRankGeminiModel($b);
+                return $ra <=> $rb;
+            });
+            $recRoutine = $verifiedFlashLite ? 'gemini-3.5-flash-lite' : $models[0];
+            $recComplex = $models[0];
+            foreach ($models as $cand) {
+                if (stripos($cand, 'pro') !== false || (stripos($cand, 'flash') !== false && stripos($cand, 'lite') === false)) {
+                    $recComplex = $cand;
+                    break;
+                }
+            }
+            return [
+                'success' => true,
+                'provider' => 'gemini',
+                'models' => array_slice($models, 0, 30),
+                'recommendedRoutine' => $recRoutine,
+                'recommendedComplex' => $recComplex,
+                'verifiedFlashLite' => $verifiedFlashLite,
+                'source' => 'live_api'
+            ];
+        }
+        $errJson = json_decode($lastRaw, true);
+        $errMsg = novaRedact($errJson['error']['message'] ?? ($lastErr ?: ($lastRaw ? substr(strip_tags($lastRaw), 0, 240) : "HTTP {$lastCode}")), [$key]);
+        return ['success' => false, 'error' => "Gemini model discovery failed ({$lastCode}): {$errMsg}", 'models' => []];
     }
     $url = $provider === 'openrouter' ? 'https://openrouter.ai/api/v1/models' : ($provider === 'local' ? rtrim((string)($localBaseUrl ?: 'http://127.0.0.1:11434/v1'), '/') . '/models' : 'https://api.openai.com/v1/models');
     if ($provider !== 'local' && $key === '') return ['success' => false, 'error' => "API key required for {$provider} model discovery.", 'models' => []];
@@ -952,7 +1053,7 @@ function novaDiscoverProviderModels($provider, $key, $localBaseUrl = '') {
         foreach (($d['data'] ?? []) as $m) {
             if (!empty($m['id'])) $models[] = (string)$m['id'];
         }
-        if (!empty($models)) return ['success' => true, 'provider' => $provider, 'models' => array_slice($models, 0, 25), 'source' => 'live_api'];
+        if (!empty($models)) return ['success' => true, 'provider' => $provider, 'models' => array_slice($models, 0, 30), 'recommendedRoutine' => $models[0], 'recommendedComplex' => $models[0], 'source' => 'live_api'];
     }
     $errMsg = novaRedact($cerr ?: ($raw ? substr($raw, 0, 220) : "HTTP {$code}"), [$key]);
     return ['success' => false, 'error' => "Discovery failed ({$code}): {$errMsg}", 'models' => []];
@@ -999,10 +1100,13 @@ function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir = 
             if ($localUrl === '' || ($settings['provider'] !== 'local' && !getenv('LOCAL_AI_BASE_URL'))) continue;
         } elseif ($key === '') continue;
 
-        $model = $isComplex ? ($settings['complexModel'] ?? 'gemini-2.5-pro') : ($settings['routineModel'] ?? 'gemini-2.5-flash');
-        if ($prov === 'openai' && strpos($model, 'gemini') !== false) $model = $isComplex ? 'gpt-4.1' : 'gpt-4.1-mini';
+        $model = trim((string)($isComplex ? ($settings['complexModel'] ?? '') : ($settings['routineModel'] ?? '')));
+        if ($prov === 'gemini' && $model === '') {
+            $model = !empty($settings['discoveredModels']['gemini'][0]) ? $settings['discoveredModels']['gemini'][0] : 'gemini-3.5-flash-lite';
+        }
+        if ($prov === 'openai' && ($model === '' || strpos($model, 'gemini') !== false)) $model = $isComplex ? 'gpt-4.1' : 'gpt-4.1-mini';
         if ($prov === 'anthropic' && strpos($model, 'claude') === false) $model = 'claude-3-7-sonnet-latest';
-        if ($prov === 'openrouter' && strpos($model, '/') === false) $model = 'google/gemini-2.5-flash';
+        if ($prov === 'openrouter' && strpos($model, '/') === false) $model = 'openai/gpt-4o-mini';
 
         $attempts = 0;
         while ($attempts < 2) {
