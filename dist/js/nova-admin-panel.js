@@ -1,16 +1,32 @@
 /**
- * NOVA AI — Dedicated Super Admin Command Center
- * Rendered strictly after server verification of SUPER_ADMIN role (/api/nova-ai.php?action=session).
- * Modules: Overview | Knowledge Base | Conversations | AI Settings | Portal Config | Security Logs
+ * NOVA AI — Integrated Super Admin Control Center (8 Subpages + Encrypted Key Config + Live Playground)
+ * Mounts natively inside #dn-nova-superadmin-mount inside SuperAdminPanel & HostingerSidebar.
+ * Subpages: overview | configuration | knowledge-base | conversations | playground | analytics | portals | security
  */
 (function (global, doc) {
   'use strict';
 
   var API = '/api/nova-ai.php';
-  var triggerBtn = null;
-  var overlay = null;
-  var activeTab = 'overview';
+  var hostEl = null;
+  var activeSubpage = 'overview';
+  var onSubpageCallback = null;
   var dashboardData = null;
+  var pgConvId = 'pg_' + Date.now();
+  var pgHistory = [];
+  var pgLastMeta = null;
+  var statusBanner = null;
+  var triggerBtn = null;
+
+  var SUBPAGES = [
+    { id: 'overview', label: 'AI Overview' },
+    { id: 'configuration', label: 'AI Configuration' },
+    { id: 'knowledge-base', label: 'Knowledge Base' },
+    { id: 'conversations', label: 'Conversation History' },
+    { id: 'playground', label: 'AI Playground' },
+    { id: 'analytics', label: 'Usage & Analytics' },
+    { id: 'portals', label: 'Portal Configuration' },
+    { id: 'security', label: 'Security & Audit Logs' }
+  ];
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -29,185 +45,556 @@
     return h;
   }
 
-  async function checkAndMountAdminTrigger() {
-    try {
-      var r = await fetch(API + '?action=session', { headers: authHeaders(), cache: 'no-store' });
-      var d = await r.json();
-      if (!d || !d.success || !d.session || !d.session.authenticated || d.session.role !== 'SUPER_ADMIN') {
-        if (triggerBtn) { triggerBtn.remove(); triggerBtn = null; }
-        return;
-      }
-      if (!doc.getElementById('novaSuperAdminLaunchBtn')) {
-        triggerBtn = doc.createElement('button');
-        triggerBtn.id = 'novaSuperAdminLaunchBtn';
-        triggerBtn.type = 'button';
-        triggerBtn.textContent = 'NOVA AI Admin';
-        triggerBtn.style.cssText = 'position:fixed;bottom:34px;right:112px;z-index:2147482100;background:#0F172A;color:#FFFFFF;border:1px solid #4F46E5;border-radius:9999px;padding:8px 15px;font-size:12px;font-weight:800;box-shadow:0 12px 28px rgba(15,23,42,0.28);cursor:pointer;';
-        triggerBtn.onclick = openAdminDashboard;
-        doc.body.appendChild(triggerBtn);
-      }
-    } catch (_) {}
+  function setBanner(ok, msg) {
+    statusBanner = msg ? { ok: ok, msg: msg } : null;
+  }
+
+  async function apiPost(action, payload) {
+    var r = await fetch(API + '?action=' + encodeURIComponent(action), {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload || {})
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok && d.error) throw new Error(d.error);
+    return d;
   }
 
   async function loadDashboard() {
     var r = await fetch(API + '?action=admin_dashboard', { headers: authHeaders(), cache: 'no-store' });
-    if (!r.ok) throw new Error('Forbidden or session expired.');
+    if (r.status === 401 || r.status === 403) {
+      var err = new Error('AUTH_REQUIRED');
+      err.code = 403;
+      throw err;
+    }
+    if (!r.ok) throw new Error('Unable to load NOVA AI dashboard.');
     dashboardData = await r.json();
+    return dashboardData;
   }
 
-  function renderAdminModal() {
-    if (!overlay || !dashboardData) return;
+  function kpiBox(label, val, sub, accent) {
+    return '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-left:4px solid ' + (accent || '#4F46E5') + ';border-radius:14px;padding:14px;">' +
+      '<div style="font-size:10.5px;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:.04em;">' + esc(label) + '</div>' +
+      '<div style="font-size:22px;font-weight:900;color:#0F172A;margin-top:4px;">' + esc(val) + '</div>' +
+      (sub ? '<div style="font-size:11px;color:#64748B;margin-top:3px;">' + esc(sub) + '</div>' : '') +
+    '</div>';
+  }
+
+  function renderAuthGate(container) {
+    container.innerHTML =
+      '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:18px;padding:28px;max-width:460px;margin:24px auto;box-shadow:0 10px 30px rgba(15,23,42,0.08);">' +
+        '<div style="font-size:11px;font-weight:800;color:#4F46E5;text-transform:uppercase;letter-spacing:.06em;">Zero-Trust Server Verification</div>' +
+        '<h3 style="margin:6px 0 8px;font-size:18px;font-weight:800;color:#0F172A;">Unlock NOVA AI Admin Controls</h3>' +
+        '<p style="margin:0 0 16px;font-size:12.5px;color:#64748B;line-height:1.5;">Verify your Super Admin password with the server to manage encrypted API keys, Gemini integration, and live AI analytics.</p>' +
+        '<form id="novaInlineSaAuthForm" style="display:grid;gap:10px;">' +
+          '<input type="password" id="novaInlineSaPass" placeholder="Super Admin Password" required style="padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:13px;">' +
+          '<div id="novaInlineSaErr" style="display:none;color:#DC2626;font-size:12px;font-weight:700;"></div>' +
+          '<button type="submit" style="padding:10px 16px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-weight:800;font-size:13px;cursor:pointer;">Verify &amp; Open NOVA AI</button>' +
+        '</form>' +
+      '</div>';
+
+    var f = doc.getElementById('novaInlineSaAuthForm');
+    if (f) {
+      f.onsubmit = async function (e) {
+        e.preventDefault();
+        var errBox = doc.getElementById('novaInlineSaErr');
+        errBox.style.display = 'none';
+        try {
+          var pw = doc.getElementById('novaInlineSaPass').value;
+          var rs = await fetch('/api/sync.php?action=login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier: 'ubaid', password: pw })
+          });
+          var dt = await rs.json().catch(function () { return {}; });
+          if (!rs.ok || !dt.success || !dt.novaToken) {
+            throw new Error(dt.error || 'Server rejected credentials.');
+          }
+          localStorage.setItem('dn_nova_auth_token', dt.novaToken);
+          global.dispatchEvent(new Event('dn-nova-auth-changed'));
+          renderHost();
+        } catch (ex) {
+          errBox.textContent = ex.message || 'Verification failed.';
+          errBox.style.display = 'block';
+        }
+      };
+    }
+  }
+
+  function renderSubpageHtml() {
     var st = dashboardData.stats || {};
     var cfg = dashboardData.settings || {};
     var kb = dashboardData.knowledge || {};
     var convs = dashboardData.conversations || [];
     var logs = dashboardData.auditLogs || [];
+    var health = cfg.connectionHealth || {};
+    var hints = cfg.keyHints || {};
+    var prov = cfg.provider || 'gemini';
+    var modelList = (cfg.discoveredModels && cfg.discoveredModels[prov]) || ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+    if (cfg.routineModel && modelList.indexOf(cfg.routineModel) === -1) modelList = [cfg.routineModel].concat(modelList);
+    if (cfg.complexModel && modelList.indexOf(cfg.complexModel) === -1) modelList = modelList.concat([cfg.complexModel]);
 
-    var tabs = [
-      { id: 'overview', label: 'Overview' },
-      { id: 'knowledge', label: 'Knowledge Base (' + (kb.docCount || 0) + ')' },
-      { id: 'conversations', label: 'Conversations (' + convs.length + ')' },
-      { id: 'settings', label: 'AI Settings' },
-      { id: 'portals', label: 'Portal Config' },
-      { id: 'security', label: 'Security & Logs (' + logs.length + ')' }
-    ];
-
-    var bodyHtml = '';
-    if (activeTab === 'overview') {
-      bodyHtml =
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">' +
-          metricCard('Total Requests', st.totalRequests || 0) +
-          metricCard('Website Chats', st.websiteRequests || 0) +
-          metricCard('Portal Chats', st.portalRequests || 0) +
-          metricCard('Qualified Leads', st.qualifiedLeads || 0) +
-          metricCard('Avg Latency', (st.avgLatencyMs || 0) + ' ms') +
-          metricCard('Tokens Used', ((st.totalTokensIn || 0) + (st.totalTokensOut || 0)).toLocaleString()) +
-          metricCard('Est. AI Cost', '$' + Number(st.estimatedCostUsd || 0).toFixed(4)) +
-          metricCard('KB Indexed Docs', kb.docCount || 0) +
+    // 1. AI OVERVIEW
+    if (activeSubpage === 'overview') {
+      var isLive = cfg.assistantMode === 'live_llm';
+      return (
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">' +
+          kpiBox('AI Engine Status', cfg.enabled === false ? 'Paused' : (isLive ? 'Live LLM Ready' : 'Fallback Mode'), (prov.toUpperCase() + ' • ' + (cfg.activeModel || 'limited-rag')), isLive ? '#10B981' : '#F59E0B') +
+          kpiBox('Total Requests', st.totalRequests || 0, (st.websiteRequests || 0) + ' web • ' + (st.portalRequests || 0) + ' portal', '#4F46E5') +
+          kpiBox('Avg Response Latency', (health.latencyMs || st.avgLatencyMs || 0) + ' ms', health.status === 'connected' ? 'Last test verified' : 'Check AI Configuration', '#0EA5E9') +
+          kpiBox('Tokens Consumed', ((st.totalTokensIn || 0) + (st.totalTokensOut || 0)).toLocaleString(), 'Est. $' + Number(st.estimatedCostUsd || 0).toFixed(4), '#8B5CF6') +
+          kpiBox('Indexed Knowledge', kb.docCount || 0, 'Auto-synced website + POS docs', '#0F172A') +
+          kpiBox('Qualified Leads', st.qualifiedLeads || 0, convs.length + ' recent threads stored', '#10B981') +
         '</div>' +
-        '<div style="margin-top:18px;padding:14px;border:1px solid #E2E8F0;border-radius:12px;background:#F8FAFC;font-size:12.5px;">' +
-          '<strong>Configured Provider Status:</strong> ' +
-          Object.keys(cfg.configuredProviders || {}).map(function (k) {
-            var active = cfg.configuredProviders[k];
-            return '<span style="display:inline-block;margin:4px 6px 0 0;padding:3px 9px;border-radius:9999px;font-weight:700;background:' + (active ? '#EEF2FF' : '#F1F5F9') + ';color:' + (active ? '#4F46E5' : '#64748B') + ';">' + esc(k.toUpperCase()) + ': ' + (active ? 'Key Ready' : 'Fallback RAG') + '</span>';
-          }).join('') +
-        '</div>';
-    } else if (activeTab === 'knowledge') {
-      bodyHtml =
-        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
-          '<div style="font-size:12px;color:#475569;">Last Auto/Manual Index: <strong>' + esc(kb.indexedAt || '') + '</strong></div>' +
-          '<button type="button" id="novaAdminReindexBtn" class="nova-send-btn" style="height:36px;">Re-Index Website Pages</button>' +
-        '</div>' +
-        '<form id="novaAdminAddDocForm" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;margin-bottom:14px;display:grid;gap:8px;">' +
-          '<strong>Add / Upload Custom Knowledge Document</strong>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">' +
-            '<input id="kbDocTitle" placeholder="Title *" required style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;">' +
-            '<input id="kbDocUrl" placeholder="Route (e.g. /pricing)" value="/services" style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;">' +
-            '<select id="kbDocScope" style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;"><option value="public">Public Website Scope</option><option value="portal_manual">Authenticated Portal Only</option></select>' +
+        '<div style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">' +
+          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px;">' +
+            '<h4 style="margin:0 0 8px;font-size:14px;font-weight:800;color:#0F172A;">Centralized Provider &amp; Encryption Status</h4>' +
+            '<p style="margin:0 0 10px;font-size:12px;color:#64748B;">One encrypted server-side configuration powers DigitalsNova public website + Clinics HMS + Pharmacy, Restaurant &amp; Retail POS portals.</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              Object.keys(cfg.configuredProviders || {}).map(function (k) {
+                var ready = cfg.configuredProviders[k];
+                return '<span style="padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:' + (ready ? '#ECFDF5' : '#F1F5F9') + ';color:' + (ready ? '#047857' : '#64748B') + ';border:1px solid ' + (ready ? '#A7F3D0' : '#E2E8F0') + ';">' + esc(k.toUpperCase()) + ': ' + (ready ? 'Encrypted Key Active' : 'Unconfigured') + '</span>';
+              }).join('') +
+            '</div>' +
+            '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="ds-nv-jump" data-sub="configuration" style="padding:8px 14px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">Configure Gemini API Key &rarr;</button>' +
+              '<button type="button" class="ds-nv-jump" data-sub="playground" style="padding:8px 14px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;font-size:12px;font-weight:700;cursor:pointer;">Open AI Playground</button>' +
+            '</div>' +
           '</div>' +
-          '<textarea id="kbDocText" rows="3" placeholder="Paste knowledge text or load from .txt/.md file below..." required style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;"></textarea>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-            '<input type="file" id="kbFileUpload" accept=".txt,.md,.json,.csv" style="font-size:11.5px;">' +
-            '<button type="submit" class="nova-send-btn" style="height:34px;">Save &amp; Index Document</button>' +
+          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px;">' +
+            '<h4 style="margin:0 0 8px;font-size:14px;font-weight:800;color:#0F172A;">Connection Diagnostics</h4>' +
+            '<div style="font-size:12px;color:#334155;display:grid;gap:6px;">' +
+              '<div><strong>Status:</strong> <span style="font-weight:800;color:' + (health.status === 'connected' ? '#047857' : (health.status === 'error' ? '#DC2626' : '#D97706')) + ';">' + esc(String(health.status || 'untested').toUpperCase()) + '</span></div>' +
+              '<div><strong>Last Successful API Call:</strong> ' + esc(health.lastSuccessAt ? String(health.lastSuccessAt).replace('T', ' ').slice(0, 19) : 'None recorded yet') + '</div>' +
+              '<div><strong>Active Model:</strong> <code>' + esc(cfg.routineModel || 'gemini-2.5-flash') + '</code></div>' +
+              (health.lastError ? '<div style="color:#DC2626;background:#FEF2F2;padding:6px 8px;border-radius:8px;font-size:11px;"><strong>Error:</strong> ' + esc(health.lastError) + '</div>' : '') +
+            '</div>' +
           '</div>' +
-        '</form>' +
-        '<div style="max-height:240px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:10px;">' +
-          (kb.docs || []).map(function (d) {
-            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #F1F5F9;font-size:12px;">' +
-              '<div><strong>' + esc(d.title) + '</strong> <span style="color:#4F46E5;font-weight:700;">[' + esc(d.scope) + ']</span><div style="font-size:11px;color:#64748B;">' + esc(d.sourceUrl) + ' &bull; ' + esc(d.category) + '</div></div>' +
-              (String(d.id).indexOf('custom_') === 0 ? '<button type="button" class="nova-action-pill ds-del-doc" data-id="' + esc(d.id) + '">Delete</button>' : '') +
-            '</div>';
-          }).join('') +
-        '</div>';
-    } else if (activeTab === 'conversations') {
-      bodyHtml =
-        '<div style="display:flex;gap:8px;margin-bottom:12px;">' +
-          '<input id="novaConvSearch" placeholder="Search conversations by text or portal..." style="flex:1;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;">' +
-        '</div>' +
-        '<div id="novaConvListBox" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">' +
-          convs.map(function (c) {
-            var firstQ = (c.messages && c.messages[0] && c.messages[0].content) || '';
-            return '<div style="border:1px solid #E2E8F0;border-radius:10px;padding:10px;font-size:12px;background:#FFFFFF;">' +
-              '<div style="display:flex;justify-content:space-between;font-weight:700;"><span>' + esc(c.portalVertical || 'PUBLIC_WEB') + ' &bull; ' + esc(c.userRole || 'GUEST') + ' &bull; ' + esc(c.detectedLanguage || 'en') + '</span><span style="color:' + (c.status === 'escalated' ? '#EF4444' : '#4F46E5') + ';">' + esc(c.status || 'active') + '</span></div>' +
-              '<div style="margin-top:4px;color:#334155;">' + esc(firstQ.slice(0, 140)) + '</div>' +
-            '</div>';
-          }).join('') +
-        '</div>';
-    } else if (activeTab === 'settings') {
-      bodyHtml =
-        '<form id="novaAdminSettingsForm" style="display:grid;gap:10px;font-size:12px;">' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
-            '<label>Assistant Name<input id="setAstName" value="' + esc(cfg.assistantName || 'NOVA AI') + '" style="width:100%;padding:7px;border:1px solid #CBD5E1;border-radius:8px;"></label>' +
-            '<label>Primary AI Provider<select id="setProvider" style="width:100%;padding:7px;border:1px solid #CBD5E1;border-radius:8px;">' +
-              ['gemini', 'openai', 'anthropic', 'openrouter', 'local'].map(function (p) { return '<option value="' + p + '"' + (cfg.provider === p ? ' selected' : '') + '>' + p.toUpperCase() + '</option>'; }).join('') +
-            '</select></label>' +
-            '<label>Routine Model<input id="setRoutineModel" value="' + esc(cfg.routineModel || '') + '" style="width:100%;padding:7px;border:1px solid #CBD5E1;border-radius:8px;"></label>' +
-            '<label>Complex Model<input id="setComplexModel" value="' + esc(cfg.complexModel || '') + '" style="width:100%;padding:7px;border:1px solid #CBD5E1;border-radius:8px;"></label>' +
-            '<label>Gemini API Key (Write-Only)<input type="password" id="setKeyGemini" placeholder="' + (cfg.configuredProviders?.gemini ? 'Configured (enter to rotate)' : 'Not configured') + '" style="width:100%;padding:7px;border:1px solid #CBD5E1;border-radius:8px;"></label>' +
-            '<label>OpenAI API Key (Write-Only)<input type="password" id="setKeyOpenai" placeholder="' + (cfg.configuredProviders?.openai ? 'Configured (enter to rotate)' : 'Not configured') + '" style="width:100%;padding:7px;border:1px solid #CBD5E1;border-radius:8px;"></label>' +
-          '</div>' +
-          '<label>System Instructions<textarea id="setSysPrompt" rows="3" style="width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:8px;">' + esc(cfg.systemInstructions || '') + '</textarea></label>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="setVoiceEnabled"' + (cfg.voiceEnabled ? ' checked' : '') + '> Enable Voice STT/TTS Controls</label>' +
-            '<button type="submit" class="nova-send-btn" style="height:36px;">Save NOVA Settings</button>' +
-          '</div>' +
-        '</form>';
-    } else if (activeTab === 'portals') {
-      var pCfg = cfg.portalConfig || {};
-      bodyHtml =
-        '<div style="display:grid;gap:10px;font-size:12.5px;">' +
-          Object.keys(pCfg).map(function (k) {
-            return '<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;">' +
-              '<span><strong>' + esc(k) + '</strong></span>' +
-              '<input type="checkbox" class="ds-portal-toggle" data-portal="' + esc(k) + '"' + (pCfg[k].enabled !== false ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#4F46E5;">' +
-            '</label>';
-          }).join('') +
-          '<button type="button" id="novaSavePortalsBtn" class="nova-send-btn" style="height:36px;justify-self:end;">Save Portal Toggles</button>' +
-        '</div>';
-    } else if (activeTab === 'security') {
-      bodyHtml =
-        '<div style="max-height:380px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:10px;">' +
-          (logs.length ? logs.map(function (l) {
-            var color = l.severity === 'critical' ? '#EF4444' : (l.severity === 'warning' ? '#D97706' : '#4F46E5');
-            return '<div style="padding:8px 12px;border-bottom:1px solid #F1F5F9;font-size:11.5px;">' +
-              '<div style="display:flex;justify-content:space-between;"><strong style="color:' + color + ';">' + esc(l.eventType) + ' (' + esc(l.severity) + ')</strong><span style="color:#64748B;">' + esc(String(l.createdAt || '').slice(0, 19)) + '</span></div>' +
-              '<div style="color:#334155;margin-top:2px;">Role: ' + esc(l.role) + ' &bull; ' + esc(l.detail) + '</div>' +
-            '</div>';
-          }).join('') : '<p style="padding:16px;font-size:12px;color:#64748B;">No security or tool events logged yet.</p>') +
-        '</div>';
+        '</div>'
+      );
     }
 
-    overlay.innerHTML =
-      '<div style="background:#FFFFFF;width:min(940px,calc(100vw - 24px));max-height:90vh;border-radius:20px;border:1px solid #E2E8F0;box-shadow:0 28px 70px rgba(15,23,42,0.35);display:flex;flex-direction:column;overflow:hidden;font-family:\'Plus Jakarta Sans\',sans-serif;">' +
-        '<div style="background:#0F172A;color:#FFFFFF;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;">' +
-          '<div><h3 style="margin:0;font-size:16px;font-weight:800;">NOVA AI Command Center</h3><div style="font-size:11px;color:#94A3B8;">Verified Super Admin Governance &amp; RAG Management</div></div>' +
-          '<button type="button" id="novaAdminCloseBtn" style="background:rgba(255,255,255,0.12);border:none;color:#FFFFFF;width:32px;height:32px;border-radius:8px;font-size:18px;cursor:pointer;">&times;</button>' +
-        '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;border-bottom:1px solid #E2E8F0;background:#F8FAFC;">' +
-          tabs.map(function (t) {
-            var active = activeTab === t.id;
-            return '<button type="button" class="ds-na-tab" data-tab="' + t.id + '" style="padding:6px 12px;border-radius:9999px;border:1px solid ' + (active ? '#4F46E5' : '#CBD5E1') + ';background:' + (active ? '#4F46E5' : '#FFFFFF') + ';color:' + (active ? '#FFFFFF' : '#0F172A') + ';font-size:12px;font-weight:700;cursor:pointer;">' + esc(t.label) + '</button>';
-          }).join('') +
-        '</div>' +
-        '<div style="padding:18px;overflow-y:auto;flex:1;">' + bodyHtml + '</div>' +
-      '</div>';
+    // 2. AI CONFIGURATION
+    if (activeSubpage === 'configuration') {
+      var hColor = health.status === 'connected' ? '#047857' : (health.status === 'error' ? '#DC2626' : '#B45309');
+      var hBg = health.status === 'connected' ? '#ECFDF5' : (health.status === 'error' ? '#FEF2F2' : '#FFFBEB');
+      return (
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start;">' +
+          '<form id="novaCfgForm" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;display:grid;gap:12px;font-size:12.5px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #F1F5F9;padding-bottom:10px;">' +
+              '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Provider &amp; Encrypted Credentials</h4><div style="font-size:11px;color:#64748B;">AES-256-GCM encrypted at rest · Separate master key · Write-only UI</div></div>' +
+              '<label style="display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#0F172A;cursor:pointer;"><input type="checkbox" id="cfgEnabled"' + (cfg.enabled !== false ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:#4F46E5;"> NOVA AI Active</label>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+              '<label style="font-weight:700;color:#334155;">Primary AI Provider' +
+                '<select id="cfgProvider" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">' +
+                  [['gemini', 'Google Gemini (Official REST)'], ['openai', 'OpenAI GPT'], ['anthropic', 'Anthropic Claude'], ['openrouter', 'OpenRouter Gateway'], ['local', 'Local / Ollama OpenAI-Compat']].map(function (p) {
+                    return '<option value="' + p[0] + '"' + (prov === p[0] ? ' selected' : '') + '>' + p[1] + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</label>' +
+              '<label style="font-weight:700;color:#334155;">Fallback Provider' +
+                '<select id="cfgFallback" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">' +
+                  '<option value="">None (Fallback RAG Only)</option>' +
+                  ['gemini', 'openai', 'anthropic', 'openrouter', 'local'].map(function (p) {
+                    return '<option value="' + p + '"' + (cfg.fallbackProvider === p ? ' selected' : '') + '>' + p.toUpperCase() + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</label>' +
+            '</div>' +
+            '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                '<span style="font-weight:800;color:#0F172A;">' + esc(prov.toUpperCase()) + ' API Key (Write-Only)</span>' +
+                '<span style="font-size:11px;font-weight:700;color:' + (cfg.configuredProviders && cfg.configuredProviders[prov] ? '#047857' : '#64748B') + ';">' + (hints[prov] ? 'Saved: ' + esc(hints[prov]) : 'Not set yet') + '</span>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;align-items:center;">' +
+                '<input type="password" id="cfgActiveApiKey" autocomplete="new-password" placeholder="' + (hints[prov] ? 'Leave blank to keep saved encrypted key, or paste new key to replace' : 'Paste your ' + prov.toUpperCase() + ' API key here...') + '" style="flex:1;padding:9px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;font-size:12.5px;">' +
+                '<button type="button" id="cfgToggleEye" style="padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;font-size:11px;font-weight:700;cursor:pointer;">Show</button>' +
+                (hints[prov] ? '<button type="button" id="cfgClearKeyBtn" style="padding:8px 10px;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:700;cursor:pointer;">Remove Key</button>' : '') +
+              '</div>' +
+              (prov === 'local' ? '<label style="display:block;margin-top:8px;font-weight:700;">Local Base URL<input id="cfgLocalUrl" value="' + esc(cfg.localBaseUrl || 'http://127.0.0.1:11434/v1') + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;"></label>' : '') +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;">' +
+              '<label style="font-weight:700;color:#334155;">Primary Model' +
+                '<select id="cfgRoutineModel" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">' +
+                  modelList.map(function (m) { return '<option value="' + esc(m) + '"' + (cfg.routineModel === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
+                '</select>' +
+              '</label>' +
+              '<label style="font-weight:700;color:#334155;">Reasoning / Complex Model' +
+                '<select id="cfgComplexModel" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">' +
+                  modelList.map(function (m) { return '<option value="' + esc(m) + '"' + (cfg.complexModel === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
+                '</select>' +
+              '</label>' +
+              '<button type="button" id="cfgDiscoverBtn" style="height:37px;padding:0 12px;border-radius:10px;border:1px solid #4F46E5;background:#EEF2FF;color:#4F46E5;font-size:12px;font-weight:800;cursor:pointer;">Discover Models</button>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">' +
+              '<label style="font-weight:700;">Max Tokens<input type="number" id="cfgMaxTokens" min="128" max="8192" value="' + esc(cfg.maxTokensPerResponse || 1400) + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;"></label>' +
+              '<label style="font-weight:700;">Temperature<input type="number" id="cfgTemp" step="0.05" min="0" max="1.5" value="' + esc(cfg.temperature ?? 0.55) + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;"></label>' +
+              '<label style="font-weight:700;">Daily Request Limit<input type="number" id="cfgDailyLimit" min="10" value="' + esc(cfg.dailyRequestLimit || 1500) + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;"></label>' +
+              '<label style="font-weight:700;">Monthly Token Cap<input type="number" id="cfgMonthlyCap" min="10000" value="' + esc(cfg.monthlyTokenCap || 5000000) + '" style="margin-top:4px;width:100%;padding:8px;border:1px solid #CBD5E1;border-radius:10px;"></label>' +
+            '</div>' +
+            '<label style="font-weight:700;">Global System Instructions<textarea id="cfgSysPrompt" rows="3" style="margin-top:4px;width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;font-size:12px;">' + esc(cfg.systemInstructions || '') + '</textarea></label>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-top:4px;">' +
+              '<label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;"><input type="checkbox" id="cfgVoice"' + (cfg.voiceEnabled ? ' checked' : '') + '> Voice STT / TTS Enabled</label>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" id="cfgTestBtn" style="padding:9px 15px;border-radius:10px;border:1px solid #0F172A;background:#FFFFFF;color:#0F172A;font-size:12.5px;font-weight:800;cursor:pointer;">Test Connection</button>' +
+                '<button type="submit" id="cfgSaveBtn" style="padding:9px 16px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:pointer;">Save Configuration</button>' +
+              '</div>' +
+            '</div>' +
+          '</form>' +
+          '<div style="display:grid;gap:12px;">' +
+            '<div style="background:' + hBg + ';border:1px solid ' + hColor + ';border-radius:16px;padding:16px;">' +
+              '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:' + hColor + ';">Live Connection Telemetry</div>' +
+              '<div style="font-size:18px;font-weight:900;color:#0F172A;margin-top:4px;">' + (health.status === 'connected' ? 'Connected &amp; Verified' : (health.status === 'error' ? 'Connection Error' : 'Pending Test')) + '</div>' +
+              '<div style="margin-top:8px;font-size:12px;color:#334155;display:grid;gap:4px;">' +
+                '<div><strong>Provider / Model:</strong> ' + esc((health.provider || prov) + ' / ' + (health.model || cfg.routineModel || '')) + '</div>' +
+                '<div><strong>Response Latency:</strong> ' + esc(health.latencyMs != null ? health.latencyMs + ' ms' : 'Not tested yet') + '</div>' +
+                '<div><strong>Last Successful API Request:</strong> ' + esc(health.lastSuccessAt ? String(health.lastSuccessAt).replace('T', ' ').slice(0, 19) : 'None yet') + '</div>' +
+                '<div><strong>Last Checked:</strong> ' + esc(health.lastCheckedAt ? String(health.lastCheckedAt).replace('T', ' ').slice(0, 19) : '—') + '</div>' +
+                (health.lastError ? '<div style="margin-top:6px;padding:8px;border-radius:8px;background:#FFFFFF;border:1px solid #FECACA;color:#B91C1C;font-size:11.5px;"><strong>Sanitized Diagnostics:</strong> ' + esc(health.lastError) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px;font-size:12px;color:#475569;line-height:1.55;">' +
+              '<strong style="color:#0F172A;display:block;margin-bottom:6px;">Security Guarantees</strong>' +
+              '&bull; Keys are encrypted on the server with AES-256-GCM before storage.<br>' +
+              '&bull; Master encryption key lives separately from settings JSON.<br>' +
+              '&bull; API keys are never sent back to browser code, localStorage, or chat logs.<br>' +
+              '&bull; Test Connection sends an actual live generation call (never mocked).' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
 
-    doc.getElementById('novaAdminCloseBtn').onclick = function () { overlay.remove(); overlay = null; };
-    overlay.querySelectorAll('.ds-na-tab').forEach(function (b) {
-      b.onclick = function () { activeTab = b.dataset.tab; renderAdminModal(); };
+    // 3. KNOWLEDGE BASE
+    if (activeSubpage === 'knowledge-base') {
+      return (
+        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
+            '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Dynamic RAG Knowledge Base (' + esc(kb.docCount || 0) + ' docs)</h4><div style="font-size:11.5px;color:#64748B;">Last indexed: ' + esc(kb.indexedAt || '') + '</div></div>' +
+            '<button type="button" id="novaAdminReindexBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">Re-Index Website Pages</button>' +
+          '</div>' +
+          '<form id="novaAdminAddDocForm" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-bottom:16px;display:grid;gap:8px;font-size:12px;">' +
+            '<strong>Add Custom Knowledge Document</strong>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;">' +
+              '<input id="kbDocTitle" placeholder="Document Title *" required style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;">' +
+              '<input id="kbDocUrl" placeholder="Route (e.g. /pricing)" value="/services" style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;">' +
+              '<select id="kbDocScope" style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;"><option value="public">Public Website Scope</option><option value="portal_manual">Authenticated Portal Only</option></select>' +
+            '</div>' +
+            '<textarea id="kbDocText" rows="3" placeholder="Knowledge content..." required style="padding:8px;border:1px solid #CBD5E1;border-radius:8px;"></textarea>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<input type="file" id="kbFileUpload" accept=".txt,.md,.json,.csv" style="font-size:11.5px;">' +
+              '<button type="submit" style="padding:8px 14px;border-radius:10px;border:none;background:#0F172A;color:#FFFFFF;font-weight:800;font-size:12px;cursor:pointer;">Save &amp; Index</button>' +
+            '</div>' +
+          '</form>' +
+          '<div style="max-height:360px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+            (kb.docs || []).map(function (d) {
+              return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:12px;">' +
+                '<div><strong style="color:#0F172A;">' + esc(d.title) + '</strong> <span style="color:#4F46E5;font-weight:700;">[' + esc(d.scope) + ']</span><div style="font-size:11px;color:#64748B;">' + esc(d.sourceUrl) + ' &bull; ' + esc(d.category) + '</div></div>' +
+                (String(d.id).indexOf('custom_') === 0 ? '<button type="button" class="ds-del-doc" data-id="' + esc(d.id) + '" style="padding:5px 10px;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;font-weight:700;cursor:pointer;">Delete</button>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // 4. CONVERSATION HISTORY
+    if (activeSubpage === 'conversations') {
+      return (
+        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+          '<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">' +
+            '<input id="novaConvSearch" placeholder="Filter conversations by message, portal, language..." style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:12.5px;">' +
+            '<span style="font-size:12px;color:#64748B;font-weight:700;">' + convs.length + ' threads</span>' +
+          '</div>' +
+          '<div id="novaConvListBox" style="max-height:460px;overflow-y:auto;display:grid;gap:10px;">' +
+            (convs.length ? convs.map(function (c) {
+              var last = c.messages && c.messages[c.messages.length - 1];
+              var first = c.messages && c.messages[0];
+              return '<div style="border:1px solid #E2E8F0;border-radius:12px;padding:12px;font-size:12px;background:#F8FAFC;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<div><strong style="color:#0F172A;">' + esc(c.portalVertical || 'PUBLIC_WEB') + '</strong> &bull; <span style="color:#4F46E5;font-weight:700;">' + esc(c.detectedLanguage || 'en') + '</span> &bull; <span style="color:#64748B;">' + esc(c.userRole || 'GUEST') + '</span></div>' +
+                  '<div style="display:flex;gap:8px;align-items:center;"><span style="font-size:11px;color:#64748B;">' + esc(String(c.updatedAt || '').slice(0, 19)) + '</span><button type="button" class="ds-del-conv" data-cid="' + esc(c.id) + '" style="padding:3px 8px;border-radius:6px;border:1px solid #CBD5E1;background:#FFFFFF;font-size:11px;cursor:pointer;">Delete</button></div>' +
+                '</div>' +
+                '<div style="margin-top:6px;color:#334155;"><strong>User:</strong> ' + esc((first && first.content || '').slice(0, 160)) + '</div>' +
+                (last ? '<div style="margin-top:4px;color:#0F172A;"><strong>NOVA:</strong> ' + esc(String(last.content || '').slice(0, 180)) + '</div>' : '') +
+              '</div>';
+            }).join('') : '<div style="padding:24px;text-align:center;color:#64748B;">No recorded conversations yet.</div>') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // 5. AI PLAYGROUND
+    if (activeSubpage === 'playground') {
+      return (
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;align-items:start;">' +
+          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Super Admin AI Playground</h4><div style="font-size:11.5px;color:#64748B;">Test Gemini / Roman Urdu / Memory &amp; inspect raw RAG telemetry</div></div>' +
+              '<button type="button" id="pgResetBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;">Reset Thread</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              ['BAT SUNO', 'GUIDE KRO MUJA', 'YAR MERI WEBSITE HAI LAKIN SALE NHY ATI', 'Meri clothing brand hai', 'I need a website for my healthcare clinic'].map(function (smp) {
+                return '<button type="button" class="ds-pg-sample" style="padding:4px 9px;border-radius:999px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;font-size:11px;font-weight:700;cursor:pointer;">' + esc(smp) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div id="pgMessagesBox" style="min-height:220px;max-height:330px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:10px;">' +
+              (pgHistory.length ? pgHistory.map(function (m) {
+                var isU = m.role === 'user';
+                return '<div style="align-self:' + (isU ? 'flex-end' : 'flex-start') + ';max-width:88%;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.5;background:' + (isU ? '#4F46E5' : '#FFFFFF') + ';color:' + (isU ? '#FFFFFF' : '#0F172A') + ';border:' + (isU ? 'none' : '1px solid #E2E8F0') + ';"' + (m.rtl ? ' dir="rtl"' : '') + '>' + esc(m.content) + '</div>';
+              }).join('') : '<div style="color:#64748B;font-size:12px;margin:auto;">Send any message above or type below to test live model orchestration &amp; memory.</div>') +
+            '</div>' +
+            '<form id="pgSendForm" style="display:flex;gap:8px;">' +
+              '<input id="pgPromptInput" placeholder="Enter test message (English, Roman Urdu, Urdu)..." required style="flex:1;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:13px;">' +
+              '<button type="submit" id="pgRunBtn" style="padding:10px 16px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-weight:800;font-size:12.5px;cursor:pointer;">Run Test &uarr;</button>' +
+            '</form>' +
+          '</div>' +
+          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px;font-size:12px;min-width:0;overflow-wrap:anywhere;word-break:break-word;">' +
+            '<h4 style="margin:0 0 10px;font-size:14px;font-weight:800;color:#0F172A;">Execution &amp; RAG Telemetry</h4>' +
+            (pgLastMeta ? (
+              '<div style="display:grid;gap:8px;min-width:0;">' +
+                '<div style="padding:8px 10px;border-radius:10px;font-weight:800;background:' + (pgLastMeta.isRealLlm ? '#ECFDF5' : '#FFFBEB') + ';color:' + (pgLastMeta.isRealLlm ? '#047857' : '#B45309') + ';">' +
+                  (pgLastMeta.isRealLlm ? 'Verified Live LLM Response (' + esc(pgLastMeta.provider + ' / ' + pgLastMeta.model) + ')' : 'Fallback Mode (Limited Knowledge — Real LLM did not answer)') +
+                '</div>' +
+                '<div><strong>Detected Language:</strong> ' + esc(pgLastMeta.language?.label + ' (' + pgLastMeta.language?.code + ')') + ' | <strong>RTL:</strong> ' + (pgLastMeta.rtl ? 'Yes' : 'No') + '</div>' +
+                '<div><strong>Latency:</strong> ' + esc((pgLastMeta.latencyMs || 0) + ' ms') + ' | <strong>Tokens:</strong> in ' + esc(pgLastMeta.tokensIn || 0) + ' / out ' + esc(pgLastMeta.tokensOut || 0) + '</div>' +
+                '<div style="overflow-wrap:anywhere;word-break:break-word;"><strong>Conversation Memory:</strong> <code style="display:inline-block;max-width:100%;white-space:pre-wrap;word-break:break-word;background:#F8FAFC;padding:4px 6px;border-radius:6px;">' + esc(JSON.stringify(pgLastMeta.memorySnapshot || {})) + '</code></div>' +
+                '<div><strong>Retrieved Knowledge Sources (' + (pgLastMeta.sources || []).length + '):</strong>' +
+                  ((pgLastMeta.sources || []).length ? '<ul style="margin:4px 0 0 18px;padding:0;">' + pgLastMeta.sources.map(function (s) {
+                    return '<li><strong>' + esc(s.title) + '</strong> (' + esc(s.url) + ') — ' + esc(s.scope) + '</li>';
+                  }).join('') + '</ul>' : ' None matched directly.') +
+                '</div>' +
+                (pgLastMeta.sanitizedError ? '<div style="padding:8px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;"><strong>Sanitized Provider Error:</strong> ' + esc(pgLastMeta.sanitizedError) + '</div>' : '') +
+              '</div>'
+            ) : '<p style="color:#64748B;">Run a prompt in the Playground to inspect real-time model telemetry, RAG hits, memory extraction, and sanitized provider diagnostics.</p>') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // 6. USAGE & ANALYTICS
+    if (activeSubpage === 'analytics') {
+      var daily = st.dailyRequests || {};
+      var todayStr = new Date().toISOString().slice(0, 10);
+      var todayCount = daily[todayStr] || 0;
+      var dailyCap = cfg.dailyRequestLimit || 1500;
+      var totalToks = (st.totalTokensIn || 0) + (st.totalTokensOut || 0);
+      var mCap = cfg.monthlyTokenCap || 5000000;
+      return (
+        '<div style="display:grid;gap:14px;">' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">' +
+            kpiBox("Today's Requests", todayCount + ' / ' + dailyCap, Math.min(100, Math.round((todayCount / Math.max(1, dailyCap)) * 100)) + '% of daily quota', '#4F46E5') +
+            kpiBox('Monthly Tokens', totalToks.toLocaleString(), Math.min(100, Math.round((totalToks / Math.max(1, mCap)) * 100)) + '% of ' + mCap.toLocaleString() + ' cap', '#8B5CF6') +
+            kpiBox('Average Latency', (st.avgLatencyMs || 0) + ' ms', 'Across ' + (st.totalRequests || 0) + ' total calls', '#0EA5E9') +
+            kpiBox('Est. Total Spend', '$' + Number(st.estimatedCostUsd || 0).toFixed(4), 'Live token metering', '#10B981') +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">' +
+            '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px;font-size:12.5px;">' +
+              '<h4 style="margin:0 0 10px;font-size:14px;font-weight:800;">Traffic by Portal &amp; Website</h4>' +
+              Object.keys(st.portalBreakdown || { PUBLIC_WEB: st.websiteRequests || 0 }).map(function (pk) {
+                var val = (st.portalBreakdown && st.portalBreakdown[pk]) || 0;
+                return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9;"><span>' + esc(pk) + '</span><strong>' + esc(val) + '</strong></div>';
+              }).join('') +
+            '</div>' +
+            '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px;font-size:12.5px;">' +
+              '<h4 style="margin:0 0 10px;font-size:14px;font-weight:800;">Provider &amp; Language Mix</h4>' +
+              Object.keys(st.providerCounts || {}).map(function (pr) {
+                return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9;"><span>Provider: ' + esc(pr) + '</span><strong>' + esc(st.providerCounts[pr]) + '</strong></div>';
+              }).join('') +
+              Object.keys(st.languageCounts || {}).map(function (lc) {
+                return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9;"><span>Lang: ' + esc(lc) + '</span><strong>' + esc(st.languageCounts[lc]) + '</strong></div>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // 7. PORTAL CONFIGURATION
+    if (activeSubpage === 'portals') {
+      var pCfg = cfg.portalConfig || {};
+      return (
+        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;display:grid;gap:12px;">' +
+          '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Centralized Ecosystem Access Controls</h4><p style="margin:4px 0 0;font-size:12px;color:#64748B;">All portals share your single encrypted AI provider key automatically while maintaining strict per-tenant isolation.</p></div>' +
+          '<div style="display:grid;gap:8px;">' +
+            Object.keys(pCfg).map(function (k) {
+              var descMap = {
+                PUBLIC_WEB: 'DigitalsNova Marketing Website, Pricing Calculator & Lead Qualification',
+                CLINIC_HMS: 'Clinics & Hospitals HMS (Patients, OPD, Medical Disclaimer enforced)',
+                PHARMACY: 'Pharmacy POS (Batches, Expiry Alerts, Inventory & Sales)',
+                RESTAURANT: 'Restaurant & Cafe POS (KOT/BOT Kitchen & Tables)',
+                RETAIL_MART: 'Retail Mart POS (Barcodes, Stock & Z-Reports)',
+                SUPER_ADMIN: 'Platform Owner Command Workspace'
+              };
+              return '<label style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid #E2E8F0;border-radius:12px;background:#F8FAFC;cursor:pointer;">' +
+                '<div><strong style="color:#0F172A;font-size:13px;">' + esc(k) + '</strong><div style="font-size:11.5px;color:#64748B;">' + esc(descMap[k] || 'Connected workspace adapter') + '</div></div>' +
+                '<input type="checkbox" class="ds-portal-toggle" data-portal="' + esc(k) + '"' + (pCfg[k].enabled !== false ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#4F46E5;">' +
+              '</label>';
+            }).join('') +
+          '</div>' +
+          '<button type="button" id="novaSavePortalsBtn" style="justify-self:end;padding:9px 16px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:pointer;">Save Portal Controls</button>' +
+        '</div>'
+      );
+    }
+
+    // 8. SECURITY & AUDIT LOGS
+    return (
+      '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+        '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Security Firewall &amp; Immutable Audit Trail</h4><div style="font-size:11.5px;color:#64748B;">AES-256-GCM secrets, zero-trust auth, prompt injection firewall &amp; strict tenant isolation active</div></div>' +
+          '<span style="padding:4px 10px;border-radius:999px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:800;">Isolation Enforced</span>' +
+        '</div>' +
+        '<div style="max-height:430px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+          (logs.length ? logs.map(function (l) {
+            var c = l.severity === 'critical' ? '#DC2626' : (l.severity === 'warning' ? '#D97706' : '#4F46E5');
+            return '<div style="padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:12px;">' +
+              '<div style="display:flex;justify-content:space-between;"><strong style="color:' + c + ';">' + esc(l.eventType) + ' (' + esc(l.severity) + ')</strong><span style="color:#64748B;">' + esc(String(l.createdAt || '').slice(0, 19)) + '</span></div>' +
+              '<div style="color:#334155;margin-top:3px;">Role: ' + esc(l.role) + ' &bull; Page: ' + esc(l.sourcePage || '/') + ' &bull; ' + esc(l.detail) + '</div>' +
+            '</div>';
+          }).join('') : '<div style="padding:24px;text-align:center;color:#64748B;">No security events recorded yet.</div>') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function wireSubpageHandlers() {
+    if (!hostEl) return;
+
+    hostEl.querySelectorAll('.ds-nv-subbtn, .ds-nv-jump').forEach(function (btn) {
+      btn.onclick = function () {
+        var sub = btn.getAttribute('data-sub');
+        setBanner(true, null);
+        activeSubpage = sub;
+        if (onSubpageCallback) onSubpageCallback(sub);
+        global.dispatchEvent(new CustomEvent('dn-nova-navigate', { detail: { subpage: sub } }));
+        renderHost();
+      };
     });
 
-    // Tab event handlers
+    // AI Configuration handlers
+    var cfgProvider = doc.getElementById('cfgProvider');
+    if (cfgProvider && dashboardData?.settings) {
+      cfgProvider.onchange = function () {
+        dashboardData.settings.provider = cfgProvider.value;
+        var defModels = { gemini: 'gemini-2.5-flash', openai: 'gpt-4.1-mini', anthropic: 'claude-3-5-haiku-latest', openrouter: 'google/gemini-2.5-flash', local: 'llama3.1' };
+        dashboardData.settings.routineModel = defModels[cfgProvider.value] || dashboardData.settings.routineModel;
+        renderHost();
+      };
+    }
+
+    var toggleEye = doc.getElementById('cfgToggleEye');
+    if (toggleEye) {
+      toggleEye.onclick = function () {
+        var inp = doc.getElementById('cfgActiveApiKey');
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        toggleEye.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+      };
+    }
+
+    var clearKeyBtn = doc.getElementById('cfgClearKeyBtn');
+    if (clearKeyBtn) {
+      clearKeyBtn.onclick = async function () {
+        var prov = doc.getElementById('cfgProvider').value;
+        await apiPost('admin_settings', { clearApiKeys: [prov] });
+        setBanner(true, prov.toUpperCase() + ' API key removed cleanly from server vault.');
+        await loadDashboard();
+        renderHost();
+      };
+    }
+
+    var discoverBtn = doc.getElementById('cfgDiscoverBtn');
+    if (discoverBtn) {
+      discoverBtn.onclick = async function () {
+        discoverBtn.disabled = true; discoverBtn.textContent = 'Discovering...';
+        try {
+          var prov = doc.getElementById('cfgProvider').value;
+          var keyInput = doc.getElementById('cfgActiveApiKey').value.trim();
+          var res = await apiPost('admin_discover_models', { provider: prov, apiKey: keyInput || undefined });
+          if (!res.success) throw new Error(res.error || 'Discovery failed');
+          dashboardData.settings.discoveredModels = dashboardData.settings.discoveredModels || {};
+          dashboardData.settings.discoveredModels[prov] = res.models;
+          if (res.models && res.models.length) dashboardData.settings.routineModel = res.models[0];
+          setBanner(true, 'Discovered ' + res.models.length + ' model(s) from ' + prov.toUpperCase() + '.');
+        } catch (ex) {
+          setBanner(false, ex.message || 'Model discovery failed.');
+        } finally {
+          renderHost();
+        }
+      };
+    }
+
+    var testBtn = doc.getElementById('cfgTestBtn');
+    if (testBtn) {
+      testBtn.onclick = async function () {
+        testBtn.disabled = true; testBtn.textContent = 'Testing...';
+        try {
+          var prov = doc.getElementById('cfgProvider').value;
+          var model = doc.getElementById('cfgRoutineModel').value;
+          var keyInput = doc.getElementById('cfgActiveApiKey').value.trim();
+          var res = await apiPost('admin_test_connection', { provider: prov, model: model, apiKey: keyInput || undefined });
+          await loadDashboard();
+          if (res.success) {
+            setBanner(true, 'Live connection verified (' + res.provider + ' / ' + res.model + ') in ' + res.latencyMs + ' ms.');
+          } else {
+            setBanner(false, 'Test failed: ' + (res.error || 'Provider rejected request.'));
+          }
+        } catch (ex) {
+          setBanner(false, ex.message || 'Connection test error.');
+        } finally {
+          renderHost();
+        }
+      };
+    }
+
+    var cfgForm = doc.getElementById('novaCfgForm');
+    if (cfgForm) {
+      cfgForm.onsubmit = async function (e) {
+        e.preventDefault();
+        var btn = doc.getElementById('cfgSaveBtn');
+        btn.disabled = true; btn.textContent = 'Saving...';
+        try {
+          var prov = doc.getElementById('cfgProvider').value;
+          var keyVal = doc.getElementById('cfgActiveApiKey').value.trim();
+          var apiKeysObj = {};
+          if (keyVal) apiKeysObj[prov] = keyVal;
+          await apiPost('admin_settings', {
+            enabled: doc.getElementById('cfgEnabled').checked,
+            provider: prov,
+            fallbackProvider: doc.getElementById('cfgFallback').value,
+            routineModel: doc.getElementById('cfgRoutineModel').value,
+            complexModel: doc.getElementById('cfgComplexModel').value,
+            maxTokensPerResponse: Number(doc.getElementById('cfgMaxTokens').value || 1400),
+            temperature: Number(doc.getElementById('cfgTemp').value || 0.55),
+            dailyRequestLimit: Number(doc.getElementById('cfgDailyLimit').value || 1500),
+            monthlyTokenCap: Number(doc.getElementById('cfgMonthlyCap').value || 5000000),
+            localBaseUrl: doc.getElementById('cfgLocalUrl') ? doc.getElementById('cfgLocalUrl').value : undefined,
+            systemInstructions: doc.getElementById('cfgSysPrompt').value,
+            voiceEnabled: doc.getElementById('cfgVoice').checked,
+            apiKeys: apiKeysObj
+          });
+          setBanner(true, 'Encrypted configuration saved centrally for DigitalsNova website & all portals.');
+          await loadDashboard();
+        } catch (ex) {
+          setBanner(false, ex.message || 'Failed to save configuration.');
+        } finally {
+          renderHost();
+        }
+      };
+    }
+
+    // Knowledge Base handlers
     var reindexBtn = doc.getElementById('novaAdminReindexBtn');
     if (reindexBtn) {
       reindexBtn.onclick = async function () {
         reindexBtn.disabled = true; reindexBtn.textContent = 'Indexing...';
-        await fetch(API + '?action=admin_reindex', { method: 'POST', headers: authHeaders() });
+        await apiPost('admin_reindex', {});
+        setBanner(true, 'Knowledge base re-indexed from live website & SaaS pages.');
         await loadDashboard();
-        renderAdminModal();
+        renderHost();
       };
     }
-
     var kbFile = doc.getElementById('kbFileUpload');
     if (kbFile) {
       kbFile.onchange = function (e) {
@@ -221,114 +608,174 @@
         fr.readAsText(f);
       };
     }
-
     var docForm = doc.getElementById('novaAdminAddDocForm');
     if (docForm) {
       docForm.onsubmit = async function (e) {
         e.preventDefault();
-        await fetch(API + '?action=admin_save_doc', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({
-            title: doc.getElementById('kbDocTitle').value,
-            sourceUrl: doc.getElementById('kbDocUrl').value,
-            scope: doc.getElementById('kbDocScope').value,
-            text: doc.getElementById('kbDocText').value
-          })
+        await apiPost('admin_save_doc', {
+          title: doc.getElementById('kbDocTitle').value,
+          sourceUrl: doc.getElementById('kbDocUrl').value,
+          scope: doc.getElementById('kbDocScope').value,
+          text: doc.getElementById('kbDocText').value
         });
+        setBanner(true, 'Custom knowledge document saved & indexed.');
         await loadDashboard();
-        renderAdminModal();
+        renderHost();
       };
     }
-
-    overlay.querySelectorAll('.ds-del-doc').forEach(function (b) {
+    hostEl.querySelectorAll('.ds-del-doc').forEach(function (b) {
       b.onclick = async function () {
         await fetch(API + '?action=admin_delete_doc&id=' + encodeURIComponent(b.dataset.id), { method: 'DELETE', headers: authHeaders() });
         await loadDashboard();
-        renderAdminModal();
+        renderHost();
       };
     });
 
-    var setForm = doc.getElementById('novaAdminSettingsForm');
-    if (setForm) {
-      setForm.onsubmit = async function (e) {
-        e.preventDefault();
-        await fetch(API + '?action=admin_settings', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({
-            assistantName: doc.getElementById('setAstName').value,
-            provider: doc.getElementById('setProvider').value,
-            routineModel: doc.getElementById('setRoutineModel').value,
-            complexModel: doc.getElementById('setComplexModel').value,
-            systemInstructions: doc.getElementById('setSysPrompt').value,
-            voiceEnabled: doc.getElementById('setVoiceEnabled').checked,
-            apiKeys: {
-              gemini: doc.getElementById('setKeyGemini').value,
-              openai: doc.getElementById('setKeyOpenai').value
-            }
-          })
-        });
+    // Conversations search + delete
+    hostEl.querySelectorAll('.ds-del-conv').forEach(function (b) {
+      b.onclick = async function () {
+        await apiPost('admin_delete_conversation', { conversationId: b.dataset.cid });
         await loadDashboard();
-        renderAdminModal();
+        renderHost();
+      };
+    });
+
+    // Playground handlers
+    hostEl.querySelectorAll('.ds-pg-sample').forEach(function (btn) {
+      btn.onclick = function () {
+        var inp = doc.getElementById('pgPromptInput');
+        if (inp) { inp.value = btn.textContent; doc.getElementById('pgSendForm')?.dispatchEvent(new Event('submit', { cancelable: true })); }
+      };
+    });
+    var pgReset = doc.getElementById('pgResetBtn');
+    if (pgReset) {
+      pgReset.onclick = function () {
+        pgConvId = 'pg_' + Date.now();
+        pgHistory = [];
+        pgLastMeta = null;
+        renderHost();
+      };
+    }
+    var pgForm = doc.getElementById('pgSendForm');
+    if (pgForm) {
+      pgForm.onsubmit = async function (e) {
+        e.preventDefault();
+        var inp = doc.getElementById('pgPromptInput');
+        var msg = String(inp.value || '').trim();
+        if (!msg) return;
+        inp.value = '';
+        var btn = doc.getElementById('pgRunBtn');
+        btn.disabled = true; btn.textContent = 'Running...';
+        pgHistory.push({ role: 'user', content: msg });
+        try {
+          var d = await apiPost('admin_playground_test', { message: msg, conversationId: pgConvId, sessionKey: 'playground_admin', currentPage: '/super-admin/nova-ai/playground' });
+          pgHistory.push({ role: 'assistant', content: d.reply || '', rtl: Boolean(d.rtl) });
+          pgLastMeta = d;
+          await loadDashboard();
+        } catch (ex) {
+          pgHistory.push({ role: 'assistant', content: 'Error: ' + (ex.message || 'Failed') });
+        } finally {
+          renderHost();
+        }
       };
     }
 
+    // Portals save
     var savePortalsBtn = doc.getElementById('novaSavePortalsBtn');
     if (savePortalsBtn) {
       savePortalsBtn.onclick = async function () {
-        var nextCfg = Object.assign({}, cfg.portalConfig || {});
-        overlay.querySelectorAll('.ds-portal-toggle').forEach(function (cb) {
-          var k = cb.dataset.portal;
-          nextCfg[k] = Object.assign({}, nextCfg[k] || {}, { enabled: cb.checked });
+        var nextCfg = Object.assign({}, dashboardData.settings.portalConfig || {});
+        hostEl.querySelectorAll('.ds-portal-toggle').forEach(function (cb) {
+          nextCfg[cb.dataset.portal] = Object.assign({}, nextCfg[cb.dataset.portal] || {}, { enabled: cb.checked });
         });
-        await fetch(API + '?action=admin_settings', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({ portalConfig: nextCfg })
-        });
+        await apiPost('admin_settings', { portalConfig: nextCfg });
+        setBanner(true, 'Portal AI toggles saved cleanly.');
         await loadDashboard();
-        renderAdminModal();
-      };
-    }
-
-    var convSearch = doc.getElementById('novaConvSearch');
-    if (convSearch) {
-      convSearch.oninput = function () {
-        var q = convSearch.value.toLowerCase();
-        var box = doc.getElementById('novaConvListBox');
-        box.innerHTML = convs.filter(function (c) {
-          return JSON.stringify(c).toLowerCase().indexOf(q) >= 0;
-        }).map(function (c) {
-          var firstQ = (c.messages && c.messages[0] && c.messages[0].content) || '';
-          return '<div style="border:1px solid #E2E8F0;border-radius:10px;padding:10px;font-size:12px;"><strong>' + esc(c.portalVertical || 'PUBLIC_WEB') + '</strong>: ' + esc(firstQ.slice(0, 140)) + '</div>';
-        }).join('');
+        renderHost();
       };
     }
   }
 
-  function metricCard(label, value) {
-    return '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:12px;">' +
-      '<div style="font-size:10.5px;font-weight:800;color:#64748B;text-transform:uppercase;">' + esc(label) + '</div>' +
-      '<div style="font-size:20px;font-weight:900;color:#0F172A;margin-top:4px;">' + esc(value) + '</div>' +
-    '</div>';
-  }
-
-  async function openAdminDashboard() {
-    try {
-      await loadDashboard();
-      if (!overlay) {
-        overlay = doc.createElement('div');
-        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:2147482900;display:flex;align-items:center;justify-content:center;padding:12px;';
-        doc.body.appendChild(overlay);
+  async function renderHost() {
+    if (!hostEl || !doc.body.contains(hostEl)) return;
+    if (!dashboardData) {
+      hostEl.innerHTML = '<div style="padding:36px;text-align:center;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;font-size:13px;color:#64748B;">Loading NOVA AI Control Center...</div>';
+      try {
+        await loadDashboard();
+      } catch (err) {
+        if (err && (err.code === 403 || err.message === 'AUTH_REQUIRED')) {
+          renderAuthGate(hostEl);
+          return;
+        }
+        hostEl.innerHTML = '<div style="padding:20px;background:#FEF2F2;border:1px solid #FECACA;border-radius:14px;color:#B91C1C;font-size:13px;">' + esc(err.message) + '</div>';
+        return;
       }
-      renderAdminModal();
-    } catch (err) {
-      alert(err.message || 'Unable to load NOVA Admin dashboard.');
     }
+
+    var cfg = dashboardData.settings || {};
+    var isLive = cfg.assistantMode === 'live_llm';
+    var topHtml =
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
+        '<div>' +
+          '<h3 style="margin:0;font-size:20px;font-weight:900;color:#0F172A;">NOVA AI Control Center</h3>' +
+          '<div style="font-size:12px;color:#64748B;margin-top:2px;">Centralized AI brain, encrypted credentials, live Gemini API, RAG &amp; portal permissions</div>' +
+        '</div>' +
+        '<span style="padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:800;background:' + (isLive ? '#ECFDF5' : '#FFFBEB') + ';color:' + (isLive ? '#047857' : '#B45309') + ';border:1px solid ' + (isLive ? '#A7F3D0' : '#FDE68A') + ';">' +
+          (isLive ? 'Live LLM Active: ' + esc(cfg.routineModel || '') : 'Limited Knowledge Mode (Configure API Key)') +
+        '</span>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding:6px;background:#F1F5F9;border-radius:14px;">' +
+        SUBPAGES.map(function (sp) {
+          var act = activeSubpage === sp.id;
+          return '<button type="button" class="ds-nv-subbtn" data-sub="' + sp.id + '" style="padding:7px 12px;border-radius:10px;border:none;font-size:12px;font-weight:800;cursor:pointer;background:' + (act ? '#4F46E5' : 'transparent') + ';color:' + (act ? '#FFFFFF' : '#334155') + ';box-shadow:' + (act ? '0 2px 6px rgba(79,70,229,0.28)' : 'none') + ';">' + esc(sp.label) + '</button>';
+        }).join('') +
+      '</div>' +
+      (statusBanner ? '<div style="margin-bottom:14px;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;background:' + (statusBanner.ok ? '#ECFDF5' : '#FEF2F2') + ';color:' + (statusBanner.ok ? '#047857' : '#B91C1C') + ';border:1px solid ' + (statusBanner.ok ? '#A7F3D0' : '#FECACA') + ';">' + esc(statusBanner.msg) + '</div>' : '');
+
+    hostEl.innerHTML = topHtml + renderSubpageHtml();
+    wireSubpageHandlers();
   }
 
-  doc.addEventListener('DOMContentLoaded', checkAndMountAdminTrigger);
-  global.addEventListener('nova-auth-changed', function () { setTimeout(checkAndMountAdminTrigger, 200); });
-  global.dsOpenNovaAdminDashboard = openAdminDashboard;
+  global.dsMountNovaSuperAdminSection = function (el, subpage, cb) {
+    var nextSub = subpage || 'overview';
+    var sameHost = hostEl === el && activeSubpage === nextSub && el.dataset.mounted === '1';
+    hostEl = el;
+    activeSubpage = nextSub;
+    onSubpageCallback = typeof cb === 'function' ? cb : null;
+    if (sameHost) return;
+    el.dataset.mounted = '1';
+    renderHost();
+  };
+
+  async function checkFloatingLauncher() {
+    try {
+      var p = (global.location && global.location.pathname) || '/';
+      if (p.indexOf('super-admin') >= 0 || p.indexOf('/admin') >= 0) {
+        if (triggerBtn) { triggerBtn.remove(); triggerBtn = null; }
+        return;
+      }
+      var r = await fetch(API + '?action=session', { headers: authHeaders(), cache: 'no-store' });
+      var d = await r.json();
+      if (!d || !d.success || !d.session || !d.session.authenticated || d.session.role !== 'SUPER_ADMIN') {
+        if (triggerBtn) { triggerBtn.remove(); triggerBtn = null; }
+        return;
+      }
+      if (!doc.getElementById('novaSuperAdminLaunchBtn')) {
+        triggerBtn = doc.createElement('button');
+        triggerBtn.id = 'novaSuperAdminLaunchBtn';
+        triggerBtn.type = 'button';
+        triggerBtn.textContent = 'NOVA AI Config';
+        triggerBtn.style.cssText = 'position:fixed;bottom:34px;right:112px;z-index:2147482100;background:#0F172A;color:#FFFFFF;border:1px solid #4F46E5;border-radius:9999px;padding:8px 14px;font-size:12px;font-weight:800;box-shadow:0 12px 28px rgba(15,23,42,0.28);cursor:pointer;';
+        triggerBtn.onclick = function () { global.location.href = '/super-admin/nova-ai/configuration'; };
+        doc.body.appendChild(triggerBtn);
+      }
+    } catch (_) {}
+  }
+
+  doc.addEventListener('DOMContentLoaded', checkFloatingLauncher);
+  global.addEventListener('dn-nova-auth-changed', function () {
+    dashboardData = null;
+    setTimeout(checkFloatingLauncher, 150);
+    if (hostEl && doc.body.contains(hostEl)) renderHost();
+  });
 })(window, document);

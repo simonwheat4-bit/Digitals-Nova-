@@ -138,14 +138,14 @@
         '<div class="nova-input-row">' +
           '<label class="nova-icon-btn" style="background:#F8FAFC;color:#0F172A;border-color:#CBD5E1;width:36px;height:40px;" title="Attach Reference File or Image">&#128206;<input type="file" id="novaFileInput" accept=".txt,.md,.json,.csv,image/*" hidden></label>' +
           '<button type="button" class="nova-icon-btn" id="novaMicBtn" style="background:#F8FAFC;color:#0F172A;border-color:#CBD5E1;width:36px;height:40px;" title="Voice Input (English / Urdu / Arabic)">&#127908;</button>' +
-          '<textarea class="nova-textarea" id="novaPromptInput" rows="1" placeholder="Ask NOVA in English, Urdu, or Roman Urdu..."></textarea>' +
+          '<textarea class="nova-textarea" id="novaPromptInput" rows="1" placeholder="Message NOVA AI..."></textarea>' +
           '<button type="submit" class="nova-send-btn" id="novaSendBtn">Send &uarr;</button>' +
         '</div>' +
         '<div class="nova-composer-footer">' +
-          '<span>Transparent AI · Verified DigitalSnove Data</span>' +
-          '<div style="display:flex;gap:8px;">' +
-            '<button type="button" class="nova-mini-btn" id="novaLeadQuickBtn" style="color:#4F46E5;">Request Quote</button>' +
-            '<button type="button" class="nova-mini-btn" id="novaEscalateBtn">Human Support</button>' +
+          '<span>AI Consultant · Verified Platform Data</span>' +
+          '<div style="display:flex;gap:8px;flex-shrink:0;">' +
+            '<button type="button" class="nova-mini-btn" id="novaLeadQuickBtn" style="color:#4F46E5;">Quote</button>' +
+            '<button type="button" class="nova-mini-btn" id="novaEscalateBtn">Support</button>' +
           '</div>' +
         '</div>' +
       '</form>';
@@ -196,11 +196,18 @@
     function renderSuggestions(list) {
       var box = doc.getElementById('novaSuggestions');
       if (!box) return;
-      var items = Array.isArray(list) && list.length ? list : [
-        'Meri clothing brand hai, online sales barhani hain',
-        'Show transparent website & SEO pricing',
-        'Compare Clinics HMS vs Pharmacy POS'
-      ];
+      var items = Array.isArray(list) && list.length ? list : [];
+      if (!items.length) {
+        var docLang = (doc.documentElement.lang || '').toLowerCase();
+        var lastLang = state.messages.length ? (state.messages[state.messages.length - 1].language || '') : '';
+        if (lastLang === 'roman_ur') {
+          items = ['Meri website hai lakin sale nhy ati', 'Web & SEO starter rate kya hai?', 'Cloud POS trial ki detail batayein'];
+        } else if (lastLang === 'ur' || docLang === 'ur') {
+          items = ['ویب سائٹ اور SEO کے سٹارٹر پیکجز بتائیں', 'آن لائن سیلز بڑھانے کا پلان بتائیں'];
+        } else {
+          items = ['Show transparent web & SEO pricing', 'I need a website for my business', 'Compare Clinics HMS vs Pharmacy POS'];
+        }
+      }
       box.innerHTML = items.map(function (q) {
         return '<button type="button" class="nova-suggest-chip">' + esc(q) + '</button>';
       }).join('');
@@ -381,7 +388,9 @@
       state.sending = true;
       state.lastUserPrompt = msg;
       doc.getElementById('novaSendBtn').disabled = true;
-      doc.getElementById('novaPromptInput').value = '';
+      var promptInputEl = doc.getElementById('novaPromptInput');
+      promptInputEl.value = '';
+      promptInputEl.style.height = '40px';
 
       state.messages.push({ id: 'm_u_' + Date.now(), role: 'user', content: msg });
       var assistantPlaceholder = { id: 'm_a_' + Date.now(), role: 'assistant', content: '...', rtl: false };
@@ -716,6 +725,10 @@
 
     var form = doc.getElementById('novaComposerForm');
     var textarea = doc.getElementById('novaPromptInput');
+    textarea.addEventListener('input', function () {
+      textarea.style.height = '40px';
+      textarea.style.height = Math.min(112, Math.max(40, textarea.scrollHeight)) + 'px';
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       sendMessage(textarea.value);

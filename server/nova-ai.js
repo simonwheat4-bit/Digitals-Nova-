@@ -211,8 +211,73 @@ function resolveVerifiedSession(req) {
 // ============================================================================
 const RATE_BUCKETS = new Map();
 
-function redactSensitiveText(text) {
-  return String(text || '')
+function getVaultMasterKey() {
+  if (process.env.NOVA_ENCRYPTION_KEY && process.env.NOVA_ENCRYPTION_KEY.trim().length >= 24) {
+    return crypto.createHash('sha256').update(process.env.NOVA_ENCRYPTION_KEY.trim()).digest();
+  }
+  const parentKeyPath = path.join(path.dirname(getApiDataDir()), '.nova_vault.key');
+  const localKeyPath = path.join(getRuntimeDir(), '.nova_vault.key');
+  for (const cand of [parentKeyPath, localKeyPath]) {
+    if (fs.existsSync(cand)) {
+      const raw = fs.readFileSync(cand, 'utf8').trim();
+      if (raw.length >= 32) return crypto.createHash('sha256').update(raw).digest();
+    }
+  }
+  const gen = crypto.randomBytes(32).toString('hex');
+  try {
+    const d = path.dirname(localKeyPath);
+    if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(localKeyPath, gen, 'utf8');
+  } catch {}
+  return crypto.createHash('sha256').update(gen).digest();
+}
+
+function encryptSecret(plain) {
+  const s = String(plain || '').trim();
+  if (!s) return '';
+  if (s.startsWith('enc:v1:')) return s;
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getVaultMasterKey(), iv);
+  const enc = Buffer.concat([cipher.update(s, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return 'enc:v1:' + Buffer.concat([iv, tag, enc]).toString('base64');
+}
+
+function decryptSecret(stored) {
+  const s = String(stored || '').trim();
+  if (!s) return '';
+  if (s.startsWith('enc:v1:')) {
+    try {
+      const raw = Buffer.from(s.slice(7), 'base64');
+      if (raw.length <= 28) return '';
+      const iv = raw.subarray(0, 12);
+      const tag = raw.subarray(12, 28);
+      const enc = raw.subarray(28);
+      const decipher = crypto.createDecipheriv('aes-256-gcm', getVaultMasterKey(), iv);
+      decipher.setAuthTag(tag);
+      return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
+    } catch {
+      return '';
+    }
+  }
+  return s;
+}
+
+function maskKeyHint(plain) {
+  const s = String(plain || '').trim();
+  if (!s) return '';
+  if (s.length <= 8) return '••••' + s.slice(-2);
+  return s.slice(0, 4) + '••••••••' + s.slice(-4);
+}
+
+function redactSensitiveText(text, extraSecrets = []) {
+  let t = String(text || '');
+  for (const sec of extraSecrets) {
+    if (typeof sec === 'string' && sec.trim().length >= 8) {
+      t = t.split(sec.trim()).join('[REDACTED_KEY]');
+    }
+  }
+  return t
     .replace(/\b(sk-[A-Za-z0-9\-_]{12,}|AIza[0-9A-Za-z\-_]{20,}|sk_live_[0-9A-Za-z\-_]+|sk_test_[0-9A-Za-z\-_]+)\b/g, '[REDACTED_KEY]')
     .replace(/(password\s*[:=]\s*)[^\s,;]+/gi, '$1[REDACTED]')
     .replace(/\b(?:\d[ -]*?){13,16}\b/g, '[REDACTED_CARD]');
@@ -282,20 +347,21 @@ export function detectLanguage(text) {
 
   const low = ' ' + s.toLowerCase().replace(/[^\w\s]/g, ' ') + ' ';
   const romanUrduTokens = [
-    ' hai ', ' hain ', ' hoon ', ' hun ', ' ho ', ' mujhe ', ' mera ', ' meri ', ' meray ',
-    ' krna ', ' karna ', ' karni ', ' krte ', ' karte ', ' chahiye ', ' chahie ', ' kitna ', ' kitni ',
-    ' kitne ', ' qeemat ', ' keemat ', ' sasta ', ' mehenga ', ' bhai ', ' yaar ', ' haal ', ' sunao ',
-    ' aap ', ' ap ', ' karobar ', ' dukan ', ' mareez ', ' dawai ', ' website ', ' banwani ',
-    ' banwana ', ' barhani ', ' samjha ', ' samjh ', ' batayein ', ' bataen ', ' batao ', ' kya ',
-    ' kaisa ', ' kaise ', ' kahan ', ' kon ', ' kaun ', ' aaj ', ' kal ', ' hisab ', ' mahina ',
-    ' kharcha ', ' sir ', ' ji ', ' acha ', ' achha ', ' theek ', ' nahi ', ' nhy ', ' nai ',
-    ' kro ', ' krdo ', ' iska ', ' uska ', ' lekin ', ' phir ', ' abhi ', ' koi ', ' cheez '
+    ' hai ', ' hain ', ' hoon ', ' hun ', ' ho ', ' mujhe ', ' muja ', ' mjy ', ' mera ', ' meri ', ' meray ',
+    ' krna ', ' karna ', ' karni ', ' krte ', ' karte ', ' kro ', ' karo ', ' krdo ', ' kardo ', ' chahiye ',
+    ' chahie ', ' kitna ', ' kitni ', ' kitne ', ' qeemat ', ' keemat ', ' sasta ', ' mehenga ', ' bhai ',
+    ' yar ', ' yaar ', ' haal ', ' bat ', ' baat ', ' suno ', ' sunao ', ' bolo ', ' aap ', ' ap ', ' karobar ',
+    ' dukan ', ' mareez ', ' dawai ', ' website ', ' banwani ', ' banwana ', ' barhani ', ' samjha ', ' samjh ',
+    ' batayein ', ' bataen ', ' batao ', ' kya ', ' kaisa ', ' kaise ', ' kahan ', ' kon ', ' kaun ', ' aaj ',
+    ' kal ', ' hisab ', ' mahina ', ' kharcha ', ' sir ', ' ji ', ' acha ', ' achha ', ' theek ', ' nahi ',
+    ' nhy ', ' nai ', ' ati ', ' aati ', ' rha ', ' raha ', ' rahe ', ' rhi ', ' iska ', ' uska ', ' lekin ',
+    ' lakin ', ' phir ', ' abhi ', ' koi ', ' cheez '
   ];
   let urHits = 0;
   for (const tok of romanUrduTokens) {
     if (low.includes(tok)) urHits++;
   }
-  if (urHits >= 2 || (urHits >= 1 && /\b(bhai|yaar|haal|sunao|mujhe|meri|mera|krna|karna|kitni|kitna|qeemat|chahiye|barhani|batao|iska|sasta|karobar)\b/i.test(low))) {
+  if (urHits >= 2 || (urHits >= 1 && /\b(bhai|yar|yaar|haal|suno|sunao|bolo|muja|mujhe|mjy|meri|mera|krna|karna|kro|karo|kitni|kitna|qeemat|chahiye|barhani|batao|iska|sasta|karobar|nhy|nahi|lakin)\b/i.test(low))) {
     return { code: 'roman_ur', label: 'Roman Urdu', rtl: false };
   }
   if (/\b(merhaba|fiyat|yardim|nasil|nedir)\b/i.test(low)) return { code: 'tr', label: 'Turkish', rtl: false };
@@ -357,6 +423,7 @@ function expandQueryTokens(text) {
 // ============================================================================
 export function getDefaultSettings() {
   return {
+    enabled: true,
     assistantName: 'NOVA AI',
     tagline: 'Your Intelligent Digital Growth Partner',
     personalityPreset: 'consultative',
@@ -364,14 +431,32 @@ export function getDefaultSettings() {
     fallbackProvider: process.env.NOVA_AI_FALLBACK_PROVIDER || 'openrouter',
     routineModel: process.env.NOVA_AI_MODEL_ROUTINE || 'gemini-2.5-flash',
     complexModel: process.env.NOVA_AI_MODEL_COMPLEX || 'gemini-2.5-pro',
+    temperature: Number(process.env.NOVA_TEMPERATURE || 0.55),
     embeddingModel: process.env.NOVA_EMBEDDING_MODEL || 'text-embedding-004',
     localBaseUrl: process.env.LOCAL_AI_BASE_URL || 'http://127.0.0.1:11434/v1',
+    discoveredModels: {
+      gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+      openai: ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini'],
+      anthropic: ['claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'],
+      openrouter: ['google/gemini-2.5-flash', 'openai/gpt-4o-mini'],
+      local: ['llama3.1', 'qwen2.5']
+    },
+    connectionHealth: {
+      status: 'untested',
+      provider: process.env.NOVA_AI_PROVIDER || 'gemini',
+      model: '',
+      latencyMs: null,
+      lastSuccessAt: null,
+      lastCheckedAt: null,
+      lastError: ''
+    },
     systemInstructions:
       'You are NOVA AI, the intelligent conversational assistant of DigitalsNova (digitalsnova.com). You communicate naturally, professionally and intelligently, adapting your language, script and tone to each user. You are transparent that you are an AI assistant and never claim to be human. You are a helpful digital business consultant, technical assistant, software expert and platform guide. Always respond in the exact language and script used by the user (keep Roman Urdu in Latin script mixed with natural English technical terms; never convert Roman Urdu into Urdu script unless asked). Avoid robotic phrases, repetitive greetings, unnecessary bullet lists, or forced sales pitches. Understand the complete conversation before responding, remember facts already shared in conversation memory, do not re-ask answered questions, and ask only meaningful follow-up questions. Ground DigitalsNova facts strictly in verified knowledge and authorized portal data—never fabricate prices, URLs, rankings, or sales figures.',
     welcomeEn: 'Hi! I am NOVA AI, your DigitalsNova digital consultant and workspace assistant. What are we working on today?',
     welcomeUr: 'السلام علیکم! میں NOVA AI ہوں، DigitalsNova کا ذہین AI اسسٹنٹ۔ بتائیں آج آپ کو کس چیز میں مدد چاہیے؟',
     welcomeRoman: 'Assalam-o-Alaikum! Main NOVA AI hoon, DigitalsNova ka AI consultant. Batayein aaj aap kis cheez mein help chahte hain?',
     rateLimitPerMin: Number(process.env.NOVA_RATE_LIMIT_PER_MIN || 24),
+    dailyRequestLimit: Number(process.env.NOVA_DAILY_REQUEST_LIMIT || 1500),
     maxTokensPerResponse: Number(process.env.NOVA_MAX_TOKENS_PER_RESPONSE || 1400),
     monthlyTokenCap: Number(process.env.NOVA_MONTHLY_TOKEN_CAP || 5000000),
     voiceEnabled: true,
@@ -402,26 +487,52 @@ export function loadNovaSettings() {
     writeJson(filePath, def);
     return def;
   }
-  return {
+  const mergedKeys = { ...def.apiKeys, ...(stored.apiKeys || {}) };
+  let migrated = false;
+  for (const pk of ['gemini', 'openai', 'anthropic', 'openrouter']) {
+    const val = String(mergedKeys[pk] || '').trim();
+    if (val && !val.startsWith('enc:v1:')) {
+      mergedKeys[pk] = encryptSecret(val);
+      migrated = true;
+    }
+  }
+  const out = {
     ...def,
     ...stored,
     portalConfig: { ...def.portalConfig, ...(stored.portalConfig || {}) },
-    apiKeys: { ...def.apiKeys, ...(stored.apiKeys || {}) }
+    discoveredModels: { ...def.discoveredModels, ...(stored.discoveredModels || {}) },
+    connectionHealth: { ...def.connectionHealth, ...(stored.connectionHealth || {}) },
+    apiKeys: mergedKeys
   };
+  if (migrated) writeJson(filePath, out);
+  return out;
 }
 
 export function getPublicSafeSettings(settings) {
   const s = settings || loadNovaSettings();
+  const dec = {
+    gemini: process.env.GEMINI_API_KEY || decryptSecret(s.apiKeys?.gemini),
+    openai: process.env.OPENAI_API_KEY || decryptSecret(s.apiKeys?.openai),
+    anthropic: process.env.ANTHROPIC_API_KEY || decryptSecret(s.apiKeys?.anthropic),
+    openrouter: process.env.OPENROUTER_API_KEY || decryptSecret(s.apiKeys?.openrouter)
+  };
   const resolvedKeys = {
-    gemini: Boolean(process.env.GEMINI_API_KEY || s.apiKeys?.gemini),
-    openai: Boolean(process.env.OPENAI_API_KEY || s.apiKeys?.openai),
-    anthropic: Boolean(process.env.ANTHROPIC_API_KEY || s.apiKeys?.anthropic),
-    openrouter: Boolean(process.env.OPENROUTER_API_KEY || s.apiKeys?.openrouter),
+    gemini: Boolean(dec.gemini),
+    openai: Boolean(dec.openai),
+    anthropic: Boolean(dec.anthropic),
+    openrouter: Boolean(dec.openrouter),
     local: Boolean(s.localBaseUrl || process.env.LOCAL_AI_BASE_URL)
   };
+  const keyHints = {
+    gemini: maskKeyHint(dec.gemini),
+    openai: maskKeyHint(dec.openai),
+    anthropic: maskKeyHint(dec.anthropic),
+    openrouter: maskKeyHint(dec.openrouter)
+  };
   const liveKeyCount = Object.entries(resolvedKeys).filter(([k, v]) => k !== 'local' && v).length;
-  const hasLiveLlm = liveKeyCount > 0 || (s.provider === 'local' && resolvedKeys.local);
+  const hasLiveLlm = (liveKeyCount > 0 || (s.provider === 'local' && resolvedKeys.local)) && s.enabled !== false;
   return {
+    enabled: s.enabled !== false,
     assistantName: s.assistantName,
     tagline: s.tagline,
     personalityPreset: s.personalityPreset,
@@ -429,8 +540,11 @@ export function getPublicSafeSettings(settings) {
     fallbackProvider: s.fallbackProvider,
     routineModel: s.routineModel,
     complexModel: s.complexModel,
+    temperature: Number(s.temperature ?? 0.55),
     embeddingModel: s.embeddingModel,
     localBaseUrl: s.localBaseUrl,
+    discoveredModels: s.discoveredModels,
+    connectionHealth: s.connectionHealth,
     assistantMode: hasLiveLlm ? 'live_llm' : 'limited_knowledge_mode',
     activeModel: hasLiveLlm ? s.routineModel : 'limited-rag',
     systemInstructions: s.systemInstructions,
@@ -438,12 +552,14 @@ export function getPublicSafeSettings(settings) {
     welcomeUr: s.welcomeUr,
     welcomeRoman: s.welcomeRoman,
     rateLimitPerMin: s.rateLimitPerMin,
+    dailyRequestLimit: Number(s.dailyRequestLimit || 1500),
     maxTokensPerResponse: s.maxTokensPerResponse,
     monthlyTokenCap: s.monthlyTokenCap,
     voiceEnabled: s.voiceEnabled,
     reducedMotionDefault: s.reducedMotionDefault,
     portalConfig: s.portalConfig,
     configuredProviders: resolvedKeys,
+    keyHints,
     activeLiveKeyCount: liveKeyCount + (s.provider === 'local' && resolvedKeys.local ? 1 : 0),
     updatedAt: s.updatedAt
   };
@@ -1121,15 +1237,64 @@ function getLlmToolDeclarations(session) {
   return decls;
 }
 
-// Live Multi-Provider LLM Orchestrator with Real SSE Streaming & Tool Execution
-async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta }) {
+// Live Multi-Provider LLM Orchestrator with Real SSE Streaming, Decrypted Keys, Retry & Tool Execution
+function resolveProviderKey(provName, settings, overrideKeys = {}) {
+  if (overrideKeys && overrideKeys[provName]) return String(overrideKeys[provName]).trim();
+  const envMap = { gemini: process.env.GEMINI_API_KEY, openai: process.env.OPENAI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY, openrouter: process.env.OPENROUTER_API_KEY };
+  if (provName === 'local') return 'local';
+  const envVal = String(envMap[provName] || '').trim();
+  if (envVal) return envVal;
+  return decryptSecret(settings.apiKeys?.[provName] || '');
+}
+
+async function discoverProviderModels({ provider, apiKey, localBaseUrl }) {
+  if (provider === 'anthropic') {
+    return { success: true, provider: 'anthropic', models: ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'], source: 'catalog' };
+  }
+  if (provider === 'gemini') {
+    if (!apiKey) return { success: false, error: 'Enter or save a Gemini API key before discovering models.', models: [] };
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const raw = await r.text();
+    if (r.ok) {
+      const d = JSON.parse(raw);
+      const list = (d.models || [])
+        .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .filter((id) => id && !id.toLowerCase().includes('embedding'));
+      const rank = (x) => (x.includes('2.5-flash') ? 0 : x.includes('2.5-pro') ? 1 : x.includes('2.0-flash') ? 2 : x.includes('flash') ? 3 : 5);
+      list.sort((a, b) => rank(a) - rank(b));
+      if (list.length) return { success: true, provider: 'gemini', models: Array.from(new Set(list)).slice(0, 20), source: 'live_api' };
+    }
+    return { success: false, error: redactSensitiveText(`Gemini discovery (${r.status}): ${raw.slice(0, 220)}`, [apiKey]), models: [] };
+  }
+  const url = provider === 'openrouter'
+    ? 'https://openrouter.ai/api/v1/models'
+    : provider === 'local'
+      ? `${String(localBaseUrl || 'http://127.0.0.1:11434/v1').replace(/\/$/, '')}/models`
+      : 'https://api.openai.com/v1/models';
+  if (provider !== 'local' && !apiKey) return { success: false, error: `API key required for ${provider} model discovery.`, models: [] };
+  const headers = { 'Content-Type': 'application/json' };
+  if (provider !== 'local') headers.Authorization = `Bearer ${apiKey}`;
+  const r = await fetch(url, { headers });
+  const raw = await r.text();
+  if (r.ok) {
+    const d = JSON.parse(raw);
+    const list = (d.data || []).map((m) => m.id).filter(Boolean);
+    if (list.length) return { success: true, provider, models: list.slice(0, 25), source: 'live_api' };
+  }
+  return { success: false, error: redactSensitiveText(`${provider} discovery (${r.status}): ${raw.slice(0, 200)}`, [apiKey]), models: [] };
+}
+
+async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta, overrideKeys = {} }) {
   const provider = String(settings.provider || 'gemini').toLowerCase();
   const model = isComplex ? (settings.complexModel || 'gemini-2.5-pro') : (settings.routineModel || 'gemini-2.5-flash');
+  const temp = Math.max(0, Math.min(1.5, Number(settings.temperature ?? 0.55)));
   const timeoutMs = Number(process.env.NOVA_REQUEST_TIMEOUT_SEC || 25) * 1000;
   const toolResultsLog = [];
+  let lastError = null;
 
   const runGemini = async () => {
-    const key = process.env.GEMINI_API_KEY || settings.apiKeys?.gemini;
+    const key = resolveProviderKey('gemini', settings, overrideKeys);
     if (!key) return null;
     const sysMsg = promptMessages.find((m) => m.role === 'system')?.content || '';
     const contents = promptMessages.filter((m) => m.role !== 'system').map((m) => ({
@@ -1138,7 +1303,6 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
     }));
     const tools = [{ functionDeclarations: getLlmToolDeclarations(session) }];
 
-    // First check function calling cleanly via generateContent, then stream final natural reply!
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -1150,10 +1314,13 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
           systemInstruction: { parts: [{ text: sysMsg }] },
           contents,
           tools,
-          generationConfig: { maxOutputTokens: settings.maxTokensPerResponse || 1200, temperature: 0.55 }
+          generationConfig: { maxOutputTokens: settings.maxTokensPerResponse || 1200, temperature: temp }
         })
       });
-      if (!checkRes.ok) throw new Error(`Gemini HTTP ${checkRes.status}`);
+      if (!checkRes.ok) {
+        const errTxt = await checkRes.text().catch(() => '');
+        throw new Error(redactSensitiveText(`Gemini HTTP ${checkRes.status}: ${errTxt.slice(0, 180)}`, [key]));
+      }
       const firstData = await checkRes.json();
       const firstParts = firstData?.candidates?.[0]?.content?.parts || [];
       const fnCalls = firstParts.filter((p) => p.functionCall);
@@ -1180,7 +1347,6 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
         return { text: firstParts[0].text, provider: 'gemini', model, tokensIn: usage.promptTokenCount || 0, tokensOut: usage.candidatesTokenCount || 0, toolResults: toolResultsLog };
       }
 
-      // Stream final answer via streamGenerateContent?alt=sse if callback supplied or after tool result
       if (onDelta || fnCalls.length > 0) {
         const streamRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`, {
           method: 'POST',
@@ -1189,7 +1355,7 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sysMsg }] },
             contents,
-            generationConfig: { maxOutputTokens: settings.maxTokensPerResponse || 1200, temperature: 0.55 }
+            generationConfig: { maxOutputTokens: settings.maxTokensPerResponse || 1200, temperature: temp }
           })
         });
         if (streamRes.ok && streamRes.body) {
@@ -1235,11 +1401,7 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
   };
 
   const runOpenAICompat = async (provName) => {
-    const key = provName === 'openai'
-      ? (process.env.OPENAI_API_KEY || settings.apiKeys?.openai)
-      : provName === 'openrouter'
-        ? (process.env.OPENROUTER_API_KEY || settings.apiKeys?.openrouter)
-        : 'local';
+    const key = resolveProviderKey(provName, settings, overrideKeys);
     if (!key && provName !== 'local') return null;
     if (provName === 'local' && !process.env.LOCAL_AI_BASE_URL && !settings.localBaseUrl) return null;
 
@@ -1248,7 +1410,7 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
       : provName === 'openrouter'
         ? 'https://openrouter.ai/api/v1/chat/completions'
         : `${(process.env.LOCAL_AI_BASE_URL || settings.localBaseUrl).replace(/\/$/, '')}/chat/completions`;
-    const usedModel = provName === 'openai' ? (isComplex ? 'gpt-4o' : 'gpt-4o-mini') : (provName === 'openrouter' ? 'google/gemini-2.5-flash' : (process.env.LOCAL_AI_MODEL || 'llama3.1'));
+    const usedModel = provName === 'openai' ? (model.includes('gpt') ? model : (isComplex ? 'gpt-4.1' : 'gpt-4.1-mini')) : (provName === 'openrouter' ? 'google/gemini-2.5-flash' : (process.env.LOCAL_AI_MODEL || 'llama3.1'));
     const headers = { 'Content-Type': 'application/json' };
     if (key && key !== 'local') headers.Authorization = `Bearer ${key}`;
 
@@ -1263,11 +1425,11 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
           model: usedModel,
           messages: promptMessages,
           max_tokens: settings.maxTokensPerResponse || 1200,
-          temperature: 0.55,
+          temperature: temp,
           stream: Boolean(onDelta)
         })
       });
-      if (!res.ok) throw new Error(`${provName} HTTP ${res.status}`);
+      if (!res.ok) throw new Error(redactSensitiveText(`${provName} HTTP ${res.status}`, [key]));
 
       if (onDelta && res.body) {
         const reader = res.body.getReader();
@@ -1304,7 +1466,7 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
   };
 
   const runAnthropic = async () => {
-    const key = process.env.ANTHROPIC_API_KEY || settings.apiKeys?.anthropic;
+    const key = resolveProviderKey('anthropic', settings, overrideKeys);
     if (!key) return null;
     const sysMsg = promptMessages.find((m) => m.role === 'system')?.content || '';
     const msgs = promptMessages.filter((m) => m.role !== 'system');
@@ -1355,14 +1517,18 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
       const prim = await runners[provider]();
       if (prim && prim.text) return prim;
     }
-  } catch {}
+  } catch (err) {
+    lastError = err?.message || `${provider} call failed`;
+  }
   if (settings.fallbackProvider && settings.fallbackProvider !== provider && runners[settings.fallbackProvider]) {
     try {
       const fb = await runners[settings.fallbackProvider]();
       if (fb && fb.text) return fb;
-    } catch {}
+    } catch (err) {
+      if (!lastError) lastError = err?.message || `${settings.fallbackProvider} call failed`;
+    }
   }
-  return null;
+  return lastError ? { error: lastError } : null;
 }
 
 // Natural, non-robotic Limited-Knowledge fallback when NO live LLM key is configured on the server
@@ -1417,6 +1583,12 @@ function synthesizeLimitedKnowledgeReply({ message, lang, session, memory, ragHi
   }
 
   // 3. Natural Small-Talk / Casual Greeting
+  if (/^\s*(bat\s+suno|baat\s+suno|suno|hello\s+bhai)\s*[!?.]*$/i.test(q)) {
+    return { reply: 'Haan bhai, bolo. Sun raha hoon.', robotMood: 'greeting', leadIntentDetected: false };
+  }
+  if (/^\s*(guide\s+k[ao]?ro\s+muj[ae]|muj[ae]\s+guide\s+k[ao]?ro|help\s+k[ao]?ro)\s*[!?.]*$/i.test(q)) {
+    return { reply: 'Bilkul bhai! Kis cheez mein guidance chahiye?', robotMood: 'happy', leadIntentDetected: false };
+  }
   if (/^(bhai\s+)?(kya\s+haal(\s+hai)?|kaise\s+ho|how\s+are\s+you|hi|hello|hey|salam|assalam[\w\s-]*)[\s!?.]*$/i.test(q)) {
     if (isRom) return { reply: 'Main bilkul ready hoon bhai! Aap sunao, aaj kis cheez mein help chahiye?', robotMood: 'greeting', leadIntentDetected: false };
     if (isUr) return { reply: 'وعلیکم السلام! میں بالکل ٹھیک ہوں۔ بتائیں آج آپ کو کس کام یا پروجیکٹ میں مدد چاہیے؟', robotMood: 'greeting', leadIntentDetected: false };
@@ -1424,6 +1596,15 @@ function synthesizeLimitedKnowledgeReply({ message, lang, session, memory, ragHi
   }
 
   // 4. Contextual Multi-Turn Follow-ups using Conversation Memory (Zero repeated questions!)
+  if (/website.*(sale|order).*(nhy|nahi|nai)|website\s+hai\s+lakin\s+sale\s+nhy\s+ati/i.test(ql) && memory.businessType !== 'clothing brand') {
+    return {
+      reply: isRom
+        ? 'Achha, phir humein ye dekhna hoga ke website par traffic kam aa raha hai ya visitors purchase nahi kar rahe. Aap kis type ki products sell karte ho?'
+        : 'Got it — we should inspect whether your site needs stronger traffic or better checkout conversions. What products or services do you sell?',
+      robotMood: 'thinking',
+      leadIntentDetected: false
+    };
+  }
   // Case A: Healthcare website inquiry
   if (memory.businessType && memory.businessType.includes('healthcare') && !memory.hasWebsite && /website|site/i.test(ql)) {
     return {
@@ -1499,20 +1680,20 @@ function synthesizeLimitedKnowledgeReply({ message, lang, session, memory, ragHi
     }
   }
 
-  // 5. Grounded RAG Match (Conversational, NOT robotic label-dumping!)
+  // 5. Grounded RAG Match (Clean & Natural — status shown once in top header pill!)
   if (ragHits && ragHits.length > 0) {
     const top = ragHits[0];
     const concise = top.text.split('\n').filter(Boolean).slice(0, 3).join(' ');
     const leadWorthy = /price|pricing|cost|qeemat|quote|hire|audit|trial/i.test(ql);
-    if (isUr) return { reply: `جی، اس موضوع (${top.title}) پر ہماری متعلقہ سروس دستیاب ہے۔ آپ مزید تفصیل یا قیمت جاننے کے لیے اپنی ضرورت بتا سکتے ہیں۔\n\n(نوٹ: ابھی محدود نالج موڈ فعال ہے — مکمل AI گفتگو کے لیے ایڈمن پینل میں API key شامل کریں۔)`, robotMood: 'speaking', leadIntentDetected: leadWorthy };
-    if (isRom) return { reply: `${concise}\n\nAgar aap apni exact requirement ya budget share karo toh main behtar option suggest kar sakta hoon. *(Note: Abhi system Limited Knowledge Mode mein hai jab tak live AI key configure na ho.)*`, robotMood: 'speaking', leadIntentDetected: leadWorthy };
-    return { reply: `${concise}\n\n*(Operating in Limited Knowledge Mode until a live LLM API key is configured in Super Admin Settings.)*`, robotMood: 'speaking', leadIntentDetected: leadWorthy };
+    if (isUr) return { reply: `جی، اس موضوع (${top.title}) پر ہماری متعلقہ سروس دستیاب ہے۔ آپ مزید تفصیل یا قیمت جاننے کے لیے اپنی ضرورت بتا سکتے ہیں۔`, robotMood: 'speaking', leadIntentDetected: leadWorthy };
+    if (isRom) return { reply: `${concise}\n\nAgar aap apni exact requirement ya budget share karo toh main behtar option suggest kar sakta hoon.`, robotMood: 'speaking', leadIntentDetected: leadWorthy };
+    return { reply: `${concise}`, robotMood: 'speaking', leadIntentDetected: leadWorthy };
   }
 
   // 6. Honest Limited-Knowledge Fallback when general question hits unconfigured LLM
-  if (isUr) return { reply: 'میں آپ کی بات سمجھ رہا ہوں، مگر ابھی لائیو LLM API key کنفیگر نہ ہونے کی وجہ سے میں محدود نالج موڈ میں کام کر رہا ہوں۔ آپ DigitalSnove کی سروسز، قیمتوں یا POS سافٹ ویئر کے بارے میں پوچھ سکتے ہیں۔', robotMood: 'speaking', leadIntentDetected: false };
-  if (isRom) return { reply: 'Samajh gaya bhai, lekin abhi backend par koi live LLM API key set nahi hai is liye main **Limited Knowledge Mode** mein hoon. Main DigitalSnove services, SEO/Web pricing, aur POS software workflows par bilkul accurate help kar sakta hoon.', robotMood: 'speaking', leadIntentDetected: false };
-  return { reply: 'I am currently operating in **Limited Knowledge Mode** because no live LLM API key is configured on the server yet. I can accurately answer questions about DigitalSnove services, verified pricing, Cloud POS suites, or your authorized workspace records.', robotMood: 'speaking', leadIntentDetected: false };
+  if (isUr) return { reply: 'میں آپ کی بات سمجھ رہا ہوں۔ آپ DigitalSnove کی سروسز، قیمتوں یا POS سافٹ ویئر کے بارے میں جو چاہیں پوچھ سکتے ہیں، یا ایڈمن میں لائیو Gemini API key شامل کر کے مکمل گفتگو انلاک کر سکتے ہیں۔', robotMood: 'speaking', leadIntentDetected: false };
+  if (isRom) return { reply: 'Samajh gaya bhai! Main DigitalSnove services, SEO/Web pricing, aur POS software workflows par madad kar sakta hoon. Apna exact sawaal ya goal batayein.', robotMood: 'speaking', leadIntentDetected: false };
+  return { reply: 'Got it — tell me a bit more about your website, marketing, or software goal and I can guide you using verified DigitalsNova knowledge.', robotMood: 'speaking', leadIntentDetected: false };
 }
 
 function selectAutoTool(message, session) {
@@ -1554,7 +1735,7 @@ function saveConversations(list) {
   writeJson(path.join(getRuntimeDir(), 'nova_conversations.json'), list.slice(0, 400));
 }
 
-function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provider = 'grounded-rag', resolved = true, leadQualified = false, portal = 'PUBLIC_WEB' }) {
+function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provider = 'grounded-rag', resolved = true, leadQualified = false, portal = 'PUBLIC_WEB', language = 'en' }) {
   const filePath = path.join(getRuntimeDir(), 'nova_usage.json');
   const stats = readJson(filePath, {
     totalRequests: 0,
@@ -1566,8 +1747,12 @@ function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provide
     totalTokensOut: 0,
     estimatedCostUsd: 0,
     avgLatencyMs: 0,
-    providerCounts: {}
+    dailyRequests: {},
+    providerCounts: {},
+    portalBreakdown: {},
+    languageCounts: {}
   });
+  const day = new Date().toISOString().slice(0, 10);
   stats.totalRequests += 1;
   if (portal === 'PUBLIC_WEB') stats.websiteRequests += 1;
   else stats.portalRequests += 1;
@@ -1575,10 +1760,16 @@ function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provide
   if (leadQualified) stats.qualifiedLeads += 1;
   stats.totalTokensIn += tokensIn;
   stats.totalTokensOut += tokensOut;
-  // Conservative estimated cost for Gemini Flash/GPT-4o-mini blend ($0.15/$0.60 per 1M)
   stats.estimatedCostUsd = Number((stats.estimatedCostUsd + (tokensIn * 0.00000015) + (tokensOut * 0.0000006)).toFixed(6));
   stats.avgLatencyMs = Math.round(((stats.avgLatencyMs * (stats.totalRequests - 1)) + latencyMs) / stats.totalRequests);
+  stats.dailyRequests = stats.dailyRequests || {};
+  stats.dailyRequests[day] = (stats.dailyRequests[day] || 0) + 1;
+  stats.providerCounts = stats.providerCounts || {};
   stats.providerCounts[provider] = (stats.providerCounts[provider] || 0) + 1;
+  stats.portalBreakdown = stats.portalBreakdown || {};
+  stats.portalBreakdown[portal] = (stats.portalBreakdown[portal] || 0) + 1;
+  stats.languageCounts = stats.languageCounts || {};
+  stats.languageCounts[language] = (stats.languageCounts[language] || 0) + 1;
   writeJson(filePath, stats);
   return stats;
 }
@@ -1637,6 +1828,15 @@ export function registerNovaRoutes(app) {
     }
 
     const body = req.body || {};
+    const isPlayground = Boolean(body.isPlayground);
+    if (settings.enabled === false && !isPlayground) {
+      return res.status(503).json({ success: false, disabled: true, error: 'NOVA AI is currently paused by administrator.' });
+    }
+    const usageSnapshot = readJson(path.join(getRuntimeDir(), 'nova_usage.json'), {});
+    const todayCount = Number(usageSnapshot?.dailyRequests?.[new Date().toISOString().slice(0, 10)] || 0);
+    if (!isPlayground && todayCount >= Number(settings.dailyRequestLimit || 1500)) {
+      return res.status(429).json({ success: false, error: 'Daily NOVA AI request limit reached.' });
+    }
     const message = String(body.message || '').trim();
     const currentPage = String(body.currentPage || '/');
     const conversationId = String(body.conversationId || `conv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
@@ -1791,6 +1991,8 @@ export function registerNovaRoutes(app) {
     let usedProvider = 'limited-knowledge-mode';
     let usedModel = 'limited-rag-v2';
     let assistantMode = 'limited_knowledge_mode';
+    let isRealLlm = false;
+    let sanitizedError = llmResult?.error || null;
     let tokensIn = Math.ceil(sysPrompt.length / 4);
     let tokensOut = 0;
     let robotMood = 'speaking';
@@ -1802,6 +2004,7 @@ export function registerNovaRoutes(app) {
       usedProvider = llmResult.provider;
       usedModel = llmResult.model;
       assistantMode = 'live_llm';
+      isRealLlm = true;
       tokensIn = llmResult.tokensIn || tokensIn;
       tokensOut = llmResult.tokensOut || Math.ceil(replyText.length / 4);
       if (!finalToolResult && llmResult.toolResults?.length) {
@@ -1817,8 +2020,16 @@ export function registerNovaRoutes(app) {
     }
 
     const actionCards = buildActionCards(resolvedQuery, session, currentPage, validRoutes, memory);
-    const sources = ragHits.slice(0, 3).map((d) => ({ title: d.title, url: d.sourceUrl, category: d.category }));
+    const sources = ragHits.slice(0, 3).map((d) => ({ title: d.title, url: d.sourceUrl, category: d.category, scope: d.scope }));
     const latencyMs = Date.now() - startTime;
+
+    if (isRealLlm) {
+      settings.connectionHealth = { status: 'connected', provider: usedProvider, model: usedModel, latencyMs, lastSuccessAt: new Date().toISOString(), lastCheckedAt: new Date().toISOString(), lastError: '' };
+      writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), settings);
+    } else if (sanitizedError) {
+      settings.connectionHealth = { ...(settings.connectionHealth || {}), status: 'error', lastCheckedAt: new Date().toISOString(), lastError: sanitizedError };
+      writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), settings);
+    }
 
     const assistantMsg = {
       id: `m_${Date.now()}_a`,
@@ -1842,7 +2053,7 @@ export function registerNovaRoutes(app) {
     conv.detectedLanguage = lang.code;
     conv.updatedAt = new Date().toISOString();
     saveConversations(allConvs);
-    recordUsageMetric({ tokensIn, tokensOut, latencyMs, provider: usedProvider, portal: session.vertical });
+    recordUsageMetric({ tokensIn, tokensOut, latencyMs, provider: usedProvider, portal: session.vertical, language: lang.code });
 
     const payloadDone = {
       type: 'done',
@@ -1851,8 +2062,13 @@ export function registerNovaRoutes(app) {
       language: lang,
       rtl: lang.rtl,
       assistantMode,
+      isRealLlm,
       provider: usedProvider,
       model: usedModel,
+      latencyMs,
+      tokensIn,
+      tokensOut,
+      sanitizedError,
       robotMood,
       sources,
       actions: actionCards,
@@ -2029,15 +2245,22 @@ export function registerNovaRoutes(app) {
     const current = loadNovaSettings();
     const incoming = req.body || {};
     const mergedKeys = { ...current.apiKeys };
+    if (Array.isArray(incoming.clearApiKeys)) {
+      for (const ck of incoming.clearApiKeys) {
+        if (ck in mergedKeys) mergedKeys[ck] = '';
+      }
+    }
     if (incoming.apiKeys && typeof incoming.apiKeys === 'object') {
       for (const k of ['gemini', 'openai', 'anthropic', 'openrouter']) {
-        if (typeof incoming.apiKeys[k] === 'string' && incoming.apiKeys[k].trim() !== '' && !incoming.apiKeys[k].includes('***')) {
-          mergedKeys[k] = incoming.apiKeys[k].trim();
+        const val = typeof incoming.apiKeys[k] === 'string' ? incoming.apiKeys[k].trim() : '';
+        if (val !== '' && !val.includes('***') && !val.includes('••')) {
+          mergedKeys[k] = encryptSecret(val);
         }
       }
     }
     const updated = {
       ...current,
+      enabled: typeof incoming.enabled === 'boolean' ? incoming.enabled : current.enabled,
       assistantName: incoming.assistantName ?? current.assistantName,
       tagline: incoming.tagline ?? current.tagline,
       personalityPreset: incoming.personalityPreset ?? current.personalityPreset,
@@ -2045,12 +2268,15 @@ export function registerNovaRoutes(app) {
       fallbackProvider: incoming.fallbackProvider ?? current.fallbackProvider,
       routineModel: incoming.routineModel ?? current.routineModel,
       complexModel: incoming.complexModel ?? current.complexModel,
+      temperature: incoming.temperature !== undefined ? Math.max(0, Math.min(1.5, Number(incoming.temperature))) : current.temperature,
       localBaseUrl: incoming.localBaseUrl ?? current.localBaseUrl,
       systemInstructions: incoming.systemInstructions ?? current.systemInstructions,
       welcomeEn: incoming.welcomeEn ?? current.welcomeEn,
       welcomeUr: incoming.welcomeUr ?? current.welcomeUr,
       welcomeRoman: incoming.welcomeRoman ?? current.welcomeRoman,
       rateLimitPerMin: Number(incoming.rateLimitPerMin || current.rateLimitPerMin),
+      dailyRequestLimit: Number(incoming.dailyRequestLimit || current.dailyRequestLimit),
+      maxTokensPerResponse: Number(incoming.maxTokensPerResponse || current.maxTokensPerResponse),
       monthlyTokenCap: Number(incoming.monthlyTokenCap || current.monthlyTokenCap),
       voiceEnabled: typeof incoming.voiceEnabled === 'boolean' ? incoming.voiceEnabled : current.voiceEnabled,
       portalConfig: incoming.portalConfig ? { ...current.portalConfig, ...incoming.portalConfig } : current.portalConfig,
@@ -2058,8 +2284,78 @@ export function registerNovaRoutes(app) {
       updatedAt: new Date().toISOString()
     };
     writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), updated);
-    logAuditEvent('ADMIN_SETTINGS_UPDATED', 'info', admin, req.socket?.remoteAddress, '/admin', 'Updated NOVA AI provider/settings');
+    logAuditEvent('ADMIN_SETTINGS_UPDATED', 'info', admin, req.socket?.remoteAddress, '/super-admin/nova-ai/configuration', 'Updated encrypted NOVA AI configuration');
     res.json({ success: true, settings: getPublicSafeSettings(updated) });
+  });
+
+  app.post('/api/nova/admin/discover-models', async (req, res) => {
+    if (!requireSuperAdmin(req, res)) return;
+    const cur = loadNovaSettings();
+    const prov = String(req.body?.provider || cur.provider || 'gemini').toLowerCase();
+    const tempKey = String(req.body?.apiKey || '').trim();
+    const rawKey = (tempKey && !tempKey.includes('***') && !tempKey.includes('••')) ? tempKey : resolveProviderKey(prov, cur);
+    const out = await discoverProviderModels({ provider: prov, apiKey: rawKey, localBaseUrl: cur.localBaseUrl });
+    if (out.success && out.models?.length) {
+      cur.discoveredModels = { ...(cur.discoveredModels || {}), [prov]: out.models };
+      writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), cur);
+    }
+    res.json(out);
+  });
+
+  app.post('/api/nova/admin/test-connection', async (req, res) => {
+    const admin = requireSuperAdmin(req, res);
+    if (!admin) return;
+    const cur = loadNovaSettings();
+    const prov = String(req.body?.provider || cur.provider || 'gemini').toLowerCase();
+    const model = String(req.body?.model || cur.routineModel || 'gemini-2.5-flash');
+    const tempKey = String(req.body?.apiKey || '').trim();
+    const rawKey = (tempKey && !tempKey.includes('***') && !tempKey.includes('••')) ? tempKey : resolveProviderKey(prov, cur);
+    if (prov !== 'local' && !rawKey) {
+      const fail = { success: false, status: 'error', provider: prov, model, latencyMs: 0, error: `No API key configured for ${prov}.` };
+      return res.json(fail);
+    }
+    const t0 = Date.now();
+    const tmp = { ...cur, provider: prov, fallbackProvider: '', routineModel: model, maxTokensPerResponse: 64, temperature: 0.2 };
+    const probe = await orchestrateWithLLM({
+      promptMessages: [
+        { role: 'system', content: 'Reply concisely with: Connection verified.' },
+        { role: 'user', content: 'Say "Connection verified." in 2 words.' }
+      ],
+      settings: tmp,
+      session: admin,
+      isComplex: false,
+      overrideKeys: { [prov]: rawKey }
+    });
+    const latencyMs = Date.now() - t0;
+    const ok = Boolean(probe && probe.text);
+    cur.connectionHealth = {
+      status: ok ? 'connected' : 'error',
+      provider: prov,
+      model: probe?.model || model,
+      latencyMs,
+      lastSuccessAt: ok ? new Date().toISOString() : (cur.connectionHealth?.lastSuccessAt || null),
+      lastCheckedAt: new Date().toISOString(),
+      lastError: ok ? '' : (probe?.error || `Provider ${prov} did not return a valid generation response.`)
+    };
+    writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), cur);
+    logAuditEvent(ok ? 'ADMIN_TEST_CONNECTION_OK' : 'ADMIN_TEST_CONNECTION_FAIL', ok ? 'info' : 'warning', admin, req.socket?.remoteAddress, '/super-admin/nova-ai/configuration', `Test ${prov}/${model}: ${ok ? latencyMs + 'ms' : cur.connectionHealth.lastError}`);
+    res.json({
+      success: ok,
+      status: cur.connectionHealth.status,
+      provider: prov,
+      model: cur.connectionHealth.model,
+      latencyMs,
+      sampleReply: ok ? probe.text.slice(0, 120) : null,
+      error: ok ? null : cur.connectionHealth.lastError,
+      connectionHealth: cur.connectionHealth
+    });
+  });
+
+  app.post('/api/nova/admin/conversation/delete', (req, res) => {
+    if (!requireSuperAdmin(req, res)) return;
+    const cid = String(req.body?.conversationId || '');
+    saveConversations(loadConversations().filter((c) => c.id !== cid));
+    res.json({ success: true });
   });
 
   app.post('/api/nova/admin/knowledge/reindex', (req, res) => {
@@ -2137,11 +2433,20 @@ export function registerNovaRoutes(app) {
     feedback: { method: 'post', url: '/api/nova/feedback' },
     admin_dashboard: { method: 'get', url: '/api/nova/admin/dashboard' },
     admin_settings: { method: 'post', url: '/api/nova/admin/settings' },
+    admin_discover_models: { method: 'post', url: '/api/nova/admin/discover-models' },
+    admin_test_connection: { method: 'post', url: '/api/nova/admin/test-connection' },
+    admin_delete_conversation: { method: 'post', url: '/api/nova/admin/conversation/delete' },
+    admin_playground_test: { method: 'post', url: '/api/nova/chat' },
     admin_reindex: { method: 'post', url: '/api/nova/admin/knowledge/reindex' },
     admin_save_doc: { method: 'post', url: '/api/nova/admin/knowledge/doc' }
   };
   app.all('/api/nova-ai.php', (req, res, next) => {
     const act = String(req.query.action || req.body?.action || 'chat');
+    if (act === 'admin_playground_test') {
+      const admin = requireSuperAdmin(req, res);
+      if (!admin) return;
+      req.body = { ...(req.body || {}), isPlayground: true, stream: false };
+    }
     if (act === 'admin_delete_doc') {
       req.url = `/api/nova/admin/knowledge/doc/${encodeURIComponent(req.query.id || req.body?.id || '')}`;
       req.method = 'DELETE';

@@ -384,7 +384,7 @@ export default function HostingerSidebar({
           </div>
         )}
 
-        {/* SECTION: SUPER ADMIN ACCORDION */}
+        {/* SECTION: SUPER ADMIN ACCORDION + NOVA AI */}
         {activeRole === 'SUPER_ADMIN' && canViewSuperAdmin && (
           <div className="space-y-1 pt-1 border-t border-slate-800/70">
             {!collapsed && (
@@ -403,24 +403,57 @@ export default function HostingerSidebar({
 
             {(superMenuOpen || collapsed) && (
               <div className="space-y-0.5 text-[11px]">
-                <div className="p-2 text-slate-400 flex items-center gap-2">
-                  <BarChart3 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                  {!collapsed && <span>Global MRR & Clinics</span>}
-                </div>
-                <div className="p-2 text-slate-400 flex items-center gap-2">
-                  <Globe className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                  {!collapsed && <span>Multi-Tenant Subdomains</span>}
-                </div>
-                <div className="p-2 text-slate-400 flex items-center gap-2">
-                  <KeyRound className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                  {!collapsed && <span>Central License Engine</span>}
-                </div>
-                <div className="p-2 text-slate-400 flex items-center gap-2">
-                  <Activity className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                  {!collapsed && <span>Live Cron Jobs & Logs</span>}
-                </div>
+                {[
+                  { tab: 'ALL', label: 'Global MRR & Clinics', icon: BarChart3 },
+                  { tab: 'STORES', label: 'Multi-Tenant Subdomains', icon: Globe },
+                  { tab: 'KEYS', label: 'Central License Engine', icon: KeyRound },
+                  { tab: 'CRON', label: 'Live Cron Jobs & Logs', icon: Activity }
+                ].map((it) => {
+                  const Ic = it.icon;
+                  return (
+                    <button
+                      key={it.tab}
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('dn-sa-navigate', { detail: { tab: it.tab } }))}
+                      className="w-full p-2 rounded-xl hover:bg-slate-800/40 text-slate-400 hover:text-slate-200 flex items-center gap-2 text-left cursor-pointer"
+                    >
+                      <Ic className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                      {!collapsed && <span className="truncate">{it.label}</span>}
+                    </button>
+                  );
+                })}
               </div>
             )}
+
+            {!collapsed && (
+              <div className="px-2 pt-2 pb-1 flex items-center justify-between text-[10px] font-extrabold tracking-wider uppercase text-indigo-400">
+                <span>NOVA AI Platform</span>
+                <Sparkles className="w-3 h-3 text-indigo-400" />
+              </div>
+            )}
+            <div className="space-y-0.5 text-[11px]">
+              {[
+                { id: 'overview', label: 'AI Overview' },
+                { id: 'configuration', label: 'AI Configuration' },
+                { id: 'knowledge-base', label: 'Knowledge Base' },
+                { id: 'conversations', label: 'Conversation History' },
+                { id: 'playground', label: 'AI Playground' },
+                { id: 'analytics', label: 'Usage & Analytics' },
+                { id: 'portals', label: 'Portal Configuration' },
+                { id: 'security', label: 'Security & Audit Logs' }
+              ].map((nv) => (
+                <button
+                  key={nv.id}
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('dn-nova-navigate', { detail: { subpage: nv.id } }))}
+                  className="w-full p-2 rounded-xl hover:bg-slate-800/60 text-slate-300 hover:text-white flex items-center gap-2 text-left cursor-pointer"
+                  title={nv.label}
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                  {!collapsed && <span className="truncate">{nv.label}</span>}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>

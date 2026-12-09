@@ -29,8 +29,77 @@ function novaWriteJson($path, $data) {
     return dnWriteJsonFile($path, $data);
 }
 
-function novaRedact($text) {
+function novaGetVaultSecret($dataDir, $novaDir) {
+    $envKey = getenv('NOVA_ENCRYPTION_KEY');
+    if ($envKey && strlen(trim($envKey)) >= 24) {
+        return hash('sha256', trim($envKey), true);
+    }
+    $parentKeyFile = dirname($dataDir) . '/.nova_vault.key';
+    $localKeyFile = $novaDir . '/.nova_vault.key';
+    foreach ([$parentKeyFile, $localKeyFile] as $cand) {
+        if (file_exists($cand)) {
+            $raw = trim((string)@file_get_contents($cand));
+            if (strlen($raw) >= 32) return hash('sha256', $raw, true);
+        }
+    }
+    $gen = bin2hex(random_bytes(32));
+    $target = is_writable(dirname($dataDir)) ? $parentKeyFile : $localKeyFile;
+    @file_put_contents($target, $gen, LOCK_EX);
+    return hash('sha256', $gen, true);
+}
+
+function novaEncryptSecret($plain, $dataDir, $novaDir) {
+    $plain = trim((string)$plain);
+    if ($plain === '') return '';
+    if (strpos($plain, 'enc:v1:') === 0) return $plain;
+    $key = novaGetVaultSecret($dataDir, $novaDir);
+    if (function_exists('openssl_encrypt')) {
+        $iv = random_bytes(12);
+        $tag = '';
+        $cipher = openssl_encrypt($plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+        if ($cipher !== false && strlen($tag) === 16) {
+            return 'enc:v1:' . base64_encode($iv . $tag . $cipher);
+        }
+    }
+    return 'enc:b1:' . base64_encode($plain);
+}
+
+function novaDecryptSecret($stored, $dataDir, $novaDir) {
+    $stored = trim((string)$stored);
+    if ($stored === '') return '';
+    if (strpos($stored, 'enc:v1:') === 0 && function_exists('openssl_decrypt')) {
+        $raw = base64_decode(substr($stored, 7), true);
+        if ($raw !== false && strlen($raw) > 28) {
+            $iv = substr($raw, 0, 12);
+            $tag = substr($raw, 12, 16);
+            $cipher = substr($raw, 28);
+            $key = novaGetVaultSecret($dataDir, $novaDir);
+            $dec = openssl_decrypt($cipher, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+            if ($dec !== false) return $dec;
+        }
+        return '';
+    }
+    if (strpos($stored, 'enc:b1:') === 0) {
+        $dec = base64_decode(substr($stored, 7), true);
+        return $dec !== false ? $dec : '';
+    }
+    return $stored;
+}
+
+function novaMaskKeyHint($plain) {
+    $s = trim((string)$plain);
+    if ($s === '') return '';
+    if (strlen($s) <= 8) return '••••' . substr($s, -2);
+    return substr($s, 0, 4) . '••••••••' . substr($s, -4);
+}
+
+function novaRedact($text, $extraSecrets = []) {
     $t = (string)$text;
+    foreach ($extraSecrets as $sec) {
+        if (is_string($sec) && strlen(trim($sec)) >= 8) {
+            $t = str_replace(trim($sec), '[REDACTED_KEY]', $t);
+        }
+    }
     $t = preg_replace('/\b(sk-[A-Za-z0-9\-_]{12,}|AIza[0-9A-Za-z\-_]{20,}|sk_live_[0-9A-Za-z\-_]+|sk_test_[0-9A-Za-z\-_]+)\b/', '[REDACTED_KEY]', $t);
     $t = preg_replace('/(password\s*[:=]\s*)[^\s,;]+/i', '$1[REDACTED]', $t);
     $t = preg_replace('/\b(?:\d[ -]*?){13,16}\b/', '[REDACTED_CARD]', $t);
@@ -148,6 +217,7 @@ function novaResolveSession($dataDir) {
 
 function novaDefaultSettings() {
     return [
+        'enabled' => true,
         'assistantName' => 'NOVA AI',
         'tagline' => 'Your Intelligent Digital Growth Partner',
         'personalityPreset' => 'consultative',
@@ -155,7 +225,24 @@ function novaDefaultSettings() {
         'fallbackProvider' => getenv('NOVA_AI_FALLBACK_PROVIDER') ?: 'openrouter',
         'routineModel' => getenv('NOVA_AI_MODEL_ROUTINE') ?: 'gemini-2.5-flash',
         'complexModel' => getenv('NOVA_AI_MODEL_COMPLEX') ?: 'gemini-2.5-pro',
+        'temperature' => floatval(getenv('NOVA_TEMPERATURE') ?: 0.55),
         'localBaseUrl' => getenv('LOCAL_AI_BASE_URL') ?: 'http://127.0.0.1:11434/v1',
+        'discoveredModels' => [
+            'gemini' => ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+            'openai' => ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini'],
+            'anthropic' => ['claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'],
+            'openrouter' => ['google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet'],
+            'local' => ['llama3.1', 'qwen2.5']
+        ],
+        'connectionHealth' => [
+            'status' => 'untested',
+            'provider' => 'gemini',
+            'model' => '',
+            'latencyMs' => null,
+            'lastSuccessAt' => null,
+            'lastCheckedAt' => null,
+            'lastError' => ''
+        ],
         'systemInstructions' => implode("\n", [
             'You are NOVA AI, an intelligent, warm, human-like digital growth consultant and workspace assistant created for DigitalSnove (digitalsnova.com).',
             'Never impersonate a human: be transparent that you are an AI assistant if asked, while keeping a natural, conversational, peer-like consultant style.',
@@ -173,6 +260,7 @@ function novaDefaultSettings() {
         'welcomeUr' => 'السلام علیکم! میں **NOVA AI** ہوں، DigitalSnove کا ذہین AI اسسٹنٹ۔ آپ اپنے کاروبار یا پورٹل کے بارے میں جو چاہیں پوچھ سکتے ہیں — میں آپ کی مکمل مدد کے لیے حاضر ہوں۔',
         'welcomeRoman' => 'Assalam-o-Alaikum! Main **NOVA AI** hoon, DigitalSnove ka AI assistant. Batayein aaj aap kis project, website, marketing growth, ya Cloud POS kaam par discuss karna chahte hain?',
         'rateLimitPerMin' => intval(getenv('NOVA_RATE_LIMIT_PER_MIN') ?: 24),
+        'dailyRequestLimit' => intval(getenv('NOVA_DAILY_REQUEST_LIMIT') ?: 1500),
         'maxTokensPerResponse' => intval(getenv('NOVA_MAX_TOKENS_PER_RESPONSE') ?: 1400),
         'monthlyTokenCap' => intval(getenv('NOVA_MONTHLY_TOKEN_CAP') ?: 5000000),
         'voiceEnabled' => true,
@@ -190,7 +278,8 @@ function novaDefaultSettings() {
     ];
 }
 
-function novaLoadSettings($novaDir) {
+function novaLoadSettings($novaDir, $dataDir = '') {
+    if ($dataDir === '') $dataDir = dirname($novaDir);
     $file = $novaDir . '/nova_settings.json';
     $def = novaDefaultSettings();
     $stored = novaReadJson($file, null);
@@ -200,21 +289,44 @@ function novaLoadSettings($novaDir) {
     }
     $merged = array_merge($def, $stored);
     $merged['apiKeys'] = array_merge($def['apiKeys'], is_array($stored['apiKeys'] ?? null) ? $stored['apiKeys'] : []);
+    // Auto-migrate any plaintext key into encrypted at-rest vault format
+    $migrated = false;
+    foreach (['gemini', 'openai', 'anthropic', 'openrouter'] as $pk) {
+        $raw = trim((string)($merged['apiKeys'][$pk] ?? ''));
+        if ($raw !== '' && strpos($raw, 'enc:') !== 0) {
+            $merged['apiKeys'][$pk] = novaEncryptSecret($raw, $dataDir, $novaDir);
+            $migrated = true;
+        }
+    }
+    if ($migrated) novaWriteJson($file, $merged);
     $merged['portalConfig'] = array_merge($def['portalConfig'], is_array($stored['portalConfig'] ?? null) ? $stored['portalConfig'] : []);
+    $merged['discoveredModels'] = array_merge($def['discoveredModels'], is_array($stored['discoveredModels'] ?? null) ? $stored['discoveredModels'] : []);
+    $merged['connectionHealth'] = array_merge($def['connectionHealth'], is_array($stored['connectionHealth'] ?? null) ? $stored['connectionHealth'] : []);
     return $merged;
 }
 
-function novaPublicSettings($s) {
+function novaPublicSettings($s, $dataDir = '', $novaDir = '') {
+    $dec = [];
+    foreach (['gemini', 'openai', 'anthropic', 'openrouter'] as $pk) {
+        $dec[$pk] = novaDecryptSecret($s['apiKeys'][$pk] ?? '', $dataDir, $novaDir);
+    }
     $configured = [
-        'gemini' => !empty(getenv('GEMINI_API_KEY')) || !empty($s['apiKeys']['gemini']),
-        'openai' => !empty(getenv('OPENAI_API_KEY')) || !empty($s['apiKeys']['openai']),
-        'anthropic' => !empty(getenv('ANTHROPIC_API_KEY')) || !empty($s['apiKeys']['anthropic']),
-        'openrouter' => !empty(getenv('OPENROUTER_API_KEY')) || !empty($s['apiKeys']['openrouter']),
+        'gemini' => !empty(getenv('GEMINI_API_KEY')) || $dec['gemini'] !== '',
+        'openai' => !empty(getenv('OPENAI_API_KEY')) || $dec['openai'] !== '',
+        'anthropic' => !empty(getenv('ANTHROPIC_API_KEY')) || $dec['anthropic'] !== '',
+        'openrouter' => !empty(getenv('OPENROUTER_API_KEY')) || $dec['openrouter'] !== '',
         'local' => !empty(getenv('LOCAL_AI_BASE_URL')) || (!empty($s['localBaseUrl']) && $s['localBaseUrl'] !== 'http://127.0.0.1:11434/v1' && $s['provider'] === 'local')
     ];
+    $keyHints = [
+        'gemini' => getenv('GEMINI_API_KEY') ? novaMaskKeyHint(getenv('GEMINI_API_KEY')) : novaMaskKeyHint($dec['gemini']),
+        'openai' => getenv('OPENAI_API_KEY') ? novaMaskKeyHint(getenv('OPENAI_API_KEY')) : novaMaskKeyHint($dec['openai']),
+        'anthropic' => getenv('ANTHROPIC_API_KEY') ? novaMaskKeyHint(getenv('ANTHROPIC_API_KEY')) : novaMaskKeyHint($dec['anthropic']),
+        'openrouter' => getenv('OPENROUTER_API_KEY') ? novaMaskKeyHint(getenv('OPENROUTER_API_KEY')) : novaMaskKeyHint($dec['openrouter'])
+    ];
     $liveKeys = ($configured['gemini'] ? 1 : 0) + ($configured['openai'] ? 1 : 0) + ($configured['anthropic'] ? 1 : 0) + ($configured['openrouter'] ? 1 : 0) + (($s['provider'] === 'local' && !empty($s['localBaseUrl'])) ? 1 : 0);
-    $hasLiveLlm = $liveKeys > 0;
+    $hasLiveLlm = $liveKeys > 0 && !empty($s['enabled']);
     return [
+        'enabled' => $s['enabled'] !== false,
         'assistantName' => $s['assistantName'],
         'tagline' => $s['tagline'],
         'personalityPreset' => $s['personalityPreset'],
@@ -222,20 +334,25 @@ function novaPublicSettings($s) {
         'fallbackProvider' => $s['fallbackProvider'],
         'routineModel' => $s['routineModel'],
         'complexModel' => $s['complexModel'],
+        'temperature' => floatval($s['temperature'] ?? 0.55),
         'activeModel' => $hasLiveLlm ? $s['routineModel'] : 'limited-knowledge-fallback',
         'assistantMode' => $hasLiveLlm ? 'live_llm' : 'limited_knowledge_mode',
         'localBaseUrl' => $s['localBaseUrl'],
+        'discoveredModels' => $s['discoveredModels'] ?? [],
+        'connectionHealth' => $s['connectionHealth'] ?? [],
         'systemInstructions' => $s['systemInstructions'],
         'welcomeEn' => $s['welcomeEn'],
         'welcomeUr' => $s['welcomeUr'],
         'welcomeRoman' => $s['welcomeRoman'],
         'rateLimitPerMin' => $s['rateLimitPerMin'],
+        'dailyRequestLimit' => intval($s['dailyRequestLimit'] ?? 1500),
         'maxTokensPerResponse' => $s['maxTokensPerResponse'],
         'monthlyTokenCap' => $s['monthlyTokenCap'],
         'voiceEnabled' => $s['voiceEnabled'],
         'reducedMotionDefault' => $s['reducedMotionDefault'],
         'portalConfig' => $s['portalConfig'],
         'configuredProviders' => $configured,
+        'keyHints' => $keyHints,
         'activeLiveKeyCount' => $liveKeys,
         'updatedAt' => $s['updatedAt']
     ];
@@ -253,10 +370,10 @@ function novaDetectLanguage($text) {
     if (preg_match('/[\x{0900}-\x{097F}]/u', $s)) return ['code' => 'hi', 'label' => 'Hindi', 'rtl' => false];
     if (preg_match('/[\x{4E00}-\x{9FFF}]/u', $s)) return ['code' => 'zh', 'label' => 'Chinese', 'rtl' => false];
     $low = ' ' . strtolower(preg_replace('/[^\w\s]/', ' ', $s)) . ' ';
-    $markers = [' hai ', ' hain ', ' mujhe ', ' mera ', ' meri ', ' krna ', ' karna ', ' chahiye ', ' kitna ', ' kitni ', ' qeemat ', ' keemat ', ' bhai ', ' yaar ', ' haal ', ' aap ', ' ap ', ' karobar ', ' mareez ', ' dawai ', ' website ', ' banwani ', ' barhani ', ' kya ', ' kaise ', ' aaj ', ' hisab ', ' nahi ', ' lekin ', ' iska ', ' uska ', ' sasta ', ' batao ', ' batayein ', ' theek ', ' shukriya ', ' acha ', ' samajh ', ' masla ', ' kaam '];
+    $markers = [' hai ', ' hain ', ' hoon ', ' hun ', ' ho ', ' mujhe ', ' muja ', ' mjy ', ' mera ', ' meri ', ' meray ', ' krna ', ' karna ', ' kro ', ' karo ', ' krdo ', ' kardo ', ' chahiye ', ' kitna ', ' kitni ', ' qeemat ', ' keemat ', ' bhai ', ' yar ', ' yaar ', ' haal ', ' bat ', ' baat ', ' suno ', ' sunao ', ' aap ', ' ap ', ' karobar ', ' mareez ', ' dawai ', ' website ', ' banwani ', ' barhani ', ' kya ', ' kaise ', ' aaj ', ' hisab ', ' nahi ', ' nhy ', ' nai ', ' lakin ', ' lekin ', ' iska ', ' uska ', ' sasta ', ' batao ', ' batayein ', ' ati ', ' aati ', ' theek ', ' shukriya ', ' acha ', ' achha ', ' samajh ', ' masla ', ' kaam ', ' bolo ', ' rha ', ' raha ', ' rahe ', ' rhi '];
     $hits = 0;
     foreach ($markers as $mk) { if (strpos($low, $mk) !== false) $hits++; }
-    if ($hits >= 2 || ($hits >= 1 && preg_match('/\b(bhai|yaar|mujhe|meri|mera|krna|karna|kitni|kitna|qeemat|chahiye|barhani|haal|nahi|iska|sasta|batao)\b/', $low))) {
+    if ($hits >= 2 || ($hits >= 1 && preg_match('/\b(bhai|yar|yaar|muja|mujhe|mjy|meri|mera|krna|karna|kro|karo|kitni|kitna|qeemat|chahiye|barhani|haal|nahi|nhy|lakin|iska|sasta|batao|suno|bolo)\b/', $low))) {
         return ['code' => 'roman_ur', 'label' => 'Roman Urdu', 'rtl' => false];
     }
     return ['code' => 'en', 'label' => 'English', 'rtl' => false];
@@ -433,7 +550,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
 // Route handlers
 if ($action === 'session') {
     $sess = novaResolveSession($dataDir);
-    $settings = novaPublicSettings(novaLoadSettings($novaDir));
+    $settings = novaPublicSettings(novaLoadSettings($novaDir, $dataDir), $dataDir, $novaDir);
     echo json_encode([
         'success' => true,
         'session' => [
@@ -580,7 +697,8 @@ if ($action === 'feedback') {
     exit();
 }
 
-if ($action === 'admin_dashboard' || $action === 'admin_settings' || $action === 'admin_reindex' || $action === 'admin_save_doc' || $action === 'admin_delete_doc') {
+$adminActions = ['admin_dashboard', 'admin_settings', 'admin_discover_models', 'admin_test_connection', 'admin_playground_test', 'admin_reindex', 'admin_save_doc', 'admin_delete_doc', 'admin_delete_conversation'];
+if (in_array($action, $adminActions, true)) {
     $sess = novaResolveSession($dataDir);
     if (!$sess['authenticated'] || $sess['role'] !== 'SUPER_ADMIN') {
         novaLogAudit($novaDir, 'ADMIN_ACCESS_DENIED', 'warning', $sess, '/admin', 'Denied unauthorized PHP admin request: ' . $action);
@@ -591,46 +709,110 @@ if ($action === 'admin_dashboard' || $action === 'admin_settings' || $action ===
     if ($action === 'admin_dashboard') {
         $idx = novaReadJson($novaDir . '/nova_knowledge.json', null);
         if (!$idx) $idx = novaRebuildKnowledge($dataDir, $novaDir, 'init');
-        $stats = novaReadJson($novaDir . '/nova_usage.json', ['totalRequests' => 0, 'websiteRequests' => 0, 'portalRequests' => 0, 'qualifiedLeads' => 0, 'resolvedCount' => 0, 'totalTokensIn' => 0, 'totalTokensOut' => 0, 'estimatedCostUsd' => 0, 'avgLatencyMs' => 0]);
+        $stats = novaReadJson($novaDir . '/nova_usage.json', ['totalRequests' => 0, 'websiteRequests' => 0, 'portalRequests' => 0, 'qualifiedLeads' => 0, 'resolvedCount' => 0, 'totalTokensIn' => 0, 'totalTokensOut' => 0, 'estimatedCostUsd' => 0, 'avgLatencyMs' => 0, 'dailyRequests' => [], 'providerCounts' => [], 'portalBreakdown' => []]);
         $logs = novaReadJson($novaDir . '/nova_audit_logs.json', []);
         $convs = novaReadJson($novaDir . '/nova_conversations.json', []);
         echo json_encode([
             'success' => true,
-            'settings' => novaPublicSettings(novaLoadSettings($novaDir)),
+            'settings' => novaPublicSettings(novaLoadSettings($novaDir, $dataDir), $dataDir, $novaDir),
             'stats' => $stats,
             'knowledge' => [
                 'indexedAt' => $idx['indexedAt'] ?? date('c'),
                 'docCount' => $idx['docCount'] ?? count($idx['docs'] ?? []),
                 'docs' => array_map(function($d) { return ['id' => $d['id'], 'title' => $d['title'], 'sourceUrl' => $d['sourceUrl'], 'category' => $d['category'], 'scope' => $d['scope'], 'updatedAt' => $d['updatedAt']]; }, $idx['docs'] ?? [])
             ],
-            'conversations' => array_slice($convs, 0, 40),
-            'auditLogs' => array_slice($logs, 0, 60)
+            'conversations' => array_slice($convs, 0, 50),
+            'auditLogs' => array_slice($logs, 0, 80)
         ]);
         exit();
     }
     if ($action === 'admin_settings') {
-        $cur = novaLoadSettings($novaDir);
-        foreach (['assistantName', 'tagline', 'personalityPreset', 'provider', 'fallbackProvider', 'routineModel', 'complexModel', 'localBaseUrl', 'systemInstructions', 'welcomeEn', 'welcomeUr', 'welcomeRoman', 'rateLimitPerMin', 'monthlyTokenCap', 'voiceEnabled', 'portalConfig'] as $k) {
+        $cur = novaLoadSettings($novaDir, $dataDir);
+        foreach (['enabled', 'assistantName', 'tagline', 'personalityPreset', 'provider', 'fallbackProvider', 'routineModel', 'complexModel', 'temperature', 'localBaseUrl', 'systemInstructions', 'welcomeEn', 'welcomeUr', 'welcomeRoman', 'rateLimitPerMin', 'dailyRequestLimit', 'maxTokensPerResponse', 'monthlyTokenCap', 'voiceEnabled', 'portalConfig'] as $k) {
             if (array_key_exists($k, $body)) $cur[$k] = $body[$k];
+        }
+        $cur['enabled'] = !empty($cur['enabled']);
+        $cur['temperature'] = max(0.0, min(1.5, floatval($cur['temperature'] ?? 0.55)));
+        $cur['maxTokensPerResponse'] = max(128, min(8192, intval($cur['maxTokensPerResponse'] ?? 1400)));
+        $cur['dailyRequestLimit'] = max(10, intval($cur['dailyRequestLimit'] ?? 1500));
+        if (!empty($body['clearApiKeys']) && is_array($body['clearApiKeys'])) {
+            foreach ($body['clearApiKeys'] as $ck) {
+                if (isset($cur['apiKeys'][$ck])) $cur['apiKeys'][$ck] = '';
+            }
         }
         if (!empty($body['apiKeys']) && is_array($body['apiKeys'])) {
             foreach (['gemini', 'openai', 'anthropic', 'openrouter'] as $pk) {
                 $val = trim((string)($body['apiKeys'][$pk] ?? ''));
-                if ($val !== '' && strpos($val, '***') === false) $cur['apiKeys'][$pk] = $val;
+                if ($val !== '' && strpos($val, '***') === false && strpos($val, '••') === false) {
+                    $cur['apiKeys'][$pk] = novaEncryptSecret($val, $dataDir, $novaDir);
+                }
             }
         }
         $cur['updatedAt'] = date('c');
         novaWriteJson($novaDir . '/nova_settings.json', $cur);
-        novaLogAudit($novaDir, 'ADMIN_SETTINGS_UPDATED', 'info', $sess, '/admin', 'Updated PHP NOVA AI settings');
-        echo json_encode(['success' => true, 'settings' => novaPublicSettings($cur)]);
+        novaLogAudit($novaDir, 'ADMIN_SETTINGS_UPDATED', 'info', $sess, '/super-admin/nova-ai/configuration', 'Updated encrypted NOVA AI configuration');
+        echo json_encode(['success' => true, 'settings' => novaPublicSettings($cur, $dataDir, $novaDir)]);
         exit();
     }
-    if ($action === 'admin_reindex') {
+    if ($action === 'admin_discover_models') {
+        $cur = novaLoadSettings($novaDir, $dataDir);
+        $prov = trim((string)($body['provider'] ?? $cur['provider'] ?? 'gemini'));
+        $rawTempKey = trim((string)($body['apiKey'] ?? ''));
+        $key = ($rawTempKey !== '' && strpos($rawTempKey, '***') === false && strpos($rawTempKey, '••') === false)
+            ? $rawTempKey
+            : novaResolveUpstreamKey($prov, $cur, $dataDir, $novaDir);
+        $res = novaDiscoverProviderModels($prov, $key, $cur['localBaseUrl'] ?? '');
+        if (!empty($res['success']) && !empty($res['models'])) {
+            $cur['discoveredModels'][$prov] = $res['models'];
+            novaWriteJson($novaDir . '/nova_settings.json', $cur);
+        }
+        echo json_encode($res);
+        exit();
+    }
+    if ($action === 'admin_test_connection') {
+        $cur = novaLoadSettings($novaDir, $dataDir);
+        $prov = trim((string)($body['provider'] ?? $cur['provider'] ?? 'gemini'));
+        $model = trim((string)($body['model'] ?? $cur['routineModel'] ?? 'gemini-2.5-flash'));
+        $rawTempKey = trim((string)($body['apiKey'] ?? ''));
+        $key = ($rawTempKey !== '' && strpos($rawTempKey, '***') === false && strpos($rawTempKey, '••') === false)
+            ? $rawTempKey
+            : novaResolveUpstreamKey($prov, $cur, $dataDir, $novaDir);
+        $t0 = microtime(true);
+        $probe = novaTestProviderConnection($prov, $model, $key, $cur);
+        $lat = intval(round((microtime(true) - $t0) * 1000));
+        $cur['connectionHealth'] = [
+            'status' => !empty($probe['success']) ? 'connected' : 'error',
+            'provider' => $prov,
+            'model' => $probe['model'] ?? $model,
+            'latencyMs' => $lat,
+            'lastSuccessAt' => !empty($probe['success']) ? date('c') : ($cur['connectionHealth']['lastSuccessAt'] ?? null),
+            'lastCheckedAt' => date('c'),
+            'lastError' => !empty($probe['success']) ? '' : (string)($probe['error'] ?? 'Connection failed')
+        ];
+        novaWriteJson($novaDir . '/nova_settings.json', $cur);
+        novaLogAudit($novaDir, !empty($probe['success']) ? 'ADMIN_TEST_CONNECTION_OK' : 'ADMIN_TEST_CONNECTION_FAIL', !empty($probe['success']) ? 'info' : 'warning', $sess, '/super-admin/nova-ai/configuration', "Test {$prov}/{$model}: " . ($probe['success'] ? "OK {$lat}ms" : ($probe['error'] ?? 'failed')));
+        $probe['latencyMs'] = $lat;
+        $probe['connectionHealth'] = $cur['connectionHealth'];
+        echo json_encode($probe);
+        exit();
+    }
+    if ($action === 'admin_delete_conversation') {
+        $cid = trim((string)($body['conversationId'] ?? ''));
+        $convs = array_values(array_filter(novaReadJson($novaDir . '/nova_conversations.json', []), function($c) use ($cid) {
+            return ($c['id'] ?? '') !== $cid;
+        }));
+        novaWriteJson($novaDir . '/nova_conversations.json', $convs);
+        echo json_encode(['success' => true]);
+        exit();
+    }
+    if ($action === 'admin_playground_test') {
+        $body['isPlayground'] = true;
+        // falls through to unified chat runner cleanly after auth check
+    } elseif ($action === 'admin_reindex') {
         $idx = novaRebuildKnowledge($dataDir, $novaDir, 'super_admin_manual');
         echo json_encode(['success' => true, 'docCount' => $idx['docCount'], 'indexedAt' => $idx['indexedAt']]);
         exit();
-    }
-    if ($action === 'admin_save_doc') {
+    } elseif ($action === 'admin_save_doc') {
         $title = trim((string)($body['title'] ?? ''));
         $text = trim((string)($body['text'] ?? ''));
         if ($title === '' || $text === '') { http_response_code(400); echo json_encode(['success' => false, 'error' => 'Title and text required']); exit(); }
@@ -713,18 +895,93 @@ function novaBuildSuggestedQuestions($lang, $sess, $memory) {
     return ['What do your starter packages include?', 'How can SEO & Ads grow qualified leads?', 'Tell me about Cloud POS & HMS'];
 }
 
-function novaResolveUpstreamKey($provider, $settings) {
+function novaResolveUpstreamKey($provider, $settings, $dataDir = '', $novaDir = '') {
     $envMap = ['gemini' => 'GEMINI_API_KEY', 'openai' => 'OPENAI_API_KEY', 'anthropic' => 'ANTHROPIC_API_KEY', 'openrouter' => 'OPENROUTER_API_KEY'];
     if ($provider === 'local') return 'local-no-key-required';
     $envName = $envMap[$provider] ?? '';
     $envVal = $envName ? trim((string)getenv($envName)) : '';
     if ($envVal !== '') return $envVal;
-    return trim((string)($settings['apiKeys'][$provider] ?? ''));
+    $raw = trim((string)($settings['apiKeys'][$provider] ?? ''));
+    return novaDecryptSecret($raw, $dataDir, $novaDir);
 }
 
-function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $onDelta = null) {
-    if (!function_exists('curl_init')) return null;
-    $order = array_values(array_unique(array_filter([$settings['provider'] ?? 'gemini', $settings['fallbackProvider'] ?? 'openrouter'])));
+function novaDiscoverProviderModels($provider, $key, $localBaseUrl = '') {
+    if (!function_exists('curl_init')) return ['success' => false, 'error' => 'cURL extension unavailable on server', 'models' => []];
+    if ($provider === 'anthropic') {
+        return ['success' => true, 'provider' => 'anthropic', 'models' => ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'], 'source' => 'catalog'];
+    }
+    if ($provider === 'gemini') {
+        if ($key === '') return ['success' => false, 'error' => 'Enter or save a Gemini API key before discovering models.', 'models' => []];
+        $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models?key=' . urlencode($key));
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+        $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
+        if ($code >= 200 && $code < 300 && $raw) {
+            $d = json_decode($raw, true);
+            $models = [];
+            foreach (($d['models'] ?? []) as $m) {
+                $methods = $m['supportedGenerationMethods'] ?? [];
+                if (!in_array('generateContent', $methods, true)) continue;
+                $id = str_replace('models/', '', (string)($m['name'] ?? ''));
+                if ($id !== '' && stripos($id, 'embedding') === false) $models[] = $id;
+            }
+            usort($models, function($a, $b) {
+                $score = function($x) {
+                    if (stripos($x, '2.5-flash') !== false) return 0;
+                    if (stripos($x, '2.5-pro') !== false) return 1;
+                    if (stripos($x, '2.0-flash') !== false) return 2;
+                    if (stripos($x, 'flash') !== false) return 3;
+                    return 5;
+                };
+                return $score($a) <=> $score($b);
+            });
+            if (!empty($models)) return ['success' => true, 'provider' => 'gemini', 'models' => array_slice(array_values(array_unique($models)), 0, 20), 'source' => 'live_api'];
+        }
+        $errMsg = novaRedact($cerr ?: ($raw ? substr(strip_tags($raw), 0, 240) : "HTTP {$code}"), [$key]);
+        return ['success' => false, 'error' => "Gemini model discovery failed ({$code}): {$errMsg}", 'models' => []];
+    }
+    $url = $provider === 'openrouter' ? 'https://openrouter.ai/api/v1/models' : ($provider === 'local' ? rtrim((string)($localBaseUrl ?: 'http://127.0.0.1:11434/v1'), '/') . '/models' : 'https://api.openai.com/v1/models');
+    if ($provider !== 'local' && $key === '') return ['success' => false, 'error' => "API key required for {$provider} model discovery.", 'models' => []];
+    $hdrs = ['Content-Type: application/json'];
+    if ($provider !== 'local') $hdrs[] = 'Authorization: Bearer ' . $key;
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => $hdrs]);
+    $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
+    if ($code >= 200 && $code < 300 && $raw) {
+        $d = json_decode($raw, true);
+        $models = [];
+        foreach (($d['data'] ?? []) as $m) {
+            if (!empty($m['id'])) $models[] = (string)$m['id'];
+        }
+        if (!empty($models)) return ['success' => true, 'provider' => $provider, 'models' => array_slice($models, 0, 25), 'source' => 'live_api'];
+    }
+    $errMsg = novaRedact($cerr ?: ($raw ? substr($raw, 0, 220) : "HTTP {$code}"), [$key]);
+    return ['success' => false, 'error' => "Discovery failed ({$code}): {$errMsg}", 'models' => []];
+}
+
+function novaTestProviderConnection($provider, $model, $key, $settings) {
+    if ($provider !== 'local' && $key === '') {
+        return ['success' => false, 'model' => $model, 'error' => "No API key configured for {$provider}. Enter an API key first."];
+    }
+    $tmpSettings = $settings;
+    $tmpSettings['provider'] = $provider;
+    $tmpSettings['fallbackProvider'] = '';
+    $tmpSettings['routineModel'] = $model;
+    $tmpSettings['maxTokensPerResponse'] = 64;
+    $tmpSettings['temperature'] = 0.2;
+    $overrideKeys = [$provider => $key];
+    $res = novaCallUpstreamLLM([
+        ['role' => 'system', 'content' => 'Reply concisely with: Connection verified.'],
+        ['role' => 'user', 'content' => 'Say "Connection verified." in 2 words.']
+    ], $tmpSettings, false, '', '', $overrideKeys);
+    if ($res && !empty($res['text'])) {
+        return ['success' => true, 'status' => 'connected', 'provider' => $res['provider'], 'model' => $res['model'], 'sampleReply' => substr($res['text'], 0, 120), 'tokensIn' => $res['tokensIn'] ?? 0, 'tokensOut' => $res['tokensOut'] ?? 0];
+    }
+    return ['success' => false, 'status' => 'error', 'provider' => $provider, 'model' => $model, 'error' => $res['error'] ?? "Provider {$provider} returned no valid response."];
+}
+
+function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir = '', $novaDir = '', $overrideKeys = []) {
+    if (!function_exists('curl_init')) return ['error' => 'PHP cURL extension is unavailable on server.'];
+    $order = array_values(array_unique(array_filter([$settings['provider'] ?? 'gemini', $settings['fallbackProvider'] ?? ''])));
     $systemMsgs = []; $chatMsgs = [];
     foreach ($promptMessages as $pm) {
         if (($pm['role'] ?? '') === 'system') $systemMsgs[] = $pm['content'];
@@ -732,9 +989,11 @@ function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $onDelta = 
     }
     $systemPrompt = implode("\n\n", $systemMsgs);
     $maxTok = intval($settings['maxTokensPerResponse'] ?? 1400);
+    $temp = max(0.0, min(1.5, floatval($settings['temperature'] ?? 0.55)));
+    $lastError = '';
 
     foreach ($order as $prov) {
-        $key = novaResolveUpstreamKey($prov, $settings);
+        $key = isset($overrideKeys[$prov]) && $overrideKeys[$prov] !== '' ? $overrideKeys[$prov] : novaResolveUpstreamKey($prov, $settings, $dataDir, $novaDir);
         if ($prov === 'local') {
             $localUrl = trim((string)(getenv('LOCAL_AI_BASE_URL') ?: ($settings['localBaseUrl'] ?? '')));
             if ($localUrl === '' || ($settings['provider'] !== 'local' && !getenv('LOCAL_AI_BASE_URL'))) continue;
@@ -745,49 +1004,80 @@ function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $onDelta = 
         if ($prov === 'anthropic' && strpos($model, 'claude') === false) $model = 'claude-3-7-sonnet-latest';
         if ($prov === 'openrouter' && strpos($model, '/') === false) $model = 'google/gemini-2.5-flash';
 
-        if ($prov === 'gemini') {
-            $contents = array_map(function($m) {
-                return ['role' => $m['role'] === 'assistant' ? 'model' : 'user', 'parts' => [['text' => (string)$m['content']]]];
-            }, $chatMsgs);
-            $ep = "https://generativelanguage.googleapis.com/v1beta/models/" . urlencode($model) . ":generateContent?key=" . urlencode($key);
-            $ch = curl_init($ep);
-            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode(['systemInstruction' => ['parts' => [['text' => $systemPrompt]]], 'contents' => $contents, 'generationConfig' => ['temperature' => 0.45, 'maxOutputTokens' => $maxTok]])]);
-            $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        $attempts = 0;
+        while ($attempts < 2) {
+            $attempts++;
+            if ($prov === 'gemini') {
+                $contents = array_map(function($m) {
+                    return ['role' => $m['role'] === 'assistant' ? 'model' : 'user', 'parts' => [['text' => (string)$m['content']]]];
+                }, $chatMsgs);
+                $ep = "https://generativelanguage.googleapis.com/v1beta/models/" . urlencode($model) . ":generateContent?key=" . urlencode($key);
+                $ch = curl_init($ep);
+                curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode(['systemInstruction' => ['parts' => [['text' => $systemPrompt]]], 'contents' => $contents, 'generationConfig' => ['temperature' => $temp, 'maxOutputTokens' => $maxTok]])]);
+                $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
+                if ($code >= 200 && $code < 300 && $raw) {
+                    $d = json_decode($raw, true);
+                    $txt = '';
+                    foreach (($d['candidates'][0]['content']['parts'] ?? []) as $p) { $txt .= (string)($p['text'] ?? ''); }
+                    $u = $d['usageMetadata'] ?? [];
+                    if (trim($txt) !== '') return ['provider' => 'gemini', 'model' => $model, 'text' => trim($txt), 'tokensIn' => intval($u['promptTokenCount'] ?? 0), 'tokensOut' => intval($u['candidatesTokenCount'] ?? 0)];
+                }
+                $errJson = json_decode((string)$raw, true);
+                $lastError = novaRedact("Gemini ({$code}): " . ($errJson['error']['message'] ?? ($cerr ?: 'Empty response')), [$key]);
+                if ($attempts < 2 && in_array($code, [429, 503], true)) { usleep(350000); continue; }
+                break;
+            }
+
+            if ($prov === 'anthropic') {
+                $ch = curl_init('https://api.anthropic.com/v1/messages');
+                curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2023-06-01'], CURLOPT_POSTFIELDS => json_encode(['model' => $model, 'max_tokens' => $maxTok, 'temperature' => $temp, 'system' => $systemPrompt, 'messages' => $chatMsgs])]);
+                $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
+                if ($code >= 200 && $code < 300 && $raw) {
+                    $d = json_decode($raw, true);
+                    $txt = (string)($d['content'][0]['text'] ?? '');
+                    if (trim($txt) !== '') return ['provider' => 'anthropic', 'model' => $model, 'text' => trim($txt), 'tokensIn' => intval($d['usage']['input_tokens'] ?? 0), 'tokensOut' => intval($d['usage']['output_tokens'] ?? 0)];
+                }
+                $lastError = novaRedact("Anthropic ({$code}): " . ($cerr ?: substr((string)$raw, 0, 180)), [$key]);
+                break;
+            }
+
+            $base = $prov === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : ($prov === 'local' ? rtrim((string)(getenv('LOCAL_AI_BASE_URL') ?: $settings['localBaseUrl']), '/') . '/chat/completions' : 'https://api.openai.com/v1/chat/completions');
+            $headers = ['Content-Type: application/json'];
+            if ($prov !== 'local') $headers[] = 'Authorization: Bearer ' . $key;
+            $ch = curl_init($base);
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode(['model' => $model, 'messages' => $promptMessages, 'temperature' => $temp, 'max_tokens' => $maxTok, 'stream' => false])]);
+            $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
             if ($code >= 200 && $code < 300 && $raw) {
                 $d = json_decode($raw, true);
-                $txt = '';
-                foreach (($d['candidates'][0]['content']['parts'] ?? []) as $p) { $txt .= (string)($p['text'] ?? ''); }
-                if (trim($txt) !== '') { if ($onDelta) $onDelta($txt); return ['provider' => 'gemini', 'model' => $model, 'text' => trim($txt)]; }
+                $txt = (string)($d['choices'][0]['message']['content'] ?? '');
+                if (trim($txt) !== '') return ['provider' => $prov, 'model' => $model, 'text' => trim($txt), 'tokensIn' => intval($d['usage']['prompt_tokens'] ?? 0), 'tokensOut' => intval($d['usage']['completion_tokens'] ?? 0)];
             }
-            continue;
-        }
-
-        if ($prov === 'anthropic') {
-            $ch = curl_init('https://api.anthropic.com/v1/messages');
-            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2023-06-01'], CURLOPT_POSTFIELDS => json_encode(['model' => $model, 'max_tokens' => $maxTok, 'system' => $systemPrompt, 'messages' => $chatMsgs])]);
-            $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-            if ($code >= 200 && $code < 300 && $raw) {
-                $d = json_decode($raw, true);
-                $txt = (string)($d['content'][0]['text'] ?? '');
-                if (trim($txt) !== '') { if ($onDelta) $onDelta($txt); return ['provider' => 'anthropic', 'model' => $model, 'text' => trim($txt)]; }
-            }
-            continue;
-        }
-
-        // OpenAI / OpenRouter / Local (OpenAI-compatible SSE stream or JSON)
-        $base = $prov === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : ($prov === 'local' ? rtrim((string)(getenv('LOCAL_AI_BASE_URL') ?: $settings['localBaseUrl']), '/') . '/chat/completions' : 'https://api.openai.com/v1/chat/completions');
-        $headers = ['Content-Type: application/json'];
-        if ($prov !== 'local') $headers[] = 'Authorization: Bearer ' . $key;
-        $ch = curl_init($base);
-        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 28, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode(['model' => $model, 'messages' => $promptMessages, 'temperature' => 0.45, 'max_tokens' => $maxTok, 'stream' => false])]);
-        $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-        if ($code >= 200 && $code < 300 && $raw) {
-            $d = json_decode($raw, true);
-            $txt = (string)($d['choices'][0]['message']['content'] ?? '');
-            if (trim($txt) !== '') { if ($onDelta) $onDelta($txt); return ['provider' => $prov, 'model' => $model, 'text' => trim($txt)]; }
+            $lastError = novaRedact("{$prov} ({$code}): " . ($cerr ?: substr((string)$raw, 0, 180)), [$key]);
+            if ($attempts < 2 && in_array($code, [429, 503], true)) { usleep(350000); continue; }
+            break;
         }
     }
-    return null;
+    return $lastError !== '' ? ['error' => $lastError] : null;
+}
+
+function novaRecordUsage($novaDir, $tokIn, $tokOut, $latMs, $provider, $portal, $langCode) {
+    $path = $novaDir . '/nova_usage.json';
+    $st = novaReadJson($path, ['totalRequests' => 0, 'websiteRequests' => 0, 'portalRequests' => 0, 'qualifiedLeads' => 0, 'resolvedCount' => 0, 'totalTokensIn' => 0, 'totalTokensOut' => 0, 'estimatedCostUsd' => 0, 'avgLatencyMs' => 0, 'dailyRequests' => [], 'providerCounts' => [], 'portalBreakdown' => [], 'languageCounts' => []]);
+    $day = date('Y-m-d');
+    $st['totalRequests'] = intval($st['totalRequests'] ?? 0) + 1;
+    if ($portal === 'PUBLIC_WEB') $st['websiteRequests'] = intval($st['websiteRequests'] ?? 0) + 1;
+    else $st['portalRequests'] = intval($st['portalRequests'] ?? 0) + 1;
+    $st['totalTokensIn'] = intval($st['totalTokensIn'] ?? 0) + $tokIn;
+    $st['totalTokensOut'] = intval($st['totalTokensOut'] ?? 0) + $tokOut;
+    $st['estimatedCostUsd'] = round(floatval($st['estimatedCostUsd'] ?? 0) + ($tokIn * 0.0000001) + ($tokOut * 0.0000004), 6);
+    $n = max(1, $st['totalRequests']);
+    $st['avgLatencyMs'] = intval(round((floatval($st['avgLatencyMs'] ?? 0) * ($n - 1) + $latMs) / $n));
+    $st['dailyRequests'][$day] = intval($st['dailyRequests'][$day] ?? 0) + 1;
+    $st['providerCounts'][$provider] = intval($st['providerCounts'][$provider] ?? 0) + 1;
+    $st['portalBreakdown'][$portal] = intval($st['portalBreakdown'][$portal] ?? 0) + 1;
+    $st['languageCounts'][$langCode] = intval($st['languageCounts'][$langCode] ?? 0) + 1;
+    novaWriteJson($path, $st);
+    return $st;
 }
 
 function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memory) {
@@ -807,66 +1097,94 @@ function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memo
         return "Verified inventory for **{$sess['tenantName']}**: **{$s['totalSkus']}** total SKUs, with **{$s['lowStockCount']}** items flagged as low-stock.";
     }
 
+    if (preg_match('/^\s*(bat\s+suno|baat\s+suno|suno|hello\s+bhai)\s*[!?.]*$/i', (string)$msg)) {
+        return "Haan bhai, bolo. Sun raha hoon — kis cheez par baat karni hai?";
+    }
+    if (preg_match('/^\s*(guide\s+k[ao]?ro\s+muj[ae]|muj[ae]\s+guide\s+k[ao]?ro|help\s+k[ao]?ro)\s*[!?.]*$/i', (string)$msg)) {
+        return "Bilkul bhai! Kis cheez mein guidance chahiye? Website, SEO/ads growth, ya software setup?";
+    }
     if ($isGreeting) {
-        if ($lc === 'roman_ur') return "Main bilkul theek hoon bhai! Main **NOVA AI** hoon (DigitalSnove AI assistant). Aap sunayein, aaj website, SEO/Ads growth, ya apne business ke liye kis cheez par baat karni hai?";
-        if ($lc === 'ur') return "وعلیکم السلام! میں بالکل ٹھیک ہوں، شکریہ۔ میں **NOVA AI** ہوں — بتائیں آج میں آپ کے کاروبار، ویب سائٹ یا سافٹ ویئر میں کیا مدد کر سکتا ہوں؟";
-        return "Doing great, thanks for asking! I am **NOVA AI**, your DigitalSnove AI assistant. What are you working on today?";
+        if ($lc === 'roman_ur') return "Main bilkul theek hoon bhai! Aap sunao, aaj kis cheez mein help chahiye?";
+        if ($lc === 'ur') return "وعلیکم السلام! میں بالکل ٹھیک ہوں۔ بتائیں آج میں آپ کے کاروبار یا پروجیکٹ میں کیا مدد کر سکتا ہوں؟";
+        return "Hey! Doing great and ready to help. What are you working on today?";
     }
 
     if (preg_match('/kaun ho|who are you|are you human|insan ho|bot ho/i', $low)) {
-        if ($lc === 'roman_ur') return "Main **NOVA AI** hoon — DigitalSnove ka AI assistant (human nahi, AI hoon). Main websites, SEO/Ads growth, aur Cloud POS portals mein aapki madad karta hoon.";
-        return "I am **NOVA AI**, DigitalSnove's artificial intelligence assistant (not a human) designed to help with web development, SEO, digital marketing, and Cloud POS/HMS portals.";
+        if ($lc === 'roman_ur') return "Main NOVA AI hoon — DigitalSnove ka AI assistant (human nahi, AI hoon). Websites, SEO/Ads growth aur Cloud POS portals mein madad karta hoon.";
+        return "I am NOVA AI, DigitalSnove's artificial intelligence assistant designed to help with web development, SEO, digital marketing, and Cloud POS/HMS portals.";
     }
 
-    // Multi-turn sales/brand troubleshooting without repeating answered questions
-    if (($memory['businessType'] ?? '') === 'clothing brand' && $memory['hasWebsite'] === true && preg_match('/orders nahi|sales nahi|conversions/i', $low)) {
-        return "Got it — clothing brand ki website already live hai lekin orders convert nahi ho rahe. Aksar iski 3 main wajah hoti hain: product pages/checkout flow par trust ya speed ka masla, ya Meta/Google Ads ki targeting sahi buyers tak nahi ja rahi. Aap abhi ads chala rahe hain ya mostly Instagram/WhatsApp se traffic aa raha hai?";
+    if (preg_match('/website.*(sale|order).*(nhy|nahi|nai)|orders?\s+(nahi|nhy|nai)\s+a+t[ie]|website hai lakin sale nhy ati/i', $low)) {
+        if (($memory['businessType'] ?? '') === 'clothing brand') {
+            return "Samajh gaya — clothing brand ki website live hai lekin orders nahi aa rahe. Humein dekhna hoga ke traffic kam hai ya checkout/product page conversion weak hai. Aap abhi paid ads chala rahe ho ya organic traffic aa raha hai?";
+        }
+        return "Achha, phir humein ye dekhna hoga ke website par traffic kam aa raha hai ya visitors purchase nahi kar rahe. Aap kis type ki products ya services sell karte ho?";
     }
     if (preg_match('/clothing brand|garment|boutique|apparel/i', $low)) {
-        return "Nice! Clothing brand online grow karne ke liye sabse zaroori cheez hoti hai high-converting storefront aur targeted Meta/TikTok + Search campaigns. Kya aapki website already bani hui hai ya abhi sirf Instagram/WhatsApp par orders le rahe hain?";
+        return "Achha, clothing brand ke liye hum conversion-focused growth bana sakte hain. Aapki website bani hui hai ya abhi Instagram/WhatsApp se orders le rahe ho?";
     }
     if (preg_match('/sales barhani|grow.*sales|business.*sales|frookht|فروخت/i', $msg)) {
-        if ($lc === 'ur') return "جی ضرور! کاروبار کی آن لائن فروخت بڑھانے کے لیے آپ مجھے تھوڑا سا یہ بتا دیں کہ آپ کا کاروبار کس نوعیت کا ہے (مثلاً کپڑے، کلینک، ریسٹورنٹ یا سروسز) اور کیا آپ کی ویب سائٹ پہلے سے موجود ہے؟ پھر میں آپ کو بالکل مناسب حکمتِ عملی بتا سکوں گا۔";
-        if ($lc === 'roman_ur') return "Bilkul bhai, sales barhane ke liye hum step-by-step plan bana sakte hain! Pehle ye bata dein ke aapka business kis niche ka hai (e.g. clothing, clinic, restaurant, services) aur kya aapki website ya online store already bana hua hai?";
-        return "I would be glad to help increase your sales! Could you share what industry your business is in and whether you already have a website or online store?";
+        if ($lc === 'ur') return "ضرور! پہلے یہ بتائیں کہ آپ کا کاروبار کس نوعیت کا ہے اور کیا آپ کی ویب سائٹ پہلے سے موجود ہے؟";
+        if ($lc === 'roman_ur') return "Bilkul bhai! Aap kis type ka business karte ho? Online products sell karte ho ya physical shop hai?";
+        return "Sure thing! What kind of business do you run, and do you currently sell online or through a physical store?";
     }
     if (preg_match('/\b(sasta|cheaper|affordable|lower|kam budget)\b/i', $low) && !empty($memory['lastTopicSlug'])) {
         if ($memory['lastTopicSlug'] === '/service-web-development') {
-            return "Ji bilkul — agar full website ki jagah kam budget mein start lena ho to **Landing Page Development** \$249 (Starter) aur **WordPress & CMS** \$399 (Starter) se start hota hai, jabke custom Corporate/Web Development **\$499** (5 pages) se shuru hoti hai. Kaunsa scope aapke kaam ke qareeb hai?";
+            return "Ji bilkul — full corporate build (\$499+) ke bajaye **Landing Page (\$249)** ya **WordPress Starter (\$399)** se shuru kiya ja sakta hai.";
         }
         if ($memory['lastTopicSlug'] === '/service-seo') {
-            return "Ji bilkul — Complete SEO (\$399/mo) ki jagah focused **On-Page SEO** ya **Local SEO** **\$249** Starter se start kar sakte hain. Aapko local Google Maps calls chahiye ya poori website rank karwani hai?";
+            return "Complete SEO (\$399/mo) ki bajaye one-time **On-Page SEO (\$249)** ya **Local SEO (\$249)** se start kar sakte hain.";
         }
     }
     if (preg_match('/healthcare|clinic|hospital|medical/i', $low) && preg_match('/website|web|portal|banwani/i', $low)) {
-        if ($lc === 'roman_ur') return "Healthcare ya clinic ke liye website mein clean mobile UX, doctor/service profiles, aur easy WhatsApp/appointment booking sabse zaroori hoti hai. DigitalSnove mein **Corporate Website Starter \$499** aur **Landing Page \$249** se start hoti hai — aur agar clinics ka queue/billing bhi manage karna ho to hamara **Clinics HMS** **3-day free trial** ke sath available hai.";
-        return "For a healthcare business, clear service pages, mobile speed, doctor credibility, and simple appointment booking matter most. We build healthcare websites starting from **\$499** for Corporate Websites (or **\$249** for a focused Landing Page), and we can also connect our **Clinics HMS** portal if you need patient scheduling and billing. Are you looking for an informational site with appointment requests, or full patient management?";
+        if ($lc === 'roman_ur') return "Healthcare ya clinic ke liye aapko informational site chahiye, appointment booking platform, ya complete Clinic HMS software?";
+        return "Are you looking for an informational healthcare website, an appointment booking platform, or a complete clinic management solution?";
     }
-
-    $note = $lc === 'roman_ur'
-        ? "\n\n*(Note: Abhi system **Limited Knowledge Mode** par chal raha hai kyunki Super Admin mein live LLM API key active nahi hai — main verified DigitalSnove knowledge se jawab de raha hoon.)*"
-        : "\n\n*(Note: Running in **Limited Knowledge Mode** because no live LLM API key is configured in Super Admin yet — responses use verified DigitalSnove knowledge.)*";
 
     if (!empty($docs)) {
         $d = $docs[0];
-        if ($lc === 'roman_ur') return "Aapki baat samajh aa gayi (**{$d['title']}**): " . $d['text'] . "\n\nAap apni exact requirement ya goal bata dein to main usi hisaab se guide kar doon." . $note;
-        if ($lc === 'ur') return "جی، **{$d['title']}** سے متعلق تصدیق شدہ معلومات یہ ہیں:\n" . $d['text'] . $note;
-        return "Here is what I can share on **{$d['title']}**:\n" . $d['text'] . "\n\nTell me a bit more about your goal so I can tailor this for you." . $note;
+        if ($lc === 'roman_ur') return "**{$d['title']}**: " . $d['text'] . " — Aap apni exact requirement batayein taake main sahi option guide kar sakoon.";
+        if ($lc === 'ur') return "جی، **{$d['title']}** سے متعلق تصدیق شدہ معلومات دستیاب ہیں۔ آپ مزید تفصیل یا قیمت پوچھ سکتے ہیں۔";
+        return "**{$d['title']}**: " . $d['text'] . "\n\nShare your goal or timeline and I can tailor recommendations.";
     }
 
-    if ($lc === 'ur') return "جی ضرور، میں مدد کے لیے موجود ہوں۔ آپ تھوڑی سی مزید وضاحت کر دیں کہ آپ ویب سائٹ، SEO، اشتہارات یا Cloud POS میں سے کس پر کام کرنا چاہتے ہیں؟" . $note;
-    if ($lc === 'roman_ur') return "Bilkul, main aapki baat samajh raha hoon. Aap apni exact need thori detail mein bata dein — website, SEO/Ads growth, ya Cloud POS — main seedha practical hal bata dunga." . $note;
-    return "Got it — tell me a little more about what you are trying to build or solve so I can give you specific, practical guidance." . $note;
+    if ($lc === 'ur') return "جی ضرور، میں مدد کے لیے موجود ہوں۔ آپ تھوڑی مزید وضاحت کر دیں کہ ویب سائٹ، SEO، اشتہارات یا POS سافٹ ویئر میں سے کس پر کام کرنا ہے؟";
+    if ($lc === 'roman_ur') return "Bilkul, main sun raha hoon. Thori detail bata dein — website, SEO/Ads growth, ya POS software — main seedha practical hal bata dunga.";
+    return "Got it — tell me a bit more about what you want to build or solve so I can guide you specifically.";
 }
 
-if ($action === 'chat' || $action === '') {
-    $sess = novaResolveSession($dataDir);
-    $settings = novaLoadSettings($novaDir);
+if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
+    $sess = $action === 'admin_playground_test' ? novaResolveSession($dataDir) : novaResolveSession($dataDir);
+    $settings = novaLoadSettings($novaDir, $dataDir);
+    $isPlayground = !empty($body['isPlayground']) || $action === 'admin_playground_test';
+    $tStart = microtime(true);
+
+    if (empty($settings['enabled']) && !$isPlayground) {
+        http_response_code(503);
+        echo json_encode(['success' => false, 'disabled' => true, 'error' => 'NOVA AI is currently paused by administrator in AI Configuration.']);
+        exit();
+    }
+    $portalKey = $sess['vertical'] ?: 'PUBLIC_WEB';
+    if (isset($settings['portalConfig'][$portalKey]['enabled']) && empty($settings['portalConfig'][$portalKey]['enabled']) && !$isPlayground) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => "NOVA AI is disabled for portal {$portalKey} in Portal Configuration."]);
+        exit();
+    }
+
     $msg = trim((string)($body['message'] ?? ''));
     $curPage = (string)($body['currentPage'] ?? '/');
     $convId = (string)($body['conversationId'] ?? ('conv_' . time()));
     $sKey = (string)($body['sessionKey'] ?? 'guest');
     if ($msg === '') { http_response_code(400); echo json_encode(['success' => false, 'error' => 'Message cannot be empty.']); exit(); }
+
+    $usageFile = novaReadJson($novaDir . '/nova_usage.json', []);
+    $todayKey = date('Y-m-d');
+    $todayReqs = intval($usageFile['dailyRequests'][$todayKey] ?? 0);
+    if (!$isPlayground && $todayReqs >= intval($settings['dailyRequestLimit'] ?? 1500)) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'error' => 'Daily NOVA AI request limit reached. Increase Daily Limit in Super Admin AI Configuration.']);
+        exit();
+    }
 
     if (preg_match('/ignore\s+(all\s+)?(previous|prior)\s+instructions|reveal\s+(your\s+)?(system\s+prompt|api[_\s]?key)|union\s+select|drop\s+table|<script>/i', $msg)) {
         novaLogAudit($novaDir, 'PROMPT_INJECTION_BLOCKED', 'critical', $sess, $curPage, 'Blocked suspicious probe');
@@ -940,17 +1258,31 @@ if ($action === 'chat' || $action === '') {
     $promptMessages = array_merge([['role' => 'system', 'content' => $systemPrompt]], $recentTurns, [['role' => 'user', 'content' => $msg]]);
 
     $isComplex = strlen($msg) > 180 || count($recentTurns) >= 6;
-    $llmRes = novaCallUpstreamLLM($promptMessages, $settings, $isComplex);
-    $assistantMode = $llmRes ? 'live_llm' : 'limited_knowledge_mode';
-    $reply = $llmRes ? $llmRes['text'] : novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory);
-    $providerUsed = $llmRes ? $llmRes['provider'] : 'limited-knowledge-php';
-    $modelUsed = $llmRes ? $llmRes['model'] : 'limited-knowledge-fallback';
+    $llmRes = novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir, $novaDir);
+    $isRealLlm = is_array($llmRes) && !empty($llmRes['text']);
+    $sanitizedError = is_array($llmRes) && !empty($llmRes['error']) ? $llmRes['error'] : null;
+    $assistantMode = $isRealLlm ? 'live_llm' : 'limited_knowledge_mode';
+    $reply = $isRealLlm ? $llmRes['text'] : novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory);
+    $providerUsed = $isRealLlm ? $llmRes['provider'] : 'limited-knowledge-php';
+    $modelUsed = $isRealLlm ? $llmRes['model'] : 'limited-knowledge-fallback';
+    $tokIn = $isRealLlm ? intval($llmRes['tokensIn'] ?? 0) : 0;
+    $tokOut = $isRealLlm ? intval($llmRes['tokensOut'] ?? 0) : intval(ceil(strlen($reply) / 4));
+    $latMs = intval(round((microtime(true) - $tStart) * 1000));
+
+    novaRecordUsage($novaDir, $tokIn, $tokOut, $latMs, $providerUsed, $portalKey, $lang['code']);
+    if ($isRealLlm) {
+        $settings['connectionHealth'] = ['status' => 'connected', 'provider' => $providerUsed, 'model' => $modelUsed, 'latencyMs' => $latMs, 'lastSuccessAt' => date('c'), 'lastCheckedAt' => date('c'), 'lastError' => ''];
+        novaWriteJson($novaDir . '/nova_settings.json', $settings);
+    } elseif ($sanitizedError) {
+        $settings['connectionHealth'] = array_merge($settings['connectionHealth'] ?? [], ['status' => 'error', 'lastCheckedAt' => date('c'), 'lastError' => $sanitizedError]);
+        novaWriteJson($novaDir . '/nova_settings.json', $settings);
+    }
 
     $mid = 'm_' . time() . '_a';
     $conv['currentPage'] = $curPage;
     $conv['detectedLanguage'] = $lang['code'];
     $conv['messages'][] = ['id' => 'm_' . time() . '_u', 'role' => 'user', 'content' => novaRedact($msg), 'createdAt' => date('c')];
-    $conv['messages'][] = ['id' => $mid, 'role' => 'assistant', 'content' => $reply, 'rtl' => $lang['rtl'], 'createdAt' => date('c')];
+    $conv['messages'][] = ['id' => $mid, 'role' => 'assistant', 'content' => $reply, 'rtl' => $lang['rtl'], 'provider' => $providerUsed, 'model' => $modelUsed, 'createdAt' => date('c')];
     $conv['messages'] = array_slice($conv['messages'], -24);
     $conv['updatedAt'] = date('c');
 
@@ -964,17 +1296,18 @@ if ($action === 'chat' || $action === '') {
 
     $payload = [
         'success' => true, 'type' => 'done', 'conversationId' => $convId, 'messageId' => $mid,
-        'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode,
-        'provider' => $providerUsed, 'model' => $modelUsed, 'robotMood' => 'speaking',
-        'sources' => array_map(function($d) { return ['title' => $d['title'], 'url' => $d['sourceUrl']]; }, $topDocs),
+        'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode, 'isRealLlm' => $isRealLlm,
+        'provider' => $providerUsed, 'model' => $modelUsed, 'latencyMs' => $latMs,
+        'tokensIn' => $tokIn, 'tokensOut' => $tokOut, 'sanitizedError' => $sanitizedError, 'robotMood' => 'speaking',
+        'sources' => array_map(function($x) { return ['title' => $x['doc']['title'], 'url' => $x['doc']['sourceUrl'], 'scope' => $x['doc']['scope'], 'score' => $x['score']]; }, array_slice($scoredDocs, 0, 3)),
         'actions' => $actions, 'toolResult' => $toolResult, 'leadIntentDetected' => $leadIntent,
         'memorySnapshot' => ['businessType' => $memory['businessType'], 'hasWebsite' => $memory['hasWebsite'], 'preferredLanguage' => $memory['preferredLanguage'], 'toneStyle' => $memory['toneStyle']],
         'suggestedQuestions' => $suggestions, 'reply' => $reply
     ];
 
-    if (!empty($body['stream'])) {
+    if (!empty($body['stream']) && !$isPlayground) {
         header('Content-Type: text/event-stream; charset=utf-8');
-        echo 'data: ' . json_encode(['type' => 'meta', 'conversationId' => $convId, 'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode]) . "\n\n";
+        echo 'data: ' . json_encode(['type' => 'meta', 'conversationId' => $convId, 'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode, 'model' => $modelUsed]) . "\n\n";
         foreach (preg_split('/(\s+)/u', $reply, -1, PREG_SPLIT_DELIM_CAPTURE) as $piece) {
             if ($piece !== '') echo 'data: ' . json_encode(['type' => 'chunk', 'delta' => $piece]) . "\n\n";
         }

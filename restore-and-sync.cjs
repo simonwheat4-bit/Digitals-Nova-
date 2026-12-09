@@ -229,11 +229,11 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteBase /
 
-  # Dedicated Super Admin SaaS Control Panel Routes
-  RewriteRule ^admin/?$ portal/index.html?view=super-admin [L,QSA]
-  RewriteRule ^super-admin/?$ portal/index.html?view=super-admin [L,QSA]
-  RewriteRule ^portal/super-admin/?$ portal/index.html?view=super-admin [L,QSA]
-  RewriteRule ^portal/admin/?$ portal/index.html?view=super-admin [L,QSA]
+  # Dedicated Super Admin SaaS Control Panel Routes (including /super-admin/nova-ai/* subpages)
+  RewriteRule ^admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
+  RewriteRule ^super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
+  RewriteRule ^portal/super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
+  RewriteRule ^portal/admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
 
   # Automated Stripe & Card Payment Gateway Endpoints
   RewriteRule ^api/subscription/card-checkout/?$ api/stripe-checkout.php [L,QSA]

@@ -195,6 +195,12 @@
 /* ============================================================================
    NOVA CONVERSATIONAL INTERFACE PANEL
    ============================================================================ */
+.nova-panel,
+.nova-panel *,
+.nova-panel *::before,
+.nova-panel *::after {
+  box-sizing: border-box;
+}
 .nova-panel {
   position: fixed;
   right: 22px;
@@ -246,8 +252,14 @@
 .nova-header-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.nova-header-meta {
+  min-width: 0;
+  overflow: hidden;
 }
 .nova-header-meta h3 {
   margin: 0;
@@ -536,21 +548,39 @@
 }
 .nova-input-row {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 6px;
+}
+.nova-input-row .nova-icon-btn {
+  width: 38px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
 }
 .nova-textarea {
   flex: 1;
+  min-width: 0;
+  height: 40px;
   min-height: 40px;
-  max-height: 110px;
+  max-height: 112px;
   resize: none;
   border: 1px solid #CBD5E1;
   border-radius: 12px;
   padding: 9px 12px;
   font-family: inherit;
   font-size: 13px;
+  line-height: 1.4;
   background: #F8FAFC;
   color: #0F172A;
+  outline: none !important;
+  box-shadow: none;
+  overflow-y: auto;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.nova-textarea:focus {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+  outline: none !important;
 }
 .nova-panel.is-dark .nova-textarea {
   background: #1E293B;
@@ -559,13 +589,18 @@
 }
 .nova-send-btn {
   height: 40px;
-  padding: 0 15px;
+  padding: 0 14px;
   border-radius: 12px;
   border: none;
   background: #4F46E5;
   color: #FFFFFF;
   font-weight: 800;
   font-size: 12.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 .nova-send-btn:hover { background: #4338CA; }
@@ -576,8 +611,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 10.5px;
   color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.nova-composer-footer > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Lead & Escalation Inline Modal Cards inside Chat */
@@ -635,9 +676,19 @@
     right: 8px;
     bottom: 8px;
     width: calc(100vw - 16px);
-    height: calc(100vh - 20px);
+    height: min(640px, calc(100dvh - 16px));
     border-radius: 18px;
   }
+  .nova-header { padding: 10px 10px; gap: 6px; }
+  .nova-header-controls { gap: 3px; flex-shrink: 0; }
+  .nova-header-controls .nova-icon-btn { width: 26px; height: 26px; font-size: 12px; }
+  .nova-ai-pill { display: none; }
+  .nova-suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nova-suggest-chip { flex-shrink: 0; }
   .nova-hover-bubble { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
