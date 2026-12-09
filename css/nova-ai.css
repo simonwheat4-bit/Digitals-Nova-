@@ -5,8 +5,8 @@
 
 .nova-launcher-root {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  right: 24px;
+  bottom: 24px;
   z-index: 2147482000;
   display: flex;
   flex-direction: column;
@@ -19,18 +19,28 @@
   pointer-events: auto;
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 2px;
   cursor: pointer;
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   outline: none;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .nova-launcher-btn:hover,
 .nova-launcher-btn:focus-visible {
-  transform: translateY(-4px) scale(1.04);
+  transform: translateY(-5px) scale(1.06);
+}
+.nova-launcher-btn .nova-robot-stage {
+  width: 87px !important;
+  height: 94px !important;
+  filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.25)) drop-shadow(0 0 18px rgba(79, 70, 229, 0.36)) drop-shadow(0 0 8px rgba(124, 58, 237, 0.22));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+.nova-launcher-btn:hover .nova-robot-stage,
+.nova-launcher-btn:focus-visible .nova-robot-stage {
+  filter: drop-shadow(0 16px 28px rgba(15, 23, 42, 0.30)) drop-shadow(0 0 26px rgba(99, 102, 241, 0.56)) drop-shadow(0 0 12px rgba(139, 92, 246, 0.42));
 }
 .nova-launcher-btn:focus-visible .nova-robot-stage {
   outline: 2px solid #4F46E5;
@@ -671,7 +681,11 @@
 }
 
 @media (max-width: 640px) {
-  .nova-launcher-root { right: 14px; bottom: 14px; }
+  .nova-launcher-root { right: 16px; bottom: 16px; }
+  .nova-launcher-btn .nova-robot-stage {
+    width: 68px !important;
+    height: 74px !important;
+  }
   .nova-panel {
     right: 8px;
     bottom: 8px;

@@ -166,7 +166,7 @@
 
     var currentPage = (global.location && global.location.pathname) || '/';
     var isMobile = global.innerWidth <= 640;
-    var launcherSize = isMobile ? 60 : 76;
+    var launcherSize = isMobile ? 68 : 87;
 
     // 1. Floating Bottom-Right 3D Robot Launcher
     var launcherRoot = doc.createElement('div');
