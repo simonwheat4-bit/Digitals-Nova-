@@ -1,8 +1,29 @@
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
+
+// Export verified pricing catalog JSON for PHP backend & NOVA AI package comparison API
+try {
+  const pricingJsPath = path.join(__dirname, 'js', 'pricing-config.js');
+  if (fs.existsSync(pricingJsPath)) {
+    const sb = { window: {} };
+    vm.createContext(sb);
+    vm.runInContext(fs.readFileSync(pricingJsPath, 'utf8'), sb);
+    if (sb.window.DIGITALSNOVE_PRICING_CONFIG && sb.window.DIGITALSNOVE_PRICING_CONFIG.services) {
+      fs.writeFileSync(
+        path.join(__dirname, 'api', 'pricing-catalog.json'),
+        JSON.stringify(sb.window.DIGITALSNOVE_PRICING_CONFIG, null, 2),
+        'utf8'
+      );
+      console.log('✓ Exported verified api/pricing-catalog.json from js/pricing-config.js');
+    }
+  }
+} catch (e) {
+  console.warn('Pricing catalog export warning:', e.message);
+}
 
 // Keep portal/api PHP files mirrored from root api/
-['bootstrap.php', 'sync.php', 'nova-ai.php'].forEach(apiFile => {
+['bootstrap.php', 'sync.php', 'nova-ai.php', 'pricing-catalog.json'].forEach(apiFile => {
   const srcApi = path.join(__dirname, 'api', apiFile);
   const dstApi = path.join(__dirname, 'portal', 'api', apiFile);
   if (fs.existsSync(srcApi) && fs.existsSync(path.join(__dirname, 'portal', 'api'))) {

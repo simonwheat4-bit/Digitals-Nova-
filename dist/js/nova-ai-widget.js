@@ -145,8 +145,15 @@
 
   global.NOVA_RENDER_MARKDOWN = formatRichText;
 
-  function getAuthHeaders() {
+  function isPortalPagePath(p) {
+    var pathStr = String(p || (global.location && global.location.pathname) || '/').toLowerCase();
+    return pathStr.indexOf('/portal') === 0 || pathStr.indexOf('/super-admin') === 0 || pathStr.indexOf('/admin') === 0;
+  }
+
+  function getAuthHeaders(pageOverride) {
     var headers = { 'Content-Type': 'application/json' };
+    // Never send portal / SUPER_ADMIN credentials automatically when browsing public website pages
+    if (!isPortalPagePath(pageOverride)) return headers;
     try {
       var tok = localStorage.getItem('dn_nova_auth_token');
       if (tok) headers.Authorization = 'Bearer ' + tok;
@@ -266,6 +273,8 @@
       conversationId: 'conv_' + Date.now(),
       messages: [],
       sending: false,
+      abortCtrl: null,
+      quotationPrefill: {},
       lastUserPrompt: '',
       attachmentName: '',
       sizeStep: 0, // 0=normal, 1=maximized, 2=fullscreen
@@ -305,11 +314,11 @@
         var docLang = (doc.documentElement.lang || '').toLowerCase();
         var lastLang = state.messages.length ? (state.messages[state.messages.length - 1].language || '') : '';
         if (lastLang === 'roman_ur') {
-          items = ['Meri website hai lakin sale nhy ati', 'Web & SEO starter rate kya hai?', 'Cloud POS trial ki detail batayein'];
+          items = ['Mere business ki sales kaise barhaun?', 'Mujhe SEO services chahiye', 'Mere liye konsa package suitable hai?'];
         } else if (lastLang === 'ur' || docLang === 'ur') {
-          items = ['ویب سائٹ اور SEO کے سٹارٹر پیکجز بتائیں', 'آن لائن سیلز بڑھانے کا پلان بتائیں'];
+          items = ['اپنے کاروبار کی فروخت کیسے بڑھاؤں؟', 'مجھے SEO سروسز چاہیے', 'میرے کاروبار کے لیے کوٹیشن بنائیں'];
         } else {
-          items = ['Show transparent web & SEO pricing', 'I need a website for my business', 'Compare Clinics HMS vs Pharmacy POS'];
+          items = ['How can I grow my online sales?', 'Compare SEO & Web packages', 'I need a customized quotation'];
         }
       }
       box.innerHTML = items.map(function (q) {
@@ -357,8 +366,29 @@
           }).join('') + '</div>';
         }
 
-        if (!isUser && m.leadIntentDetected) {
-          html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-open-lead-preview">&#9993; Share Project Details With Team &rarr;</button></div>';
+        if (!isUser && Array.isArray(m.serviceCards) && m.serviceCards.length) {
+          html += '<div class="nova-svc-stack">' + m.serviceCards.map(function (sc) {
+            var dels = Array.isArray(sc.deliverables) ? sc.deliverables.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') : '';
+            return '<div class="nova-service-card">' +
+              '<div class="nova-svc-top"><strong>' + esc(sc.serviceName) + '</strong><span class="nova-svc-price">' + esc(sc.startingPrice) + '</span></div>' +
+              (sc.billingPeriod ? '<div class="nova-svc-bill">' + esc(sc.billingPeriod) + '</div>' : '') +
+              (sc.businessBenefit ? '<p class="nova-svc-benefit">' + esc(sc.businessBenefit) + '</p>' : '') +
+              (dels ? '<ul class="nova-svc-list">' + dels + '</ul>' : '') +
+              '<div class="nova-svc-btns">' +
+                '<a href="' + esc(sc.serviceUrl || '/services') + '" class="nova-mini-link">View Service</a>' +
+                '<button type="button" class="nova-action-pill ds-nova-compare-pkg" data-slug="' + esc(sc.slug) + '">Compare Packages</button>' +
+                '<button type="button" class="nova-action-pill ds-nova-quote-pkg" data-service="' + esc(sc.serviceName) + '">Request Quotation &rarr;</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+        }
+
+        if (!isUser && m.comparisonServiceSlug) {
+          html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-compare-pkg" data-slug="' + esc(m.comparisonServiceSlug) + '">Open Side-by-Side Package Comparison &rarr;</button></div>';
+        }
+
+        if (!isUser && m.leadIntentDetected && !(Array.isArray(m.serviceCards) && m.serviceCards.length)) {
+          html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-open-lead-preview">&#9993; Request Customized Quotation &rarr;</button></div>';
         }
 
         if (!isUser && m.id !== 'welcome') {
@@ -423,7 +453,13 @@
         });
       });
       listEl.querySelectorAll('.ds-nova-open-lead-preview').forEach(function (b) {
-        b.addEventListener('click', showLeadConfirmationCard);
+        b.addEventListener('click', function () { showLeadConfirmationCard(); });
+      });
+      listEl.querySelectorAll('.ds-nova-compare-pkg').forEach(function (b) {
+        b.addEventListener('click', function () { showPackageComparisonCard(b.getAttribute('data-slug') || 'service-seo'); });
+      });
+      listEl.querySelectorAll('.ds-nova-quote-pkg').forEach(function (b) {
+        b.addEventListener('click', function () { showLeadConfirmationCard({ selectedService: b.getAttribute('data-service') || '' }); });
       });
       listEl.querySelectorAll('.ds-retry-msg').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -434,24 +470,91 @@
       });
     }
 
-    function showLeadConfirmationCard() {
+    async function showPackageComparisonCard(serviceSlug) {
       var listEl = doc.getElementById('novaMessages');
-      if (!listEl || doc.getElementById('novaLeadConfirmCard')) return;
+      if (!listEl) return;
+      var old = doc.getElementById('novaPackageCompareBox');
+      if (old) old.remove();
+      var box = doc.createElement('div');
+      box.id = 'novaPackageCompareBox';
+      box.className = 'nova-compare-card';
+      box.innerHTML = '<strong>Loading verified packages...</strong>';
+      listEl.appendChild(box);
+      listEl.scrollTop = listEl.scrollHeight;
+      try {
+        var r = await fetch(API_BASE + '?action=packages&service=' + encodeURIComponent(serviceSlug || 'service-seo'));
+        var d = await r.json();
+        var pg = d && d.packageGroup;
+        if (!pg || !Array.isArray(pg.plans)) {
+          box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>Package Information</strong><button type="button" class="nova-mini-btn" id="novaCloseCmpBtn">Close</button></div><p style="margin:6px 0 0;font-size:12px;">Custom quotation required for this exact scope. <button type="button" class="nova-action-pill ds-cmp-quote">Request Quotation</button></p>';
+        } else {
+          box.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+              '<strong style="font-size:13px;">' + esc(pg.name) + ' — Verified Packages</strong>' +
+              '<button type="button" class="nova-mini-btn" id="novaCloseCmpBtn">Close</button>' +
+            '</div>' +
+            '<div class="nova-cmp-grid">' +
+              pg.plans.map(function (pl) {
+                var dels = (pl.deliverables || []).slice(0, 4).map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('');
+                return '<div class="nova-cmp-tier">' +
+                  '<div class="nova-cmp-head"><span>' + esc(pl.name) + '</span><strong>' + esc(pl.price) + '</strong></div>' +
+                  '<div class="nova-cmp-sub">' + esc(pl.billing || '') + (pl.timeline ? ' · ' + esc(pl.timeline) : '') + '</div>' +
+                  '<ul class="nova-svc-list">' + dels + '</ul>' +
+                  (pl.scopeLimit ? '<div class="nova-cmp-limit">' + esc(pl.scopeLimit) + '</div>' : '') +
+                  '<button type="button" class="nova-action-pill ds-cmp-select" data-svc="' + esc(pg.name) + '" data-pkg="' + esc(pl.name + ' (' + pl.price + ')') + '" style="margin-top:6px;width:100%;justify-content:center;">Select &amp; Request Quote &rarr;</button>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+            '<div style="font-size:10.5px;color:#64748B;margin-top:6px;">' + esc(d.disclaimer || pg.note || '') + '</div>';
+        }
+        listEl.scrollTop = listEl.scrollHeight;
+        var cb = doc.getElementById('novaCloseCmpBtn');
+        if (cb) cb.onclick = function () { box.remove(); };
+        box.querySelectorAll('.ds-cmp-select').forEach(function (btn) {
+          btn.onclick = function () {
+            box.remove();
+            showLeadConfirmationCard({ selectedService: btn.getAttribute('data-svc'), recommendedPackage: btn.getAttribute('data-pkg') });
+          };
+        });
+        box.querySelectorAll('.ds-cmp-quote').forEach(function (btn) {
+          btn.onclick = function () { box.remove(); showLeadConfirmationCard(); };
+        });
+      } catch (_) {
+        box.innerHTML = '<div style="color:#B91C1C;font-size:12px;">Unable to load packages right now.</div>';
+      }
+    }
+
+    function showLeadConfirmationCard(overridePrefill) {
+      var listEl = doc.getElementById('novaMessages');
+      if (!listEl) return;
+      var existingCard = doc.getElementById('novaLeadConfirmCard');
+      if (existingCard) existingCard.remove();
+      var pre = Object.assign({}, state.quotationPrefill || {}, overridePrefill || {});
+      var svcVal = pre.selectedService || '';
+      var pkgVal = pre.recommendedPackage || '';
+      var bizSummary = [pre.businessType, pre.platform ? ('Platform: ' + pre.platform) : ''].filter(Boolean).join(' · ');
+      var subKey = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
       var card = doc.createElement('div');
       card.id = 'novaLeadConfirmCard';
       card.className = 'nova-confirm-box';
       card.innerHTML =
-        '<strong>&#128221; Review &amp; Confirm Consultation Inquiry</strong>' +
-        '<p style="margin:4px 0 8px;color:#64748B;">Please verify your contact info before NOVA AI submits it to our team.</p>' +
+        '<strong>&#128221; Request Personalized Quotation</strong>' +
+        (bizSummary || pkgVal ? '<div style="margin:5px 0 8px;padding:7px 9px;border-radius:8px;background:#EEF2FF;font-size:11px;color:#3730A3;line-height:1.45;"><strong>Auto-filled from our chat:</strong> ' + esc([bizSummary, pkgVal ? ('Package: ' + pkgVal) : ''].filter(Boolean).join(' | ')) + '</div>' : '<p style="margin:4px 0 8px;color:#64748B;">Confirm your details before submitting to DigitalSnove.</p>') +
         '<input type="text" id="novaLeadHp" value="" style="display:none;" tabindex="-1">' +
-        '<input type="text" id="novaLeadName" placeholder="Full Name *" required>' +
+        '<input type="text" id="novaLeadName" placeholder="Your Full Name *" required>' +
+        '<input type="text" id="novaLeadBusiness" placeholder="Business / Store Name" value="' + esc(pre.businessType || '') + '">' +
+        '<input type="text" id="novaLeadWebsite" placeholder="Website URL (if any)" value="' + esc(pre.websiteUrl || '') + '">' +
         '<input type="email" id="novaLeadEmail" placeholder="Work Email (or leave blank if WhatsApp provided)">' +
-        '<input type="text" id="novaLeadPhone" placeholder="Phone / WhatsApp (e.g. +92-300-...)">' +
-        '<input type="text" id="novaLeadService" placeholder="Required Service (e.g. Web Development, SEO, Cloud POS)">' +
-        '<input type="text" id="novaLeadBudget" placeholder="Estimated Budget (optional)">' +
-        '<label style="display:flex;align-items:flex-start;gap:6px;font-size:11px;margin:4px 0 8px;cursor:pointer;"><input type="checkbox" id="novaLeadConsent" style="width:auto;"> I consent to DigitalSnove storing this inquiry per our Privacy Policy.</label>' +
+        '<input type="text" id="novaLeadPhone" placeholder="WhatsApp / Phone Number *">' +
+        '<input type="text" id="novaLeadService" placeholder="Selected Service *" value="' + esc(svcVal || 'SEO / Web Growth') + '">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+          '<input type="text" id="novaLeadBudget" placeholder="Budget (optional)" value="' + esc(pre.budget || '') + '">' +
+          '<input type="text" id="novaLeadTimeline" placeholder="Timeline (e.g. 2 weeks)" value="' + esc(pre.timeline || '') + '">' +
+        '</div>' +
+        '<label style="display:flex;align-items:flex-start;gap:6px;font-size:11px;margin:4px 0 8px;cursor:pointer;"><input type="checkbox" id="novaLeadConsent" style="width:auto;"> I consent to DigitalsNova contacting me regarding this quotation per our Privacy Policy.</label>' +
         '<div style="display:flex;gap:8px;">' +
-          '<button type="button" class="nova-send-btn" id="novaLeadConfirmBtn" style="height:34px;">Confirm &amp; Submit</button>' +
+          '<button type="button" class="nova-send-btn" id="novaLeadConfirmBtn" style="height:34px;">Submit Quotation Request</button>' +
           '<button type="button" class="nova-action-pill" id="novaLeadCancelBtn">Cancel</button>' +
         '</div>' +
         '<div id="novaLeadStatus" style="margin-top:6px;font-weight:700;"></div>';
@@ -465,6 +568,7 @@
         if (!consent) { st.style.color = '#EF4444'; st.textContent = 'Please check consent first.'; return; }
         var btn = doc.getElementById('novaLeadConfirmBtn');
         btn.disabled = true;
+        btn.textContent = 'Submitting...';
         try {
           var res = await fetch(API_BASE + '?action=lead', {
             method: 'POST',
@@ -472,11 +576,19 @@
             body: JSON.stringify({
               website_hp: doc.getElementById('novaLeadHp').value,
               consentAccepted: true,
+              submissionKey: subKey,
               name: doc.getElementById('novaLeadName').value,
+              business: doc.getElementById('novaLeadBusiness').value,
+              websiteUrl: doc.getElementById('novaLeadWebsite').value,
               email: doc.getElementById('novaLeadEmail').value,
               phone: doc.getElementById('novaLeadPhone').value,
               service: doc.getElementById('novaLeadService').value || state.lastUserPrompt,
+              recommendedPackage: pkgVal,
               budget: doc.getElementById('novaLeadBudget').value,
+              timeline: doc.getElementById('novaLeadTimeline').value,
+              platform: pre.platform || '',
+              buyingStage: pre.buyingStage || 'quotation_request',
+              objections: pre.objections || '',
               sourcePage: currentPage,
               notes: 'Conversation ID: ' + state.conversationId + ' | Last Query: ' + state.lastUserPrompt
             })
@@ -488,15 +600,16 @@
           state.messages.push({
             id: 'm_lead_' + Date.now(),
             role: 'assistant',
-            content: 'Confirmed! Your inquiry (`' + data.leadId + '`) has been logged for our team with Qualification Score **' + data.qualificationScore + '/100**. We will reply shortly.'
+            content: 'Quotation request confirmed! Reference ID: `' + data.leadId + '`. Our DigitalsNova specialist team will follow up shortly with your tailored proposal.'
           });
           renderMessages();
         } catch (err) {
           setBotMood('error', 2000);
           st.style.color = '#EF4444';
-          st.textContent = err.message || 'Submission failed.';
+          st.textContent = err.message || 'Submission failed. Please check fields and try again.';
         } finally {
           btn.disabled = false;
+          btn.textContent = 'Submit Quotation Request';
         }
       };
     }
@@ -507,7 +620,10 @@
       if (!msg || state.sending) return;
       state.sending = true;
       state.lastUserPrompt = msg;
-      doc.getElementById('novaSendBtn').disabled = true;
+      state.abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var sendBtnEl = doc.getElementById('novaSendBtn');
+      if (sendBtnEl) { sendBtnEl.textContent = 'Stop'; sendBtnEl.type = 'button'; }
+
       if (!opts.retryLast) {
         var promptInputEl = doc.getElementById('novaPromptInput');
         promptInputEl.value = '';
@@ -522,17 +638,24 @@
       renderMessages();
       setBotMood('thinking');
 
-      var reconnectTimer = setTimeout(function () {
+      var prepTimer = setTimeout(function () {
         if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
-          assistantPlaceholder.thinkingState = 'Reconnecting to NOVA AI...';
+          assistantPlaceholder.thinkingState = 'Preparing your response...';
           renderMessages();
         }
-      }, 3200);
+      }, 2200);
+      var reconnectTimer = setTimeout(function () {
+        if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
+          assistantPlaceholder.thinkingState = 'Reconnecting...';
+          renderMessages();
+        }
+      }, 4800);
 
       try {
         var res = await fetch(API_BASE + '?action=chat', {
           method: 'POST',
           headers: Object.assign({ Accept: 'text/event-stream' }, getAuthHeaders()),
+          signal: state.abortCtrl ? state.abortCtrl.signal : undefined,
           body: JSON.stringify({
             message: msg,
             conversationId: state.conversationId,
@@ -574,12 +697,19 @@
                 if (ev.type === 'meta') {
                   if (ev.conversationId) state.conversationId = ev.conversationId;
                   assistantPlaceholder.rtl = Boolean(ev.rtl);
+                } else if (ev.type === 'status') {
+                  if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
+                    assistantPlaceholder.thinkingState = ev.statusLabel || 'Reconnecting...';
+                    renderMessages();
+                  }
                 } else if (ev.type === 'chunk') {
+                  clearTimeout(prepTimer);
                   clearTimeout(reconnectTimer);
                   assistantPlaceholder.thinkingState = '';
                   assistantPlaceholder.content += ev.delta;
                   renderMessages();
                 } else if (ev.type === 'done') {
+                  clearTimeout(prepTimer);
                   clearTimeout(reconnectTimer);
                   assistantPlaceholder.thinkingState = '';
                   assistantPlaceholder.id = ev.messageId || assistantPlaceholder.id;
@@ -588,10 +718,13 @@
                   assistantPlaceholder.temporaryFailure = Boolean(ev.temporaryFailure);
                   assistantPlaceholder.retryPrompt = ev.temporaryFailure ? msg : '';
                   assistantPlaceholder.actions = ev.actions || [];
+                  assistantPlaceholder.serviceCards = ev.serviceCards || [];
+                  assistantPlaceholder.comparisonServiceSlug = ev.comparisonServiceSlug || null;
                   assistantPlaceholder.toolResult = ev.toolResult || null;
                   assistantPlaceholder.guidedTour = ev.guidedTour || null;
                   assistantPlaceholder.leadIntentDetected = Boolean(ev.leadIntentDetected);
-                  if (ev.assistantMode) updateContextLabel(ev.assistantMode, ev.model);
+                  if (ev.quotationPrefill) state.quotationPrefill = ev.quotationPrefill;
+                  if (ev.assistantMode) updateContextLabel(ev.assistantMode, ev.statusLabel);
                   if (ev.suggestedQuestions) renderSuggestions(ev.suggestedQuestions);
                   setBotMood(ev.robotMood || 'idle', 2400);
                   renderMessages();
@@ -601,6 +734,7 @@
             });
           }
         } else {
+          clearTimeout(prepTimer);
           clearTimeout(reconnectTimer);
           assistantPlaceholder.thinkingState = '';
           var json = await res.json();
@@ -610,42 +744,54 @@
           assistantPlaceholder.temporaryFailure = Boolean(json.temporaryFailure);
           assistantPlaceholder.retryPrompt = json.temporaryFailure ? msg : '';
           assistantPlaceholder.actions = json.actions || [];
+          assistantPlaceholder.serviceCards = json.serviceCards || [];
+          assistantPlaceholder.comparisonServiceSlug = json.comparisonServiceSlug || null;
           assistantPlaceholder.toolResult = json.toolResult || null;
           assistantPlaceholder.guidedTour = json.guidedTour || null;
           assistantPlaceholder.leadIntentDetected = Boolean(json.leadIntentDetected);
-          if (json.assistantMode) updateContextLabel(json.assistantMode, json.model);
+          if (json.quotationPrefill) state.quotationPrefill = json.quotationPrefill;
+          if (json.assistantMode) updateContextLabel(json.assistantMode, json.statusLabel);
           if (json.suggestedQuestions) renderSuggestions(json.suggestedQuestions);
           setBotMood(json.robotMood || 'idle', 2400);
           renderMessages();
           if (!json.temporaryFailure) speakText(assistantPlaceholder.content, json.language?.code);
         }
       } catch (err) {
+        clearTimeout(prepTimer);
         clearTimeout(reconnectTimer);
         assistantPlaceholder.thinkingState = '';
-        assistantPlaceholder.temporaryFailure = true;
-        assistantPlaceholder.retryPrompt = msg;
-        assistantPlaceholder.content = err.message || 'Temporary network error. Your conversation context is preserved — click Retry below.';
+        if (err && err.name === 'AbortError') {
+          if (!assistantPlaceholder.content) assistantPlaceholder.content = 'Generation stopped. You can edit or retry anytime.';
+          assistantPlaceholder.temporaryFailure = true;
+          assistantPlaceholder.retryPrompt = msg;
+        } else {
+          assistantPlaceholder.temporaryFailure = true;
+          assistantPlaceholder.retryPrompt = msg;
+          assistantPlaceholder.content = err.message || "I'm taking a little longer to respond right now. Your conversation is saved — click Retry below.";
+        }
         setBotMood('error', 2600);
         renderMessages();
       } finally {
+        clearTimeout(prepTimer);
         clearTimeout(reconnectTimer);
         state.sending = false;
-        doc.getElementById('novaSendBtn').disabled = false;
+        state.abortCtrl = null;
+        if (sendBtnEl) { sendBtnEl.disabled = false; sendBtnEl.type = 'submit'; sendBtnEl.innerHTML = 'Send &uarr;'; }
       }
     }
 
-    function updateContextLabel(assistantMode, activeModel) {
+    function updateContextLabel(assistantMode, statusLabelText) {
       var ctxEl = doc.getElementById('novaContextLabel');
       if (!ctxEl) return;
       var s = state.session || {};
       var mode = assistantMode || (state.assistantCfg && state.assistantCfg.assistantMode) || 'limited_knowledge_mode';
-      var modelName = activeModel || (state.assistantCfg && state.assistantCfg.activeModel) || '';
+      // Strict white-label status tags — NEVER render external providers or technical model IDs to customers
       var modeBadge = mode === 'live_llm'
-        ? '<span class="nova-mode-tag is-live" title="Connected to live conversational LLM">' + esc(modelName || 'Live LLM') + '</span>'
+        ? '<span class="nova-mode-tag is-live">NOVA AI Online</span>'
         : mode === 'provider_temporarily_unavailable'
-          ? '<span class="nova-mode-tag is-limited" title="Temporary upstream delay; context saved for Retry">Temporary Delay</span>'
-          : '<span class="nova-mode-tag is-limited" title="Configure an API key in Super Admin to enable full LLM intelligence">Limited Knowledge Mode</span>';
-      if (s.authenticated) {
+          ? '<span class="nova-mode-tag is-limited">Temporary Delay</span>'
+          : '<span class="nova-mode-tag is-limited">NOVA AI Unavailable</span>';
+      if (isPortalPagePath() && s.authenticated) {
         ctxEl.innerHTML = 'Workspace: <strong>' + esc(s.tenantName || s.role) + ' (' + esc(s.vertical) + ')</strong>' + modeBadge;
       } else {
         ctxEl.innerHTML = 'Page: <strong>' + esc(currentPage === '/' ? 'Home' : currentPage.replace('/', '')) + '</strong>' + modeBadge;
@@ -654,23 +800,23 @@
 
     async function hydrateSession() {
       try {
-        var res = await fetch(API_BASE + '?action=session', { method: 'GET', headers: getAuthHeaders(), cache: 'no-store' });
+        var res = await fetch(API_BASE + '?action=session&currentPage=' + encodeURIComponent(currentPage), { method: 'GET', headers: getAuthHeaders(), cache: 'no-store' });
         if (!res.ok) return;
         var data = await res.json();
         if (data && data.session) {
           state.session = data.session;
           state.assistantCfg = data.assistant || {};
-          updateContextLabel(state.assistantCfg.assistantMode, state.assistantCfg.activeModel);
-          if (data.session.authenticated) {
+          updateContextLabel(state.assistantCfg.assistantMode, state.assistantCfg.statusLabel);
+          if (isPortalPagePath() && data.session.authenticated) {
             hoverBubble.textContent = 'Need help inside ' + (data.session.tenantName || 'your portal') + '?';
           }
           if (state.messages.length === 0) {
             state.messages.push({
               id: 'welcome',
               role: 'assistant',
-              content: data.session.authenticated
-                ? 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to your authorized **' + data.session.vertical + '** workspace. Ask for today’s sales, low-stock checks, or any workflow help.'
-                : (state.assistantCfg.welcomeEn || 'Hi! I am **NOVA AI**, an AI consultant here at DigitalSnove. Tell me what you are working on or trying to grow, and we will figure it out together.')
+              content: (isPortalPagePath() && data.session.authenticated)
+                ? 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to your authorized **' + data.session.vertical + '** workspace. Ask for sales, inventory, or workflow help.'
+                : (state.assistantCfg.welcomeEn || 'Hi! I am **NOVA AI**, your DigitalsNova business growth consultant. Tell me what you are working on or trying to grow, and we will figure it out together.')
             });
             renderMessages();
           }
@@ -878,9 +1024,17 @@
       textarea.style.height = '40px';
       textarea.style.height = Math.min(112, Math.max(40, textarea.scrollHeight)) + 'px';
     });
+    var sendBtnWire = doc.getElementById('novaSendBtn');
+    if (sendBtnWire) {
+      sendBtnWire.addEventListener('click', function () {
+        if (state.sending && state.abortCtrl) {
+          state.abortCtrl.abort();
+        }
+      });
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      sendMessage(textarea.value);
+      if (!state.sending) sendMessage(textarea.value);
     });
     textarea.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) {

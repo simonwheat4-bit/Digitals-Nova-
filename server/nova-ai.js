@@ -127,6 +127,19 @@ function parseCookies(cookieHeader = '') {
   return out;
 }
 
+function isPortalSurface(page) {
+  const p = String(page || '').trim().toLowerCase();
+  return p.startsWith('/portal') || p.startsWith('/super-admin') || p.startsWith('/admin') || p.startsWith('portal/');
+}
+
+function getEffectiveSession(rawSess, currentPage, isPlayground = false) {
+  if (isPlayground && rawSess?.authenticated && rawSess?.role === 'SUPER_ADMIN') return rawSess;
+  if (!isPortalSurface(currentPage)) {
+    return { authenticated: false, scope: 'public', role: 'GUEST', userId: 'guest', tenantId: null, subdomain: null, vertical: 'PUBLIC_WEB', permissions: ['PUBLIC_WEB'] };
+  }
+  return rawSess;
+}
+
 function resolveVerifiedSession(req) {
   let token = '';
   const authHeader = String(req.headers.authorization || '');
@@ -532,7 +545,7 @@ export function loadNovaSettings() {
   return out;
 }
 
-export function getPublicSafeSettings(settings) {
+export function getPublicSafeSettings(settings, isSuperAdminAuthorized = false) {
   const s = settings || loadNovaSettings();
   const dec = {
     gemini: process.env.GEMINI_API_KEY || decryptSecret(s.apiKeys?.gemini),
@@ -547,18 +560,34 @@ export function getPublicSafeSettings(settings) {
     openrouter: Boolean(dec.openrouter),
     local: Boolean(s.localBaseUrl || process.env.LOCAL_AI_BASE_URL)
   };
+  const liveKeyCount = Object.entries(resolvedKeys).filter(([k, v]) => k !== 'local' && v).length;
+  const hasLiveLlm = (liveKeyCount > 0 || (s.provider === 'local' && resolvedKeys.local)) && s.enabled !== false;
+  const healthStatus = String(s.connectionHealth?.status || 'untested');
+  const statusLabel = !hasLiveLlm ? 'NOVA AI Unavailable' : (healthStatus === 'error' ? 'Temporary Delay' : 'NOVA AI Online');
+
+  const safe = {
+    enabled: s.enabled !== false,
+    assistantName: s.assistantName,
+    tagline: s.tagline,
+    assistantMode: hasLiveLlm ? 'live_llm' : 'limited_knowledge_mode',
+    statusLabel,
+    voiceEnabled: s.voiceEnabled,
+    reducedMotionDefault: s.reducedMotionDefault,
+    welcomeEn: s.welcomeEn,
+    welcomeUr: s.welcomeUr,
+    welcomeRoman: s.welcomeRoman,
+    updatedAt: s.updatedAt
+  };
+  if (!isSuperAdminAuthorized) return safe;
+
   const keyHints = {
     gemini: maskKeyHint(dec.gemini),
     openai: maskKeyHint(dec.openai),
     anthropic: maskKeyHint(dec.anthropic),
     openrouter: maskKeyHint(dec.openrouter)
   };
-  const liveKeyCount = Object.entries(resolvedKeys).filter(([k, v]) => k !== 'local' && v).length;
-  const hasLiveLlm = (liveKeyCount > 0 || (s.provider === 'local' && resolvedKeys.local)) && s.enabled !== false;
   return {
-    enabled: s.enabled !== false,
-    assistantName: s.assistantName,
-    tagline: s.tagline,
+    ...safe,
     personalityPreset: s.personalityPreset,
     provider: s.provider,
     fallbackProvider: s.fallbackProvider,
@@ -570,23 +599,16 @@ export function getPublicSafeSettings(settings) {
     discoveredModels: s.discoveredModels,
     discoveredModelsMeta: s.discoveredModelsMeta || {},
     connectionHealth: s.connectionHealth,
-    assistantMode: hasLiveLlm ? 'live_llm' : 'limited_knowledge_mode',
     activeModel: hasLiveLlm ? s.routineModel : 'limited-rag',
     systemInstructions: s.systemInstructions,
-    welcomeEn: s.welcomeEn,
-    welcomeUr: s.welcomeUr,
-    welcomeRoman: s.welcomeRoman,
     rateLimitPerMin: s.rateLimitPerMin,
     dailyRequestLimit: Number(s.dailyRequestLimit || 1500),
     maxTokensPerResponse: s.maxTokensPerResponse,
     monthlyTokenCap: s.monthlyTokenCap,
-    voiceEnabled: s.voiceEnabled,
-    reducedMotionDefault: s.reducedMotionDefault,
     portalConfig: s.portalConfig,
     configuredProviders: resolvedKeys,
     keyHints,
-    activeLiveKeyCount: liveKeyCount + (s.provider === 'local' && resolvedKeys.local ? 1 : 0),
-    updatedAt: s.updatedAt
+    activeLiveKeyCount: liveKeyCount + (s.provider === 'local' && resolvedKeys.local ? 1 : 0)
   };
 }
 
@@ -1075,8 +1097,11 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   if (!conv.memory || typeof conv.memory !== 'object') {
     conv.memory = {
       userName: session?.authenticated ? (session.name || null) : null,
+      businessName: null,
       businessType: null,
       businessStage: null,
+      platform: null,
+      websiteUrl: null,
       targetAudience: null,
       hasWebsite: null,
       orderChannel: null,
@@ -1084,6 +1109,9 @@ function extractAndUpdateMemory(conv, message, lang, session) {
       currentProblem: null,
       targetCountry: null,
       budget: null,
+      timeline: null,
+      buyingStage: 'general_info',
+      selectedService: null,
       objection: null,
       goals: [],
       preferredLanguage: lang.code,
@@ -1095,6 +1123,7 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   }
   const m = conv.memory;
   if (!Array.isArray(m.goals)) m.goals = [];
+  if (!m.buyingStage) m.buyingStage = 'general_info';
   const s = String(message || '').trim();
   const sl = s.toLowerCase();
 
@@ -1102,7 +1131,7 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   m.toneStyle = detectToneStyle(s, lang.code);
 
   const nameMatch = s.match(/(?:my name is|i am|mera naam|main)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i);
-  if (nameMatch && !/nova|ready|bilkul|help|website|clothing|business|online/i.test(nameMatch[1])) {
+  if (nameMatch && !/nova|ready|bilkul|help|website|clothing|business|online|shopify/i.test(nameMatch[1])) {
     m.userName = nameMatch[1].trim();
   }
 
@@ -1123,6 +1152,14 @@ function extractAndUpdateMemory(conv, message, lang, session) {
     m.businessType = RegExp.$1.toLowerCase();
   }
 
+  if (/\bshopify\b/i.test(sl)) { m.platform = 'Shopify'; m.hasWebsite = 'yes'; }
+  else if (/\bwoocommerce\b/i.test(sl)) { m.platform = 'WooCommerce'; m.hasWebsite = 'yes'; }
+  else if (/\bwordpress\b|\bwp\b/i.test(sl)) { m.platform = 'WordPress'; m.hasWebsite = 'yes'; }
+  else if (/\b(magento|wix|squarespace|custom\s+coded|laravel|react)\b/i.test(sl)) { m.platform = RegExp.$1; m.hasWebsite = 'yes'; }
+
+  const urlM = s.match(/https?:\/\/[^\s]+|(?:www\.)?[a-z0-9-]+\.(?:com|pk|net|org|co|io|store|shop)\b/i);
+  if (urlM) { m.websiteUrl = urlM[0]; m.hasWebsite = 'yes'; }
+
   // Business stage & target audience
   if (/\b(starting|new business|naya business|launch|scratch|shuru)\b/i.test(sl)) m.businessStage = 'new_launch';
   else if (/\b(existing|already|purana|scaling|grow)\b/i.test(sl)) m.businessStage = 'existing';
@@ -1131,7 +1168,7 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   else if (/\b(nationwide|pakistan|global|international|uk|usa|uae|worldwide)\b/i.test(sl)) m.targetAudience = RegExp.$1.toUpperCase();
 
   // Website & channel status
-  if (/website\s+(hai|bani|bana|already|live|built|exists)|have\s+a\s+website/i.test(sl)) m.hasWebsite = 'yes';
+  if (/website\s+(hai|bani|bana|already|live|built|exists)|have\s+a\s+website|store\s+hai/i.test(sl)) m.hasWebsite = 'yes';
   else if (/(nahi|nai|no)\s+website|website\s+(nahi|nhy|nai)|instagram|whatsapp\s+se/i.test(sl)) m.hasWebsite = 'instagram_whatsapp_only';
   if (/instagram|whatsapp|facebook|tiktok/i.test(sl)) {
     const ch = [];
@@ -1143,7 +1180,7 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   }
 
   // Problem, goal & objections
-  if (/orders?\s+(nahi|nhy|nai)\s+aa\s+rahe|no\s+orders|low\s+conversion|sales\s+barhani|sales\s+badhani|grow\s+sales|conversion/i.test(sl)) {
+  if (/orders?\s+(nahi|nhy|nai)\s+aa\s+rahe|sale\s+nhy\s+ati|no\s+orders|low\s+conversion|sales\s+barhani|sales\s+badhani|grow\s+sales|conversion/i.test(sl)) {
     m.currentProblem = 'Website / store needs conversion & order growth';
     if (!m.goals.includes('increase_sales_and_conversions')) m.goals.push('increase_sales_and_conversions');
   } else if (/traffic|ranking|google\s+(pe|par|mein)|seo|discover/i.test(sl)) {
@@ -1159,6 +1196,8 @@ function extractAndUpdateMemory(conv, message, lang, session) {
 
   const budgetMatch = s.match(/(\$\d+(?:,\d{3})*(?:\s*-\s*\$?\d+(?:,\d{3})*)?|\b(?:rs\.?|pkr)\s*\d+(?:,\d{3})*)/i);
   if (budgetMatch) m.budget = budgetMatch[1];
+  const tlMatch = s.match(/\b(urgent|asap|this week|next week|1\s*month|2\s*weeks?|immediately|fauran)\b/i);
+  if (tlMatch) m.timeline = tlMatch[1];
 
   // Objection tracking so NOVA respects buyer stage & agency context
   if (/\b(tight\s+budget|low\s+budget|limited\s+budget|kam\s+budget|sasta|mehnga|expensive|afford|small\s+budget)\b/i.test(sl)) {
@@ -1188,20 +1227,41 @@ function extractAndUpdateMemory(conv, message, lang, session) {
     if (rx.test(sl)) {
       if (!m.discussedServices.includes(slug)) m.discussedServices.push(slug);
       m.lastTopicSlug = slug;
+      if (slug !== 'service-ecommerce' || !m.selectedService) m.selectedService = slug;
     }
   }
+  if (m.platform && (m.selectedService === 'service-seo' || /\bseo\b/i.test(sl))) {
+    m.selectedService = 'service-ecommerce-seo';
+  }
 
-  // Rolling summary of older messages when > 8 messages accumulate (bounded token context)
-  if (conv.messages.length > 8) {
-    const older = conv.messages.slice(0, -6).filter((x) => x.role === 'user').map((x) => x.content.slice(0, 80));
+  if (/\b(quote|quotation|proposal|send\s+quote|custom\s+quote|request\s+quotation)\b/i.test(sl)) {
+    m.buyingStage = 'quotation_request';
+  } else if (/\b(compare|packages?|starter\s+vs\s+growth|difference\s+between)\b/i.test(sl)) {
+    m.buyingStage = 'package_comparison';
+  } else if (/\b(lani\s+hai|leni\s+hai|krwani\s+hai|karwani\s+hai|karwana\s+hai|start\s+krna|start\s+karna|hire|want\s+to\s+buy|need\s+seo|chahiye|get\s+started|ok\s+start)\b/i.test(sl)) {
+    m.buyingStage = 'high_purchase_intent';
+  } else if (/\b(price|pricing|cost|qeemat|kharcha|rates?|packages?|budget)\b/i.test(sl)) {
+    m.buyingStage = 'pricing_inquiry';
+  } else if (m.selectedService || m.discussedServices.length) {
+    if (m.buyingStage === 'general_info' || m.buyingStage === 'casual') m.buyingStage = 'service_exploration';
+  } else if (m.businessType || m.currentProblem) {
+    if (m.buyingStage === 'general_info' || m.buyingStage === 'casual') m.buyingStage = 'business_consultation';
+  } else if (/^(hi|hello|hey|salam|assalam|bhai\s+kya\s+haal|kya\s+haal)[\s!?.]*$/i.test(sl)) {
+    m.buyingStage = 'casual';
+  }
+
+  // Rolling summary of older messages when > 6 messages accumulate (bounded token context)
+  if (conv.messages.length > 6) {
+    const older = conv.messages.slice(0, -4).filter((x) => x.role === 'user').map((x) => x.content.slice(0, 80));
     m.summary = [
       m.businessType ? `Business: ${m.businessType}` : '',
-      m.hasWebsite ? `Website status: ${m.hasWebsite}` : '',
+      m.platform ? `Platform: ${m.platform}` : '',
+      m.hasWebsite ? `Website: ${m.hasWebsite}` : '',
+      m.selectedService ? `Interest: ${m.selectedService}` : '',
       m.budget ? `Budget: ${m.budget}` : '',
-      m.objection ? `Context/Objection: ${m.objection}` : '',
-      m.currentProblem ? `Problem: ${m.currentProblem}` : '',
-      m.discussedServices.length ? `Topics discussed: ${m.discussedServices.join(', ')}` : '',
-      older.length ? `Earlier user queries: ${older.slice(-3).join(' | ')}` : ''
+      m.objection ? `Objection: ${m.objection}` : '',
+      m.currentProblem ? `Goal: ${m.currentProblem}` : '',
+      older.length ? `Earlier: ${older.slice(-2).join(' | ')}` : ''
     ].filter(Boolean).join('; ');
   }
   return m;
@@ -1236,9 +1296,9 @@ function resolveContextualQuery(message, memory) {
 }
 
 function buildSuggestedQuestions(session, currentPage, memory) {
-  if (session.authenticated) {
+  if (session.authenticated && session.vertical && session.vertical !== 'PUBLIC_WEB') {
     if (session.vertical === 'SUPER_ADMIN') {
-      return ['Show NOVA AI usage & leads overview', 'Re-index all public website pages'];
+      return ['Show NOVA AI runtime health & lead metrics', 'Audit recent security events'];
     }
     if (session.vertical === 'CLINIC_HMS') {
       return ['Mujhe new patient register karna hai', 'Aaj ki sales summary batao', 'Which clinic items are low stock?'];
@@ -1251,17 +1311,74 @@ function buildSuggestedQuestions(session, currentPage, memory) {
     }
     return ['Aaj ki total sales kitni hain?', 'Low stock inventory check karo'];
   }
+  const sel = String(memory?.selectedService || '');
+  const plat = String(memory?.platform || '');
+  const lang = memory?.preferredLanguage || 'en';
+  if (sel.includes('seo')) {
+    if (lang === 'roman_ur') return ['SEO packages compare karo', `${plat || 'Website'} SEO ke benefits batao`, 'Mere business ke liye quotation banao'];
+    return ['Compare SEO packages', `Benefits for ${plat || 'my store'}`, 'Request a customized SEO quotation'];
+  }
   if (memory?.businessType && /clothing/.test(memory.businessType)) {
-    return ['Meta Ads + Shopify optimization options batao', 'Website conversion fix karne ka sasta option kya hai?'];
+    return ['Meta Ads + Shopify optimization options batao', 'eCommerce packages compare karo', 'Quotation request karni hai'];
   }
-  const p = String(currentPage || '').toLowerCase();
-  if (p.includes('seo')) {
-    return ['Growth SEO ($799/mo) aur Starter ($399/mo) mein farq?', 'Iska koi project-based sasta option hai?'];
+  if (lang === 'roman_ur') {
+    return ['Mere business ki sales kaise barhaun?', 'Mujhe SEO services chahiye', 'Mere liye konsa package suitable hai?'];
   }
-  if (p.includes('web')) {
-    return ['15-page corporate site kitne ki banegi?', 'Landing page ($249) vs Corporate site ($499)'];
+  return ['How can I grow my online sales?', 'Compare SEO & Web packages', 'I need a customized quotation'];
+}
+
+function buildServiceCards(query, session, memory) {
+  if (session.authenticated && session.role !== 'SUPER_ADMIN') return [];
+  const stage = String(memory?.buyingStage || 'general_info');
+  const q = String(query || '').toLowerCase();
+  if (stage === 'casual' || /^(hi|hello|hey|salam|assalam|bhai kya haal|kya haal|thanks|shukriya)[\s!?.]*$/i.test(q.trim())) return [];
+  const isNonBuying = memory?.objection === 'not_ready' || memory?.objection === 'existing_agency';
+  const asked = /\b(price|pricing|cost|package|packages|compare|quote|quotation|seo|shopify|ecommerce|website|ads|pos|lani|leni|krwani|karwani|chahiye|start|help|madad)\b/i.test(q);
+  if (isNonBuying && !/\b(price|pricing|package|quote)\b/i.test(q)) return [];
+  if (!asked && ['general_info', 'casual'].includes(stage)) return [];
+
+  const cfg = loadAgencyPricingConfig();
+  const services = cfg?.services || {};
+  const biz = memory?.businessType || 'your business';
+  const plat = memory?.platform || '';
+  let slugs = [];
+  if (memory?.selectedService) {
+    slugs = memory.selectedService === 'service-ecommerce-seo' ? ['service-seo', 'service-ecommerce'] : [memory.selectedService];
   }
-  return ['Yaar mujhe apne business ki sales barhani hain', 'I need a website for my healthcare business'];
+  if (biz.includes('pharmacy') && !slugs.length) slugs = ['service-seo', 'service-ecommerce'];
+  else if (biz.includes('clothing') && !slugs.length) slugs = ['service-meta-ads', 'service-ecommerce'];
+  else if ((biz.includes('clinic') || biz.includes('healthcare')) && !slugs.length) slugs = ['service-local-seo', 'service-web-development'];
+  if (!slugs.length) {
+    if (q.includes('seo')) slugs = ['service-seo'];
+    else if (q.includes('web') || q.includes('site')) slugs = ['service-web-development'];
+    else if (q.includes('ads') || q.includes('ppc')) slugs = ['service-google-ads', 'service-meta-ads'];
+    else if (q.includes('shopify') || q.includes('ecommerce')) slugs = ['service-ecommerce', 'service-seo'];
+  }
+  const out = [];
+  const isRom = memory?.preferredLanguage === 'roman_ur';
+  for (const sl of Array.from(new Set(slugs)).slice(0, 2)) {
+    const svc = services[sl];
+    if (!svc || !svc.plans?.length) continue;
+    const starter = svc.plans[0];
+    const growth = svc.plans[1] || starter;
+    out.push({
+      slug: sl,
+      serviceName: svc.name || sl,
+      personalizedDesc: starter.subtitle || svc.billingSummary || '',
+      deliverables: (starter.deliverables || []).slice(0, 3),
+      businessBenefit: plat
+        ? (isRom ? `${biz} (${plat}) par search visibility, page speed aur checkout conversion improve karne ke liye tailored.` : `Tailored for ${biz} on ${plat} to strengthen discoverability and customer conversion.`)
+        : (isRom ? `${biz} ke liye verified deliverables aur step-by-step growth execution.` : `Structured verified deliverables tailored to ${biz} growth goals.`),
+      startingPrice: starter.price || 'Custom Quote',
+      billingPeriod: starter.billing || svc.billingSummary || '',
+      growthPrice: growth.price || '',
+      serviceUrl: `/${sl}`,
+      packagesUrl: `/${sl}#pricing`,
+      portfolioUrl: '/portfolio',
+      quoteServiceKey: svc.quoteKey || sl
+    });
+  }
+  return out;
 }
 
 function buildConsultationStrategyXml(session, currentPage, memory) {
@@ -1445,21 +1562,16 @@ function hasConfiguredProviderKey(settings, overrideKeys = {}) {
 
 function buildTemporaryOutageMessage(lang, diag = {}) {
   const lc = lang?.code || 'en';
-  const isRate = Number(diag?.httpStatus || 0) === 429;
   if (lc === 'roman_ur') {
-    return isRate
-      ? 'Gemini AI par abhi temporary rate limit aa raha hai. Aapka conversation context bilkul mehfooz hai — thori der baad **Retry** dabayein.'
-      : 'Gemini AI temporary network/timeout ki wajah se abhi respond nahi kar saka. Aapka conversation context mehfooz hai — **Retry** dabayein.';
+    return 'Jawab dene mein thori dair ho rahi hai. Aapki pichli baat mujhe yaad hai — neeche **Retry** par click karke dobara koshish karein.';
   }
   if (lc === 'ur') {
-    return 'Gemini AI اس وقت عارضی نیٹ ورک تاخیر کی وجہ سے جواب نہیں دے سکا۔ آپ کی گفتگو کا سیاق و سباق محفوظ ہے — براہِ کرم **Retry** کریں۔';
+    return 'جواب دینے میں تھوڑی دیر ہو رہی ہے۔ آپ کی پچھلی گفتگو محفوظ ہے — براہِ کرم **Retry** پر کلک کر کے دوبارہ کوشش کریں۔';
   }
   if (lc === 'ar') {
-    return 'تعذر اتصال Gemini AI مؤقتاً بسبب تأخر في الشبكة. تم حفظ سياق محادثتك — يُرجى الضغط على **Retry**.';
+    return 'يستغرق الرد وقتاً أطول من المعتاد. محادثتك محفوظة — يمكنك الضغط على **Retry** للمحاولة مجدداً.';
   }
-  return isRate
-    ? 'Gemini AI is temporarily rate-limited right now. Your conversation context is preserved — click **Retry** below to continue.'
-    : 'Gemini AI timed out temporarily before responding. Your conversation memory is preserved — click **Retry** below to try again.';
+  return "I'm taking a little longer to respond right now. Your conversation is saved, so click **Retry** below without repeating anything.";
 }
 
 async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta, overrideKeys = {} }) {
@@ -1985,14 +2097,23 @@ function saveConversations(list) {
   writeJson(path.join(getRuntimeDir(), 'nova_conversations.json'), list.slice(0, 400));
 }
 
-function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provider = 'grounded-rag', resolved = true, leadQualified = false, portal = 'PUBLIC_WEB', language = 'en' }) {
+function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provider = 'grounded-rag', resolved = true, leadQualified = false, quotationSubmitted = false, attemptedLive = false, liveSuccess = false, httpStatus = 0, retriesUsed = 0, ttfbMs = 0, portal = 'PUBLIC_WEB', language = 'en' }) {
   const filePath = path.join(getRuntimeDir(), 'nova_usage.json');
   const stats = readJson(filePath, {
     totalRequests: 0,
     websiteRequests: 0,
     portalRequests: 0,
     qualifiedLeads: 0,
+    quotationsSubmitted: 0,
     resolvedCount: 0,
+    liveAttemptCount: 0,
+    liveSuccessCount: 0,
+    timeoutCount: 0,
+    upstreamErrorCount: 0,
+    retryCount: 0,
+    avgTtfbMs: 0,
+    providerHttpErrors: {},
+    successRate: 100,
     totalTokensIn: 0,
     totalTokensOut: 0,
     estimatedCostUsd: 0,
@@ -2008,10 +2129,27 @@ function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provide
   else stats.portalRequests += 1;
   if (resolved) stats.resolvedCount += 1;
   if (leadQualified) stats.qualifiedLeads += 1;
+  if (quotationSubmitted) stats.quotationsSubmitted = (stats.quotationsSubmitted || 0) + 1;
   stats.totalTokensIn += tokensIn;
   stats.totalTokensOut += tokensOut;
   stats.estimatedCostUsd = Number((stats.estimatedCostUsd + (tokensIn * 0.00000015) + (tokensOut * 0.0000006)).toFixed(6));
   stats.avgLatencyMs = Math.round(((stats.avgLatencyMs * (stats.totalRequests - 1)) + latencyMs) / stats.totalRequests);
+  if (attemptedLive) {
+    stats.liveAttemptCount = (stats.liveAttemptCount || 0) + 1;
+    if (liveSuccess) stats.liveSuccessCount = (stats.liveSuccessCount || 0) + 1;
+    else {
+      stats.upstreamErrorCount = (stats.upstreamErrorCount || 0) + 1;
+      const hc = String(httpStatus || 0);
+      if (hc === '0') stats.timeoutCount = (stats.timeoutCount || 0) + 1;
+      stats.providerHttpErrors = stats.providerHttpErrors || {};
+      stats.providerHttpErrors[hc] = (stats.providerHttpErrors[hc] || 0) + 1;
+    }
+    stats.retryCount = (stats.retryCount || 0) + (retriesUsed || 0);
+    if (ttfbMs > 0) {
+      stats.avgTtfbMs = Math.round((((stats.avgTtfbMs || 0) * (stats.liveAttemptCount - 1)) + ttfbMs) / stats.liveAttemptCount);
+    }
+    stats.successRate = Number(((stats.liveSuccessCount / stats.liveAttemptCount) * 100).toFixed(1));
+  }
   stats.dailyRequests = stats.dailyRequests || {};
   stats.dailyRequests[day] = (stats.dailyRequests[day] || 0) + 1;
   stats.providerCounts = stats.providerCounts || {};
@@ -2028,12 +2166,28 @@ function recordUsageMetric({ tokensIn = 0, tokensOut = 0, latencyMs = 0, provide
 // 8. REGISTER EXPRESS ROUTES ON EXISTING SERVER
 // ============================================================================
 export function registerNovaRoutes(app) {
-  // Session inspection (never trusts query/body — reads verified signed cookie/Bearer token)
+  app.get('/api/nova/packages', (req, res) => {
+    const svcRaw = String(req.query.service || req.query.slug || 'service-seo').replace(/^\/|\.html$/g, '');
+    const cfg = loadAgencyPricingConfig();
+    const services = cfg?.services || {};
+    let entry = services[svcRaw] || services[`service-${svcRaw}`] || null;
+    if (!entry && svcRaw.includes('seo')) entry = services['service-seo'] || null;
+    if (!entry && svcRaw.includes('ecommerce')) entry = services['service-ecommerce'] || null;
+    if (!entry && svcRaw.includes('web')) entry = services['service-web-development'] || null;
+    if (!entry && svcRaw.includes('ads')) entry = services['service-google-ads'] || null;
+    res.json({ success: true, serviceKey: svcRaw, disclaimer: cfg?.disclaimer || '', packageGroup: entry });
+  });
+
+  // Session inspection (strictly enforces Public vs Portal boundary & white-label payload)
   app.get('/api/nova/session', (req, res) => {
-    const session = resolveVerifiedSession(req);
-    const settings = getPublicSafeSettings();
+    const rawSess = resolveVerifiedSession(req);
+    const curPage = String(req.query.currentPage || '/');
+    const session = getEffectiveSession(rawSess, curPage, false);
+    const isAdmin = Boolean(session.authenticated && session.role === 'SUPER_ADMIN');
+    const settings = getPublicSafeSettings(loadNovaSettings(), isAdmin);
     res.json({
       success: true,
+      contextSurface: isPortalSurface(curPage) ? 'portal' : 'public_website',
       session: {
         authenticated: Boolean(session.authenticated),
         role: session.role,
@@ -2044,18 +2198,7 @@ export function registerNovaRoutes(app) {
         tenantName: session.tenantName || null,
         permissions: session.permissions || ['PUBLIC_WEB']
       },
-      assistant: {
-        name: settings.assistantName,
-        tagline: settings.tagline,
-        assistantMode: settings.assistantMode,
-        activeModel: settings.activeModel,
-        voiceEnabled: settings.voiceEnabled,
-        reducedMotionDefault: settings.reducedMotionDefault,
-        welcomeEn: settings.welcomeEn,
-        welcomeUr: settings.welcomeUr,
-        welcomeRoman: settings.welcomeRoman,
-        configuredProviders: settings.configuredProviders
-      }
+      assistant: settings
     });
   });
 
@@ -2067,7 +2210,12 @@ export function registerNovaRoutes(app) {
   // Main Conversational Endpoint (Supports both SSE stream & standard JSON)
   app.post('/api/nova/chat', async (req, res) => {
     const startTime = Date.now();
-    const session = resolveVerifiedSession(req);
+    const body = req.body || {};
+    const currentPage = String(body.currentPage || '/');
+    const rawSess = resolveVerifiedSession(req);
+    const isPlayground = Boolean(body.isPlayground) && Boolean(rawSess.authenticated && rawSess.role === 'SUPER_ADMIN');
+    const session = getEffectiveSession(rawSess, currentPage, isPlayground);
+    const isSuperAdminView = isPlayground || Boolean(session.authenticated && session.role === 'SUPER_ADMIN');
     const settings = loadNovaSettings();
     const ip = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '127.0.0.1';
     const rateKey = session.authenticated ? `u_${session.userId}` : `ip_${ip}`;
@@ -2077,8 +2225,6 @@ export function registerNovaRoutes(app) {
       return res.status(429).json({ success: false, error: 'Too many requests. Please wait a moment before sending another message.' });
     }
 
-    const body = req.body || {};
-    const isPlayground = Boolean(body.isPlayground);
     if (settings.enabled === false && !isPlayground) {
       return res.status(503).json({ success: false, disabled: true, error: 'NOVA AI is currently paused by administrator.' });
     }
@@ -2088,7 +2234,6 @@ export function registerNovaRoutes(app) {
       return res.status(429).json({ success: false, error: 'Daily NOVA AI request limit reached.' });
     }
     const message = String(body.message || '').trim();
-    const currentPage = String(body.currentPage || '/');
     const conversationId = String(body.conversationId || `conv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
     const sessionKey = String(body.sessionKey || rateKey);
     const wantsStream = body.stream === true || String(req.headers.accept || '').includes('text/event-stream');
@@ -2195,6 +2340,9 @@ export function registerNovaRoutes(app) {
     const memoryLines = [
       memory.userName ? `User Name: ${memory.userName}` : '',
       memory.businessType ? `Business Type: ${memory.businessType}` : '',
+      memory.platform ? `Platform: ${memory.platform}` : '',
+      memory.buyingStage ? `Buying Stage: ${memory.buyingStage}` : '',
+      memory.selectedService ? `Selected Service: ${memory.selectedService}` : '',
       memory.businessStage ? `Business Stage: ${memory.businessStage}` : '',
       memory.targetAudience ? `Target Audience: ${memory.targetAudience}` : '',
       memory.hasWebsite ? `Website Status: ${memory.hasWebsite}` : '',
@@ -2239,7 +2387,7 @@ export function registerNovaRoutes(app) {
       res.write(`data: ${JSON.stringify({ type: 'meta', conversationId: conv.id, language: lang, rtl: lang.rtl, robotMood: 'thinking' })}\n\n`);
     }
 
-    const isComplex = /strategy|architecture|compare|audit|analytics|plan|roadmap/.test(message.toLowerCase()) || Boolean(toolResult);
+    const isComplex = (message.length > 260) || (message.length > 85 && /\b(architecture|compare|audit|analytics|strategy plan|roadmap)\b/.test(message.toLowerCase())) || Boolean(toolResult);
     let streamedLive = false;
     const hasLiveKey = hasConfiguredProviderKey(settings);
     const llmResult = await orchestrateWithLLM({
@@ -2333,33 +2481,61 @@ export function registerNovaRoutes(app) {
     conv.detectedLanguage = lang.code;
     conv.updatedAt = new Date().toISOString();
     saveConversations(allConvs);
-    recordUsageMetric({ tokensIn, tokensOut, latencyMs, provider: usedProvider, portal: session.vertical, language: lang.code });
+    recordUsageMetric({
+      tokensIn,
+      tokensOut,
+      latencyMs,
+      provider: usedProvider,
+      attemptedLive: hasLiveKey,
+      liveSuccess: isRealLlm,
+      httpStatus: diagnostics?.httpStatus || 0,
+      retriesUsed: Math.max(0, (diagnostics?.attempts || 1) - 1),
+      ttfbMs: diagnostics?.ttfbMs || latencyMs,
+      portal: session.vertical,
+      language: lang.code
+    });
+
+    const serviceCards = temporaryFailure ? [] : buildServiceCards(resolvedQuery, session, memory);
+    const stage = String(memory.buyingStage || 'general_info');
+    const comparisonSlug = (!temporaryFailure && stage === 'package_comparison' && serviceCards[0]?.slug) ? serviceCards[0].slug : null;
+    const quotationPrefill = !session.authenticated ? {
+      businessType: memory.businessType || '',
+      platform: memory.platform || '',
+      websiteUrl: memory.websiteUrl || '',
+      selectedService: serviceCards[0]?.serviceName || memory.selectedService || '',
+      budget: memory.budget || '',
+      timeline: memory.timeline || '',
+      buyingStage: stage,
+      objections: memory.objection || '',
+      sourcePage: currentPage
+    } : null;
 
     const payloadDone = {
       type: 'done',
       conversationId: conv.id,
       messageId: assistantMsg.id,
+      contextSurface: isPortalSurface(currentPage) ? 'portal' : 'public_website',
       language: lang,
       rtl: lang.rtl,
       assistantMode,
       isRealLlm,
+      statusLabel: isRealLlm ? 'NOVA AI Online' : (temporaryFailure ? 'Temporary Delay' : 'NOVA AI Online'),
       temporaryFailure,
       retryable: temporaryFailure,
-      diagnostics,
-      provider: usedProvider,
-      model: usedModel,
-      latencyMs,
-      tokensIn,
-      tokensOut,
-      sanitizedError,
       robotMood,
       sources,
       actions: actionCards,
+      serviceCards,
+      comparisonServiceSlug: comparisonSlug,
+      quotationPrefill,
       toolResult: assistantMsg.toolResult,
       guidedTour: assistantMsg.guidedTour,
-      leadIntentDetected: assistantMsg.leadIntentDetected,
+      leadIntentDetected: !temporaryFailure && !session.authenticated && ['high_purchase_intent', 'package_comparison', 'quotation_request'].includes(stage),
       memorySnapshot: {
         businessType: memory.businessType,
+        platform: memory.platform || null,
+        buyingStage: stage,
+        selectedService: memory.selectedService || null,
         businessStage: memory.businessStage,
         hasWebsite: memory.hasWebsite,
         budget: memory.budget,
@@ -2370,6 +2546,15 @@ export function registerNovaRoutes(app) {
       },
       suggestedQuestions: buildSuggestedQuestions(session, currentPage, memory)
     };
+    if (isSuperAdminView) {
+      payloadDone.provider = usedProvider;
+      payloadDone.model = usedModel;
+      payloadDone.latencyMs = latencyMs;
+      payloadDone.tokensIn = tokensIn;
+      payloadDone.tokensOut = tokensOut;
+      payloadDone.diagnostics = diagnostics;
+      payloadDone.sanitizedError = sanitizedError;
+    }
 
     if (wantsStream) {
       if (!streamedLive) {
@@ -2413,6 +2598,13 @@ export function registerNovaRoutes(app) {
     const dataDir = getApiDataDir();
     const leadsFile = path.join(dataDir, 'leads.json');
     const leads = readJson(leadsFile, []);
+    const submissionKey = String(body.submissionKey || '').trim();
+    if (submissionKey) {
+      const existingSub = leads.find((l) => l.submissionKey === submissionKey);
+      if (existingSub) {
+        return res.json({ success: true, idempotent: true, leadId: existingSub.id, qualificationScore: existingSub.qualificationScore, message: 'Quotation already recorded.' });
+      }
+    }
     const recentDup = leads.find((l) =>
       ((email && l.email?.toLowerCase() === email) || (phone && l.phone === phone)) &&
       l.service === service &&
@@ -2426,19 +2618,27 @@ export function registerNovaRoutes(app) {
     let score = 35;
     if (email) score += 20;
     if (phone) score += 15;
-    if (budget && !/unspecified/i.test(budget)) score += 15;
+    if (budget && !/unspecified/i.test(budget)) score += 10;
+    if (body.websiteUrl) score += 5;
     if (notes.length > 20) score += 15;
 
     const newLead = {
       id: `lead_nova_${Date.now()}`,
+      submissionKey,
       source: 'NOVA_AI',
       name,
       email,
       phone,
       company: business,
+      websiteUrl: String(body.websiteUrl || '').trim(),
+      platform: String(body.platform || '').trim(),
       country,
       service,
+      recommendedPackage: String(body.recommendedPackage || '').trim(),
       estimatedBudget: budget,
+      timeline: String(body.timeline || '').trim(),
+      buyingStage: String(body.buyingStage || 'quotation_request').trim(),
+      objections: String(body.objections || '').trim(),
       qualificationScore: Math.min(100, score),
       notes: redactSensitiveText(notes),
       sourcePage: String(body.sourcePage || '/'),
@@ -2447,10 +2647,10 @@ export function registerNovaRoutes(app) {
     };
     leads.unshift(newLead);
     writeJson(leadsFile, leads);
-    recordUsageMetric({ resolved: true, leadQualified: true, provider: 'nova-lead', portal: session.vertical });
-    logAuditEvent('LEAD_SUBMITTED', 'info', session, req.socket?.remoteAddress, body.sourcePage, `Qualified lead ${newLead.id} score ${newLead.qualificationScore}`);
+    recordUsageMetric({ resolved: true, leadQualified: true, quotationSubmitted: true, provider: 'nova-lead', portal: session.vertical });
+    logAuditEvent('LEAD_SUBMITTED', 'info', session, req.socket?.remoteAddress, body.sourcePage, `Qualified quotation ${newLead.id} (${newLead.service}) score ${newLead.qualificationScore}`);
 
-    return res.json({ success: true, leadId: newLead.id, qualificationScore: newLead.qualificationScore, message: 'Inquiry verified and saved into DigitalSnove CRM.' });
+    return res.json({ success: true, leadId: newLead.id, qualificationScore: newLead.qualificationScore, message: 'Quotation request verified and saved into DigitalSnove CRM.' });
   });
 
   // Conversation History, Clear Memory & Feedback (strictly scoped to verified owner/sessionKey)
@@ -2507,7 +2707,7 @@ export function registerNovaRoutes(app) {
 
   app.get('/api/nova/admin/dashboard', (req, res) => {
     if (!requireSuperAdmin(req, res)) return;
-    const settings = getPublicSafeSettings();
+    const settings = getPublicSafeSettings(loadNovaSettings(), true);
     const stats = readJson(path.join(getRuntimeDir(), 'nova_usage.json'), { totalRequests: 0, websiteRequests: 0, portalRequests: 0, qualifiedLeads: 0, resolvedCount: 0, totalTokensIn: 0, totalTokensOut: 0, estimatedCostUsd: 0, avgLatencyMs: 0, providerCounts: {} });
     const index = getKnowledgeIndex();
     const auditLogs = readJson(path.join(getRuntimeDir(), 'nova_audit_logs.json'), []).slice(0, 60);
@@ -2572,7 +2772,7 @@ export function registerNovaRoutes(app) {
     };
     writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), updated);
     logAuditEvent('ADMIN_SETTINGS_UPDATED', 'info', admin, req.socket?.remoteAddress, '/super-admin/nova-ai/configuration', 'Updated encrypted NOVA AI configuration');
-    res.json({ success: true, settings: getPublicSafeSettings(updated) });
+    res.json({ success: true, settings: getPublicSafeSettings(updated, true) });
   });
 
   app.post('/api/nova/admin/discover-models', async (req, res) => {
@@ -2719,6 +2919,7 @@ export function registerNovaRoutes(app) {
 
   // PHP-parity action dispatcher (/api/nova-ai.php?action=...) for identical client URLs across Node & Hostinger PHP
   const phpActionMap = {
+    packages: { method: 'get', url: '/api/nova/packages' },
     session: { method: 'get', url: '/api/nova/session' },
     logout: { method: 'post', url: '/api/nova/logout' },
     chat: { method: 'post', url: '/api/nova/chat' },

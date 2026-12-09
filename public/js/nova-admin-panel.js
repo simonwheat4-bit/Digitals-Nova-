@@ -188,14 +188,15 @@
     // 1. AI OVERVIEW
     if (activeSubpage === 'overview') {
       var isLive = cfg.assistantMode === 'live_llm';
+      var sucRate = st.successRate != null ? st.successRate + '%' : (health.status === 'connected' ? '100%' : '—');
       return (
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">' +
           kpiBox('AI Engine Status', cfg.enabled === false ? 'Paused' : (isLive ? 'Live LLM Ready' : 'Fallback Mode'), (prov.toUpperCase() + ' • ' + (cfg.activeModel || 'limited-rag')), isLive ? '#10B981' : '#F59E0B') +
+          kpiBox('Success Rate', sucRate, (st.timeoutCount || 0) + ' timeouts • ' + (st.retryCount || 0) + ' retries', Number(st.successRate ?? 100) >= 95 ? '#10B981' : '#F59E0B') +
           kpiBox('Total Requests', st.totalRequests || 0, (st.websiteRequests || 0) + ' web • ' + (st.portalRequests || 0) + ' portal', '#4F46E5') +
-          kpiBox('Avg Response Latency', (health.latencyMs || st.avgLatencyMs || 0) + ' ms', health.status === 'connected' ? 'Last test verified' : 'Check AI Configuration', '#0EA5E9') +
+          kpiBox('Latency & TTFB', (health.latencyMs || st.avgLatencyMs || 0) + ' ms', 'Avg TTFB ' + (st.avgTtfbMs || 0) + ' ms', '#0EA5E9') +
           kpiBox('Tokens Consumed', ((st.totalTokensIn || 0) + (st.totalTokensOut || 0)).toLocaleString(), 'Est. $' + Number(st.estimatedCostUsd || 0).toFixed(4), '#8B5CF6') +
-          kpiBox('Indexed Knowledge', kb.docCount || 0, 'Auto-synced website + POS docs', '#0F172A') +
-          kpiBox('Qualified Leads', st.qualifiedLeads || 0, convs.length + ' recent threads stored', '#10B981') +
+          kpiBox('Quotations & Leads', (st.quotationsSubmitted || st.qualifiedLeads || 0), (kb.docCount || 0) + ' KB docs • ' + convs.length + ' threads', '#10B981') +
         '</div>' +
         '<div style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">' +
           '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px;">' +
@@ -459,9 +460,9 @@
         '<div style="display:grid;gap:14px;">' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">' +
             kpiBox("Today's Requests", todayCount + ' / ' + dailyCap, Math.min(100, Math.round((todayCount / Math.max(1, dailyCap)) * 100)) + '% of daily quota', '#4F46E5') +
-            kpiBox('Monthly Tokens', totalToks.toLocaleString(), Math.min(100, Math.round((totalToks / Math.max(1, mCap)) * 100)) + '% of ' + mCap.toLocaleString() + ' cap', '#8B5CF6') +
-            kpiBox('Average Latency', (st.avgLatencyMs || 0) + ' ms', 'Across ' + (st.totalRequests || 0) + ' total calls', '#0EA5E9') +
-            kpiBox('Est. Total Spend', '$' + Number(st.estimatedCostUsd || 0).toFixed(4), 'Live token metering', '#10B981') +
+            kpiBox('Runtime Success Rate', (st.successRate != null ? st.successRate + '%' : '—'), (st.liveSuccessCount || 0) + '/' + (st.liveAttemptCount || 0) + ' live turns • ' + (st.timeoutCount || 0) + ' timeouts', '#10B981') +
+            kpiBox('Latency & TTFB', (st.avgLatencyMs || 0) + ' ms', 'Avg TTFB: ' + (st.avgTtfbMs || 0) + ' ms • Retries: ' + (st.retryCount || 0), '#0EA5E9') +
+            kpiBox('Quotations & Spend', (st.quotationsSubmitted || st.qualifiedLeads || 0) + ' quotes', totalToks.toLocaleString() + ' toks ($' + Number(st.estimatedCostUsd || 0).toFixed(4) + ')', '#8B5CF6') +
           '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">' +
             '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:16px;font-size:12.5px;">' +
