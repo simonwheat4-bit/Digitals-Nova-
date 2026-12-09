@@ -38,6 +38,50 @@
       .replace(/"/g, '&quot;');
   }
 
+  function renderPlaygroundMarkdown(text) {
+    if (typeof global.NOVA_RENDER_MARKDOWN === 'function') {
+      return global.NOVA_RENDER_MARKDOWN(text);
+    }
+    var src = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    if (!src.trim()) return '';
+    function fmtInline(raw) {
+      var s = esc(raw);
+      s = s.replace(/`([^`\n]+)`/g, '<code class="nova-md-code">$1</code>');
+      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, lbl, url) {
+        if (/^(javascript|data|vbscript):/i.test(url)) return lbl;
+        if (!/^(\/|#|https?:\/\/)/i.test(url)) return lbl;
+        return '<a class="nova-md-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + lbl + '</a>';
+      });
+      s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      return s;
+    }
+    var lines = src.split('\n');
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (!ln.trim()) continue;
+      var hm = ln.match(/^\s*(#{1,4})\s+(.+)$/);
+      if (hm) { out.push('<h3 class="nova-md-h">' + fmtInline(hm[2]) + '</h3>'); continue; }
+      if (/^\s*[-*•]\s+/.test(ln)) {
+        var items = [];
+        while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) { items.push('<li>' + fmtInline(lines[i].replace(/^\s*[-*•]\s+/, '')) + '</li>'); i++; }
+        i--;
+        out.push('<ul class="nova-md-list">' + items.join('') + '</ul>');
+        continue;
+      }
+      if (/^\s*\d+\.\s+/.test(ln)) {
+        var oitems = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { oitems.push('<li>' + fmtInline(lines[i].replace(/^\s*\d+\.\s+/, '')) + '</li>'); i++; }
+        i--;
+        out.push('<ol class="nova-md-list is-ordered">' + oitems.join('') + '</ol>');
+        continue;
+      }
+      out.push('<p class="nova-md-p">' + fmtInline(ln) + '</p>');
+    }
+    return '<div class="nova-pg-md">' + out.join('') + '</div>';
+  }
+
   function authHeaders() {
     var h = { 'Content-Type': 'application/json' };
     try {
@@ -368,7 +412,8 @@
             '<div id="pgMessagesBox" style="min-height:220px;max-height:330px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:10px;">' +
               (pgHistory.length ? pgHistory.map(function (m) {
                 var isU = m.role === 'user';
-                return '<div style="align-self:' + (isU ? 'flex-end' : 'flex-start') + ';max-width:88%;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.5;background:' + (isU ? '#4F46E5' : '#FFFFFF') + ';color:' + (isU ? '#FFFFFF' : '#0F172A') + ';border:' + (isU ? 'none' : '1px solid #E2E8F0') + ';"' + (m.rtl ? ' dir="rtl"' : '') + '>' + esc(m.content) + '</div>';
+                var bodyHtml = isU ? esc(m.content) : renderPlaygroundMarkdown(m.content);
+                return '<div style="align-self:' + (isU ? 'flex-end' : 'flex-start') + ';max-width:88%;padding:10px 13px;border-radius:12px;font-size:12.5px;line-height:1.55;background:' + (isU ? '#4F46E5' : '#FFFFFF') + ';color:' + (isU ? '#FFFFFF' : '#0F172A') + ';border:' + (isU ? 'none' : '1px solid #E2E8F0') + ';"' + (m.rtl ? ' dir="rtl"' : '') + '>' + bodyHtml + '</div>';
               }).join('') : '<div style="color:#64748B;font-size:12px;margin:auto;">Send any message above or type below to test live model orchestration &amp; memory.</div>') +
             '</div>' +
             '<form id="pgSendForm" style="display:flex;gap:8px;">' +

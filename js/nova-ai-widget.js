@@ -33,13 +33,117 @@
       .replace(/"/g, '&quot;');
   }
 
-  function formatRichText(text) {
-    // Safe minimal Markdown (**bold**, links/newlines) after escaping HTML
-    var safe = esc(text);
-    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    return safe;
+  function safeHref(rawUrl) {
+    var u = String(rawUrl || '').trim();
+    if (!u || /^(javascript|data|vbscript):/i.test(u)) return '';
+    if (u.charAt(0) === '/' || u.charAt(0) === '#' || /^https?:\/\//i.test(u)) return u;
+    return '';
   }
+
+  function formatInlineMd(raw) {
+    var codeTokens = [];
+    var s = String(raw || '').replace(/`([^`\n]+)`/g, function (_, code) {
+      var idx = codeTokens.length;
+      codeTokens.push('<code class="nova-md-code">' + esc(code) + '</code>');
+      return '\u0000CODE' + idx + '\u0000';
+    });
+    s = esc(s);
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, label, url) {
+      var clean = safeHref(url);
+      if (!clean) return label;
+      var ext = /^https?:\/\//i.test(clean) ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return '<a class="nova-md-link" href="' + esc(clean) + '"' + ext + '>' + label + '</a>';
+    });
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    s = s.replace(/\u0000CODE(\d+)\u0000/g, function (_, i) { return codeTokens[Number(i)] || ''; });
+    return s;
+  }
+
+  function formatRichText(text) {
+    var src = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    if (!src.trim()) return '';
+    var lines = src.split('\n');
+    var html = [];
+    var i = 0;
+
+    function isTableSep(ln) {
+      return /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(ln || '');
+    }
+    function parseRow(ln) {
+      var trimmed = String(ln || '').trim().replace(/^\|/, '').replace(/\|$/, '');
+      return trimmed.split('|').map(function (c) { return c.trim(); });
+    }
+
+    while (i < lines.length) {
+      var ln = lines[i];
+      if (!ln.trim()) { i++; continue; }
+
+      // Markdown heading (#..####)
+      var hm = ln.match(/^\s*(#{1,4})\s+(.+)$/);
+      if (hm) {
+        var lvl = Math.min(4, Math.max(2, hm[1].length + 1));
+        html.push('<h' + lvl + ' class="nova-md-h">' + formatInlineMd(hm[2]) + '</h' + lvl + '>');
+        i++;
+        continue;
+      }
+
+      // Markdown GFM Table
+      if (ln.indexOf('|') !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+        var headers = parseRow(ln);
+        var ths = headers.map(function (h) { return '<th>' + formatInlineMd(h) + '</th>'; }).join('');
+        i += 2;
+        var rows = [];
+        while (i < lines.length && lines[i].trim() && lines[i].indexOf('|') !== -1) {
+          var cells = parseRow(lines[i]);
+          rows.push('<tr>' + headers.map(function (_, ci) { return '<td>' + formatInlineMd(cells[ci] || '') + '</td>'; }).join('') + '</tr>');
+          i++;
+        }
+        html.push('<div class="nova-md-table-wrap"><table class="nova-md-table"><thead><tr>' + ths + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>');
+        continue;
+      }
+
+      // Unordered List
+      if (/^\s*[-*•]\s+/.test(ln)) {
+        var ulItems = [];
+        while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+          ulItems.push('<li>' + formatInlineMd(lines[i].replace(/^\s*[-*•]\s+/, '')) + '</li>');
+          i++;
+        }
+        html.push('<ul class="nova-md-list">' + ulItems.join('') + '</ul>');
+        continue;
+      }
+
+      // Ordered List
+      if (/^\s*\d+\.\s+/.test(ln)) {
+        var olItems = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          olItems.push('<li>' + formatInlineMd(lines[i].replace(/^\s*\d+\.\s+/, '')) + '</li>');
+          i++;
+        }
+        html.push('<ol class="nova-md-list is-ordered">' + olItems.join('') + '</ol>');
+        continue;
+      }
+
+      // Paragraph block
+      var para = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !/^\s*(#{1,4})\s+/.test(lines[i]) &&
+        !/^\s*[-*•]\s+/.test(lines[i]) &&
+        !/^\s*\d+\.\s+/.test(lines[i]) &&
+        !(lines[i].indexOf('|') !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1]))
+      ) {
+        para.push(formatInlineMd(lines[i]));
+        i++;
+      }
+      if (para.length) html.push('<p class="nova-md-p">' + para.join('<br>') + '</p>');
+    }
+    return '<div class="nova-md">' + html.join('') + '</div>';
+  }
+
+  global.NOVA_RENDER_MARKDOWN = formatRichText;
 
   function getAuthHeaders() {
     var headers = { 'Content-Type': 'application/json' };

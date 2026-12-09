@@ -411,7 +411,7 @@
   font-size: 13px;
   line-height: 1.55;
   word-wrap: break-word;
-  white-space: pre-wrap;
+  white-space: normal;
 }
 .nova-msg-row.is-user .nova-bubble {
   background: #4F46E5;
@@ -700,4 +700,104 @@
   .nova-beacon {
     animation: none !important;
   }
+}
+
+/* Rich Safe Markdown Typography (Widget & Super Admin Playground) */
+.nova-md, .nova-pg-md {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.nova-md-p {
+  margin: 0;
+  line-height: 1.58;
+}
+.nova-md-h {
+  margin: 4px 0 1px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+h2.nova-md-h { font-size: 14.5px; }
+h3.nova-md-h { font-size: 13.5px; }
+h4.nova-md-h { font-size: 13px; }
+.nova-md-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style-type: disc;
+  list-style-position: outside;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nova-md-list.is-ordered {
+  list-style-type: decimal;
+}
+[dir="rtl"] .nova-md-list {
+  padding-left: 0;
+  padding-right: 18px;
+}
+.nova-md-list li {
+  line-height: 1.52;
+}
+.nova-md-code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  background: rgba(79, 70, 229, 0.1);
+  color: #3730A3;
+}
+.nova-panel.is-dark .nova-md-code {
+  background: rgba(129, 140, 248, 0.18);
+  color: #C7D2FE;
+}
+.nova-md-link {
+  color: #4F46E5;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nova-panel.is-dark .nova-md-link { color: #A5B4FC; }
+.nova-msg-row.is-user .nova-md-link,
+.nova-msg-row.is-user .nova-md-code {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.16);
+}
+.nova-md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  margin: 2px 0;
+}
+.nova-panel.is-dark .nova-md-table-wrap {
+  border-color: #334155;
+}
+.nova-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  text-align: left;
+}
+.nova-md-table th, .nova-md-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #E2E8F0;
+  vertical-align: top;
+}
+.nova-md-table thead th {
+  background: #EEF2FF;
+  color: #1E1B4B;
+  font-weight: 800;
+}
+.nova-md-table tbody tr:last-child td { border-bottom: none; }
+.nova-panel.is-dark .nova-md-table th,
+.nova-panel.is-dark .nova-md-table td {
+  border-color: #334155;
+}
+.nova-panel.is-dark .nova-md-table thead th {
+  background: #0F172A;
+  color: #E0E7FF;
 }

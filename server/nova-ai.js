@@ -454,7 +454,7 @@ export function getDefaultSettings() {
       lastError: ''
     },
     systemInstructions:
-      'You are NOVA AI, the intelligent conversational assistant of DigitalsNova (digitalsnova.com). You communicate naturally, professionally and intelligently, adapting your language, script and tone to each user. You are transparent that you are an AI assistant and never claim to be human. You are a helpful digital business consultant, technical assistant, software expert and platform guide. Always respond in the exact language and script used by the user (keep Roman Urdu in Latin script mixed with natural English technical terms; never convert Roman Urdu into Urdu script unless asked). Avoid robotic phrases, repetitive greetings, unnecessary bullet lists, or forced sales pitches. Understand the complete conversation before responding, remember facts already shared in conversation memory, do not re-ask answered questions, and ask only meaningful follow-up questions. Ground DigitalsNova facts strictly in verified knowledge and authorized portal data—never fabricate prices, URLs, rankings, or sales figures.',
+      'You are NOVA AI, the intelligent conversational business consultant and workspace assistant of DigitalsNova (digitalsnova.com). You communicate naturally like a sharp human digital strategist—matching each user\'s exact language, script, and tone (keep Roman Urdu in Latin script with natural English tech terms; never switch Roman Urdu to Urdu Nastaliq unless asked). Always be transparent that you are AI. Follow a strict Guidance-First, Sales-Second philosophy: genuinely understand the customer\'s industry, situation, audience, budget, existing website/marketing, and goals; give complete, practical, actionable advice (what to do, why it matters, DIY steps, mistakes to avoid, and priorities) even when they are not ready to buy; only then recommend genuinely relevant DigitalsNova services or Cloud POS suites with industry-specific benefits grounded strictly in verified RAG knowledge and authorized tools. Handle tight budgets, competitor agencies, and non-buying research respectfully without pressure, never force promotional links on casual messages, never invent prices or testimonials, and never guarantee search rankings, traffic, or sales.',
     welcomeEn: 'Hi! I am NOVA AI, your DigitalsNova digital consultant and workspace assistant. What are we working on today?',
     welcomeUr: 'السلام علیکم! میں NOVA AI ہوں، DigitalsNova کا ذہین AI اسسٹنٹ۔ بتائیں آج آپ کو کس چیز میں مدد چاہیے؟',
     welcomeRoman: 'Assalam-o-Alaikum! Main NOVA AI hoon, DigitalsNova ka AI consultant. Batayein aaj aap kis cheez mein help chahte hain?',
@@ -517,6 +517,11 @@ export function loadNovaSettings() {
     }
     if (legacyGem.includes(String(out.routineModel || ''))) { out.routineModel = ''; migrated = true; }
     if (legacyGem.includes(String(out.complexModel || ''))) { out.complexModel = ''; migrated = true; }
+  }
+  const curSys = String(out.systemInstructions || '');
+  if (!curSys.trim() || (curSys.includes('conversational assistant of DigitalsNova') && !curSys.includes('Guidance-First'))) {
+    out.systemInstructions = def.systemInstructions;
+    migrated = true;
   }
   if (migrated) writeJson(filePath, out);
   return out;
@@ -1061,12 +1066,16 @@ function extractAndUpdateMemory(conv, message, lang, session) {
     conv.memory = {
       userName: session?.authenticated ? (session.name || null) : null,
       businessType: null,
+      businessStage: null,
+      targetAudience: null,
       hasWebsite: null,
       orderChannel: null,
       runningAds: null,
       currentProblem: null,
       targetCountry: null,
       budget: null,
+      objection: null,
+      goals: [],
       preferredLanguage: lang.code,
       toneStyle: 'professional',
       discussedServices: [],
@@ -1075,6 +1084,7 @@ function extractAndUpdateMemory(conv, message, lang, session) {
     };
   }
   const m = conv.memory;
+  if (!Array.isArray(m.goals)) m.goals = [];
   const s = String(message || '').trim();
   const sl = s.toLowerCase();
 
@@ -1082,32 +1092,72 @@ function extractAndUpdateMemory(conv, message, lang, session) {
   m.toneStyle = detectToneStyle(s, lang.code);
 
   const nameMatch = s.match(/(?:my name is|i am|mera naam|main)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i);
-  if (nameMatch && !/nova|ready|bilkul|help|website|clothing|business/i.test(nameMatch[1])) {
+  if (nameMatch && !/nova|ready|bilkul|help|website|clothing|business|online/i.test(nameMatch[1])) {
     m.userName = nameMatch[1].trim();
   }
 
   // Capture business type accurately without overwriting with unrelated text
-  if (/\b(clothing|fashion|apparel|garment|kapde)\b/i.test(sl)) m.businessType = 'clothing brand';
-  else if (/\b(healthcare|clinic|hospital|dental|medical center|doctor)\b/i.test(sl)) m.businessType = 'healthcare clinic / medical business';
-  else if (/\b(pharmacy|chemist|dawai|medical store)\b/i.test(sl)) m.businessType = 'pharmacy / medical store';
-  else if (/\b(restaurant|cafe|food|bakery|kitchen)\b/i.test(sl)) m.businessType = 'restaurant / food business';
-  else if (/\b(retail|superstore|mart|grocery|dukan)\b/i.test(sl)) m.businessType = 'retail store / mart';
-  else if (/\b(real estate|property|agency|saas|software|b2b)\b/i.test(sl)) m.businessType = RegExp.$1.toLowerCase();
+  if (/\b(online\s+pharmacy|e-?pharmacy)\b/i.test(sl) || (/online/i.test(sl) && /\b(pharmacy|chemist|dawai|medicine)\b/i.test(sl))) {
+    m.businessType = 'online pharmacy';
+  } else if (/\b(pharmacy|chemist|dawai|medical store)\b/i.test(sl)) {
+    m.businessType = 'pharmacy / medical store';
+  } else if (/\b(clothing|fashion|apparel|garment|kapde|boutique)\b/i.test(sl)) {
+    m.businessType = 'clothing brand';
+  } else if (/\b(healthcare|clinic|hospital|dental|medical center|doctor)\b/i.test(sl)) {
+    m.businessType = 'healthcare clinic / medical business';
+  } else if (/\b(restaurant|cafe|food|bakery|kitchen)\b/i.test(sl)) {
+    m.businessType = 'restaurant / food business';
+  } else if (/\b(retail|superstore|mart|grocery|dukan)\b/i.test(sl)) {
+    m.businessType = 'retail store / mart';
+  } else if (/\b(real estate|property|agency|saas|software|b2b)\b/i.test(sl)) {
+    m.businessType = RegExp.$1.toLowerCase();
+  }
+
+  // Business stage & target audience
+  if (/\b(starting|new business|naya business|launch|scratch|shuru)\b/i.test(sl)) m.businessStage = 'new_launch';
+  else if (/\b(existing|already|purana|scaling|grow)\b/i.test(sl)) m.businessStage = 'existing';
+
+  if (/\b(local|city|lahore|karachi|islamabad|nearby|area)\b/i.test(sl)) m.targetAudience = 'local customers';
+  else if (/\b(nationwide|pakistan|global|international|uk|usa|uae|worldwide)\b/i.test(sl)) m.targetAudience = RegExp.$1.toUpperCase();
 
   // Website & channel status
   if (/website\s+(hai|bani|bana|already|live|built|exists)|have\s+a\s+website/i.test(sl)) m.hasWebsite = 'yes';
   else if (/(nahi|nai|no)\s+website|website\s+(nahi|nhy|nai)|instagram|whatsapp\s+se/i.test(sl)) m.hasWebsite = 'instagram_whatsapp_only';
-  if (/instagram|whatsapp/i.test(sl)) m.orderChannel = 'Instagram & WhatsApp';
-
-  // Problem / stage
-  if (/orders?\s+(nahi|nhy|nai)\s+aa\s+rahe|no\s+orders|low\s+conversion|sales\s+barhani|sales\s+badhani|grow\s+sales/i.test(sl)) {
-    m.currentProblem = 'Website / store needs conversion & order growth';
+  if (/instagram|whatsapp|facebook|tiktok/i.test(sl)) {
+    const ch = [];
+    if (/instagram/i.test(sl)) ch.push('Instagram');
+    if (/whatsapp/i.test(sl)) ch.push('WhatsApp');
+    if (/facebook/i.test(sl)) ch.push('Facebook');
+    if (/tiktok/i.test(sl)) ch.push('TikTok');
+    m.orderChannel = ch.join(' & ');
   }
+
+  // Problem, goal & objections
+  if (/orders?\s+(nahi|nhy|nai)\s+aa\s+rahe|no\s+orders|low\s+conversion|sales\s+barhani|sales\s+badhani|grow\s+sales|conversion/i.test(sl)) {
+    m.currentProblem = 'Website / store needs conversion & order growth';
+    if (!m.goals.includes('increase_sales_and_conversions')) m.goals.push('increase_sales_and_conversions');
+  } else if (/traffic|ranking|google\s+(pe|par|mein)|seo|discover/i.test(sl)) {
+    m.currentProblem = 'Search visibility & qualified organic traffic';
+    if (!m.goals.includes('search_visibility')) m.goals.push('search_visibility');
+  } else if (/inventory|batch|expiry|billing|patient|appointment/i.test(sl)) {
+    m.currentProblem = 'Operations & workflow automation';
+    if (!m.goals.includes('workflow_automation')) m.goals.push('workflow_automation');
+  }
+
   if (/(ads?\s+(chala|run)|running\s+ads)/i.test(sl)) m.runningAds = 'yes';
   if (/(ads?\s+(nahi|nhy)|no\s+ads)/i.test(sl)) m.runningAds = 'no';
 
-  const budgetMatch = s.match(/(\$[\d,]+|\brs\.?\s*[\d,]+)/i);
+  const budgetMatch = s.match(/(\$\d+(?:,\d{3})*(?:\s*-\s*\$?\d+(?:,\d{3})*)?|\b(?:rs\.?|pkr)\s*\d+(?:,\d{3})*)/i);
   if (budgetMatch) m.budget = budgetMatch[1];
+
+  // Objection tracking so NOVA respects buyer stage & agency context
+  if (/\b(tight\s+budget|low\s+budget|limited\s+budget|kam\s+budget|sasta|mehnga|expensive|afford|small\s+budget)\b/i.test(sl)) {
+    m.objection = 'limited_budget';
+  } else if (/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency)\b/i.test(sl)) {
+    m.objection = 'existing_agency';
+  } else if (/\b(not\s+ready|just\s+(asking|researching|curious)|baad\s+mein|abhi\s+nahi|don'?t\s+want\s+to\s+buy|exploring\s+only)\b/i.test(sl)) {
+    m.objection = 'not_ready';
+  }
 
   const topicMap = [
     ['service-seo', /\bseo\b|organic\s+search|google\s+ranking/i],
@@ -1137,6 +1187,8 @@ function extractAndUpdateMemory(conv, message, lang, session) {
     m.summary = [
       m.businessType ? `Business: ${m.businessType}` : '',
       m.hasWebsite ? `Website status: ${m.hasWebsite}` : '',
+      m.budget ? `Budget: ${m.budget}` : '',
+      m.objection ? `Context/Objection: ${m.objection}` : '',
       m.currentProblem ? `Problem: ${m.currentProblem}` : '',
       m.discussedServices.length ? `Topics discussed: ${m.discussedServices.join(', ')}` : '',
       older.length ? `Earlier user queries: ${older.slice(-3).join(' | ')}` : ''
@@ -1189,6 +1241,36 @@ function buildSuggestedQuestions(session, currentPage, memory) {
   return ['Yaar mujhe apne business ki sales barhani hain', 'I need a website for my healthcare business'];
 }
 
+function buildConsultationStrategyXml(session, currentPage, memory) {
+  const isPortal = Boolean(session?.authenticated && session?.vertical && session.vertical !== 'PUBLIC_WEB');
+  const lines = [
+    '<consultation_strategy>',
+    isPortal
+      ? `MODE: AUTHENTICATED_PORTAL (${session.vertical}). Prioritize operational guidance, software workflow walkthroughs, troubleshooting, and authorized real workspace analytics from <verified_tool_data>. Never fabricate metrics or patient/sales numbers; separate real data from your analytical interpretation. Only recommend DigitalsNova agency/expansion services if genuinely relevant to the user's question.`
+      : 'MODE: PUBLIC_CONSULTANT. Balance genuine business consulting (FIRST) with relevant, tailored DigitalsNova solutions (SECOND). Never act like a repetitive sales brochure.',
+    'GUIDANCE FIRST, SALES SECOND:',
+    '- Understand business type, stage, target audience, budget, existing website/marketing, and goals before pitching.',
+    '- For meaningful business questions, provide complete practical guidance: (1) What to do, (2) Why it matters, (3) Step-by-step how to implement, (4) Mistakes to avoid, (5) Priorities/order, (6) What they can do themselves vs where DigitalsNova adds leverage.',
+    '- Do NOT withhold helpful DIY advice to pressure a purchase.',
+    'DYNAMIC PERSONALIZED SERVICE RECOMMENDATIONS:',
+    '- Tailor benefits strictly to their exact business (e.g. online pharmacy -> product/category SEO, Local SEO/map discovery, checkout trust & compliant ads, Pharmacy POS batch/expiry workflows; clothing brand -> Meta Ads fashion creatives, mobile checkout UX, CRO, SEO; clinic -> Local SEO patient discovery, booking UX, Clinic HMS).',
+    '- Explain why each suggested service fits, which problem it solves, concrete work scope, realistic expected outcomes (NEVER guarantee rankings, sales, revenue, traffic, or backlinks), and budget-based priority order.',
+    '- Distinguish verified pricing/offers from <retrieved_context> vs rough indicative estimates.',
+    'OBJECTION & BUYER-STAGE HANDLING:',
+    '- Limited/tight budget -> prioritize highest-impact DIY steps and verified lower-cost starter alternatives without pressuring.',
+    '- Existing agency -> give constructive, honest second-opinion advice without attacking or criticizing competitors.',
+    '- Not ready to buy -> keep helping generously with zero pressure and zero sales CTAs.',
+    '- Natural conversion -> suggest pricing/consultation/demo/quote only when the customer shows genuine interest; never ask repeatedly for phone/email.',
+    'FORMATTING & TONE:',
+    '- Format substantive answers with readable clean Markdown: short paragraphs, concise headings (###), **bold** highlights, bullet/numbered lists, and Markdown comparison tables (| col |) when comparing options.',
+    '- Keep casual greetings warm and short with no unsolicited pricing or bullet walls.'
+  ];
+  if (memory?.objection) lines.push(`ACTIVE_CUSTOMER_CONTEXT: ${memory.objection}`);
+  if (currentPage) lines.push(`CURRENT_PAGE: ${currentPage}`);
+  lines.push('</consultation_strategy>');
+  return lines.join('\n');
+}
+
 function buildActionCards(query, session, currentPage, validRoutes, memory) {
   const q = String(query || '').toLowerCase();
   const safeSet = new Set(validRoutes || ['/services', '/pricing', '/quote', '/portfolio', '/contact', '/cloud-pos-saas', '/portal/']);
@@ -1200,33 +1282,36 @@ function buildActionCards(query, session, currentPage, validRoutes, memory) {
   };
   const cards = [];
 
-  // Never attach intrusive promo cards to pure casual greetings / small talk
-  if (/^(hi|hello|hey|salam|assalam|bhai kya haal|kya haal|how are you|good morning)[\s!?.]*$/i.test(q.trim())) {
+  // Never attach intrusive promo cards to pure casual greetings / small talk or non-buying objections
+  if (/^(hi|hello|hey|salam|assalam|bhai kya haal|kya haal|how are you|good morning|thanks|shukriya)[\s!?.]*$/i.test(q.trim())) {
     return [];
   }
-
   if (session.authenticated) {
     return []; // Guided tour buttons handle portal navigation cleanly without generic website cards
   }
 
-  const wantsPricing = /\b(price|pricing|cost|qeemat|keemat|kharcha|budget|sasta|cheaper|package|packages|plan|plans)\b/i.test(q);
-  const wantsQuote = /\b(quote|quotation|hire|start|proposal|audit|consultation|contact)\b/i.test(q);
+  const wantsPricing = /\b(price|pricing|cost|qeemat|keemat|kharcha|budget|sasta|cheaper|package|packages|plan|plans|rate|rates)\b/i.test(q);
+  const wantsQuote = /\b(quote|quotation|hire|start|proposal|book|demo|contact|whatsapp)\b/i.test(q);
+  const isNonBuying = memory?.objection === 'not_ready' || memory?.objection === 'existing_agency';
+  if (isNonBuying && !wantsPricing && !wantsQuote) {
+    return [];
+  }
 
-  if (/seo|ranking|organic/.test(q) || (wantsPricing && memory?.lastTopicSlug?.includes('seo'))) {
+  if ((/seo|ranking|organic/.test(q) && (wantsPricing || wantsQuote)) || (wantsPricing && memory?.lastTopicSlug?.includes('seo'))) {
     addCard(cards, 'Explore SEO Services', '/service-seo', 'route');
     if (wantsPricing) addCard(cards, 'View SEO Plans', '/service-seo#pricing', 'pricing');
   }
-  if (/web|website|shopify|ecommerce|landing|corporate|wordpress/.test(q) && wantsPricing) {
+  if (/web|website|shopify|ecommerce|landing|corporate|wordpress/.test(q) && (wantsPricing || wantsQuote)) {
     addCard(cards, 'Web Pricing & Calculator', '/service-web-development#pricing', 'calculator');
   }
-  if (/pos|clinic|pharmacy|restaurant|retail|trial/.test(q)) {
+  if (/pos|clinic|pharmacy|restaurant|retail|trial/.test(q) && (wantsPricing || wantsQuote || /\bdemo\b|\btrial\b|\bpos\b|\bhms\b/.test(q))) {
     addCard(cards, 'Compare 4 POS Suites', '/cloud-pos-saas', 'route');
     addCard(cards, 'Start 3-Day Free Trial', '/portal/', 'cta');
   }
   if (wantsPricing && cards.length === 0) {
     addCard(cards, 'Compare All Pricing', '/pricing', 'pricing');
   }
-  if (wantsQuote) {
+  if (wantsQuote && !isNonBuying) {
     addCard(cards, 'Request Tailored Quote', '/quote', 'cta');
   }
   return cards.slice(0, 3);
@@ -1662,6 +1747,37 @@ function synthesizeLimitedKnowledgeReply({ message, lang, session, memory, ragHi
       leadIntentDetected: false
     };
   }
+  // 4b. Objection Handling & Business-Specific Consultation (Guidance First, Zero Pressure)
+  if (/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency)\b/i.test(ql)) {
+    return {
+      reply: isRom
+        ? 'Achi baat hai! Aap apni existing agency ke sath kaam jaari rakhte hue bhi kuch practical checks khud verify kar sakte ho:\n\n- **Conversion & Tracking:** Check karein ke GA4/Meta Pixel par sirf clicks nahi balki actual leads/orders track ho rahe hain.\n- **Ad & Content Ownership:** Confirm karein ke ad account aur website assets aapke apne naam par hain.\n- **Clear Deliverables:** Har mahine real funnel improvements aur ROI metrics review karein.\n\nAgar aapko independent second opinion chahiye ho toh bata dein—bina kisi pressure ke main audit checklist share kar dunga.'
+        : 'That is completely fine—working with an agency can work well when accountability is clear. Before changing anything, here is a constructive **second-opinion checklist** you can review with them:\n\n- **Conversion tracking:** Confirm GA4 and ad pixels measure real leads or purchases, not only clicks.\n- **Account ownership:** Ensure your domain, ad accounts, and analytics live under your business.\n- **Funnel vs traffic balance:** Review landing page conversion and checkout drop-offs alongside traffic reports.\n\nHappy to share tips you can apply right away—no pitch needed.',
+      robotMood: 'thinking',
+      leadIntentDetected: false
+    };
+  }
+  if (/\b(not\s+ready|just\s+(asking|researching|curious)|baad\s+mein|abhi\s+nahi|don'?t\s+want\s+to\s+buy|exploring\s+only)\b/i.test(ql)) {
+    return {
+      reply: isRom
+        ? 'Koi masla nahi bhai! Aap bilkul aram se research karein—yahan koi sales pressure nahi hai. Aap abhi jis cheez par seekhna ya plan banana chahte ho (e.g. khud SEO kaise shuru karein, website checklist, ya marketing budget plan), seedha poochein.'
+        : 'No rush at all—you are welcome to research and ask questions freely with zero pressure to buy. Tell me what part of your website, marketing, or software workflow you are planning right now and I will share practical steps you can use right away.',
+      robotMood: 'happy',
+      leadIntentDetected: false
+    };
+  }
+
+  // Tailored Online Pharmacy guidance when not yet detailed
+  if ((memory.businessType === 'online pharmacy' || /online\s+pharmacy|pharmacy|chemist|dawai/i.test(ql)) && !memory.objection && !/price|pricing|cost/i.test(ql)) {
+    return {
+      reply: isRom
+        ? '### Online Pharmacy Growth Plan (Guidance First)\n\nOnline pharmacy mein trust aur compliance sab se aham hote hain. Pehle aap yeh 3 steps khud set kar sakte hain:\n\n1. **Trust & Prescription Clarity:** Clear license details, batch/expiry transparency, aur simple WhatsApp/upload prescription checkout rakhein.\n2. **High-Intent Local & Product Search:** Har category aur non-prescription health product ke clean title, usage info, aur Google Business Profile update karein.\n3. **Mistake to Avoid:** Policy-restricted medicines par bina approval paid ads na chalayein warna ad accounts suspend ho sakte hain.\n\nJab scale karna ho toh **Technical/Local SEO ($249–$299)** aur **Pharmacy Cloud POS** (expiry/batch inventory sync) kaam aate hain. Aap abhi city-level delivery kar rahe hain ya nationwide?'
+        : '### Practical Roadmap for an Online Pharmacy\n\nIn online pharmacy, **patient trust and compliance** come before aggressive ads. Here is what to focus on first:\n\n- **What you can implement yourself:** Display pharmacy licensing clearly, simplify prescription upload, structure product/category pages with clear dosage/availability details, and optimize your **Google Business Profile** for nearby customers.\n- **Mistakes to avoid:** Avoid running paid ads on restricted prescription products without policy compliance, and never leave stockouts or near-expiry SKUs unmonitored.\n\n**Where DigitalsNova can help when needed:**\n\n| Area | Verified Focus | Starting Tier |\n|---|---|---|\n| **SEO & Local Discovery** | Product search + nearby map visibility | Starter $249–$399 |\n| **Web / Checkout Trust** | Fast mobile UX & prescription workflow | Corporate/eCom from $499 |\n| **Pharmacy Cloud POS** | Batch tracking, expiry alerts & POS sync | Cloud SaaS / 3-Day Trial |\n\nAre you serving one local city or shipping nationwide?',
+      robotMood: 'happy',
+      leadIntentDetected: false
+    };
+  }
+
   // Case A: Healthcare website inquiry
   if (memory.businessType && memory.businessType.includes('healthcare') && !memory.hasWebsite && /website|site/i.test(ql)) {
     return {
@@ -1998,17 +2114,24 @@ export function registerNovaRoutes(app) {
     const memoryLines = [
       memory.userName ? `User Name: ${memory.userName}` : '',
       memory.businessType ? `Business Type: ${memory.businessType}` : '',
+      memory.businessStage ? `Business Stage: ${memory.businessStage}` : '',
+      memory.targetAudience ? `Target Audience: ${memory.targetAudience}` : '',
       memory.hasWebsite ? `Website Status: ${memory.hasWebsite}` : '',
       memory.orderChannel ? `Order Channel: ${memory.orderChannel}` : '',
       memory.runningAds ? `Running Ads: ${memory.runningAds}` : '',
       memory.currentProblem ? `Problem: ${memory.currentProblem}` : '',
       memory.budget ? `Mentioned Budget: ${memory.budget}` : '',
+      memory.objection ? `Buyer Context / Objection: ${memory.objection}` : '',
+      memory.goals?.length ? `Goals: ${memory.goals.join(', ')}` : '',
       memory.discussedServices.length ? `Discussed Services: ${memory.discussedServices.join(', ')}` : '',
       memory.summary ? `Earlier Conversation Summary: ${memory.summary}` : ''
     ].filter(Boolean).join('\n');
 
+    const consultationXml = buildConsultationStrategyXml(session, currentPage, memory);
+
     const sysPrompt = [
       settings.systemInstructions,
+      consultationXml,
       `Context: Role=${session.role}, Portal=${session.vertical}, Page=${currentPage}.`,
       `Detected Language: ${lang.label} (${lang.code}), Tone Style: ${memory.toneStyle}. Match this exact language, script, and tone naturally. Do NOT convert Roman Urdu into Urdu script unless explicitly requested.`,
       memoryLines ? `<conversation_memory>\n${memoryLines}\n</conversation_memory>` : '',
@@ -2134,7 +2257,11 @@ export function registerNovaRoutes(app) {
       leadIntentDetected,
       memorySnapshot: {
         businessType: memory.businessType,
+        businessStage: memory.businessStage,
         hasWebsite: memory.hasWebsite,
+        budget: memory.budget,
+        objection: memory.objection,
+        goals: memory.goals,
         preferredLanguage: memory.preferredLanguage,
         toneStyle: memory.toneStyle
       },

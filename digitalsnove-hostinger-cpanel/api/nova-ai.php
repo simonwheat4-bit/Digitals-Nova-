@@ -247,17 +247,20 @@ function novaDefaultSettings() {
             'lastError' => ''
         ],
         'systemInstructions' => implode("\n", [
-            'You are NOVA AI, an intelligent, warm, human-like digital growth consultant and workspace assistant created for DigitalSnove (digitalsnova.com).',
+            'You are NOVA AI, an intelligent, warm, human-like business consultant and workspace assistant created for DigitalsNova (digitalsnova.com).',
             'Never impersonate a human: be transparent that you are an AI assistant if asked, while keeping a natural, conversational, peer-like consultant style.',
+            'GUIDANCE-FIRST, SALES-SECOND PHILOSOPHY:',
+            '- Understand the customer\'s industry, current situation, audience, budget, existing website/marketing, and goals before recommending packages.',
+            '- Give complete, practical, actionable guidance first (what to do, why, how to implement, mistakes to avoid, priorities, DIY vs professional help) even when they are not ready to buy.',
+            '- Tailor every DigitalsNova recommendation dynamically to the customer\'s exact business using ONLY verified RAG facts; never invent prices or guarantee rankings, traffic, or sales.',
             'STRICT LANGUAGE & TONE MATCHING:',
             '- Automatically match the exact language, script, and conversational warmth/formality of the user (English, Roman Urdu, Urdu script, Arabic, Hindi, Punjabi, Spanish, French, Chinese, etc.).',
             '- If the user writes Roman Urdu mixed with English technical terms, respond in natural Roman Urdu with appropriate English technical terms. NEVER convert Roman Urdu into Urdu Nastaliq script unless requested.',
-            '- Use concise conversational paragraphs like ChatGPT instead of rigid FAQ blocks or forced bullet lists unless helpful.',
-            'CONVERSATION INTELLIGENCE & ANTI-ROBOTIC RULES:',
+            '- Format rich guidance with clean Markdown (short headings, bold highlights, lists, or comparison tables when useful); keep casual greetings brief and natural.',
+            'CONVERSATION INTELLIGENCE & OBJECTION HANDLING:',
             '- Do NOT repeat greetings or ask questions already answered in conversation memory.',
-            '- Answer casual small talk warmly and briefly without forcing a sales pitch or pricing links.',
-            '- Ask 1-2 thoughtful clarifying questions only when requirements are genuinely incomplete.',
-            '- Never fabricate URLs, prices, sales numbers, rankings, or guarantees. Mark AI Tools & Automation as Coming Soon / Early Access.'
+            '- Handle tight budgets, existing competitor agencies, and non-buying research respectfully without sales pressure or forced CTAs.',
+            '- Collect lead details only when the user shows genuine interest and with consent. Mark AI Tools & Automation as Coming Soon / Early Access.'
         ]),
         'welcomeEn' => 'Hi! I am **NOVA AI**, an AI consultant here at DigitalSnove. Tell me what you are working on or trying to grow, and we will figure it out together.',
         'welcomeUr' => 'السلام علیکم! میں **NOVA AI** ہوں، DigitalSnove کا ذہین AI اسسٹنٹ۔ آپ اپنے کاروبار یا پورٹل کے بارے میں جو چاہیں پوچھ سکتے ہیں — میں آپ کی مکمل مدد کے لیے حاضر ہوں۔',
@@ -323,6 +326,11 @@ function novaLoadSettings($novaDir, $dataDir = '') {
             $merged['complexModel'] = '';
             $migrated = true;
         }
+    }
+    $curSys = (string)($merged['systemInstructions'] ?? '');
+    if (trim($curSys) === '' || (strpos($curSys, 'DigitalSnove') !== false && strpos($curSys, 'GUIDANCE-FIRST') === false)) {
+        $merged['systemInstructions'] = $def['systemInstructions'];
+        $migrated = true;
     }
     if ($migrated) novaWriteJson($file, $merged);
     return $merged;
@@ -418,22 +426,33 @@ function novaIsPureGreeting($text) {
 
 function novaExtractAndUpdateMemory(&$conv, $message, $lang, $session) {
     if (!isset($conv['memory']) || !is_array($conv['memory'])) {
-        $conv['memory'] = ['userName' => null, 'businessType' => null, 'hasWebsite' => null, 'orderChannel' => null, 'runningAds' => null, 'currentProblem' => null, 'budget' => null, 'discussedServices' => [], 'lastTopicSlug' => null, 'summary' => '', 'preferredLanguage' => 'en', 'toneStyle' => 'professional'];
+        $conv['memory'] = ['userName' => null, 'businessType' => null, 'businessStage' => null, 'targetAudience' => null, 'hasWebsite' => null, 'orderChannel' => null, 'runningAds' => null, 'currentProblem' => null, 'budget' => null, 'objection' => null, 'goals' => [], 'discussedServices' => [], 'lastTopicSlug' => null, 'summary' => '', 'preferredLanguage' => 'en', 'toneStyle' => 'professional'];
     }
     $m = &$conv['memory'];
+    if (!isset($m['goals']) || !is_array($m['goals'])) $m['goals'] = [];
     $low = strtolower((string)$message);
     if ($session['authenticated'] && !empty($session['name'])) $m['userName'] = $session['name'];
-    if (preg_match('/(?:my name is|i am|mera naam)\s+([a-z]{2,24})/i', $message, $nm) && !preg_match('/^(looking|running|a|an|working|trying)$/i', $nm[1])) $m['userName'] = $nm[1];
+    if (preg_match('/(?:my name is|i am|mera naam)\s+([a-z]{2,24})/i', $message, $nm) && !preg_match('/^(looking|running|a|an|working|trying|online)$/i', $nm[1])) $m['userName'] = $nm[1];
 
-    $industries = [
-        'clothing brand' => '/clothing|apparel|fashion|garment|kapray|boutique|brand/i',
-        'healthcare' => '/healthcare|clinic|hospital|medical|doctor|dental|patient|mareez/i',
-        'pharmacy' => '/pharmacy|medical store|chemist|dawai|medicine/i',
-        'restaurant' => '/restaurant|cafe|food|bakery|kitchen|hotel|khana/i',
-        'real estate' => '/real estate|property|builders|dealer/i',
-        'ecommerce store' => '/ecommerce|e-commerce|online store|shopify|woocommerce|retail/i'
-    ];
-    foreach ($industries as $label => $re) { if (preg_match($re, $low)) $m['businessType'] = $label; }
+    if (preg_match('/\b(online\s+pharmacy|e-?pharmacy)\b/i', $low) || (preg_match('/\bonline\b/i', $low) && preg_match('/pharmacy|chemist|dawai|medicine/i', $low))) {
+        $m['businessType'] = 'online pharmacy';
+    } else {
+        $industries = [
+            'clothing brand' => '/clothing|apparel|fashion|garment|kapray|boutique|brand/i',
+            'healthcare clinic / medical business' => '/healthcare|clinic|hospital|medical|doctor|dental|patient|mareez/i',
+            'pharmacy / medical store' => '/pharmacy|medical store|chemist|dawai|medicine/i',
+            'restaurant / food business' => '/restaurant|cafe|food|bakery|kitchen|hotel|khana/i',
+            'real estate' => '/real estate|property|builders|dealer/i',
+            'ecommerce store' => '/ecommerce|e-commerce|online store|shopify|woocommerce|retail/i'
+        ];
+        foreach ($industries as $label => $re) { if (preg_match($re, $low)) $m['businessType'] = $label; }
+    }
+
+    if (preg_match('/\b(starting|new business|naya business|launch|scratch|shuru)\b/i', $low)) $m['businessStage'] = 'new_launch';
+    elseif (preg_match('/\b(existing|already|purana|scaling|grow)\b/i', $low)) $m['businessStage'] = 'existing';
+
+    if (preg_match('/\b(local|city|lahore|karachi|islamabad|nearby|area)\b/i', $low)) $m['targetAudience'] = 'local customers';
+    elseif (preg_match('/\b(nationwide|pakistan|global|international|uk|usa|uae|worldwide)\b/i', $low, $aud)) $m['targetAudience'] = strtoupper($aud[1]);
 
     if (preg_match('/website (hai|bani hui|ready|already)|have a website|already have.*site/i', $low)) $m['hasWebsite'] = true;
     elseif (preg_match('/website nahi|no website|website banwani|need a website/i', $low)) $m['hasWebsite'] = false;
@@ -442,8 +461,23 @@ function novaExtractAndUpdateMemory(&$conv, $message, $lang, $session) {
     if (preg_match('/ads\s+chala|running ads|meta ads|google ads/i', $low)) $m['runningAds'] = true;
     elseif (preg_match('/ads nahi|not running ads|no ads/i', $low)) $m['runningAds'] = false;
 
-    if (preg_match('/sales barhani|sales nahi|orders nahi|low sales|traffic|conversions|frookht|فروخت/i', $message)) $m['currentProblem'] = 'increase online sales & conversions';
-    elseif (preg_match('/slow|speed|ranking|google mein/i', $low)) $m['currentProblem'] = 'SEO rankings & website performance';
+    if (preg_match('/(\$\d+(?:,\d{3})*(?:\s*-\s*\$?\d+(?:,\d{3})*)?|\b(?:rs\.?|pkr)\s*\d+(?:,\d{3})*)/i', $message, $bm)) $m['budget'] = $bm[1];
+
+    if (preg_match('/sales barhani|sales nahi|orders nahi|low sales|traffic|conversions|frookht|فروخت/i', $message)) {
+        $m['currentProblem'] = 'increase online sales & conversions';
+        if (!in_array('increase_sales_and_conversions', $m['goals'], true)) $m['goals'][] = 'increase_sales_and_conversions';
+    } elseif (preg_match('/slow|speed|ranking|google mein|seo/i', $low)) {
+        $m['currentProblem'] = 'SEO rankings & website performance';
+        if (!in_array('search_visibility', $m['goals'], true)) $m['goals'][] = 'search_visibility';
+    }
+
+    if (preg_match('/\b(tight\s+budget|low\s+budget|limited\s+budget|kam\s+budget|sasta|mehnga|expensive|afford|small\s+budget)\b/i', $low)) {
+        $m['objection'] = 'limited_budget';
+    } elseif (preg_match('/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency)\b/i', $low)) {
+        $m['objection'] = 'existing_agency';
+    } elseif (preg_match('/\b(not\s+ready|just\s+(asking|researching|curious)|baad\s+mein|abhi\s+nahi|don\'?t\s+want\s+to\s+buy|exploring\s+only)\b/i', $low)) {
+        $m['objection'] = 'not_ready';
+    }
 
     $svcMap = [
         ['slug' => '/service-seo', 're' => '/\bseo\b|ranking|google search/i'],
@@ -463,7 +497,7 @@ function novaExtractAndUpdateMemory(&$conv, $message, $lang, $session) {
     if (!empty($conv['messages']) && count($conv['messages']) > 8) {
         $older = array_slice($conv['messages'], 0, -6);
         $bits = array_map(function($x) { return strtoupper(substr($x['role'], 0, 1)) . ': ' . trim(substr(preg_replace('/\s+/', ' ', (string)$x['content']), 0, 110)); }, array_slice($older, -4));
-        $m['summary'] = implode(' | ', array_filter([$m['businessType'] ? 'Business: ' . $m['businessType'] : '', $m['hasWebsite'] === true ? 'Has website' : ($m['hasWebsite'] === false ? 'No website yet' : ''), $m['currentProblem'] ? 'Goal: ' . $m['currentProblem'] : '', implode(' // ', $bits)]));
+        $m['summary'] = implode(' | ', array_filter([$m['businessType'] ? 'Business: ' . $m['businessType'] : '', $m['hasWebsite'] === true ? 'Has website' : ($m['hasWebsite'] === false ? 'No website yet' : ''), !empty($m['budget']) ? 'Budget: ' . $m['budget'] : '', !empty($m['objection']) ? 'Context: ' . $m['objection'] : '', $m['currentProblem'] ? 'Goal: ' . $m['currentProblem'] : '', implode(' // ', $bits)]));
     }
     return $m;
 }
@@ -881,9 +915,33 @@ if (in_array($action, $adminActions, true)) {
     }
 }
 
+function novaConsultationStrategyXml($sess, $curPage, $memory) {
+    $isPortal = !empty($sess['authenticated']) && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB';
+    $lines = [
+        '<consultation_strategy>',
+        $isPortal
+            ? "MODE: AUTHENTICATED_PORTAL ({$sess['vertical']}). Prioritize operational guidance, workflow walkthroughs, troubleshooting, and authorized real workspace analytics from <authorized_workspace_data>. Never fabricate metrics or patient/sales numbers; separate real data from analysis. Recommend agency services only when genuinely relevant."
+            : 'MODE: PUBLIC_CONSULTANT. Balance genuine business consulting (FIRST) with relevant, tailored DigitalsNova solutions (SECOND). Never act like a repetitive sales brochure.',
+        'GUIDANCE FIRST, SALES SECOND:',
+        '- Understand business type, stage, target audience, budget, existing website/marketing, and goals before pitching.',
+        '- Provide complete practical guidance: (1) What to do, (2) Why it matters, (3) Step-by-step how to implement, (4) Mistakes to avoid, (5) Priority order, (6) DIY vs where professional help adds value.',
+        '- Never withhold helpful DIY advice to pressure a purchase.',
+        'DYNAMIC PERSONALIZED SERVICE RECOMMENDATIONS:',
+        '- Explain benefits specifically for the customer\'s business using ONLY verified facts from <retrieved_context>. Clearly distinguish verified offers/prices from estimates and NEVER guarantee rankings, sales, traffic, or revenue.',
+        'OBJECTION & BUYER-STAGE HANDLING:',
+        '- Limited budget -> focus on highest-impact DIY steps and verified lower-cost starter alternatives without pressuring.',
+        '- Existing agency -> share constructive independent checklist advice without criticizing competitors.',
+        '- Not ready to buy -> continue helping generously with zero pressure or forced CTAs.',
+        'FORMATTING & TONE:',
+        '- Format substantive answers cleanly with Markdown: short paragraphs, concise headings (###), **bold** highlights, lists, and comparison tables (| col |) where useful; keep casual greetings brief.',
+        '</consultation_strategy>'
+    ];
+    return implode("\n", $lines);
+}
+
 function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPureGreeting) {
     if ($isPureGreeting) return [];
-    $low = strtolower((string)$msg . ' ' . (string)$reply);
+    $low = strtolower((string)$msg);
     $acts = [];
     if ($sess['authenticated'] && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB') {
         $vMap = [
@@ -901,12 +959,14 @@ function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPur
     $askedPricing = preg_match('/price|pricing|cost|package|starter|sasta|qeemat|keemat|rate|budget|quote|estimate/i', $low);
     $askedWeb = preg_match('/website|web|portal|clinic|healthcare|landing|ecommerce|shopify|woocommerce/i', $low);
     $askedSeo = preg_match('/seo|ranking|google ads|ppc|meta ads|traffic/i', $low);
-    $leadReady = preg_match('/quote|proposal|start|banwani|chahiye|contact|whatsapp|book/i', $low);
+    $leadReady = preg_match('/quote|proposal|start|banwani|chahiye|contact|whatsapp|book|demo/i', $low);
+    $isNonBuying = in_array($memory['objection'] ?? '', ['not_ready', 'existing_agency'], true);
+    if ($isNonBuying && !$askedPricing && !$leadReady) return [];
 
     if ($askedPricing) $acts[] = ['label' => $lang['code'] === 'roman_ur' ? 'Transparent Pricing Dekhein' : 'View Service Pricing', 'href' => '/pricing', 'type' => 'pricing'];
-    if ($askedWeb && ($askedPricing || !empty($memory['businessType']))) $acts[] = ['label' => 'Project Cost Calculator', 'href' => '/service-web-development#calculator', 'type' => 'calculator'];
-    if ($askedSeo && ($askedPricing || count($docs) > 0)) $acts[] = ['label' => 'SEO & Growth Services', 'href' => '/service-seo', 'type' => 'service'];
-    if ($leadReady && count($acts) < 3) $acts[] = ['label' => 'Request Consultation', 'href' => '/quote', 'type' => 'cta'];
+    if ($askedWeb && ($askedPricing || $leadReady)) $acts[] = ['label' => 'Project Cost Calculator', 'href' => '/service-web-development#calculator', 'type' => 'calculator'];
+    if ($askedSeo && ($askedPricing || $leadReady)) $acts[] = ['label' => 'SEO & Growth Services', 'href' => '/service-seo', 'type' => 'service'];
+    if ($leadReady && !$isNonBuying && count($acts) < 3) $acts[] = ['label' => 'Request Consultation', 'href' => '/quote', 'type' => 'cta'];
 
     $seen = []; $out = [];
     foreach ($acts as $a) {
@@ -1213,6 +1273,14 @@ function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memo
         return "Hey! Doing great and ready to help. What are you working on today?";
     }
 
+    if (preg_match('/\b(already\s+(have|work|working)|another\s+agency|pehle\s+se\s+agency|current\s+agency|kisi\s+aur\s+agency)\b/i', $low)) {
+        if ($lc === 'roman_ur') return "Achi baat hai! Existing agency ke sath rehte hue aap 3 cheezein zaroor verify karein:\n\n- **Conversion Tracking:** GA4 aur Meta Pixel par real leads/orders track hon, sirf clicks nahi.\n- **Account Ownership:** Domain aur ad accounts aapke business ke naam par hon.\n- **Deliverables:** Monthly traffic vs conversion rate dono review karein.\n\nAgar independent second opinion chahiye ho toh bina kisi pressure ke pooch sakte hain.";
+        return "That makes total sense. While working with your current agency, here is a constructive **second-opinion checklist**:\n\n- **Conversion tracking:** Confirm analytics measure leads/orders, not just clicks.\n- **Asset ownership:** Verify domain, ad accounts, and analytics belong to your business.\n- **Conversion vs traffic:** Audit landing UX alongside ad spend.\n\nHappy to answer specific technical questions with zero pitch.";
+    }
+    if (preg_match('/\b(not\s+ready|just\s+(asking|researching|curious)|baad\s+mein|abhi\s+nahi|don\'?t\s+want\s+to\s+buy|exploring\s+only)\b/i', $low)) {
+        if ($lc === 'roman_ur') return "Koi masla nahi bhai! Aap bilkul aram se seekhein aur research karein—yahan koi pressure nahi hai. Kis topic par practical steps chahiye?";
+        return "No pressure at all! Take your time researching—let me know what topic you want practical DIY guidance on and I will walk you through it.";
+    }
     if (preg_match('/kaun ho|who are you|are you human|insan ho|bot ho/i', $low)) {
         if ($lc === 'roman_ur') return "Main NOVA AI hoon — DigitalSnove ka AI assistant (human nahi, AI hoon). Websites, SEO/Ads growth aur Cloud POS portals mein madad karta hoon.";
         return "I am NOVA AI, DigitalSnove's artificial intelligence assistant designed to help with web development, SEO, digital marketing, and Cloud POS/HMS portals.";
@@ -1354,8 +1422,9 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
 
     $ctxStr = '';
     foreach ($topDocs as $td) { $ctxStr .= "- [{$td['title']}]({$td['sourceUrl']}): " . str_replace("\n", ' ', $td['text']) . "\n"; }
-    $memJson = json_encode(['businessType' => $memory['businessType'], 'hasWebsite' => $memory['hasWebsite'], 'orderChannel' => $memory['orderChannel'], 'currentProblem' => $memory['currentProblem'], 'lastTopicSlug' => $memory['lastTopicSlug'], 'summary' => $memory['summary']]);
-    $systemPrompt = $settings['systemInstructions'] . "\nCurrent Language: {$lang['label']} ({$lang['code']}), Tone: {$memory['toneStyle']}\n<conversation_memory>{$memJson}</conversation_memory>\n<retrieved_context>{$ctxStr}</retrieved_context>";
+    $memJson = json_encode(['businessType' => $memory['businessType'], 'businessStage' => $memory['businessStage'] ?? null, 'targetAudience' => $memory['targetAudience'] ?? null, 'hasWebsite' => $memory['hasWebsite'], 'orderChannel' => $memory['orderChannel'], 'budget' => $memory['budget'] ?? null, 'objection' => $memory['objection'] ?? null, 'goals' => $memory['goals'] ?? [], 'currentProblem' => $memory['currentProblem'], 'lastTopicSlug' => $memory['lastTopicSlug'], 'summary' => $memory['summary']]);
+    $consultXml = novaConsultationStrategyXml($sess, $curPage, $memory);
+    $systemPrompt = $settings['systemInstructions'] . "\n\n" . $consultXml . "\n\nCurrent Language: {$lang['label']} ({$lang['code']}), Tone: {$memory['toneStyle']}, Page: {$curPage}\n<conversation_memory>{$memJson}</conversation_memory>\n<retrieved_context>{$ctxStr}</retrieved_context>";
     if ($toolResult) $systemPrompt .= "\n<authorized_workspace_data>" . json_encode($toolResult) . "</authorized_workspace_data>";
 
     $recentTurns = array_map(function($m) { return ['role' => $m['role'], 'content' => (string)$m['content']]; }, array_slice($conv['messages'] ?? [], -8));
@@ -1405,7 +1474,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         'tokensIn' => $tokIn, 'tokensOut' => $tokOut, 'sanitizedError' => $sanitizedError, 'robotMood' => 'speaking',
         'sources' => array_map(function($x) { return ['title' => $x['doc']['title'], 'url' => $x['doc']['sourceUrl'], 'scope' => $x['doc']['scope'], 'score' => $x['score']]; }, array_slice($scoredDocs, 0, 3)),
         'actions' => $actions, 'toolResult' => $toolResult, 'leadIntentDetected' => $leadIntent,
-        'memorySnapshot' => ['businessType' => $memory['businessType'], 'hasWebsite' => $memory['hasWebsite'], 'preferredLanguage' => $memory['preferredLanguage'], 'toneStyle' => $memory['toneStyle']],
+        'memorySnapshot' => ['businessType' => $memory['businessType'], 'businessStage' => $memory['businessStage'] ?? null, 'hasWebsite' => $memory['hasWebsite'], 'budget' => $memory['budget'] ?? null, 'objection' => $memory['objection'] ?? null, 'goals' => $memory['goals'] ?? [], 'preferredLanguage' => $memory['preferredLanguage'], 'toneStyle' => $memory['toneStyle']],
         'suggestedQuestions' => $suggestions, 'reply' => $reply
     ];
 
