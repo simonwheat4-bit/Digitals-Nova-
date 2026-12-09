@@ -329,7 +329,15 @@
         var isUser = m.role === 'user';
         var dirAttr = m.rtl ? ' dir="rtl"' : '';
         var html = '<div class="nova-msg-row ' + (isUser ? 'is-user' : 'is-assistant') + '">';
-        html += '<div class="nova-bubble"' + dirAttr + '>' + formatRichText(m.content) + '</div>';
+        if (!isUser && m.thinkingState) {
+          html += '<div class="nova-bubble nova-thinking-bubble"' + dirAttr + '><span class="nova-status-dot"></span> ' + esc(m.thinkingState) + '</div>';
+        } else {
+          html += '<div class="nova-bubble' + (m.temporaryFailure ? ' is-temp-error' : '') + '"' + dirAttr + '>' + formatRichText(m.content) + '</div>';
+        }
+
+        if (!isUser && m.temporaryFailure) {
+          html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-retry-msg" data-retry="' + esc(m.retryPrompt || state.lastUserPrompt || '') + '" data-mid="' + esc(m.id) + '">&#8635; Retry Request</button></div>';
+        }
 
         if (!isUser && m.toolResult && m.toolResult.summary) {
           var s = m.toolResult.summary;
@@ -417,6 +425,13 @@
       listEl.querySelectorAll('.ds-nova-open-lead-preview').forEach(function (b) {
         b.addEventListener('click', showLeadConfirmationCard);
       });
+      listEl.querySelectorAll('.ds-retry-msg').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var p = b.getAttribute('data-retry') || state.lastUserPrompt;
+          var mid = b.getAttribute('data-mid');
+          if (p && !state.sending) sendMessage(p, { retryLast: true, replaceId: mid });
+        });
+      });
     }
 
     function showLeadConfirmationCard() {
@@ -486,21 +501,33 @@
       };
     }
 
-    async function sendMessage(rawText) {
+    async function sendMessage(rawText, opts) {
+      opts = opts || {};
       var msg = String(rawText || '').trim();
       if (!msg || state.sending) return;
       state.sending = true;
       state.lastUserPrompt = msg;
       doc.getElementById('novaSendBtn').disabled = true;
-      var promptInputEl = doc.getElementById('novaPromptInput');
-      promptInputEl.value = '';
-      promptInputEl.style.height = '40px';
+      if (!opts.retryLast) {
+        var promptInputEl = doc.getElementById('novaPromptInput');
+        promptInputEl.value = '';
+        promptInputEl.style.height = '40px';
+        state.messages.push({ id: 'm_u_' + Date.now(), role: 'user', content: msg });
+      } else if (opts.replaceId) {
+        state.messages = state.messages.filter(function (x) { return x.id !== opts.replaceId; });
+      }
 
-      state.messages.push({ id: 'm_u_' + Date.now(), role: 'user', content: msg });
-      var assistantPlaceholder = { id: 'm_a_' + Date.now(), role: 'assistant', content: '...', rtl: false };
+      var assistantPlaceholder = { id: 'm_a_' + Date.now(), role: 'assistant', content: '', thinkingState: 'Thinking...', rtl: false };
       state.messages.push(assistantPlaceholder);
       renderMessages();
       setBotMood('thinking');
+
+      var reconnectTimer = setTimeout(function () {
+        if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
+          assistantPlaceholder.thinkingState = 'Reconnecting to NOVA AI...';
+          renderMessages();
+        }
+      }, 3200);
 
       try {
         var res = await fetch(API_BASE + '?action=chat', {
@@ -512,6 +539,7 @@
             sessionKey: getSessionKey(),
             currentPage: currentPage,
             attachmentName: state.attachmentName || undefined,
+            retryLast: Boolean(opts.retryLast),
             stream: true
           })
         });
@@ -547,12 +575,18 @@
                   if (ev.conversationId) state.conversationId = ev.conversationId;
                   assistantPlaceholder.rtl = Boolean(ev.rtl);
                 } else if (ev.type === 'chunk') {
+                  clearTimeout(reconnectTimer);
+                  assistantPlaceholder.thinkingState = '';
                   assistantPlaceholder.content += ev.delta;
                   renderMessages();
                 } else if (ev.type === 'done') {
+                  clearTimeout(reconnectTimer);
+                  assistantPlaceholder.thinkingState = '';
                   assistantPlaceholder.id = ev.messageId || assistantPlaceholder.id;
                   assistantPlaceholder.language = ev.language?.code || 'en';
                   assistantPlaceholder.rtl = Boolean(ev.rtl);
+                  assistantPlaceholder.temporaryFailure = Boolean(ev.temporaryFailure);
+                  assistantPlaceholder.retryPrompt = ev.temporaryFailure ? msg : '';
                   assistantPlaceholder.actions = ev.actions || [];
                   assistantPlaceholder.toolResult = ev.toolResult || null;
                   assistantPlaceholder.guidedTour = ev.guidedTour || null;
@@ -561,16 +595,20 @@
                   if (ev.suggestedQuestions) renderSuggestions(ev.suggestedQuestions);
                   setBotMood(ev.robotMood || 'idle', 2400);
                   renderMessages();
-                  speakText(assistantPlaceholder.content, assistantPlaceholder.language);
+                  if (!ev.temporaryFailure) speakText(assistantPlaceholder.content, assistantPlaceholder.language);
                 }
               } catch (_) {}
             });
           }
         } else {
+          clearTimeout(reconnectTimer);
+          assistantPlaceholder.thinkingState = '';
           var json = await res.json();
           assistantPlaceholder.id = json.messageId || assistantPlaceholder.id;
           assistantPlaceholder.content = json.reply || 'Done.';
           assistantPlaceholder.rtl = Boolean(json.rtl);
+          assistantPlaceholder.temporaryFailure = Boolean(json.temporaryFailure);
+          assistantPlaceholder.retryPrompt = json.temporaryFailure ? msg : '';
           assistantPlaceholder.actions = json.actions || [];
           assistantPlaceholder.toolResult = json.toolResult || null;
           assistantPlaceholder.guidedTour = json.guidedTour || null;
@@ -579,13 +617,18 @@
           if (json.suggestedQuestions) renderSuggestions(json.suggestedQuestions);
           setBotMood(json.robotMood || 'idle', 2400);
           renderMessages();
-          speakText(assistantPlaceholder.content, json.language?.code);
+          if (!json.temporaryFailure) speakText(assistantPlaceholder.content, json.language?.code);
         }
       } catch (err) {
-        assistantPlaceholder.content = 'Notice: ' + (err.message || 'Network or AI service temporarily unavailable.');
+        clearTimeout(reconnectTimer);
+        assistantPlaceholder.thinkingState = '';
+        assistantPlaceholder.temporaryFailure = true;
+        assistantPlaceholder.retryPrompt = msg;
+        assistantPlaceholder.content = err.message || 'Temporary network error. Your conversation context is preserved — click Retry below.';
         setBotMood('error', 2600);
         renderMessages();
       } finally {
+        clearTimeout(reconnectTimer);
         state.sending = false;
         doc.getElementById('novaSendBtn').disabled = false;
       }
@@ -599,7 +642,9 @@
       var modelName = activeModel || (state.assistantCfg && state.assistantCfg.activeModel) || '';
       var modeBadge = mode === 'live_llm'
         ? '<span class="nova-mode-tag is-live" title="Connected to live conversational LLM">' + esc(modelName || 'Live LLM') + '</span>'
-        : '<span class="nova-mode-tag is-limited" title="Configure an API key in Super Admin to enable full LLM intelligence">Limited Knowledge Mode</span>';
+        : mode === 'provider_temporarily_unavailable'
+          ? '<span class="nova-mode-tag is-limited" title="Temporary upstream delay; context saved for Retry">Temporary Delay</span>'
+          : '<span class="nova-mode-tag is-limited" title="Configure an API key in Super Admin to enable full LLM intelligence">Limited Knowledge Mode</span>';
       if (s.authenticated) {
         ctxEl.innerHTML = 'Workspace: <strong>' + esc(s.tenantName || s.role) + ' (' + esc(s.vertical) + ')</strong>' + modeBadge;
       } else {

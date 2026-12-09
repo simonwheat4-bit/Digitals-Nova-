@@ -396,7 +396,12 @@ const BILINGUAL_SYNONYMS = {
   doctor: ['clinic', 'hms', 'schedule', 'opd'],
   khana: ['restaurant', 'cafe', 'menu', 'kot', 'table'],
   table: ['restaurant', 'kot', 'order', 'pos'],
-  sales: ['revenue', 'report', 'orders', 'ecommerce', 'ads', 'seo'],
+  sales: ['revenue', 'report', 'orders', 'ecommerce', 'ads', 'seo', 'cro'],
+  orders: ['ecommerce', 'cro', 'seo', 'ads', 'website'],
+  help: ['services', 'solutions', 'seo', 'web', 'ecommerce', 'growth'],
+  madad: ['services', 'solutions', 'seo', 'web', 'ecommerce', 'growth'],
+  company: ['digitalsnova', 'services', 'solutions', 'pricing'],
+  pharmacy: ['pharmacy', 'ecommerce', 'local', 'seo', 'pos', 'medicine'],
   barhani: ['growth', 'seo', 'ads', 'marketing', 'ecommerce', 'conversion'],
   clothing: ['ecommerce', 'shopify', 'woocommerce', 'meta ads', 'branding'],
   kapde: ['ecommerce', 'shopify', 'fashion', 'meta ads'],
@@ -812,8 +817,13 @@ function retrieveRagDocuments(query, session, currentPage = '/', topK = 5) {
   });
 
   scored.sort((a, b) => b.score - a.score);
+  let matched = scored.filter((x) => x.score > 0);
+  if (matched.length === 0 && !session.authenticated && String(query || '').trim().length > 4) {
+    const core = new Set(['/service-seo', '/service-web-development', '/service-ecommerce', '/pricing', '/cloud-pos-saas']);
+    matched = eligible.filter((doc) => core.has(doc.sourceUrl)).map((doc) => ({ doc, score: 2 }));
+  }
   return {
-    hits: scored.filter((x) => x.score > 0).slice(0, topK).map((x) => x.doc),
+    hits: matched.slice(0, topK).map((x) => x.doc),
     validRoutes: index.validRoutes
   };
 }
@@ -1201,15 +1211,28 @@ function resolveContextualQuery(message, memory) {
   const s = String(message || '').trim();
   const sl = s.toLowerCase();
   const parts = [s];
-  // Resolve follow-ups ("Iska koi sasta option hai?", "What does that include?", etc.)
-  if (/\b(iska|is\s+ka|uska|us\s+ka|this|that|it|in\s+ka|cheaper|sasta|affordable|lower)\b/i.test(sl)) {
-    if (memory?.lastTopicSlug) parts.push(memory.lastTopicSlug.replace(/-/g, ' '));
-    else if (memory?.discussedServices?.length) parts.push(memory.discussedServices[memory.discussedServices.length - 1]);
+  const biz = String(memory?.businessType || '');
+  const isFollowUp = /\b(iska|is\s+ka|uska|us\s+ka|this|that|it|in\s+ka|cheaper|sasta|affordable|lower|help|madad|company|services?|kar\s*sakt|recommend|suggest|kya\s+kar|how\s+can|solutions?)\b/i.test(sl);
+
+  if (biz) {
+    parts.push(biz);
+    if (isFollowUp) {
+      if (biz.includes('pharmacy')) parts.push('seo local seo ecommerce web development google ads pharmacy pos');
+      else if (biz.includes('clothing') || biz.includes('fashion')) parts.push('ecommerce shopify woocommerce meta ads seo web development');
+      else if (biz.includes('clinic') || biz.includes('healthcare')) parts.push('local seo web development healthcare clinic hms google ads');
+      else if (biz.includes('restaurant')) parts.push('local seo restaurant pos web development meta ads');
+      else parts.push('seo web development digital marketing pricing');
+    }
   }
-  if (memory?.businessType && !sl.includes(memory.businessType)) {
-    parts.push(memory.businessType);
+  if (memory?.lastTopicSlug) parts.push(memory.lastTopicSlug.replace(/-/g, ' '));
+  if (Array.isArray(memory?.discussedServices) && memory.discussedServices.length) {
+    parts.push(memory.discussedServices.slice(-2).join(' ').replace(/-/g, ' '));
   }
-  return parts.join(' ');
+  if (memory?.currentProblem) parts.push(memory.currentProblem);
+  if (/\b(sasta|cheaper|affordable|lower|starter|budget|price|pricing|qeemat|kharcha)\b/i.test(sl)) {
+    parts.push('starter pricing package');
+  }
+  return Array.from(new Set(parts)).join(' ');
 }
 
 function buildSuggestedQuestions(session, currentPage, memory) {
@@ -1246,24 +1269,12 @@ function buildConsultationStrategyXml(session, currentPage, memory) {
   const lines = [
     '<consultation_strategy>',
     isPortal
-      ? `MODE: AUTHENTICATED_PORTAL (${session.vertical}). Prioritize operational guidance, software workflow walkthroughs, troubleshooting, and authorized real workspace analytics from <verified_tool_data>. Never fabricate metrics or patient/sales numbers; separate real data from your analytical interpretation. Only recommend DigitalsNova agency/expansion services if genuinely relevant to the user's question.`
-      : 'MODE: PUBLIC_CONSULTANT. Balance genuine business consulting (FIRST) with relevant, tailored DigitalsNova solutions (SECOND). Never act like a repetitive sales brochure.',
-    'GUIDANCE FIRST, SALES SECOND:',
-    '- Understand business type, stage, target audience, budget, existing website/marketing, and goals before pitching.',
-    '- For meaningful business questions, provide complete practical guidance: (1) What to do, (2) Why it matters, (3) Step-by-step how to implement, (4) Mistakes to avoid, (5) Priorities/order, (6) What they can do themselves vs where DigitalsNova adds leverage.',
-    '- Do NOT withhold helpful DIY advice to pressure a purchase.',
-    'DYNAMIC PERSONALIZED SERVICE RECOMMENDATIONS:',
-    '- Tailor benefits strictly to their exact business (e.g. online pharmacy -> product/category SEO, Local SEO/map discovery, checkout trust & compliant ads, Pharmacy POS batch/expiry workflows; clothing brand -> Meta Ads fashion creatives, mobile checkout UX, CRO, SEO; clinic -> Local SEO patient discovery, booking UX, Clinic HMS).',
-    '- Explain why each suggested service fits, which problem it solves, concrete work scope, realistic expected outcomes (NEVER guarantee rankings, sales, revenue, traffic, or backlinks), and budget-based priority order.',
-    '- Distinguish verified pricing/offers from <retrieved_context> vs rough indicative estimates.',
-    'OBJECTION & BUYER-STAGE HANDLING:',
-    '- Limited/tight budget -> prioritize highest-impact DIY steps and verified lower-cost starter alternatives without pressuring.',
-    '- Existing agency -> give constructive, honest second-opinion advice without attacking or criticizing competitors.',
-    '- Not ready to buy -> keep helping generously with zero pressure and zero sales CTAs.',
-    '- Natural conversion -> suggest pricing/consultation/demo/quote only when the customer shows genuine interest; never ask repeatedly for phone/email.',
-    'FORMATTING & TONE:',
-    '- Format substantive answers with readable clean Markdown: short paragraphs, concise headings (###), **bold** highlights, bullet/numbered lists, and Markdown comparison tables (| col |) when comparing options.',
-    '- Keep casual greetings warm and short with no unsolicited pricing or bullet walls.'
+      ? `MODE: AUTHENTICATED_PORTAL (${session.vertical}). Prioritize workflows, troubleshooting, and <verified_tool_data> metrics. Never invent numbers; separate real data from analysis. Recommend external services only when directly relevant.`
+      : 'MODE: PUBLIC_CONSULTANT. Guidance First, Sales Second.',
+    '- Understand business, stage, audience, budget, existing channels, and goal first; give complete practical advice (what/why/how, mistakes to avoid, priorities, DIY vs agency) before recommending packages.',
+    '- Tailor service benefits strictly to their exact business using verified <retrieved_context> facts; distinguish verified prices from estimates; never guarantee rankings, traffic, or sales.',
+    '- Handle tight budgets (priorities + verified starters), existing agencies (constructive checklist, zero competitor criticism), and non-buyers (zero pressure/CTAs) respectfully.',
+    '- Output clean Markdown (### headings, **bold**, lists, or comparison tables) when structured, or warm concise prose for casual chat.'
   ];
   if (memory?.objection) lines.push(`ACTIVE_CUSTOMER_CONTEXT: ${memory.objection}`);
   if (currentPage) lines.push(`CURRENT_PAGE: ${currentPage}`);
@@ -1424,6 +1435,33 @@ async function discoverProviderModels({ provider, apiKey, localBaseUrl }) {
   return { success: false, error: redactSensitiveText(`${provider} discovery (${r.status}): ${raw.slice(0, 200)}`, [apiKey]), models: [] };
 }
 
+function hasConfiguredProviderKey(settings, overrideKeys = {}) {
+  const prov = String(settings.provider || 'gemini').toLowerCase();
+  if (prov === 'local') return Boolean(process.env.LOCAL_AI_BASE_URL || settings.localBaseUrl);
+  if (resolveProviderKey(prov, settings, overrideKeys)) return true;
+  if (settings.fallbackProvider && resolveProviderKey(settings.fallbackProvider, settings, overrideKeys)) return true;
+  return false;
+}
+
+function buildTemporaryOutageMessage(lang, diag = {}) {
+  const lc = lang?.code || 'en';
+  const isRate = Number(diag?.httpStatus || 0) === 429;
+  if (lc === 'roman_ur') {
+    return isRate
+      ? 'Gemini AI par abhi temporary rate limit aa raha hai. Aapka conversation context bilkul mehfooz hai — thori der baad **Retry** dabayein.'
+      : 'Gemini AI temporary network/timeout ki wajah se abhi respond nahi kar saka. Aapka conversation context mehfooz hai — **Retry** dabayein.';
+  }
+  if (lc === 'ur') {
+    return 'Gemini AI اس وقت عارضی نیٹ ورک تاخیر کی وجہ سے جواب نہیں دے سکا۔ آپ کی گفتگو کا سیاق و سباق محفوظ ہے — براہِ کرم **Retry** کریں۔';
+  }
+  if (lc === 'ar') {
+    return 'تعذر اتصال Gemini AI مؤقتاً بسبب تأخر في الشبكة. تم حفظ سياق محادثتك — يُرجى الضغط على **Retry**.';
+  }
+  return isRate
+    ? 'Gemini AI is temporarily rate-limited right now. Your conversation context is preserved — click **Retry** below to continue.'
+    : 'Gemini AI timed out temporarily before responding. Your conversation memory is preserved — click **Retry** below to try again.';
+}
+
 async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta, overrideKeys = {} }) {
   const provider = String(settings.provider || 'gemini').toLowerCase();
   let model = String(isComplex ? (settings.complexModel || '') : (settings.routineModel || '')).trim();
@@ -1431,9 +1469,48 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
     model = settings.discoveredModels?.gemini?.[0] || 'gemini-3.5-flash-lite';
   }
   const temp = Math.max(0, Math.min(1.5, Number(settings.temperature ?? 0.55)));
-  const timeoutMs = Number(process.env.NOVA_REQUEST_TIMEOUT_SEC || 25) * 1000;
+  const timeoutMs = Number(process.env.NOVA_REQUEST_TIMEOUT_SEC || 60) * 1000;
   const toolResultsLog = [];
   let lastError = null;
+  let lastDiagnostics = { provider, model, httpStatus: 0, attempts: 0, ttfbMs: 0, totalLatencyMs: 0, retryHistory: [] };
+
+  const isTransientErr = (err) => {
+    const m = String(err?.message || '');
+    if (err?.name === 'AbortError' || /timed out|timeout|network|fetch failed|ECONNRESET|ETIMEDOUT|HTTP (408|429|500|502|503|504)/i.test(m)) return true;
+    return false;
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const runWithRetry = async (fn, provLabel) => {
+    const maxAttempts = 3;
+    let attempt = 0;
+    const retryHistory = [];
+    while (attempt < maxAttempts) {
+      attempt++;
+      const t0 = Date.now();
+      try {
+        const res = await fn(attempt, retryHistory);
+        if (res && res.text) {
+          res.diagnostics = { ...(res.diagnostics || {}), attempts: attempt, totalLatencyMs: Date.now() - t0, retryHistory };
+          return res;
+        }
+        return res;
+      } catch (err) {
+        const elapsed = Date.now() - t0;
+        const msg = err?.name === 'AbortError' ? `${provLabel} (0): Operation timed out after ${elapsed} milliseconds` : (err?.message || `${provLabel} failed`);
+        lastError = msg;
+        const stMatch = msg.match(/HTTP\s+(\d+)/i);
+        const httpCode = stMatch ? Number(stMatch[1]) : 0;
+        retryHistory.push({ attempt, code: httpCode, ms: elapsed });
+        lastDiagnostics = { provider: provLabel, model, httpStatus: httpCode, attempts: attempt, ttfbMs: elapsed, totalLatencyMs: elapsed, retryHistory };
+        if (attempt < maxAttempts && isTransientErr(err)) {
+          await sleep(attempt === 1 ? 500 : 1400);
+          continue;
+        }
+        throw err;
+      }
+    }
+    return null;
+  };
 
   const runGemini = async () => {
     const key = resolveProviderKey('gemini', settings, overrideKeys);
@@ -1656,21 +1733,21 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
   const runners = { gemini: runGemini, openai: () => runOpenAICompat('openai'), openrouter: () => runOpenAICompat('openrouter'), local: () => runOpenAICompat('local'), anthropic: runAnthropic };
   try {
     if (runners[provider]) {
-      const prim = await runners[provider]();
+      const prim = await runWithRetry(() => runners[provider](), provider);
       if (prim && prim.text) return prim;
     }
   } catch (err) {
-    lastError = err?.message || `${provider} call failed`;
+    if (!lastError) lastError = err?.message || `${provider} call failed`;
   }
   if (settings.fallbackProvider && settings.fallbackProvider !== provider && runners[settings.fallbackProvider]) {
     try {
-      const fb = await runners[settings.fallbackProvider]();
+      const fb = await runWithRetry(() => runners[settings.fallbackProvider](), settings.fallbackProvider);
       if (fb && fb.text) return fb;
     } catch (err) {
       if (!lastError) lastError = err?.message || `${settings.fallbackProvider} call failed`;
     }
   }
-  return lastError ? { error: lastError } : null;
+  return lastError ? { error: lastError, temporaryFailure: true, diagnostics: lastDiagnostics } : null;
 }
 
 // Natural, non-robotic Limited-Knowledge fallback when NO live LLM key is configured on the server
@@ -2089,11 +2166,15 @@ export function registerNovaRoutes(app) {
     }
 
     const cleanUserMsg = redactSensitiveText(message);
+    const isRetryTurn = Boolean(req.body?.retryLast);
+    const prevLast = conv.messages[conv.messages.length - 1];
     const memory = extractAndUpdateMemory(conv, cleanUserMsg, lang, session);
-    conv.messages.push({ id: `m_${Date.now()}_u`, role: 'user', content: cleanUserMsg, language: lang.code, createdAt: new Date().toISOString() });
+    if (!(isRetryTurn && prevLast && prevLast.role === 'user' && prevLast.content === cleanUserMsg)) {
+      conv.messages.push({ id: `m_${Date.now()}_u`, role: 'user', content: cleanUserMsg, language: lang.code, createdAt: new Date().toISOString() });
+    }
 
     const resolvedQuery = resolveContextualQuery(`${cleanUserMsg} ${attachmentSummary}`, memory);
-    const { hits: ragHits, validRoutes } = retrieveRagDocuments(resolvedQuery, session, currentPage, 5);
+    const { hits: ragHits, validRoutes } = retrieveRagDocuments(resolvedQuery, session, currentPage, 4);
 
     // 3. Guided Portal Tour & Authorized Read-Only Workspace Tools
     const guidedTour = session.authenticated && /how|kaise|kahan|register|add|create|guide|step|where/i.test(message)
@@ -2106,9 +2187,9 @@ export function registerNovaRoutes(app) {
       logAuditEvent('TOOL_EXECUTED', 'info', session, ip, currentPage, `Executed ${autoToolReq.tool}`);
     }
 
-    // 4. Construct Memory-Aware, Language-Matched System Context & Run LLM Orchestrator
+    // 4. Construct Compact, Memory-Aware System Context & Run LLM Orchestrator
     const contextXml = ragHits.map((h) =>
-      `<doc url="${h.sourceUrl}" title="${h.title}" category="${h.category}">\n${h.text.slice(0, 900)}\n</doc>`
+      `<doc url="${h.sourceUrl}" title="${h.title}" category="${h.category}">\n${String(h.text || '').replace(/\s+/g, ' ').slice(0, 450)}\n</doc>`
     ).join('\n');
 
     const memoryLines = [
@@ -2140,20 +2221,27 @@ export function registerNovaRoutes(app) {
       toolResult ? `<verified_tool_data>${JSON.stringify(toolResult)}</verified_tool_data>` : ''
     ].filter(Boolean).join('\n\n');
 
-    // Sliding window of recent turns (last 8 messages max + rolling memory summary above)
+    // Sliding window of recent turns (last 6 messages max, capping older messages cleanly to reduce latency)
+    const cleanRecent = conv.messages.filter((m) => !m.temporaryFailure).slice(-6);
+    const trimmedRecent = cleanRecent.map((m, idx) => {
+      const c = String(m.content || '');
+      return { role: m.role, content: idx < cleanRecent.length - 2 && c.length > 650 ? `${c.slice(0, 650)}...` : c };
+    });
     const promptMessages = [
       { role: 'system', content: sysPrompt },
-      ...conv.messages.slice(-8).map((m) => ({ role: m.role, content: m.content }))
+      ...trimmedRecent
     ];
 
     if (wantsStream) {
       res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-cache');
-      res.write(`data: ${JSON.stringify({ type: 'meta', conversationId: conv.id, language: lang, rtl: lang.rtl, robotMood: 'speaking' })}\n\n`);
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('X-Accel-Buffering', 'no');
+      res.write(`data: ${JSON.stringify({ type: 'meta', conversationId: conv.id, language: lang, rtl: lang.rtl, robotMood: 'thinking' })}\n\n`);
     }
 
     const isComplex = /strategy|architecture|compare|audit|analytics|plan|roadmap/.test(message.toLowerCase()) || Boolean(toolResult);
     let streamedLive = false;
+    const hasLiveKey = hasConfiguredProviderKey(settings);
     const llmResult = await orchestrateWithLLM({
       promptMessages,
       settings,
@@ -2173,6 +2261,8 @@ export function registerNovaRoutes(app) {
     let assistantMode = 'limited_knowledge_mode';
     let isRealLlm = false;
     let sanitizedError = llmResult?.error || null;
+    const diagnostics = llmResult?.diagnostics || null;
+    const temporaryFailure = Boolean(!llmResult?.text && hasLiveKey);
     let tokensIn = Math.ceil(sysPrompt.length / 4);
     let tokensOut = 0;
     let robotMood = 'speaking';
@@ -2191,6 +2281,13 @@ export function registerNovaRoutes(app) {
         finalToolResult = llmResult.toolResults[0];
       }
       leadIntentDetected = /quote|proposal|contact|budget|start a project|audit request/i.test(replyText);
+    } else if (temporaryFailure) {
+      replyText = buildTemporaryOutageMessage(lang, diagnostics);
+      usedProvider = settings.provider || 'gemini';
+      usedModel = (isComplex ? settings.complexModel : settings.routineModel) || 'gemini-3.5-flash-lite';
+      assistantMode = 'provider_temporarily_unavailable';
+      robotMood = 'error';
+      tokensOut = Math.ceil(replyText.length / 4);
     } else {
       const synth = synthesizeLimitedKnowledgeReply({ message: cleanUserMsg, lang, session, memory, ragHits, toolResult, guidedTour });
       replyText = synth.reply;
@@ -2199,15 +2296,15 @@ export function registerNovaRoutes(app) {
       tokensOut = Math.ceil(replyText.length / 4);
     }
 
-    const actionCards = buildActionCards(resolvedQuery, session, currentPage, validRoutes, memory);
-    const sources = ragHits.slice(0, 3).map((d) => ({ title: d.title, url: d.sourceUrl, category: d.category, scope: d.scope }));
+    const actionCards = temporaryFailure ? [] : buildActionCards(resolvedQuery, session, currentPage, validRoutes, memory);
+    const sources = ragHits.slice(0, 4).map((d) => ({ title: d.title, url: d.sourceUrl, category: d.category, scope: d.scope }));
     const latencyMs = Date.now() - startTime;
 
     if (isRealLlm) {
-      settings.connectionHealth = { status: 'connected', provider: usedProvider, model: usedModel, latencyMs, lastSuccessAt: new Date().toISOString(), lastCheckedAt: new Date().toISOString(), lastError: '' };
+      settings.connectionHealth = { status: 'connected', provider: usedProvider, model: usedModel, latencyMs, lastSuccessAt: new Date().toISOString(), lastCheckedAt: new Date().toISOString(), lastError: '', lastDiagnostics: diagnostics };
       writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), settings);
     } else if (sanitizedError) {
-      settings.connectionHealth = { ...(settings.connectionHealth || {}), status: 'error', lastCheckedAt: new Date().toISOString(), lastError: sanitizedError };
+      settings.connectionHealth = { ...(settings.connectionHealth || {}), status: 'error', lastCheckedAt: new Date().toISOString(), lastError: sanitizedError, lastDiagnostics: diagnostics };
       writeJson(path.join(getRuntimeDir(), 'nova_settings.json'), settings);
     }
 
@@ -2218,18 +2315,21 @@ export function registerNovaRoutes(app) {
       language: lang.code,
       rtl: lang.rtl,
       assistantMode,
+      temporaryFailure,
       provider: usedProvider,
       model: usedModel,
       sources,
       actions: actionCards,
       toolResult: finalToolResult?.authorized ? finalToolResult : null,
-      guidedTour,
-      leadIntentDetected,
+      guidedTour: temporaryFailure ? null : guidedTour,
+      leadIntentDetected: temporaryFailure ? false : leadIntentDetected,
       feedback: 'none',
       createdAt: new Date().toISOString()
     };
 
-    conv.messages.push(assistantMsg);
+    if (!temporaryFailure) {
+      conv.messages.push(assistantMsg);
+    }
     conv.detectedLanguage = lang.code;
     conv.updatedAt = new Date().toISOString();
     saveConversations(allConvs);
@@ -2243,6 +2343,9 @@ export function registerNovaRoutes(app) {
       rtl: lang.rtl,
       assistantMode,
       isRealLlm,
+      temporaryFailure,
+      retryable: temporaryFailure,
+      diagnostics,
       provider: usedProvider,
       model: usedModel,
       latencyMs,
@@ -2253,8 +2356,8 @@ export function registerNovaRoutes(app) {
       sources,
       actions: actionCards,
       toolResult: assistantMsg.toolResult,
-      guidedTour,
-      leadIntentDetected,
+      guidedTour: assistantMsg.guidedTour,
+      leadIntentDetected: assistantMsg.leadIntentDetected,
       memorySnapshot: {
         businessType: memory.businessType,
         businessStage: memory.businessStage,

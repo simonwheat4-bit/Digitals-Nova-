@@ -321,6 +321,7 @@
                 '<div><strong>Response Latency:</strong> ' + esc(health.latencyMs != null ? health.latencyMs + ' ms' : 'Not tested yet') + '</div>' +
                 '<div><strong>Last Successful API Request:</strong> ' + esc(health.lastSuccessAt ? String(health.lastSuccessAt).replace('T', ' ').slice(0, 19) : 'None yet') + '</div>' +
                 '<div><strong>Last Checked:</strong> ' + esc(health.lastCheckedAt ? String(health.lastCheckedAt).replace('T', ' ').slice(0, 19) : '—') + '</div>' +
+                (health.lastDiagnostics ? '<div style="font-size:11.5px;color:#475569;"><strong>Network Metrics:</strong> HTTP ' + esc(health.lastDiagnostics.httpStatus ?? '—') + ' | Connect ' + esc((health.lastDiagnostics.connectTimeMs ?? '—') + 'ms') + ' | TTFB ' + esc((health.lastDiagnostics.ttfbMs ?? '—') + 'ms') + ' | Attempts ' + esc(health.lastDiagnostics.attempts || 1) + '</div>' : '') +
                 (health.lastError ? '<div style="margin-top:6px;padding:8px;border-radius:8px;background:#FFFFFF;border:1px solid #FECACA;color:#B91C1C;font-size:11.5px;"><strong>Sanitized Diagnostics:</strong> ' + esc(health.lastError) + '</div>' : '') +
               '</div>' +
             '</div>' +
@@ -400,12 +401,12 @@
       return (
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;align-items:start;">' +
           '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
               '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Super Admin AI Playground</h4><div style="font-size:11.5px;color:#64748B;">Test Gemini / Roman Urdu / Memory &amp; inspect raw RAG telemetry</div></div>' +
-              '<button type="button" id="pgResetBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;">Reset Thread</button>' +
+              '<div style="display:flex;gap:6px;"><button type="button" id="pgSoakBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;font-size:11.5px;font-weight:700;cursor:pointer;">Run 20-Turn Stability Test</button><button type="button" id="pgResetBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;">Reset Thread</button></div>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-              ['BAT SUNO', 'GUIDE KRO MUJA', 'YAR MERI WEBSITE HAI LAKIN SALE NHY ATI', 'Meri clothing brand hai', 'I need a website for my healthcare clinic'].map(function (smp) {
+              ['BAT SUNO', 'I run an online pharmacy in Lahore', 'Tumhari company meri kya help kar sakti hai?', 'YAR MERI WEBSITE HAI LAKIN SALE NHY ATI', 'I already work with another agency'].map(function (smp) {
                 return '<button type="button" class="ds-pg-sample" style="padding:4px 9px;border-radius:999px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;font-size:11px;font-weight:700;cursor:pointer;">' + esc(smp) + '</button>';
               }).join('') +
             '</div>' +
@@ -413,7 +414,8 @@
               (pgHistory.length ? pgHistory.map(function (m) {
                 var isU = m.role === 'user';
                 var bodyHtml = isU ? esc(m.content) : renderPlaygroundMarkdown(m.content);
-                return '<div style="align-self:' + (isU ? 'flex-end' : 'flex-start') + ';max-width:88%;padding:10px 13px;border-radius:12px;font-size:12.5px;line-height:1.55;background:' + (isU ? '#4F46E5' : '#FFFFFF') + ';color:' + (isU ? '#FFFFFF' : '#0F172A') + ';border:' + (isU ? 'none' : '1px solid #E2E8F0') + ';"' + (m.rtl ? ' dir="rtl"' : '') + '>' + bodyHtml + '</div>';
+                var retryBtn = (!isU && m.temporaryFailure) ? '<div style="margin-top:8px;"><button type="button" class="ds-pg-retry" data-retry="' + esc(m.retryPrompt || '') + '" style="padding:5px 10px;border-radius:8px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;font-size:11.5px;font-weight:800;cursor:pointer;">&#8635; Retry Turn</button></div>' : '';
+                return '<div style="align-self:' + (isU ? 'flex-end' : 'flex-start') + ';max-width:88%;padding:10px 13px;border-radius:12px;font-size:12.5px;line-height:1.55;background:' + (isU ? '#4F46E5' : (m.temporaryFailure ? '#FEF2F2' : '#FFFFFF')) + ';color:' + (isU ? '#FFFFFF' : (m.temporaryFailure ? '#991B1B' : '#0F172A')) + ';border:' + (isU ? 'none' : (m.temporaryFailure ? '1px solid #FECACA' : '1px solid #E2E8F0')) + ';"' + (m.rtl ? ' dir="rtl"' : '') + '>' + bodyHtml + retryBtn + '</div>';
               }).join('') : '<div style="color:#64748B;font-size:12px;margin:auto;">Send any message above or type below to test live model orchestration &amp; memory.</div>') +
             '</div>' +
             '<form id="pgSendForm" style="display:flex;gap:8px;">' +
@@ -425,11 +427,12 @@
             '<h4 style="margin:0 0 10px;font-size:14px;font-weight:800;color:#0F172A;">Execution &amp; RAG Telemetry</h4>' +
             (pgLastMeta ? (
               '<div style="display:grid;gap:8px;min-width:0;">' +
-                '<div style="padding:8px 10px;border-radius:10px;font-weight:800;background:' + (pgLastMeta.isRealLlm ? '#ECFDF5' : '#FFFBEB') + ';color:' + (pgLastMeta.isRealLlm ? '#047857' : '#B45309') + ';">' +
-                  (pgLastMeta.isRealLlm ? 'Verified Live LLM Response (' + esc(pgLastMeta.provider + ' / ' + pgLastMeta.model) + ')' : 'Fallback Mode (Limited Knowledge — Real LLM did not answer)') +
+                '<div style="padding:8px 10px;border-radius:10px;font-weight:800;background:' + (pgLastMeta.isRealLlm ? '#ECFDF5' : (pgLastMeta.temporaryFailure ? '#FEF2F2' : '#FFFBEB')) + ';color:' + (pgLastMeta.isRealLlm ? '#047857' : (pgLastMeta.temporaryFailure ? '#B91C1C' : '#B45309')) + ';">' +
+                  (pgLastMeta.isRealLlm ? 'Verified Live LLM Response (' + esc(pgLastMeta.provider + ' / ' + pgLastMeta.model) + ')' : (pgLastMeta.temporaryFailure ? 'Temporary Provider Failure (Memory Preserved — Retry Ready)' : 'Limited Knowledge Mode (No API Key Configured)')) +
                 '</div>' +
                 '<div><strong>Detected Language:</strong> ' + esc(pgLastMeta.language?.label + ' (' + pgLastMeta.language?.code + ')') + ' | <strong>RTL:</strong> ' + (pgLastMeta.rtl ? 'Yes' : 'No') + '</div>' +
                 '<div><strong>Latency:</strong> ' + esc((pgLastMeta.latencyMs || 0) + ' ms') + ' | <strong>Tokens:</strong> in ' + esc(pgLastMeta.tokensIn || 0) + ' / out ' + esc(pgLastMeta.tokensOut || 0) + '</div>' +
+                (pgLastMeta.diagnostics ? '<div><strong>Diagnostics:</strong> HTTP ' + esc(pgLastMeta.diagnostics.httpStatus ?? '—') + ' | Connect ' + esc((pgLastMeta.diagnostics.connectTimeMs ?? '—') + 'ms') + ' | TTFB ' + esc((pgLastMeta.diagnostics.ttfbMs ?? '—') + 'ms') + ' | Attempts ' + esc(pgLastMeta.diagnostics.attempts || 1) + ' | Model ' + esc(pgLastMeta.diagnostics.model || pgLastMeta.model || '') + '</div>' : '') +
                 '<div style="overflow-wrap:anywhere;word-break:break-word;"><strong>Conversation Memory:</strong> <code style="display:inline-block;max-width:100%;white-space:pre-wrap;word-break:break-word;background:#F8FAFC;padding:4px 6px;border-radius:6px;">' + esc(JSON.stringify(pgLastMeta.memorySnapshot || {})) + '</code></div>' +
                 '<div><strong>Retrieved Knowledge Sources (' + (pgLastMeta.sources || []).length + '):</strong>' +
                   ((pgLastMeta.sources || []).length ? '<ul style="margin:4px 0 0 18px;padding:0;">' + pgLastMeta.sources.map(function (s) {
@@ -773,6 +776,33 @@
         renderHost();
       };
     }
+    async function sendPlaygroundPrompt(msg, retryLast) {
+      var btn = doc.getElementById('pgRunBtn');
+      if (btn) { btn.disabled = true; btn.textContent = retryLast ? 'Reconnecting...' : 'Running...'; }
+      if (!retryLast) {
+        pgHistory.push({ role: 'user', content: msg });
+      } else {
+        pgHistory = pgHistory.filter(function (x) { return !x.temporaryFailure; });
+      }
+      renderHost();
+      var timer = setTimeout(function () {
+        var b = doc.getElementById('pgRunBtn');
+        if (b && b.disabled) b.textContent = 'Reconnecting...';
+      }, 3200);
+      try {
+        var d = await apiPost('admin_playground_test', { message: msg, conversationId: pgConvId, sessionKey: 'playground_admin', currentPage: '/super-admin/nova-ai/playground', retryLast: Boolean(retryLast) });
+        clearTimeout(timer);
+        pgHistory.push({ role: 'assistant', content: d.reply || '', rtl: Boolean(d.rtl), temporaryFailure: Boolean(d.temporaryFailure), retryPrompt: d.temporaryFailure ? msg : '' });
+        pgLastMeta = d;
+        await loadDashboard();
+      } catch (ex) {
+        clearTimeout(timer);
+        pgHistory.push({ role: 'assistant', content: ex.message || 'Temporary connection timeout — context saved.', temporaryFailure: true, retryPrompt: msg });
+      } finally {
+        renderHost();
+      }
+    }
+
     var pgForm = doc.getElementById('pgSendForm');
     if (pgForm) {
       pgForm.onsubmit = async function (e) {
@@ -781,19 +811,63 @@
         var msg = String(inp.value || '').trim();
         if (!msg) return;
         inp.value = '';
-        var btn = doc.getElementById('pgRunBtn');
-        btn.disabled = true; btn.textContent = 'Running...';
-        pgHistory.push({ role: 'user', content: msg });
-        try {
-          var d = await apiPost('admin_playground_test', { message: msg, conversationId: pgConvId, sessionKey: 'playground_admin', currentPage: '/super-admin/nova-ai/playground' });
-          pgHistory.push({ role: 'assistant', content: d.reply || '', rtl: Boolean(d.rtl) });
-          pgLastMeta = d;
-          await loadDashboard();
-        } catch (ex) {
-          pgHistory.push({ role: 'assistant', content: 'Error: ' + (ex.message || 'Failed') });
-        } finally {
+        await sendPlaygroundPrompt(msg, false);
+      };
+    }
+    hostEl.querySelectorAll('.ds-pg-retry').forEach(function (rb) {
+      rb.onclick = function () {
+        var p = rb.getAttribute('data-retry');
+        if (p) sendPlaygroundPrompt(p, true);
+      };
+    });
+    var pgSoak = doc.getElementById('pgSoakBtn');
+    if (pgSoak) {
+      pgSoak.onclick = async function () {
+        var turns = [
+          'Assalam o alaikum bhai',
+          'I run an online pharmacy in Lahore',
+          'Tumhari company meri kya help kar sakti hai?',
+          'Mera budget around $350 hai, pehle kya priority honi chahiye?',
+          'Abhi website slow hai aur mobile checkout par orders drop ho rahe hain',
+          'Paid ads chala sakte hain pharmacy par ya policy issue hoga?',
+          'Pharmacy Cloud POS mein expiry aur batch alerts kaise kaam karte hain?',
+          'Okay switching topic: mera ek cousin clothing brand chala raha hai',
+          'Uski website bani hui hai lekin sales nahi aa rahin',
+          'Meta Ads vs SEO uske liye pehle kya better rahega?',
+          'Actually wo already ek agency ke saath kaam kar raha hai',
+          'Bas genuine checklist bata dein taake wo apni current agency ko check kar sake',
+          'What about a dental clinic wanting local patient bookings?',
+          'Iska Starter Website aur Local SEO package rate kya hai?',
+          'Abhi hum buy karne ko ready nahi, sirf research kar rahe hain',
+          'DIY steps bata dein jo hum khud is hafte kar sakte hain',
+          'Compare Starter SEO ($399/mo) vs Growth SEO ($799/mo) in a table',
+          'Online pharmacy + clinic mein common mistake kya hoti hai?',
+          'Summarize what we discussed for my pharmacy in 3 bullet points',
+          'Shukriya bhai, bohot clear guidance mili'
+        ];
+        pgSoak.disabled = true;
+        pgConvId = 'pg_soak_' + Date.now();
+        pgHistory = [];
+        var passed = 0; var liveCount = 0; var ragHits = 0;
+        for (var ti = 0; ti < turns.length; ti++) {
+          pgSoak.textContent = 'Running ' + (ti + 1) + '/' + turns.length + '...';
+          pgHistory.push({ role: 'user', content: turns[ti] });
+          try {
+            var res = await apiPost('admin_playground_test', { message: turns[ti], conversationId: pgConvId, sessionKey: 'playground_soak', currentPage: '/super-admin/nova-ai/playground' });
+            pgHistory.push({ role: 'assistant', content: '[' + (ti + 1) + '/20 ' + (res.assistantMode || '') + ' ' + (res.latencyMs || 0) + 'ms] ' + (res.reply || ''), rtl: Boolean(res.rtl), temporaryFailure: Boolean(res.temporaryFailure) });
+            pgLastMeta = res;
+            if (!res.temporaryFailure) passed++;
+            if (res.isRealLlm) liveCount++;
+            if (Array.isArray(res.sources) && res.sources.length > 0) ragHits++;
+          } catch (err) {
+            pgHistory.push({ role: 'assistant', content: '[Turn ' + (ti + 1) + ' Error]: ' + err.message, temporaryFailure: true, retryPrompt: turns[ti] });
+          }
           renderHost();
+          await new Promise(function (r) { setTimeout(r, 1200); });
         }
+        await loadDashboard();
+        setBanner(liveCount === turns.length, '20-Turn Stability Test finished: ' + passed + '/20 delivered, ' + liveCount + '/20 live LLM responses, ' + ragHits + '/20 grounded with RAG sources.');
+        renderHost();
       };
     }
 
