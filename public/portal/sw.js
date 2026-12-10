@@ -1,5 +1,5 @@
 // DigitalsNova Enterprise POS Offline Service Worker & PWA Cache
-const CACHE_NAME = 'digitalsnova-pos-v31-nova';
+const CACHE_NAME = 'digitalsnova-pos-v32-nova';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -10,14 +10,14 @@ const PRECACHE_ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './assets/index-DNv15Live.js',
-  './assets/index-DNv15Live.js?v=20261209v26',
+  './assets/index-DNv15Live.js?v=20261210v36',
   './assets/index-Db2yxC1M.css',
   './assets/index-Db2yxC1M.css?v=20261127v24',
-  '/css/nova-ai.css?v=20261210v35',
-  '/js/nova-robot-3d.js?v=20261210v35',
-  '/js/nova-portal-adapter.js?v=20261210v35',
-  '/js/nova-ai-widget.js?v=20261210v35',
-  '/js/nova-admin-panel.js?v=20261210v35',
+  '/css/nova-ai.css?v=20261210v36',
+  '/js/nova-robot-3d.js?v=20261210v36',
+  '/js/nova-portal-adapter.js?v=20261210v36',
+  '/js/nova-ai-widget.js?v=20261210v36',
+  '/js/nova-admin-panel.js?v=20261210v36',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap'
 ];
 

@@ -11,6 +11,7 @@ import path from 'path';
 import crypto from 'crypto';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
+import { analyzeActionIntent, buildAvailableActionsXml, finalizeActionPlan } from './nova-ai-actions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1981,7 +1982,7 @@ function buildServiceCards(query, session, memory, rawMessage = '', portalCtx = 
   return out;
 }
 
-function buildConsultationStrategyXml(session, currentPage, memory, settings = {}, portalCtx = null, intentInfo = null) {
+function buildConsultationStrategyXml(session, currentPage, memory, settings = {}, portalCtx = null, intentInfo = null, actionXml = '') {
   const isPortal = Boolean(portalCtx?.isPortal) || Boolean(session?.authenticated && session?.vertical && session.vertical !== 'PUBLIC_WEB');
   const stage = String(memory?.buyingStage || 'general_info');
   if (stage === 'casual') {
@@ -2081,6 +2082,7 @@ function buildConsultationStrategyXml(session, currentPage, memory, settings = {
   if (memory?.currentTurnObjection) lines.push(`ACTIVE_TURN_OBJECTION: ${memory.currentTurnObjection}`);
   else if (memory?.objection) lines.push(`PRIOR_OBJECTION: ${memory.objection}`);
   if (currentPage) lines.push(`CURRENT_PAGE: ${currentPage}`);
+  if (actionXml) lines.push(actionXml);
   lines.push('- Output clean Markdown (### headings, **bold**, lists, or comparison tables) cleanly.');
   lines.push('</consultation_strategy>');
   return lines.join('\n');
@@ -3093,6 +3095,8 @@ export function registerNovaRoutes(app) {
 
     const allowMarketingOptIn = portalCtx.isPortal ? isMarketingOptInMessage(cleanUserMsg) : true;
     const intentInfo = analyzeIntentAndContext(cleanUserMsg, portalCtx, memory, conv.messages, allowMarketingOptIn);
+    const actionPlan = analyzeActionIntent(cleanUserMsg, portalCtx, intentInfo, lang, session);
+    const actionXml = buildAvailableActionsXml(portalCtx, session, actionPlan);
     const wfBoost = String(portalCtx.activeWorkflow || '').replace(/_/g, ' ');
     const resolvedQuery = (portalCtx.isPortal && !allowMarketingOptIn)
       ? `${cleanUserMsg} ${portalCtx.softwareProduct} ${portalCtx.currentModule} ${portalCtx.currentSubModule} ${wfBoost} ${intentInfo.resolvedReference} ${attachmentSummary}`.trim()
@@ -3100,7 +3104,7 @@ export function registerNovaRoutes(app) {
     const { hits: ragHits, validRoutes } = retrieveRagDocuments(resolvedQuery, session, currentPage, 4, portalCtx, allowMarketingOptIn, intentInfo);
 
     // 3. Guided Portal Tour & Authorized Read-Only Workspace Tools
-    const guidedTour = portalCtx.isPortal && (
+    const guidedTour = portalCtx.isPortal && actionPlan.intentMode === 'explain_how_to' && (
       ['step_by_step_guidance', 'current_screen_explanation', 'troubleshooting'].includes(intentInfo.detectedIntent) ||
       /\b(how|kaise|kasa|kahan|register|add|create|guide|step|where|highlight)\b/i.test(message)
     )
@@ -3137,7 +3141,7 @@ export function registerNovaRoutes(app) {
       memory.summary ? `Earlier Conversation Summary: ${memory.summary}` : ''
     ].filter(Boolean).join('\n');
 
-    const consultationXml = buildConsultationStrategyXml(session, currentPage, memory, settings, portalCtx, intentInfo);
+    const consultationXml = buildConsultationStrategyXml(session, currentPage, memory, settings, portalCtx, intentInfo, actionXml);
 
     const sysPrompt = [
       settings.systemInstructions,
@@ -3226,8 +3230,13 @@ export function registerNovaRoutes(app) {
     }
 
     const truncated = Boolean(llmResult?.truncated || llmResult?.finishReason === 'MAX_TOKENS');
+    const finalAction = finalizeActionPlan(replyText, actionPlan, portalCtx, session);
+    replyText = finalAction.reply;
+    if (finalAction.actionDenied) {
+      logAuditEvent('COPILOT_ACTION_DENIED', 'warning', session, ip, currentPage, `${finalAction.actionDenied.actionId || 'unknown'}: ${finalAction.actionDenied.reason}`);
+    }
     const actionCards = (temporaryFailure || truncated) ? [] : buildActionCards(resolvedQuery, session, currentPage, validRoutes, memory, settings, cleanUserMsg, portalCtx, allowMarketingOptIn);
-    const serviceCards = (temporaryFailure || truncated) ? [] : buildServiceCards(resolvedQuery, session, memory, cleanUserMsg, portalCtx, allowMarketingOptIn);
+    const serviceCards = (temporaryFailure || truncated || finalAction.actionRequest) ? [] : buildServiceCards(resolvedQuery, session, memory, cleanUserMsg, portalCtx, allowMarketingOptIn);
     if (serviceCards.length > 0) {
       memory.lastShownServiceCards = serviceCards.map((c) => c.slug);
       memory.lastCardTurn = Number(memory.turnCount || 1);
@@ -3322,6 +3331,9 @@ export function registerNovaRoutes(app) {
       guidedTour: assistantMsg.guidedTour,
       leadIntentDetected: !temporaryFailure && !truncated && !portalCtx.isPortal && !session.authenticated && ['high_purchase_intent', 'package_comparison', 'quotation_request'].includes(stage),
       detectedIntent: intentInfo.detectedIntent,
+      intentMode: finalAction.intentMode,
+      actionRequest: (!temporaryFailure && !truncated) ? (finalAction.actionRequest || null) : null,
+      actionDenied: (!temporaryFailure && !truncated) ? (finalAction.actionDenied || null) : null,
       responsePreference: intentInfo.responsePreference,
       contextConfidence: intentInfo.contextConfidence,
       memorySnapshot: {
@@ -3359,6 +3371,11 @@ export function registerNovaRoutes(app) {
         activeWorkflow: portalCtx.activeWorkflow || '',
         workflowState: portalCtx.workflowState || {},
         detectedUserIntent: intentInfo.detectedIntent,
+        intentMode: finalAction.intentMode,
+        selectedActionId: finalAction.actionRequest?.actionId || finalAction.actionDenied?.actionId || 'NONE',
+        actionRiskLevel: finalAction.actionRequest?.riskLevel || 'none',
+        requiresConfirmation: Boolean(finalAction.actionRequest?.requiresConfirmation),
+        actionDeniedReason: finalAction.actionDenied?.reason || null,
         responsePreference: intentInfo.responsePreference,
         referencedFeature: intentInfo.resolvedReference,
         referenceSource: intentInfo.referenceSource,
@@ -3495,6 +3512,25 @@ export function registerNovaRoutes(app) {
     res.json({ success: true });
   });
 
+  app.post('/api/nova/action-log', (req, res) => {
+    const session = resolveVerifiedSession(req);
+    const b = req.body || {};
+    const aid = String(b.actionId || 'unknown').slice(0, 80);
+    const status = String(b.status || 'executed').slice(0, 32).replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
+    const risk = String(b.riskLevel || 'low').slice(0, 16);
+    const idem = String(b.idempotencyKey || '').slice(0, 64);
+    const ver = b.verification ? JSON.stringify(b.verification).slice(0, 240) : '';
+    logAuditEvent(
+      `COPILOT_ACTION_${status}`,
+      status === 'DENIED' || status === 'FAILED' ? 'warning' : 'info',
+      session,
+      req.socket?.remoteAddress,
+      b.currentPage || '/portal/',
+      `Action=${aid} Risk=${risk} Idem=${idem} Verification=${ver}`
+    );
+    res.json({ success: true });
+  });
+
   app.post('/api/nova/feedback', (req, res) => {
     const { conversationId, messageId, feedback } = req.body || {};
     if (!['up', 'down'].includes(feedback)) return res.status(400).json({ success: false });
@@ -3505,6 +3541,25 @@ export function registerNovaRoutes(app) {
       msg.feedback = feedback;
       saveConversations(allConvs);
     }
+    res.json({ success: true });
+  });
+
+  app.post('/api/nova/action-log', (req, res) => {
+    const session = resolveVerifiedSession(req);
+    const b = req.body || {};
+    const aid = String(b.actionId || 'unknown').slice(0, 80);
+    const status = String(b.status || 'executed').slice(0, 32).replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
+    const risk = String(b.riskLevel || 'low').slice(0, 16);
+    const idem = String(b.idempotencyKey || '').slice(0, 64);
+    const ver = b.verification ? JSON.stringify(b.verification).slice(0, 240) : '';
+    logAuditEvent(
+      `COPILOT_ACTION_${status}`,
+      status === 'DENIED' || status === 'FAILED' ? 'warning' : 'info',
+      session,
+      req.socket?.remoteAddress,
+      b.currentPage || '/portal/',
+      `Action=${aid} Risk=${risk} Idem=${idem} Verification=${ver}`
+    );
     res.json({ success: true });
   });
 
@@ -3668,6 +3723,25 @@ export function registerNovaRoutes(app) {
     if (!requireSuperAdmin(req, res)) return;
     const cid = String(req.body?.conversationId || '');
     saveConversations(loadConversations().filter((c) => c.id !== cid));
+    res.json({ success: true });
+  });
+
+  app.post('/api/nova/action-log', (req, res) => {
+    const session = resolveVerifiedSession(req);
+    const b = req.body || {};
+    const aid = String(b.actionId || 'unknown').slice(0, 80);
+    const status = String(b.status || 'executed').slice(0, 32).replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
+    const risk = String(b.riskLevel || 'low').slice(0, 16);
+    const idem = String(b.idempotencyKey || '').slice(0, 64);
+    const ver = b.verification ? JSON.stringify(b.verification).slice(0, 240) : '';
+    logAuditEvent(
+      `COPILOT_ACTION_${status}`,
+      status === 'DENIED' || status === 'FAILED' ? 'warning' : 'info',
+      session,
+      req.socket?.remoteAddress,
+      b.currentPage || '/portal/',
+      `Action=${aid} Risk=${risk} Idem=${idem} Verification=${ver}`
+    );
     res.json({ success: true });
   });
 

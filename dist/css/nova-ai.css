@@ -966,3 +966,65 @@ h4.nova-md-h { font-size: 13px; }
   color: #64748B;
   margin-top: auto;
 }
+
+/* Sidekick Action Copilot Execution & Confirmation Cards */
+.nova-copilot-badge {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.4;
+}
+.nova-copilot-badge.is-ok {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #047857;
+}
+.nova-panel.is-dark .nova-copilot-badge.is-ok { color: #6EE7B7; }
+.nova-copilot-badge.is-denied {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #B91C1C;
+}
+.nova-panel.is-dark .nova-copilot-badge.is-denied { color: #FCA5A5; }
+.nova-copilot-badge.is-pending {
+  background: rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(79, 70, 229, 0.32);
+  color: #3730A3;
+  flex-direction: column;
+}
+.nova-panel.is-dark .nova-copilot-badge.is-pending {
+  background: rgba(99, 102, 241, 0.14);
+  color: #C7D2FE;
+}
+.nova-copilot-confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.nova-copilot-confirm-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: none;
+  background: #4F46E5;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nova-copilot-confirm-btn:hover { background: #4338CA; }
+.nova-copilot-cancel-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}

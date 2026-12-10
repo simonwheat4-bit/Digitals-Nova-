@@ -285,6 +285,865 @@ function novaAnalyzeIntentAndContext($msg, $portalCtx, $memory, $convMessages = 
     ];
 }
 
+function novaGetActionRegistry() {
+    return [
+        'nav.open_pos_counter' => [
+            'id' => 'nav.open_pos_counter',
+            'title' => 'Open POS Counter',
+            'category' => 'navigation',
+            'description' => 'Switch workspace directly to Cashier / POS Counter billing screen.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_recent_sales' => [
+            'id' => 'nav.open_recent_sales',
+            'title' => 'Open Completed Bills / Recent Sales',
+            'category' => 'navigation',
+            'description' => 'Open Completed POS Invoices / Recent Sales tab inside POS.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_stock_entry' => [
+            'id' => 'nav.open_stock_entry',
+            'title' => 'Open Stock / Quick Menu Entry',
+            'category' => 'navigation',
+            'description' => 'Open POS Stock Entry / Quick Menu Item tab.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['inventory'],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_patients_ledger' => [
+            'id' => 'nav.open_patients_ledger',
+            'title' => 'Open Patient Sessions & Ledger',
+            'category' => 'navigation',
+            'description' => 'Open Clinic HMS Patient Sessions & Ledger tab.',
+            'supportedVerticals' => ['CLINIC_HMS', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['patientsLedger'],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_admin_reports' => [
+            'id' => 'nav.open_admin_reports',
+            'title' => 'Open Financial Reports & Closing',
+            'category' => 'navigation',
+            'description' => 'Open Store/Clinic Admin Financial Reports & Closing dashboard.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['datePreset' => 'string', 'customDate' => 'string', 'customMonth' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_inventory_control' => [
+            'id' => 'nav.open_inventory_control',
+            'title' => 'Open Inventory / Menu Stock Control',
+            'category' => 'navigation',
+            'description' => 'Open Admin Inventory & Stock / Food Menu Control section.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['inventory'],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_treatment_catalog' => [
+            'id' => 'nav.open_treatment_catalog',
+            'title' => 'Open Treatment Packages Catalog',
+            'category' => 'navigation',
+            'description' => 'Open Clinic HMS Treatment Catalog in Admin.',
+            'supportedVerticals' => ['CLINIC_HMS', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['patientsLedger'],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_staff_management' => [
+            'id' => 'nav.open_staff_management',
+            'title' => 'Open Cashiers & Staff Management',
+            'category' => 'navigation',
+            'description' => 'Open Admin Staff & Cashiers Management module.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_subscription_billing' => [
+            'id' => 'nav.open_subscription_billing',
+            'title' => 'Open Subscription & Billing Settings',
+            'category' => 'navigation',
+            'description' => 'Open Admin Subscription, License Key & Plan Invoices.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_audit_logs' => [
+            'id' => 'nav.open_audit_logs',
+            'title' => 'Open Security Audit & SMS Logs',
+            'category' => 'navigation',
+            'description' => 'Open Admin Audit & SMS Activity Logs.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE',
+            'idempotent' => true
+        ],
+        'nav.open_super_admin_section' => [
+            'id' => 'nav.open_super_admin_section',
+            'title' => 'Open Super Admin Section',
+            'category' => 'navigation',
+            'description' => 'Navigate Super Admin console (overview, stores, licenses, cron, configuration, knowledge, conversations, playground, analytics, portals, security).',
+            'supportedVerticals' => ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['section' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE_ADMIN',
+            'idempotent' => true
+        ],
+        'workspace.switch_branch' => [
+            'id' => 'workspace.switch_branch',
+            'title' => 'Switch Active Store / Clinic Branch',
+            'category' => 'workspace',
+            'description' => 'Switch active workspace branch filter by name or ID.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['branchQuery' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'branch_state_match',
+            'auditType' => 'ACTION_BRANCH_SWITCH',
+            'idempotent' => true
+        ],
+        'public.navigate_page' => [
+            'id' => 'public.navigate_page',
+            'title' => 'Open DigitalsNova Page',
+            'category' => 'navigation',
+            'description' => 'Navigate public website to verified service, pricing, portfolio, or quotation page.',
+            'supportedVerticals' => ['PUBLIC_WEB'],
+            'supportedModules' => ['PUBLIC_WEBSITE'],
+            'requiredPermissions' => ['PUBLIC_WEB', 'GUEST'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['path' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'url_route_match',
+            'auditType' => 'ACTION_PUBLIC_NAV',
+            'idempotent' => true
+        ],
+        'pos.restaurant.select_table_or_mode' => [
+            'id' => 'pos.restaurant.select_table_or_mode',
+            'title' => 'Select Dining Table / Takeaway / Delivery',
+            'category' => 'pos_restaurant',
+            'description' => 'Switch to POS Counter and select T1-T12, Takeaway / Parcel, or Delivery.',
+            'supportedVerticals' => ['RESTAURANT', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['table' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'dom_and_bridge_state',
+            'auditType' => 'ACTION_POS_TABLE',
+            'idempotent' => true
+        ],
+        'pos.restaurant.assign_waiter' => [
+            'id' => 'pos.restaurant.assign_waiter',
+            'title' => 'Assign Restaurant Waiter',
+            'category' => 'pos_restaurant',
+            'description' => 'Assign a waiter (Waiter Ali, Waiter Ahmed, Waiter Hamza, Waiter Usman, Captain Farhan, Self Service) on Restaurant POS.',
+            'supportedVerticals' => ['RESTAURANT', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['waiter' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'dom_and_bridge_state',
+            'auditType' => 'ACTION_POS_WAITER',
+            'idempotent' => true
+        ],
+        'pos.search_items' => [
+            'id' => 'pos.search_items',
+            'title' => 'Search POS Menu / Products',
+            'category' => 'pos',
+            'description' => 'Filter visible menu dishes, medicines, or retail items inside POS Counter.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['query' => 'string', 'category' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'dom_and_bridge_state',
+            'auditType' => 'ACTION_POS_SEARCH',
+            'idempotent' => true
+        ],
+        'pos.cart.add_item' => [
+            'id' => 'pos.cart.add_item',
+            'title' => 'Add Item to POS Order Draft',
+            'category' => 'pos_cart',
+            'description' => 'Find matching inventory/menu item and add specified quantity to unsubmitted POS cart draft.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['query' => 'string', 'qty' => 'number'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'cart_state_delta',
+            'auditType' => 'ACTION_POS_CART_ADD',
+            'idempotent' => false
+        ],
+        'pos.cart.update_item_qty' => [
+            'id' => 'pos.cart.update_item_qty',
+            'title' => 'Update Draft Item Quantity',
+            'category' => 'pos_cart',
+            'description' => 'Change quantity of an item already inside the active POS cart draft.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['query' => 'string', 'qty' => 'number', 'delta' => 'number'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'cart_state_delta',
+            'auditType' => 'ACTION_POS_CART_UPDATE',
+            'idempotent' => true
+        ],
+        'pos.cart.remove_item' => [
+            'id' => 'pos.cart.remove_item',
+            'title' => 'Remove Item From Draft Cart',
+            'category' => 'pos_cart',
+            'description' => 'Remove an item from the unsubmitted POS cart draft.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['query' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'cart_state_delta',
+            'auditType' => 'ACTION_POS_CART_REMOVE',
+            'idempotent' => true
+        ],
+        'pos.cart.view_summary' => [
+            'id' => 'pos.cart.view_summary',
+            'title' => 'View Active Cart Summary',
+            'category' => 'pos_cart',
+            'description' => 'Open POS view and inspect current live cart items, quantities, table, and subtotal.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'dom_and_bridge_state',
+            'auditType' => 'ACTION_POS_CART_VIEW',
+            'idempotent' => true
+        ],
+        'pos.cart.clear_draft' => [
+            'id' => 'pos.cart.clear_draft',
+            'title' => 'Clear Entire Active Cart Draft',
+            'category' => 'pos_cart',
+            'description' => 'Discard all items in the active POS cart (requires explicit confirmation).',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => [],
+            'riskLevel' => 'medium',
+            'confirmationRequired' => true,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'cart_state_delta',
+            'auditType' => 'ACTION_POS_CART_CLEAR',
+            'idempotent' => true
+        ],
+        'pos.restaurant.prepare_kot' => [
+            'id' => 'pos.restaurant.prepare_kot',
+            'title' => 'Prepare Kitchen Order Ticket (KOT)',
+            'category' => 'pos_restaurant',
+            'description' => 'Open the Fire KOT to Kitchen preview modal with active cart and optional kitchen note.',
+            'supportedVerticals' => ['RESTAURANT', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['kitchenNote' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'modal_open_check',
+            'auditType' => 'ACTION_POS_PREPARE_KOT',
+            'idempotent' => true
+        ],
+        'pos.hold_current_bill' => [
+            'id' => 'pos.hold_current_bill',
+            'title' => 'Hold / Recall Parked Bill (F6)',
+            'category' => 'pos',
+            'description' => 'Park the current POS draft bill or open the Parked Bills drawer.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['viewParked' => 'boolean'],
+            'riskLevel' => 'medium',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'dom_and_bridge_state',
+            'auditType' => 'ACTION_POS_HOLD_BILL',
+            'idempotent' => false
+        ],
+        'pos.open_existing_order' => [
+            'id' => 'pos.open_existing_order',
+            'title' => 'Open Existing Order / Invoice Receipt',
+            'category' => 'pos',
+            'description' => 'Open Completed Sales list or open a specific invoice receipt modal.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['invoiceNumber' => 'string', 'customerQuery' => 'string', 'latest' => 'boolean'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'dom_and_bridge_state',
+            'auditType' => 'ACTION_POS_OPEN_ORDER',
+            'idempotent' => true
+        ],
+        'pos.prepare_customer_bill' => [
+            'id' => 'pos.prepare_customer_bill',
+            'title' => 'Prepare Customer Bill & Payment Method',
+            'category' => 'pos',
+            'description' => 'Open POS billing summary and pre-select payment method (CASH/CARD/BANK) without finalizing payment.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['paymentMethod' => 'string', 'amountPaid' => 'number'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'dom_and_bridge_state',
+            'auditType' => 'ACTION_POS_PREPARE_BILL',
+            'idempotent' => true
+        ],
+        'pos.checkout_bill' => [
+            'id' => 'pos.checkout_bill',
+            'title' => 'Finalize & Save Customer Bill',
+            'category' => 'financial',
+            'description' => 'Commit final POS checkout, save invoice, and print receipt (REQUIRES explicit user confirmation).',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['paymentMethod' => 'string'],
+            'riskLevel' => 'high',
+            'confirmationRequired' => true,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'api_record_confirmed',
+            'auditType' => 'ACTION_POS_CHECKOUT',
+            'idempotent' => false
+        ],
+        'pos.open_new_customer_modal' => [
+            'id' => 'pos.open_new_customer_modal',
+            'title' => 'Open New Customer / Patient Registration (F4)',
+            'category' => 'pos',
+            'description' => 'Open F4 Quick Customer / Patient registration dialog and pre-fill provided details.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['name' => 'string', 'phone' => 'string', 'age' => 'string', 'gender' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => false,
+            'verificationMethod' => 'modal_open_check',
+            'auditType' => 'ACTION_PREPARE_CUSTOMER',
+            'idempotent' => true
+        ],
+        'pos.prepare_shift_modal' => [
+            'id' => 'pos.prepare_shift_modal',
+            'title' => 'Open Cash Shift / Close Shift Z-Report Dialog',
+            'category' => 'pos',
+            'description' => 'Open the Open Cash Shift or Close Shift Z-Report modal for cashier float confirmation.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['pos'],
+            'parametersSchema' => ['mode' => 'string'],
+            'riskLevel' => 'medium',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'modal_open_check',
+            'auditType' => 'ACTION_PREPARE_SHIFT',
+            'idempotent' => true
+        ],
+        'admin.filter_sales_report' => [
+            'id' => 'admin.filter_sales_report',
+            'title' => 'Open Financial Report & Apply Filter',
+            'category' => 'admin_reports',
+            'description' => 'Open Financial Reports & Closing and apply TODAY, THIS_MONTH, ALL, CUSTOM_DATE, CUSTOM_MONTH or cashier filter.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['datePreset' => 'string', 'customDate' => 'string', 'customMonth' => 'string', 'cashierName' => 'string'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'filter_state_match',
+            'auditType' => 'ACTION_REPORT_FILTER',
+            'idempotent' => true
+        ],
+        'admin.prepare_new_product_form' => [
+            'id' => 'admin.prepare_new_product_form',
+            'title' => 'Open New Product / Menu Dish Form',
+            'category' => 'admin_inventory',
+            'description' => 'Navigate to Inventory (Admin) or Stock Entry (Staff) and open/pre-fill the Add Product / Dish / Medicine form.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['inventory'],
+            'parametersSchema' => ['name' => 'string', 'category' => 'string', 'sellingPrice' => 'number', 'quantity' => 'number'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'modal_open_check',
+            'auditType' => 'ACTION_PREPARE_PRODUCT',
+            'idempotent' => true
+        ],
+        'admin.create_product' => [
+            'id' => 'admin.create_product',
+            'title' => 'Save New Product / Menu Dish Record',
+            'category' => 'admin_inventory',
+            'description' => 'Create and save a new product, dish, or medicine into inventory (REQUIRES explicit user confirmation).',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['inventory'],
+            'parametersSchema' => ['name' => 'string', 'sellingPrice' => 'number', 'quantity' => 'number', 'category' => 'string'],
+            'riskLevel' => 'medium',
+            'confirmationRequired' => true,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'api_record_confirmed',
+            'auditType' => 'ACTION_CREATE_PRODUCT',
+            'idempotent' => false
+        ]
+    ];
+}
+
+function novaValidateRegistryAction($actionId, $params, $portalCtx, $sess) {
+    $reg = novaGetActionRegistry();
+    if (!isset($reg[$actionId])) {
+        return ['allowed' => false, 'code' => 'UNKNOWN_ACTION', 'reason' => "Action '{$actionId}' is not registered in the verified DigitalsNova Action Registry."];
+    }
+    $def = $reg[$actionId];
+    $isPortal = !empty($portalCtx['isPortal']);
+    $vertical = $isPortal ? strtoupper((string)($portalCtx['vertical'] ?? 'RETAIL_MART')) : 'PUBLIC_WEB';
+    if (!in_array($vertical, $def['supportedVerticals'], true)) {
+        return ['allowed' => false, 'code' => 'UNSUPPORTED_VERTICAL', 'actionDef' => $def, 'reason' => "{$def['title']} is not available in {$vertical} mode."];
+    }
+    $isAuth = !empty($portalCtx['authenticated']) && !empty($sess['authenticated']);
+    $role = $isPortal ? ($isAuth ? strtoupper((string)($portalCtx['role'] ?? 'STAFF')) : 'PORTAL_GUEST') : 'PUBLIC_WEB';
+    if (!empty($def['requiresServerAuth']) && !$isAuth) {
+        return ['allowed' => false, 'code' => 'AUTH_REQUIRED', 'actionDef' => $def, 'reason' => "Please sign in with an authorized account to execute '{$def['title']}'."];
+    }
+    if (!in_array($role, $def['requiredPermissions'], true)) {
+        return ['allowed' => false, 'code' => 'ROLE_FORBIDDEN', 'actionDef' => $def, 'reason' => "Your current role ({$role}) does not have permission for '{$def['title']}'. Admin/Owner access required."];
+    }
+    $mods = is_array($portalCtx['enabledModules'] ?? null) ? $portalCtx['enabledModules'] : [];
+    foreach (($def['requiredSubscriptionFeatures'] ?? []) as $feat) {
+        if (array_key_exists($feat, $mods) && $mods[$feat] === false) {
+            return ['allowed' => false, 'code' => 'FEATURE_DISABLED', 'actionDef' => $def, 'reason' => "Module '{$feat}' is currently disabled on your subscription plan."];
+        }
+    }
+    $cleanParams = [];
+    $safeRaw = is_array($params) ? $params : [];
+    foreach (($def['parametersSchema'] ?? []) as $pk => $ptype) {
+        if (!array_key_exists($pk, $safeRaw) || $safeRaw[$pk] === null || $safeRaw[$pk] === '') continue;
+        if ($ptype === 'number') $cleanParams[$pk] = floatval($safeRaw[$pk]);
+        elseif ($ptype === 'boolean') $cleanParams[$pk] = filter_var($safeRaw[$pk], FILTER_VALIDATE_BOOLEAN);
+        else $cleanParams[$pk] = substr(trim((string)$safeRaw[$pk]), 0, 140);
+    }
+    return ['allowed' => true, 'actionDef' => $def, 'params' => $cleanParams];
+}
+
+function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = []) {
+    $q = trim((string)$msg);
+    $low = strtolower($q);
+    $isPortal = !empty($portalCtx['isPortal']);
+
+    // Explicitly separate educational "how-to / what-is" questions from command execution!
+    $isExplanationQ = (bool)preg_match('/\b(kaise|kasa|kesay|how\s+to|how\s+do\s+i|how\s+can\s+i|how\s+does|kaha+n?\s+click|where\s+(is|to)|explain|kia\s+hai|kya\s+hai|kya\s+hota|kis\s+liy[ae]|kis\s+tarh?a|fayda|faida|benefit|meaning|overview)\b/i', $low);
+    $hasActionVerb = (bool)preg_match('/\b(open|kholo|khol|kholein|chalo|jao|le\s*jao|switch|select|choose|lagao|laga\s*do|rakh\s*do|assign|set\s+(table|waiter|filter|branch|mode)|add|daalo|dal\s*do|shamil|remove|hatao|nikalo|clear|khali|update|barhao|kam\s*karo|fire\s*kot|kot\s*(banao|prepare|karo|bhejo|send)|hold|park|bill\s*(banao|prepare|kholo)|checkout|finalize|filter|register|prefill|dikhao|show\s+me|kr\s*tum|kar\s*tum|krdo|kar\s*do|karo|kro)\b/i', $low);
+
+    if (($intentInfo['detectedIntent'] ?? '') === 'casual_chat') {
+        return ['intentMode' => 'casual', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null];
+    }
+    // Data retrieval Qs without opening UI reports ("aaj ki sales kitni hain?" vs "aaj ki sales report open karo")
+    if (!$hasActionVerb || ($isExplanationQ && !preg_match('/\b(open\s+kr|open\s+karo|kholo|khol\s+do|select\s+karo|add\s+karo|kr\s*tum)\b/i', $low))) {
+        $mode = $isExplanationQ ? 'explain_how_to' : (($intentInfo['detectedIntent'] ?? '') === 'live_business_data' ? 'retrieve_data' : 'explain_how_to');
+        return ['intentMode' => $mode, 'steps' => [], 'actionRequest' => null, 'actionDenied' => null];
+    }
+
+    $steps = [];
+    if (!$isPortal) {
+        if (preg_match('/\b(pricing|packages?|rates?|plans?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pricing']];
+        elseif (preg_match('/\b(quote|quotation|estimate)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/quote']];
+        elseif (preg_match('/\b(portfolio|work|projects?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/portfolio']];
+        elseif (preg_match('/\b(contact|call|whatsapp)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/contact']];
+        elseif (preg_match('/\b(restaurant|cafe)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/restaurants']];
+        elseif (preg_match('/\b(clinic|hospital|hms)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/clinics']];
+        elseif (preg_match('/\b(pharmacy|medical)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pharmacy']];
+        elseif (preg_match('/\b(retail|superstore)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/retail']];
+        elseif (preg_match('/\b(seo)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-seo']];
+        elseif (preg_match('/\b(web\s*dev|website)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-web-development']];
+        elseif (preg_match('/\b(services?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services']];
+    } else {
+        // Navigation targets inside Portal
+        if (preg_match('/\b(pos|cashier|counter|billing\s+screen)\b/i', $low) && preg_match('/\b(open|khol|chalo|jao|switch|go\s+to|dikhao|kr\s*tum|karo|kro)\b/i', $low) && !preg_match('/\b(report|closing|z-report|recent|completed|hold|park)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_pos_counter', 'params' => []];
+        }
+        if (preg_match('/\b(recent\s+sales?|completed\s+(bills?|orders?|invoices?)|puran[ae]\s+bill|invoice\s+#?\w+)\b/i', $low)) {
+            $invM = [];
+            $hasInv = preg_match('/\b(?:invoice|inv|bill|order)\s*#?\s*([A-Za-z0-9\-]{3,})\b/i', $q, $invM);
+            if ($hasInv || preg_match('/\b(last|latest|recent|open|show|dikhao|khol)\b/i', $low)) {
+                $steps[] = ['actionId' => 'pos.open_existing_order', 'params' => $hasInv ? ['invoiceNumber' => $invM[1]] : ['latest' => preg_match('/\b(last|latest|aakhri)\b/i', $low) ? true : false]];
+            } else {
+                $steps[] = ['actionId' => 'nav.open_recent_sales', 'params' => []];
+            }
+        }
+        if (preg_match('/\b(patient\s+(ledger|sessions?)|sessions?\s+ledger)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_patients_ledger', 'params' => []];
+        }
+        if (preg_match('/\b(stock\s+entry|quick\s+stock)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_stock_entry', 'params' => []];
+        }
+        if (preg_match('/\b(sales\s+report|financial\s+report|closing\s+report|approvals?\s+(&|and)?\s*reports?|aaj\s+ki\s+sales\s+report|monthly\s+report)\b/i', $low)) {
+            $preset = 'TODAY';
+            if (preg_match('/\b(this\s+month|is\s+mahin|monthly|mahine)\b/i', $low)) $preset = 'THIS_MONTH';
+            elseif (preg_match('/\b(all\s+time|sab|complete|overall)\b/i', $low)) $preset = 'ALL';
+            elseif (preg_match('/\b(today|aaj|daily)\b/i', $low)) $preset = 'TODAY';
+            $steps[] = ['actionId' => 'admin.filter_sales_report', 'params' => ['datePreset' => $preset]];
+        } elseif (preg_match('/\b(inventory|stock\s+control|food\s+menu|medicine\s+stock)\b/i', $low) && !preg_match('/\b(add|new|naya|create)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_inventory_control', 'params' => []];
+        } elseif (preg_match('/\b(treatment\s+catalog|package\s+catalog)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_treatment_catalog', 'params' => []];
+        } elseif (preg_match('/\b(staff\s+management|cashier\s+management|team|employees?)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_staff_management', 'params' => []];
+        } elseif (preg_match('/\b(subscription|billing\s+plan|license\s+key)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_subscription_billing', 'params' => []];
+        } elseif (preg_match('/\b(audit\s+log|sms\s+log|security\s+log)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_audit_logs', 'params' => []];
+        }
+
+        // Restaurant Table / Mode
+        if (preg_match('/\b(?:table|tbl|t)\s*[-#]?\s*([1-9]|1[0-2])\b/i', $low, $tm)) {
+            $steps[] = ['actionId' => 'pos.restaurant.select_table_or_mode', 'params' => ['table' => 'T' . $tm[1]]];
+        } elseif (preg_match('/\b(takeaway|parcel|take\s+away)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.restaurant.select_table_or_mode', 'params' => ['table' => 'Takeaway / Parcel']];
+        } elseif (preg_match('/\b(delivery\s+mode|home\s+delivery|delivery\s+select|delivery\s+pe)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.restaurant.select_table_or_mode', 'params' => ['table' => 'Delivery']];
+        }
+        // Restaurant Waiter
+        if (preg_match('/\b(?:waiter|captain)\s+([a-z]{3,18})|\b(self\s*service)\b|\b(ali|ahmed|hamza|usman|farhan)\b.*\b(waiter|assign|lagao|rakh)\b/i', $low, $wm)) {
+            $wVal = !empty($wm[2]) ? 'Self Service' : (!empty($wm[1]) ? $wm[1] : ($wm[3] ?? ''));
+            if ($wVal !== '') $steps[] = ['actionId' => 'pos.restaurant.assign_waiter', 'params' => ['waiter' => $wVal]];
+        }
+        // Cart ops: clear / remove / update / add / search
+        if (preg_match('/\b(clear\s+cart|empty\s+cart|cart\s+khali|saaf\s+karo)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.cart.clear_draft', 'params' => []];
+        } elseif (preg_match('/\b(?:remove|hatao|delete|nikal)\s+(?:from\s+cart\s+)?([a-z0-9\s\-]{2,32})$/i', $q, $rm)) {
+            $rq = trim(preg_replace('/\b(from\s+cart|cart\s+se|ko|karo|do)\b/i', '', $rm[1]));
+            if ($rq !== '') $steps[] = ['actionId' => 'pos.cart.remove_item', 'params' => ['query' => $rq]];
+        } elseif (preg_match('/\b(cart\s+summary|show\s+cart|view\s+cart|cart\s+dikhao)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.cart.view_summary', 'params' => []];
+        } elseif (preg_match('/\b(?:add|daal(?:o|do)?|dal\s*do|shamil)\s+(\d+\s+)?(?!(?:karo|krdo|kro|kar\s*do|kr\s*do|do|kr)\b)([a-z][a-z0-9\s\-]{1,34})(?:\s+(?:to\s+cart|in\s+cart|in\s+order|cart\s+mein|karo|krdo|kar\s+do|kro))?/i', $q, $am)
+            || preg_match('/(?:^|\b(?:aur|and|then|par|pe)\s+|,\s*)(\d+\s+)?([a-z][a-z0-9\s\-]{1,30}?)\s+(?:to\s+cart\s+|cart\s+mein\s+)?(?:add\s*(?:karo|krdo|kar\s+do|kro)|daal\s*(?:do|o)|shamil\s*(?:karo|kro))\b/i', $q, $am)) {
+            $itemQ = trim(preg_replace('/\b(to\s+cart|in\s+cart|cart\s+mein|dish|item|product|karo|krdo|kar\s+do|kro|to\s+order|please|aur|lagao)\b/i', '', $am[2]));
+            if ($itemQ !== '' && !preg_match('/^(new\s+)?(product|dish|medicine|patient|customer|staff|menu|stock)$/i', $itemQ)) {
+                $qtyNum = !empty($am[1]) ? max(1, intval($am[1])) : 1;
+                $steps[] = ['actionId' => 'pos.cart.add_item', 'params' => ['query' => $itemQ, 'qty' => $qtyNum]];
+            }
+        }
+        if (preg_match('/\b(fire\s*kot|prepare\s*kot|kot\s*(banao|prepare|open|modal|fire|bhejo|karo|krdo)|kitchen\s*(order\s*ticket|parchi))\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.restaurant.prepare_kot', 'params' => []];
+        }
+        if (preg_match('/\b(hold\s+(this\s+)?bill|park\s+(this\s+)?(bill|cart)|bill\s+hold)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.hold_current_bill', 'params' => ['viewParked' => false]];
+        } elseif (preg_match('/\b(held\s+bills?|parked\s+bills?|hold\s+bills?\s+dikhao)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.hold_current_bill', 'params' => ['viewParked' => true]];
+        }
+        if (preg_match('/\b(prepare\s+(customer\s+)?bill|billing\s+ready|checkout\s+open|bill\s+tayyar|bill\s+banao)\b/i', $low)) {
+            $pm = preg_match('/\bcard\b/i', $low) ? 'CARD' : (preg_match('/\b(bank|online|easypaisa|jazzcash)\b/i', $low) ? 'BANK' : 'CASH');
+            $steps[] = ['actionId' => 'pos.prepare_customer_bill', 'params' => ['paymentMethod' => $pm]];
+        } elseif (preg_match('/\b(checkout|complete\s+(sale|bill|order)|finalize\s+(bill|sale))\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.checkout_bill', 'params' => []];
+        }
+        if (preg_match('/\b(new\s+(patient|customer)|patient\s+register|register\s+patient|f4\s*modal)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.open_new_customer_modal', 'params' => []];
+        }
+        if (preg_match('/\b(new\s+(product|dish|medicine|menu\s+item)|(product|dish|medicine)\s+add\s*(karo|kro|krdo)|add\s+(new\s+)?(product|dish|medicine|item))\b/i', $low)) {
+            $steps[] = ['actionId' => 'admin.prepare_new_product_form', 'params' => []];
+        }
+        if (preg_match('/\b(close\s+shift|z-?report\s+close)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.prepare_shift_modal', 'params' => ['mode' => 'CLOSE']];
+        } elseif (preg_match('/\b(open\s+shift|shift\s+shuru)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.prepare_shift_modal', 'params' => ['mode' => 'OPEN']];
+        }
+    }
+
+    if (empty($steps)) {
+        return ['intentMode' => 'execute_action', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null];
+    }
+
+    return novaValidateActionList($steps, $portalCtx, $sess);
+}
+
+function novaValidateActionList($rawSteps, $portalCtx, $sess) {
+    $validated = [];
+    foreach (array_slice($rawSteps, 0, 5) as $st) {
+        $aid = (string)($st['actionId'] ?? '');
+        $res = novaValidateRegistryAction($aid, $st['params'] ?? [], $portalCtx, $sess);
+        if (empty($res['allowed'])) {
+            return [
+                'intentMode' => 'execute_action',
+                'steps' => [],
+                'actionRequest' => null,
+                'actionDenied' => [
+                    'actionId' => $aid,
+                    'code' => $res['code'] ?? 'DENIED',
+                    'reason' => $res['reason'] ?? 'Action not permitted.'
+                ]
+            ];
+        }
+        $validated[] = ['actionDef' => $res['actionDef'], 'params' => $res['params']];
+    }
+    if (empty($validated)) {
+        return ['intentMode' => 'execute_action', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null];
+    }
+    $idemKey = 'act_' . time() . '_' . substr(bin2hex(random_bytes(3)), 0, 6);
+    if (count($validated) === 1) {
+        $v0 = $validated[0];
+        $def = $v0['actionDef'];
+        return [
+            'intentMode' => 'execute_action',
+            'steps' => [$v0],
+            'actionRequest' => [
+                'idempotencyKey' => $idemKey,
+                'actionId' => $def['id'],
+                'title' => $def['title'],
+                'category' => $def['category'],
+                'riskLevel' => $def['riskLevel'],
+                'requiresConfirmation' => !empty($def['confirmationRequired']),
+                'verificationMethod' => $def['verificationMethod'],
+                'auditType' => $def['auditType'],
+                'idempotent' => !empty($def['idempotent']),
+                'params' => $v0['params']
+            ],
+            'actionDenied' => null
+        ];
+    }
+    $hasConfirm = false;
+    $highestRisk = 'low';
+    $mapped = [];
+    foreach ($validated as $v) {
+        $d = $v['actionDef'];
+        if (!empty($d['confirmationRequired'])) $hasConfirm = true;
+        if ($d['riskLevel'] === 'high') $highestRisk = 'high';
+        elseif ($d['riskLevel'] === 'medium' && $highestRisk === 'low') $highestRisk = 'medium';
+        $mapped[] = [
+            'actionId' => $d['id'],
+            'title' => $d['title'],
+            'riskLevel' => $d['riskLevel'],
+            'requiresConfirmation' => !empty($d['confirmationRequired']),
+            'verificationMethod' => $d['verificationMethod'],
+            'params' => $v['params']
+        ];
+    }
+    return [
+        'intentMode' => 'execute_action',
+        'steps' => $validated,
+        'actionRequest' => [
+            'idempotencyKey' => $idemKey,
+            'actionId' => 'composite.workflow',
+            'title' => implode(' -> ', array_map(function($x) { return $x['title']; }, $mapped)),
+            'category' => 'composite',
+            'riskLevel' => $highestRisk,
+            'requiresConfirmation' => $hasConfirm,
+            'verificationMethod' => 'multi_step_verified',
+            'auditType' => 'ACTION_COMPOSITE',
+            'idempotent' => false,
+            'steps' => $mapped
+        ],
+        'actionDenied' => null
+    ];
+}
+
+function novaBuildAvailableActionsXml($portalCtx, $sess, $actionPlan) {
+    $reg = novaGetActionRegistry();
+    $allowedLines = [];
+    foreach ($reg as $aid => $def) {
+        $chk = novaValidateRegistryAction($aid, [], $portalCtx, $sess);
+        if (!empty($chk['allowed'])) {
+            $pKeys = !empty($def['parametersSchema']) ? implode(',', array_keys($def['parametersSchema'])) : 'none';
+            $flag = !empty($def['confirmationRequired']) ? '[CONFIRM]' : '[AUTO]';
+            $allowedLines[] = "- {$aid} {$flag} ({$pKeys}): {$def['description']}";
+        }
+    }
+    $req = $actionPlan['actionRequest'] ?? null;
+    $denied = $actionPlan['actionDenied'] ?? null;
+    $status = 'EXPLANATION_ONLY';
+    if ($denied) $status = 'PERMISSION_DENIED: ' . $denied['reason'];
+    elseif ($req && !empty($req['requiresConfirmation'])) $status = 'PENDING_USER_CONFIRMATION: ' . $req['actionId'] . ' params=' . json_encode($req['params'] ?? ($req['steps'] ?? []));
+    elseif ($req) $status = 'WILL_AUTO_EXECUTE: ' . $req['actionId'] . ' params=' . json_encode($req['params'] ?? ($req['steps'] ?? []));
+    elseif (($actionPlan['intentMode'] ?? '') === 'execute_action') $status = 'ELIGIBLE_FOR_LLM_ACTION_SELECTION';
+
+    return implode("\n", [
+        '<action_copilot_context>',
+        'IntentMode: ' . ($actionPlan['intentMode'] ?? 'explain_how_to'),
+        'PreEvaluatedStatus: ' . $status,
+        'COPILOT EXECUTION RULES:',
+        '- If PreEvaluatedStatus starts with WILL_AUTO_EXECUTE, write 1-3 short natural sentences confirming what you are doing right now in the user\'s language, without giving manual click instructions.',
+        '- If PreEvaluatedStatus starts with PENDING_USER_CONFIRMATION, clearly summarize the exact action/bill details and tell the user to approve via the confirmation card.',
+        '- If PreEvaluatedStatus starts with PERMISSION_DENIED, politely explain the verified role/module restriction without pretending it opened.',
+        '- If IntentMode is explain_how_to or retrieve_data, explain clearly and DO NOT emit <nova_action>.',
+        '- If IntentMode is execute_action and you want to run or refine a permitted action from <available_actions>, append ONE tag at the very end of your message: <nova_action>{"actionId":"...","params":{...}}</nova_action> or <nova_action>{"steps":[{"actionId":"...","params":{...}}]}</nova_action>. NEVER emit actions outside <available_actions>.',
+        empty($allowedLines) ? '<available_actions>NONE</available_actions>' : "<available_actions>\n" . implode("\n", array_slice($allowedLines, 0, 18)) . "\n</available_actions>",
+        '</action_copilot_context>'
+    ]);
+}
+
+function novaFinalizeActionPlan($rawReply, $prePlan, $portalCtx, $sess) {
+    $text = (string)$rawReply;
+    $llmTagJson = null;
+    if (preg_match('/<nova_action>\s*([\s\S]*?)\s*<\/nova_action>/i', $text, $m)) {
+        $dec = json_decode(trim($m[1]), true);
+        if (is_array($dec)) $llmTagJson = $dec;
+    }
+    $cleanReply = trim((string)preg_replace('/<nova_action>[\s\S]*?<\/nova_action>/i', '', $text));
+    $cleanReply = trim((string)preg_replace('/<nova_action[\s\S]*$/i', '', $cleanReply));
+
+    $mode = (string)($prePlan['intentMode'] ?? 'explain_how_to');
+    if ($mode === 'explain_how_to' || $mode === 'casual') {
+        return ['reply' => $cleanReply, 'actionRequest' => null, 'actionDenied' => $prePlan['actionDenied'] ?? null, 'intentMode' => $mode];
+    }
+
+    if (!empty($prePlan['actionDenied'])) {
+        return ['reply' => $cleanReply, 'actionRequest' => null, 'actionDenied' => $prePlan['actionDenied'], 'intentMode' => $mode];
+    }
+
+    if ($llmTagJson) {
+        $llmSteps = [];
+        if (!empty($llmTagJson['steps']) && is_array($llmTagJson['steps'])) {
+            $llmSteps = $llmTagJson['steps'];
+        } elseif (!empty($llmTagJson['actionId'])) {
+            $llmSteps = [['actionId' => $llmTagJson['actionId'], 'params' => $llmTagJson['params'] ?? []]];
+        }
+        if (!empty($llmSteps)) {
+            $llmValidated = novaValidateActionList($llmSteps, $portalCtx, $sess);
+            if (!empty($llmValidated['actionDenied'])) {
+                return ['reply' => $cleanReply, 'actionRequest' => null, 'actionDenied' => $llmValidated['actionDenied'], 'intentMode' => $mode];
+            }
+            if (!empty($llmValidated['actionRequest'])) {
+                return ['reply' => $cleanReply, 'actionRequest' => $llmValidated['actionRequest'], 'actionDenied' => null, 'intentMode' => $mode];
+            }
+        }
+    }
+
+    return [
+        'reply' => $cleanReply,
+        'actionRequest' => $prePlan['actionRequest'] ?? null,
+        'actionDenied' => $prePlan['actionDenied'] ?? null,
+        'intentMode' => $mode
+    ];
+}
+
 function novaBuildPortalGuidedTour($msg, $intentInfo, $portalCtx, $lang) {
     if (empty($portalCtx['isPortal'])) return null;
     $intent = $intentInfo['detectedIntent'] ?? '';
@@ -1631,6 +2490,25 @@ if ($action === 'feedback') {
     exit();
 }
 
+if ($action === 'audit_action') {
+    $sess = novaResolveSession($dataDir);
+    $aid = substr(trim((string)($body['actionId'] ?? 'unknown')), 0, 80);
+    $status = substr(trim((string)($body['status'] ?? 'executed')), 0, 32);
+    $risk = substr(trim((string)($body['riskLevel'] ?? 'low')), 0, 16);
+    $idem = substr(trim((string)($body['idempotencyKey'] ?? '')), 0, 64);
+    $ver = is_array($body['verification'] ?? null) ? json_encode($body['verification']) : '';
+    novaLogAudit(
+        $novaDir,
+        'COPILOT_ACTION_' . strtoupper(preg_replace('/[^a-zA-Z0-9_]/', '_', $status)),
+        $status === 'denied' || $status === 'failed' ? 'warning' : 'info',
+        $sess,
+        $body['currentPage'] ?? '/portal/',
+        "Action={$aid} Risk={$risk} Idem={$idem} Verification=" . substr($ver, 0, 240)
+    );
+    echo json_encode(['success' => true]);
+    exit();
+}
+
 $adminActions = ['admin_dashboard', 'admin_settings', 'admin_discover_models', 'admin_test_connection', 'admin_playground_test', 'admin_reindex', 'admin_save_doc', 'admin_delete_doc', 'admin_delete_conversation'];
 if (in_array($action, $adminActions, true)) {
     $sess = novaResolveSession($dataDir);
@@ -1804,7 +2682,7 @@ if (in_array($action, $adminActions, true)) {
     }
 }
 
-function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = [], $portalCtx = [], $intentInfo = []) {
+function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = [], $portalCtx = [], $intentInfo = [], $actionXml = '') {
     $isPortalSurface = !empty($portalCtx['isPortal']) || (!empty($sess['authenticated']) && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB');
     $stage = (string)($memory['buyingStage'] ?? 'general_info');
     $detectedIntent = (string)($intentInfo['detectedIntent'] ?? '');
@@ -1923,6 +2801,7 @@ function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = [], $
     }
     if (!empty($memory['currentTurnObjection'])) $lines[] = "ACTIVE_TURN_OBJECTION: {$memory['currentTurnObjection']}";
     elseif (!empty($memory['objection'])) $lines[] = "PRIOR_OBJECTION: {$memory['objection']}";
+    if ($actionXml !== '') $lines[] = $actionXml;
     $lines[] = '- Output clean Markdown (### headings, **bold**, lists, tables) cleanly.';
     $lines[] = '</consultation_strategy>';
     return implode("\n", array_filter($lines, function($x) { return $x !== ''; }));
@@ -2872,7 +3751,9 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
             && !preg_match('/\b(portal|pos|table|kot|waiter|parcel|receipt|shift|z-report|menu|inventory|stock|patient|ledger|batch|expiry|barcode|cashier)\b/i', $msg));
 
     $intentInfo = novaAnalyzeIntentAndContext($msg, $portalCtx, $memory, $conv['messages'] ?? [], $allowMarketingOptIn);
-    $guidedTour = novaBuildPortalGuidedTour($msg, $intentInfo, $portalCtx, $lang);
+    $actionPlan = novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess);
+    $actionXml = novaBuildAvailableActionsXml($portalCtx, $sess, $actionPlan);
+    $guidedTour = ($actionPlan['intentMode'] === 'explain_how_to') ? novaBuildPortalGuidedTour($msg, $intentInfo, $portalCtx, $lang) : null;
 
     $scoredDocs = [];
     $topDocs = [];
@@ -2982,7 +3863,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     $baseSys = strlen((string)$settings['systemInstructions']) > 1600
         ? (novaDefaultSettings()['systemInstructions'])
         : (string)$settings['systemInstructions'];
-    $consultXml = novaConsultationStrategyXml($sess, $curPage, $memory, $settings, $portalCtx, $intentInfo);
+    $consultXml = novaConsultationStrategyXml($sess, $curPage, $memory, $settings, $portalCtx, $intentInfo, $actionXml);
     $systemPrompt = $baseSys . "\n\n" . $consultXml . "\nLang: {$lang['label']} ({$lang['code']}), Tone: {$memory['toneStyle']}, Page: {$curPage}\n<memory>{$memJson}</memory>";
     if ($ctxStr !== '') $systemPrompt .= "\n<retrieved_context>{$ctxStr}</retrieved_context>";
     if ($toolResult) $systemPrompt .= "\n<authorized_workspace_data>" . json_encode($toolResult) . "</authorized_workspace_data>";
@@ -3084,10 +3965,16 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         novaLogAudit($novaDir, 'LLM_UPSTREAM_TIMEOUT_OR_ERROR', 'warning', $sess, $curPage, $sanitizedError);
     }
 
+    $finalAction = novaFinalizeActionPlan($reply, $actionPlan, $portalCtx, $sess);
+    $reply = $finalAction['reply'];
+    if (!empty($finalAction['actionDenied'])) {
+        novaLogAudit($novaDir, 'COPILOT_ACTION_DENIED', 'warning', $sess, $curPage, ($finalAction['actionDenied']['actionId'] ?? 'unknown') . ': ' . ($finalAction['actionDenied']['reason'] ?? ''));
+    }
+
     $mid = 'm_' . time() . '_a';
     $truncated = !empty($llmRes['truncated']) || (($llmRes['finishReason'] ?? '') === 'MAX_TOKENS');
     $actions = ($temporaryFailure || $truncated) ? [] : novaBuildActionCards($msg, $reply, $topDocs, $lang, $sess, $memory, $isGreeting, $settings, $portalCtx, $allowMarketingOptIn);
-    $serviceCards = ($temporaryFailure || $truncated) ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory, $portalCtx, $allowMarketingOptIn);
+    $serviceCards = ($temporaryFailure || $truncated || !empty($finalAction['actionRequest'])) ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory, $portalCtx, $allowMarketingOptIn);
     $suggestions = novaBuildSuggestedQuestions($lang, $sess, $memory, $portalCtx);
     if (!empty($serviceCards)) {
         $conv['memory']['lastShownServiceCards'] = array_map(function($c) { return $c['slug']; }, $serviceCards);
@@ -3139,6 +4026,9 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         'guidedTour' => (!$temporaryFailure && !$truncated) ? $guidedTour : null,
         'leadIntentDetected' => $leadIntent,
         'detectedIntent' => $intentInfo['detectedIntent'],
+        'intentMode' => $finalAction['intentMode'],
+        'actionRequest' => (!$temporaryFailure && !$truncated) ? ($finalAction['actionRequest'] ?? null) : null,
+        'actionDenied' => (!$temporaryFailure && !$truncated) ? ($finalAction['actionDenied'] ?? null) : null,
         'responsePreference' => $intentInfo['responsePreference'],
         'contextConfidence' => $intentInfo['contextConfidence'],
         'memorySnapshot' => [
@@ -3175,6 +4065,11 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
             'activeWorkflow' => $portalCtx['activeWorkflow'] ?? '',
             'workflowState' => $portalCtx['workflowState'] ?? [],
             'detectedUserIntent' => $intentInfo['detectedIntent'],
+            'intentMode' => $finalAction['intentMode'],
+            'selectedActionId' => $finalAction['actionRequest']['actionId'] ?? ($finalAction['actionDenied']['actionId'] ?? 'NONE'),
+            'actionRiskLevel' => $finalAction['actionRequest']['riskLevel'] ?? 'none',
+            'requiresConfirmation' => !empty($finalAction['actionRequest']['requiresConfirmation']),
+            'actionDeniedReason' => $finalAction['actionDenied']['reason'] ?? null,
             'responsePreference' => $intentInfo['responsePreference'],
             'referencedFeature' => $intentInfo['resolvedReference'],
             'referenceSource' => $intentInfo['referenceSource'],

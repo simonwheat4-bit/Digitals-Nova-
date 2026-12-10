@@ -201,32 +201,47 @@
       }
     } catch (_) {}
 
-    // Safe operational workflow metadata (strictly non-PII bounded selector scan)
-    var selectedTable = '';
-    var assignedWaiter = '';
-    var cartItemCount = 0;
-    var shiftOpen = null;
+    // Authoritative React Bridge state when available (fast zero-DOM-scrape source of truth)
+    var bridge = global.__dnPortalBridge || null;
+    var bNav = bridge && bridge.nav && bridge.nav.getState ? bridge.nav.getState() : null;
+    var bPos = bridge && bridge.pos && bridge.pos.getState ? bridge.pos.getState() : null;
+    var bAdm = bridge && bridge.admin && bridge.admin.getState ? bridge.admin.getState() : null;
+
+    var selectedTable = (bPos && bPos.selectedTable) || '';
+    var assignedWaiter = (bPos && bPos.waiter) || '';
+    var cartItemCount = bPos ? Number(bPos.cartCount || 0) : 0;
+    var shiftOpen = bPos ? Boolean(bPos.activeShift) : null;
     try {
-      var allSpans = doc.querySelectorAll('main span.bg-amber-600, main .bg-amber-100, main button.bg-amber-600, main button[class*="emerald"], main button[class*="rose"]');
-      var scanMax = Math.min(allSpans.length, 32);
-      for (var si = 0; si < scanMax; si++) {
-        var node = allSpans[si];
-        if (node.closest('#novaAiPanel')) continue;
-        var stxt = (node.textContent || '').replace(/\s+/g, ' ').trim();
-        if (!selectedTable && /^Selected:\s*(.+)$/i.test(stxt)) {
-          selectedTable = stxt.replace(/^Selected:\s*/i, '').trim().slice(0, 32);
-        }
-        if (!assignedWaiter && /^Order Handled by:\s*(.+)$/i.test(stxt)) {
-          assignedWaiter = stxt.replace(/^Order Handled by:\s*/i, '').trim().slice(0, 40);
-        }
-        var kotMatch = stxt.match(/Fire KOT to Kitchen\s*\((\d+)\)/i);
-        if (kotMatch) cartItemCount = parseInt(kotMatch[1], 10) || 0;
-        if (node.tagName === 'BUTTON') {
-          if (/Close Shift\s*\/\s*Z-Report|Close Register/i.test(stxt)) shiftOpen = true;
-          else if (/Open Shift|Start Register/i.test(stxt) && shiftOpen === null) shiftOpen = false;
+      if (!bPos) {
+        var allSpans = doc.querySelectorAll('main span.bg-amber-600, main .bg-amber-100, main button.bg-amber-600, main button[class*="emerald"], main button[class*="rose"]');
+        var scanMax = Math.min(allSpans.length, 32);
+        for (var si = 0; si < scanMax; si++) {
+          var node = allSpans[si];
+          if (node.closest('#novaAiPanel')) continue;
+          var stxt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!selectedTable && /^Selected:\s*(.+)$/i.test(stxt)) {
+            selectedTable = stxt.replace(/^Selected:\s*/i, '').trim().slice(0, 32);
+          }
+          if (!assignedWaiter && /^Order Handled by:\s*(.+)$/i.test(stxt)) {
+            assignedWaiter = stxt.replace(/^Order Handled by:\s*/i, '').trim().slice(0, 40);
+          }
+          var kotMatch = stxt.match(/Fire KOT to Kitchen\s*\((\d+)\)/i);
+          if (kotMatch) cartItemCount = parseInt(kotMatch[1], 10) || 0;
+          if (node.tagName === 'BUTTON') {
+            if (/Close Shift\s*\/\s*Z-Report|Close Register/i.test(stxt)) shiftOpen = true;
+            else if (/Open Shift|Start Register/i.test(stxt) && shiftOpen === null) shiftOpen = false;
+          }
         }
       }
     } catch (_) {}
+    if (bNav) {
+      if (bNav.activeRole === 'SUPER_ADMIN') uiModule = 'Super Admin Control Center';
+      else if (bNav.activeRole === 'CLINIC_ADMIN') uiModule = 'Store / Facility Admin';
+      else if (bNav.activeRole === 'STAFF') uiModule = 'POS Counter';
+      if (bNav.activeRole === 'STAFF' && bPos && bPos.subTab) uiSubModule = bPos.subTab;
+      else if (bNav.activeRole === 'CLINIC_ADMIN' && bAdm && bAdm.section) uiSubModule = bAdm.section;
+      if (bNav.branchId) branchId = bNav.branchId;
+    }
 
     var openModalTitle = detectOpenModalTitle();
     var novaAdminSubEl = doc.querySelector('#novaAdminRoot .ds-nv-tab.is-active, #novaAdminRoot [data-active="1"]');
@@ -531,4 +546,323 @@
   }
 
   global.dsRunNovaGuidedTour = runNovaGuidedTour;
+
+  // ============================================================================
+  // SHOPIFY SIDEKICK-INSPIRED CLIENT ACTION DISPATCHER & VERIFICATION ENGINE
+  // ============================================================================
+  var executedIdempotencyKeys = {};
+
+  function resolveActionAuditEndpoint() {
+    var pathStr = String((global.location && global.location.pathname) || '/');
+    return pathStr.indexOf('/portal') === 0 ? '/portal/api/nova-ai.php?action=audit_action' : '/api/nova-ai.php?action=audit_action';
+  }
+
+  function logActionAuditToBackend(actionReq, status, verification) {
+    try {
+      var tok = '';
+      try { tok = localStorage.getItem('dn_nova_auth_token') || ''; } catch (_) {}
+      var hdrs = { 'Content-Type': 'application/json' };
+      if (tok) hdrs.Authorization = 'Bearer ' + tok;
+      global.fetch(resolveActionAuditEndpoint(), {
+        method: 'POST',
+        headers: hdrs,
+        keepalive: true,
+        body: JSON.stringify({
+          actionId: actionReq && actionReq.actionId ? actionReq.actionId : 'unknown',
+          status: status || 'executed',
+          riskLevel: actionReq && actionReq.riskLevel ? actionReq.riskLevel : 'low',
+          idempotencyKey: actionReq && actionReq.idempotencyKey ? actionReq.idempotencyKey : '',
+          currentPage: (global.location && (global.location.pathname + global.location.search)) || '/portal/',
+          verification: verification || null
+        })
+      }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function waitForBridgePart(partKey, timeoutMs) {
+    return new Promise(function (resolve) {
+      var br = global.__dnPortalBridge;
+      if (br && br[partKey]) return resolve(br[partKey]);
+      var done = false;
+      var finish = function (val) {
+        if (done) return;
+        done = true;
+        global.removeEventListener('dn-nova-bridge-updated', onUpd);
+        clearTimeout(tm);
+        resolve(val);
+      };
+      var onUpd = function () {
+        var b2 = global.__dnPortalBridge;
+        if (b2 && b2[partKey]) finish(b2[partKey]);
+      };
+      global.addEventListener('dn-nova-bridge-updated', onUpd);
+      var tm = setTimeout(function () {
+        var b2 = global.__dnPortalBridge;
+        finish(b2 && b2[partKey] ? b2[partKey] : null);
+      }, timeoutMs || 1400);
+    });
+  }
+
+  function waitTick(ms) {
+    return new Promise(function (r) { setTimeout(r, ms || 70); });
+  }
+
+  async function executeSingleRegistryAction(step, opts) {
+    var actionId = String((step && step.actionId) || '');
+    var params = (step && step.params && typeof step.params === 'object') ? step.params : {};
+    var bridge = global.__dnPortalBridge || {};
+    var nav = bridge.nav;
+
+    // Public Website Navigation
+    if (actionId === 'public.navigate_page') {
+      var targetPath = String(params.path || '/services');
+      var whitelist = ['/', '/services', '/pricing', '/portfolio', '/quote', '/contact', '/cloud-pos-saas', '/restaurants', '/clinics', '/pharmacy', '/retail', '/service-seo', '/service-web-development', '/service-ecommerce', '/service-google-ads', '/service-meta-ads'];
+      if (whitelist.indexOf(targetPath) === -1) {
+        return { ok: false, code: 'INVALID_ROUTE', error: 'Requested route is not in verified public whitelist.' };
+      }
+      if ((global.location.pathname || '/') !== targetPath) {
+        global.location.href = targetPath;
+      }
+      return { ok: true, verified: true, summary: 'Navigated to ' + targetPath };
+    }
+
+    if (!nav) {
+      return { ok: false, code: 'BRIDGE_UNAVAILABLE', error: 'Portal application is not currently active or still loading.' };
+    }
+
+    // Unsaved POS Cart Protection when navigating away from POS Counter (STAFF)
+    var curNav = nav.getState ? nav.getState() : {};
+    var posSt = bridge.pos && bridge.pos.getState ? bridge.pos.getState() : null;
+    var leavesPos = (actionId.indexOf('nav.open_') === 0 && actionId !== 'nav.open_pos_counter' && actionId !== 'nav.open_recent_sales' && actionId !== 'nav.open_stock_entry' && actionId !== 'nav.open_patients_ledger') || actionId === 'admin.filter_sales_report';
+    if (leavesPos && posSt && posSt.cartCount > 0 && !(opts && opts.ignoreUnsavedCart)) {
+      return {
+        ok: false,
+        needsUnsavedCartConfirm: true,
+        cartCount: posSt.cartCount,
+        code: 'UNSAVED_CART',
+        error: 'You have ' + posSt.cartCount + ' item(s) in your active POS cart. Confirm navigation anyway so you do not lose an unfinished order.'
+      };
+    }
+
+    // Map Admin / Staff Navigation
+    if (actionId === 'nav.open_pos_counter') {
+      var r1 = nav.navigate({ role: 'STAFF', posSubTab: 'POS' });
+      if (!r1.ok) return r1;
+      await waitForBridgePart('pos', 1200);
+      await waitTick(60);
+      var v1 = nav.getState();
+      return { ok: v1.activeRole === 'STAFF' && v1.posSubTab === 'POS', verified: v1.activeRole === 'STAFF', summary: 'Opened POS Counter' };
+    }
+    if (actionId === 'nav.open_recent_sales' || actionId === 'nav.open_stock_entry' || actionId === 'nav.open_patients_ledger') {
+      var subMap = { 'nav.open_recent_sales': 'RECENT_SALES', 'nav.open_stock_entry': 'STOCK_ENTRY', 'nav.open_patients_ledger': 'PATIENTS_LEDGER' };
+      var r2 = nav.navigate({ role: 'STAFF', posSubTab: subMap[actionId] });
+      if (!r2.ok) return r2;
+      await waitForBridgePart('pos', 1200);
+      await waitTick(60);
+      var v2 = nav.getState();
+      return { ok: v2.activeRole === 'STAFF' && v2.posSubTab === subMap[actionId], verified: true, summary: 'Opened ' + subMap[actionId] };
+    }
+    if (actionId === 'nav.open_admin_reports' || actionId === 'nav.open_inventory_control' || actionId === 'nav.open_treatment_catalog' || actionId === 'nav.open_staff_management' || actionId === 'nav.open_subscription_billing' || actionId === 'nav.open_audit_logs') {
+      var secMap = {
+        'nav.open_admin_reports': 'APPROVALS_AND_REPORTS',
+        'nav.open_inventory_control': 'INVENTORY',
+        'nav.open_treatment_catalog': 'TREATMENT_CATALOG',
+        'nav.open_staff_management': 'STAFF',
+        'nav.open_subscription_billing': 'SUBSCRIPTION',
+        'nav.open_audit_logs': 'AUDIT_SMS'
+      };
+      var secTarget = secMap[actionId];
+      var r3 = nav.navigate({ role: 'CLINIC_ADMIN', clinicSection: secTarget });
+      if (!r3.ok) return r3;
+      await waitForBridgePart('admin', 1200);
+      await waitTick(60);
+      var v3 = nav.getState();
+      return { ok: v3.activeRole === 'CLINIC_ADMIN' && v3.clinicSection === secTarget, verified: true, summary: 'Opened ' + secTarget };
+    }
+    if (actionId === 'nav.open_super_admin_section') {
+      var sVal = String(params.section || 'overview').toLowerCase();
+      var novaList = ['overview', 'configuration', 'knowledge', 'conversations', 'playground', 'analytics', 'portals', 'security'];
+      var isNova = novaList.indexOf(sVal) >= 0;
+      var saTab = sVal === 'stores' ? 'STORES' : (sVal === 'licenses' ? 'KEYS' : (sVal === 'cron' ? 'CRON' : 'ALL'));
+      var rSa = nav.navigate(isNova ? { role: 'SUPER_ADMIN', novaSubpage: sVal } : { role: 'SUPER_ADMIN', superAdminTab: saTab });
+      if (!rSa.ok) return rSa;
+      await waitTick(60);
+      return { ok: nav.getState().activeRole === 'SUPER_ADMIN', verified: true, summary: 'Opened Super Admin: ' + sVal };
+    }
+    if (actionId === 'workspace.switch_branch') {
+      var rBr = nav.navigate({ branchId: params.branchQuery || 'ALL' });
+      if (!rBr.ok) return rBr;
+      await waitTick(60);
+      return { ok: true, verified: true, summary: 'Switched branch filter' };
+    }
+
+    // Admin Report Filters & Product Modal / Create
+    if (actionId === 'admin.filter_sales_report' || actionId === 'admin.prepare_new_product_form' || actionId === 'admin.create_product') {
+      if (actionId === 'admin.prepare_new_product_form' && !curNav.canViewClinicAdmin) {
+        var rpStaff = nav.navigate({ role: 'STAFF', posSubTab: 'STOCK_ENTRY' });
+        if (!rpStaff.ok) return rpStaff;
+        var posBr = await waitForBridgePart('pos', 1400);
+        if (!posBr) return { ok: false, error: 'POS Stock Entry bridge unavailable.' };
+        var resSt = posBr.openStockEntry({ prefill: params });
+        await waitTick(60);
+        return Object.assign({}, resSt, { verified: true, summary: 'Opened POS Quick Stock Entry form' });
+      }
+      var rAdm = nav.navigate({ role: 'CLINIC_ADMIN', clinicSection: actionId === 'admin.filter_sales_report' ? 'APPROVALS_AND_REPORTS' : 'INVENTORY' });
+      if (!rAdm.ok) return rAdm;
+      var admBr = await waitForBridgePart('admin', 1400);
+      if (!admBr) return { ok: false, error: 'Admin panel bridge did not mount in time.' };
+      if (actionId === 'admin.filter_sales_report') {
+        var fRes = admBr.applyReportFilter(params);
+        await waitTick(60);
+        var aSt = admBr.getState();
+        return { ok: Boolean(fRes.ok && aSt.section === 'APPROVALS_AND_REPORTS'), verified: aSt.reportDateFilter === (params.datePreset || 'TODAY'), summary: 'Opened Financial Reports (' + (params.datePreset || 'TODAY') + ')' };
+      }
+      if (actionId === 'admin.prepare_new_product_form') {
+        var pmRes = admBr.openAddProductModal({ prefill: params });
+        await waitTick(60);
+        return { ok: Boolean(pmRes.ok && admBr.getState().productModalOpen), verified: Boolean(admBr.getState().productModalOpen), summary: 'Opened Add Product / Menu Dish modal' };
+      }
+      if (actionId === 'admin.create_product') {
+        var cpRes = await admBr.createProductRecord(params);
+        await waitTick(80);
+        return { ok: Boolean(cpRes.ok), verified: Boolean(cpRes.ok), error: cpRes.error, summary: cpRes.ok ? ('Saved product "' + params.name + '"') : cpRes.error };
+      }
+    }
+
+    // POS Counter & Restaurant Operations (auto-switch to STAFF POS if currently in Admin!)
+    if (curNav.activeRole !== 'STAFF') {
+      var rSw = nav.navigate({ role: 'STAFF', posSubTab: 'POS' });
+      if (!rSw.ok) return rSw;
+    }
+    var pos = await waitForBridgePart('pos', 1400);
+    if (!pos) return { ok: false, error: 'POS Counter workspace could not be mounted.' };
+
+    if (actionId === 'pos.restaurant.select_table_or_mode') {
+      var rt = pos.selectTable(params.table || 'T1');
+      await waitTick(60);
+      var p1 = pos.getState();
+      return { ok: Boolean(rt.ok && p1.selectedTable === rt.selectedTable), verified: p1.selectedTable === rt.selectedTable, error: rt.error, summary: rt.ok ? ('Selected ' + rt.selectedTable) : rt.error };
+    }
+    if (actionId === 'pos.restaurant.assign_waiter') {
+      var rw = pos.assignWaiter(params.waiter || 'Waiter Ali');
+      await waitTick(60);
+      var p2 = pos.getState();
+      return { ok: Boolean(rw.ok && p2.waiter === rw.waiter), verified: p2.waiter === rw.waiter, error: rw.error, summary: rw.ok ? ('Assigned ' + rw.waiter) : rw.error };
+    }
+    if (actionId === 'pos.search_items') {
+      var rs = pos.searchItems(params);
+      await waitTick(60);
+      return { ok: Boolean(rs.ok), verified: true, summary: 'Filtered items (' + (rs.matchCount || 0) + ' matches)' };
+    }
+    if (actionId === 'pos.cart.add_item') {
+      var beforeCnt = pos.getState().cartCount;
+      var ra = pos.addItemToCart(params);
+      await waitTick(70);
+      var after = pos.getState();
+      return { ok: Boolean(ra.ok), verified: Boolean(ra.ok && (after.cartCount > beforeCnt || after.cartItems.some(function (x) { return x.qty >= ra.newQty; }))), error: ra.error, summary: ra.ok ? ('Added ' + ra.qtyAdded + 'x ' + ra.item.name + ' (Rs. ' + ra.item.unitPrice + ')') : ra.error, cartSummary: { count: after.cartCount, total: after.cartTotal } };
+    }
+    if (actionId === 'pos.cart.update_item_qty') {
+      var ru = pos.updateCartItemQty(params);
+      await waitTick(60);
+      return { ok: Boolean(ru.ok), verified: Boolean(ru.ok), error: ru.error, summary: ru.ok ? ('Updated ' + ru.item + ' qty -> ' + ru.newQty) : ru.error };
+    }
+    if (actionId === 'pos.cart.remove_item') {
+      var rr = pos.removeCartItem(params);
+      await waitTick(60);
+      return { ok: Boolean(rr.ok), verified: Boolean(rr.ok), error: rr.error, summary: rr.ok ? ('Removed ' + rr.removed + ' from cart') : rr.error };
+    }
+    if (actionId === 'pos.cart.view_summary') {
+      pos.setSubTab('POS');
+      await waitTick(50);
+      var pView = pos.getState();
+      return { ok: true, verified: true, summary: pView.cartCount + ' item(s) • Subtotal Rs. ' + pView.cartTotal.toLocaleString() };
+    }
+    if (actionId === 'pos.cart.clear_draft') {
+      var rc = pos.clearCart();
+      await waitTick(60);
+      return { ok: pos.getState().cartCount === 0, verified: pos.getState().cartCount === 0, summary: 'Cleared ' + (rc.clearedCount || 0) + ' cart item(s)' };
+    }
+    if (actionId === 'pos.restaurant.prepare_kot') {
+      var rk = pos.prepareKot(params);
+      await waitTick(60);
+      return { ok: Boolean(rk.ok && pos.getState().showKotModal), verified: pos.getState().showKotModal, error: rk.error, summary: rk.ok ? ('Opened Fire KOT modal for ' + rk.table + ' (' + rk.itemCount + ' items)') : rk.error };
+    }
+    if (actionId === 'pos.hold_current_bill') {
+      var rh = pos.holdBill(params);
+      await waitTick(70);
+      return { ok: Boolean(rh.ok), verified: Boolean(rh.ok), error: rh.error, summary: rh.parkedModalOpen ? 'Opened Parked Bills list' : 'Held / Parked current bill (F6)' };
+    }
+    if (actionId === 'pos.open_existing_order') {
+      var ro = pos.openExistingOrder(params);
+      await waitTick(60);
+      return { ok: Boolean(ro.ok), verified: true, summary: ro.invoiceNumber ? ('Opened invoice #' + ro.invoiceNumber) : 'Opened Completed Bills list' };
+    }
+    if (actionId === 'pos.prepare_customer_bill') {
+      var rb = pos.prepareBill(params);
+      await waitTick(60);
+      return { ok: Boolean(rb.ok), verified: Boolean(rb.ok), error: rb.error, summary: rb.ok ? ('Prepared bill summary (' + rb.paymentMethod + ', Rs. ' + Number(rb.subtotal || 0).toLocaleString() + ')') : rb.error };
+    }
+    if (actionId === 'pos.checkout_bill') {
+      var rchk = await pos.commitCheckout(params);
+      await waitTick(80);
+      return { ok: Boolean(rchk.ok), verified: Boolean(rchk.ok), error: rchk.error, summary: rchk.ok ? 'Invoice checked out & receipt triggered' : rchk.error };
+    }
+    if (actionId === 'pos.open_new_customer_modal') {
+      var rnc = pos.openNewCustomerModal(params);
+      await waitTick(60);
+      return { ok: Boolean(rnc.ok && pos.getState().showNewPatientModal), verified: pos.getState().showNewPatientModal, summary: 'Opened New Customer / Patient (F4) modal' };
+    }
+    if (actionId === 'pos.prepare_shift_modal') {
+      var rsh = pos.prepareShiftModal(params);
+      await waitTick(60);
+      return { ok: Boolean(rsh.ok), verified: Boolean(rsh.ok), error: rsh.error, summary: rsh.ok ? ('Opened ' + rsh.modal + ' dialog') : rsh.error };
+    }
+
+    return { ok: false, code: 'UNHANDLED_ACTION', error: 'Action handler not mapped on client: ' + actionId };
+  }
+
+  async function executeNovaAction(actionReq, opts) {
+    if (!actionReq || !actionReq.actionId) return { ok: false, error: 'Missing action request.' };
+    var idem = String(actionReq.idempotencyKey || '');
+    if (idem && !actionReq.idempotent && executedIdempotencyKeys[idem]) {
+      return { ok: true, deduplicated: true, verified: true, summary: actionReq.title + ' already executed.' };
+    }
+    if (actionReq.requiresConfirmation && !(opts && opts.userConfirmed)) {
+      return { ok: false, requiresConfirmation: true, error: 'Explicit user confirmation required before executing this action.' };
+    }
+
+    try {
+      var steps = actionReq.actionId === 'composite.workflow' && Array.isArray(actionReq.steps)
+        ? actionReq.steps
+        : [{ actionId: actionReq.actionId, params: actionReq.params || {} }];
+
+      var stepResults = [];
+      for (var i = 0; i < steps.length; i++) {
+        var res = await executeSingleRegistryAction(steps[i], opts);
+        if (!res.ok) {
+          logActionAuditToBackend(actionReq, res.needsUnsavedCartConfirm ? 'awaiting_unsaved_confirm' : 'failed', res);
+          return res;
+        }
+        stepResults.push(res);
+      }
+
+      if (idem) executedIdempotencyKeys[idem] = true;
+      var combined = {
+        ok: true,
+        verified: stepResults.every(function (x) { return x.verified !== false; }),
+        summary: stepResults.map(function (x) { return x.summary; }).filter(Boolean).join(' • '),
+        steps: stepResults
+      };
+      logActionAuditToBackend(actionReq, 'executed', combined);
+      setTimeout(function () { checkAndBroadcastContextChange(true); }, 90);
+      return combined;
+    } catch (err) {
+      var failRes = { ok: false, error: (err && err.message) || 'Action execution failed.' };
+      logActionAuditToBackend(actionReq, 'failed', failRes);
+      return failRes;
+    }
+  }
+
+  global.dsExecuteNovaAction = executeNovaAction;
+  global.dsLogNovaActionAudit = logActionAuditToBackend;
 })(window, document);

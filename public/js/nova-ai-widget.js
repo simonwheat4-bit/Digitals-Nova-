@@ -148,8 +148,16 @@
     return '<div class="nova-md">' + html.join('') + '</div>';
   }
 
+  function stripNovaActionMarkup(text) {
+    return String(text == null ? '' : text)
+      .replace(/<nova_action>[\s\S]*?<\/nova_action>/gi, '')
+      .replace(/<nova_action[\s\S]*$/i, '')
+      .trimEnd();
+  }
+
   function formatStreamingLite(text) {
-    var safe = esc(String(text == null ? '' : text).replace(/\r\n?/g, '\n'));
+    var clean = stripNovaActionMarkup(text);
+    var safe = esc(clean.replace(/\r\n?/g, '\n'));
     safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
     return '<div class="nova-md"><p class="nova-md-p">' + safe.replace(/\n/g, '<br>') + '</p></div>';
   }
@@ -438,6 +446,35 @@
           html += '<div class="nova-tool-card"><strong>&#128202; Verified Workspace Data:</strong><div style="margin-top:4px;line-height:1.5;">' + kv + '</div></div>';
         }
 
+        if (!isUser && m.actionDenied) {
+          html += '<div class="nova-copilot-badge is-denied"><span>&#128274;</span><div><strong>Permission / Action Check:</strong> ' + esc(m.actionDenied.reason || 'Action not permitted.') + '</div></div>';
+        }
+
+        if (!isUser && m.copilotAction) {
+          var ca = m.copilotAction;
+          var caReq = ca.request || {};
+          if (ca.status === 'executed') {
+            html += '<div class="nova-copilot-badge is-ok"><span>&#10003;</span><div><strong>' + (ca.verified !== false ? 'Executed &amp; Verified' : 'Executed') + ':</strong> ' + esc(ca.summary || caReq.title || 'Done') + '</div></div>';
+          } else if (ca.status === 'running') {
+            html += '<div class="nova-copilot-badge is-pending"><div>&#9881; Executing: ' + esc(caReq.title || caReq.actionId) + '...</div></div>';
+          } else if (ca.status === 'pending_confirm' || ca.status === 'unsaved_confirm') {
+            var pDesc = ca.status === 'unsaved_confirm'
+              ? (ca.message || ('You have ' + (ca.cartCount || 1) + ' item(s) in your active POS cart. Proceed anyway?'))
+              : ('Confirm "' + (caReq.title || caReq.actionId) + '"' + (caReq.params && Object.keys(caReq.params).length ? ' (' + JSON.stringify(caReq.params) + ')' : ''));
+            html += '<div class="nova-copilot-badge is-pending">' +
+              '<div><strong>' + (ca.status === 'unsaved_confirm' ? '&#9888; Unsaved POS Cart Draft' : '&#128737; Action Confirmation Required') + ':</strong> ' + esc(pDesc) + '</div>' +
+              '<div class="nova-copilot-confirm-row">' +
+                '<button type="button" class="nova-copilot-confirm-btn ds-nova-copilot-approve" data-mid="' + esc(m.id) + '">' + (ca.status === 'unsaved_confirm' ? 'Continue Anyway &rarr;' : 'Approve &amp; Execute &rarr;') + '</button>' +
+                '<button type="button" class="nova-copilot-cancel-btn ds-nova-copilot-cancel" data-mid="' + esc(m.id) + '">Cancel</button>' +
+              '</div>' +
+            '</div>';
+          } else if (ca.status === 'cancelled') {
+            html += '<div class="nova-copilot-badge is-denied"><span>&times;</span><div>Action cancelled by user.</div></div>';
+          } else if (ca.status === 'failed') {
+            html += '<div class="nova-copilot-badge is-denied"><span>&#9888;</span><div><strong>Action Not Completed:</strong> ' + esc(ca.error || 'Could not verify execution.') + '</div></div>';
+          }
+        }
+
         if (!isUser && m.guidedTour) {
           html += '<div class="nova-msg-actions"><button type="button" class="nova-action-pill ds-nova-run-tour" data-tour=\'' + esc(JSON.stringify(m.guidedTour)) + '\'>&#129517; ' + esc(m.guidedTour.buttonLabel) + ' &rarr;</button></div>';
         }
@@ -569,6 +606,67 @@
           var mid = b.getAttribute('data-mid');
           if (p && !state.sending) sendMessage(p, { retryLast: true, replaceId: mid });
         });
+      });
+      listEl.querySelectorAll('.ds-nova-copilot-approve').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var mid = b.getAttribute('data-mid');
+          var found = state.messages.find(function (x) { return x.id === mid; });
+          if (!found || !found.copilotAction || !global.dsExecuteNovaAction) return;
+          var wasUnsaved = found.copilotAction.status === 'unsaved_confirm';
+          found.copilotAction = { status: 'running', request: found.copilotAction.request };
+          renderMessages();
+          global.dsExecuteNovaAction(found.copilotAction.request, {
+            userConfirmed: true,
+            ignoreUnsavedCart: wasUnsaved
+          }).then(function (res) {
+            if (res && res.needsUnsavedCartConfirm) {
+              found.copilotAction = { status: 'unsaved_confirm', request: found.copilotAction.request, cartCount: res.cartCount, message: res.error };
+            } else if (res && res.ok) {
+              found.copilotAction = { status: 'executed', request: found.copilotAction.request, summary: res.summary, verified: res.verified };
+              setBotMood('happy', 2200);
+            } else {
+              found.copilotAction = { status: 'failed', request: found.copilotAction.request, error: (res && res.error) || 'Execution failed' };
+            }
+            renderMessages();
+          });
+        });
+      });
+      listEl.querySelectorAll('.ds-nova-copilot-cancel').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var mid = b.getAttribute('data-mid');
+          var found = state.messages.find(function (x) { return x.id === mid; });
+          if (!found || !found.copilotAction) return;
+          if (global.dsLogNovaActionAudit) global.dsLogNovaActionAudit(found.copilotAction.request, 'cancelled_by_user', null);
+          found.copilotAction = { status: 'cancelled', request: found.copilotAction.request };
+          renderMessages();
+        });
+      });
+    }
+
+    function applyCopilotActionOutcome(msgObj, evObj) {
+      msgObj.content = stripNovaActionMarkup(msgObj.content);
+      msgObj.actionDenied = evObj.actionDenied || null;
+      var req = evObj.actionRequest || null;
+      if (!req || evObj.temporaryFailure || evObj.truncated) return;
+      if (req.requiresConfirmation) {
+        msgObj.copilotAction = { status: 'pending_confirm', request: req };
+        return;
+      }
+      if (!global.dsExecuteNovaAction) {
+        msgObj.copilotAction = { status: 'failed', request: req, error: 'Client action dispatcher unavailable.' };
+        return;
+      }
+      msgObj.copilotAction = { status: 'running', request: req };
+      global.dsExecuteNovaAction(req, {}).then(function (res) {
+        if (res && res.needsUnsavedCartConfirm) {
+          msgObj.copilotAction = { status: 'unsaved_confirm', request: req, cartCount: res.cartCount, message: res.error };
+        } else if (res && res.ok) {
+          msgObj.copilotAction = { status: 'executed', request: req, summary: res.summary, verified: res.verified };
+          setBotMood('happy', 2400);
+        } else {
+          msgObj.copilotAction = { status: 'failed', request: req, error: (res && res.error) || 'Action could not be completed.' };
+        }
+        renderMessages();
       });
     }
 
@@ -892,6 +990,7 @@
                 }
                 assistantPlaceholder.toolResult = ev.toolResult || null;
                 assistantPlaceholder.guidedTour = ev.guidedTour || null;
+                applyCopilotActionOutcome(assistantPlaceholder, ev);
                 if (ev.quotationPrefill) state.quotationPrefill = ev.quotationPrefill;
                 if (ev.assistantMode) updateContextLabel(ev.assistantMode, ev.statusLabel);
                 if (ev.suggestedQuestions) renderSuggestions(ev.suggestedQuestions);
@@ -948,6 +1047,7 @@
           assistantPlaceholder.toolResult = json.toolResult || null;
           assistantPlaceholder.guidedTour = json.guidedTour || null;
           assistantPlaceholder.leadIntentDetected = hidePortalMktJson ? false : Boolean(json.leadIntentDetected);
+          applyCopilotActionOutcome(assistantPlaceholder, json);
           if (json.portalContext && typeof json.portalContext === 'object') {
             state.session = Object.assign({}, state.session, json.portalContext);
           }
