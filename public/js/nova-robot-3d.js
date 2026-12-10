@@ -64,13 +64,13 @@
         '<g class="nova-bot-float">' +
           // Antenna Beacon
           '<rect x="57.5" y="10" width="5" height="12" rx="2.5" fill="url(#novaMetal_' + uid + ')"/>' +
-          '<circle cx="60" cy="9" r="5.3" fill="url(#novaAccent_' + uid + ')" stroke="#E0E7FF" stroke-width="0.9" class="nova-beacon" filter="url(#novaEyeGlow_' + uid + ')"/>' +
+          '<circle cx="60" cy="9" r="5.3" fill="url(#novaAccent_' + uid + ')" stroke="#E0E7FF" stroke-width="0.9" class="nova-beacon"/>' +
 
           // Rounded Sculpted Metallic Torso / Hover Pod
           '<path d="M35 79 C35 72, 85 72, 85 79 L89 96 C89 109, 31 109, 31 96 Z" fill="url(#novaShell_' + uid + ')" stroke="#94A3B8" stroke-width="1.5"/>' +
           // Chest Core Reactor
           '<circle cx="60" cy="91" r="7.8" fill="#0B1328" stroke="#94A3B8" stroke-width="1.3"/>' +
-          '<circle cx="60" cy="91" r="4.5" fill="url(#novaEyeGrad_' + uid + ')" class="nova-core-ring" filter="url(#novaEyeGlow_' + uid + ')"/>' +
+          '<circle cx="60" cy="91" r="4.5" fill="url(#novaEyeGrad_' + uid + ')" class="nova-core-ring"/>' +
 
           // Left & Right Articulated Arms (right arm waves on greeting!)
           '<ellipse cx="26" cy="90" rx="6" ry="10" transform="rotate(14 26 90)" fill="url(#novaShell_' + uid + ')" stroke="#94A3B8" stroke-width="1.35" class="nova-arm-l"/>' +
@@ -91,7 +91,7 @@
           '<path d="M38 33 C48 30, 70 30, 82 34 C72 35, 50 35, 38 33 Z" fill="#FFFFFF" opacity="0.26"/>' +
 
           // Expressive Digital Eyes (Normal / Blink / Thinking / Happy / Error / Sleep toggled via CSS classes)
-          '<g class="nova-eyes" filter="url(#novaEyeGlow_' + uid + ')">' +
+          '<g class="nova-eyes">' +
             '<rect x="39.5" y="39.5" width="11.5" height="14.5" rx="5.75" fill="url(#novaEyeGrad_' + uid + ')" class="nova-eye nova-eye-l"/>' +
             '<rect x="69" y="39.5" width="11.5" height="14.5" rx="5.75" fill="url(#novaEyeGrad_' + uid + ')" class="nova-eye nova-eye-r"/>' +
             '<circle cx="43.5" cy="43.8" r="2.1" fill="#FFFFFF" opacity="0.95"/>' +
@@ -99,7 +99,7 @@
           '</g>' +
 
           // Happy / Greeting Curved Eyes
-          '<g class="nova-eyes-happy" filter="url(#novaEyeGlow_' + uid + ')">' +
+          '<g class="nova-eyes-happy">' +
             '<path d="M39 48 Q45.5 39.5 52 48" stroke="#93C5FD" stroke-width="3.3" stroke-linecap="round" fill="none"/>' +
             '<path d="M68 48 Q74.5 39.5 81 48" stroke="#93C5FD" stroke-width="3.3" stroke-linecap="round" fill="none"/>' +
           '</g>' +
@@ -148,15 +148,20 @@
     var currentMood = 'idle';
     var blinkTimer = null;
     var revertTimer = null;
+    var blinkResetTimer = null;
+    var isPaused = false;
+    var cachedRect = null;
+    var tiltRaf = 0;
 
     function applyMood(mood, autoRevertMs) {
       var safeMood = VALID_MOODS.indexOf(mood) >= 0 ? mood : 'idle';
-      currentMood = safeMood;
-      VALID_MOODS.forEach(function (m) {
-        wrap.classList.remove('nova-mood-' + m);
-      });
-      wrap.classList.add('nova-mood-' + safeMood);
-
+      if (currentMood !== safeMood) {
+        currentMood = safeMood;
+        for (var vi = 0; vi < VALID_MOODS.length; vi++) {
+          wrap.classList.remove('nova-mood-' + VALID_MOODS[vi]);
+        }
+        wrap.classList.add('nova-mood-' + safeMood);
+      }
       if (revertTimer) {
         clearTimeout(revertTimer);
         revertTimer = null;
@@ -168,31 +173,57 @@
       }
     }
 
-    // Natural autonomous blinking while idle
+    function setPaused(paused) {
+      isPaused = Boolean(paused);
+      wrap.classList.toggle('is-paused', isPaused);
+      if (isPaused && blinkTimer) {
+        clearTimeout(blinkTimer);
+        blinkTimer = null;
+      } else if (!isPaused && !blinkTimer && (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        scheduleBlink();
+      }
+    }
+
+    // Natural autonomous blinking while idle & visible
     function scheduleBlink() {
       if (blinkTimer) clearTimeout(blinkTimer);
+      if (isPaused) return;
       blinkTimer = setTimeout(function () {
-        if (currentMood === 'idle') {
+        if (!isPaused && !document.hidden && currentMood === 'idle') {
           wrap.classList.add('nova-mood-blink');
-          setTimeout(function () {
+          if (blinkResetTimer) clearTimeout(blinkResetTimer);
+          blinkResetTimer = setTimeout(function () {
             wrap.classList.remove('nova-mood-blink');
           }, 150);
         }
         scheduleBlink();
-      }, 3200 + Math.floor(Math.random() * 2400));
+      }, 3400 + Math.floor(Math.random() * 2400));
     }
 
     if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       scheduleBlink();
-      // Subtle 3D mouse-follow tilt when interactive
+      // GPU-composited rAF-throttled 3D mouse tilt without per-pixel layout reflow
       if (options.interactiveTilt) {
-        wrap.addEventListener('mousemove', function (e) {
-          var rect = wrap.getBoundingClientRect();
-          var dx = ((e.clientX - rect.left) / rect.width) - 0.5;
-          var dy = ((e.clientY - rect.top) / rect.height) - 0.5;
-          wrap.style.transform = 'perspective(360px) rotateY(' + (dx * 16).toFixed(1) + 'deg) rotateX(' + (-dy * 14).toFixed(1) + 'deg) scale(1.04)';
+        wrap.addEventListener('mouseenter', function () {
+          cachedRect = wrap.getBoundingClientRect();
         });
+        wrap.addEventListener('mousemove', function (e) {
+          if (isPaused || tiltRaf) return;
+          var cx = e.clientX;
+          var cy = e.clientY;
+          tiltRaf = window.requestAnimationFrame(function () {
+            tiltRaf = 0;
+            var rect = cachedRect || wrap.getBoundingClientRect();
+            cachedRect = rect;
+            if (!rect.width || !rect.height) return;
+            var dx = ((cx - rect.left) / rect.width) - 0.5;
+            var dy = ((cy - rect.top) / rect.height) - 0.5;
+            wrap.style.transform = 'perspective(360px) rotateY(' + (dx * 16).toFixed(1) + 'deg) rotateX(' + (-dy * 14).toFixed(1) + 'deg) scale(1.04)';
+          });
+        }, { passive: true });
         wrap.addEventListener('mouseleave', function () {
+          cachedRect = null;
+          if (tiltRaf) { window.cancelAnimationFrame(tiltRaf); tiltRaf = 0; }
           wrap.style.transform = '';
         });
       }
@@ -201,10 +232,14 @@
     return {
       element: wrap,
       setMood: applyMood,
+      setPaused: setPaused,
       getMood: function () { return currentMood; },
       destroy: function () {
+        isPaused = true;
         if (blinkTimer) clearTimeout(blinkTimer);
+        if (blinkResetTimer) clearTimeout(blinkResetTimer);
         if (revertTimer) clearTimeout(revertTimer);
+        if (tiltRaf) window.cancelAnimationFrame(tiltRaf);
       }
     };
   }

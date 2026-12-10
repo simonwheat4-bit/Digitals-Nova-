@@ -72,24 +72,26 @@
     if (recentUiActions.length > 5) recentUiActions = recentUiActions.slice(-5);
   }
 
+  var cachedCaps = [];
   function collectVisibleCapabilities(limit) {
+    if (global.__dnNovaStreaming && cachedCaps.length) return cachedCaps;
     var out = [];
     var seen = {};
     try {
-      var nodes = doc.querySelectorAll('aside button, main button, [role="tab"], header button');
-      for (var i = 0; i < nodes.length && out.length < (limit || 12); i++) {
+      var nodes = doc.querySelectorAll('aside button, header button, [role="tab"]');
+      var capLim = Math.min(nodes.length, 32);
+      for (var i = 0; i < capLim && out.length < (limit || 10); i++) {
         var el = nodes[i];
         if (el.closest('#novaAiPanel') || el.closest('#nova-launcher-root') || el.closest('#novaAdminRoot') || el.closest('.ds-nova-tour-tooltip')) continue;
-        if (el.offsetParent === null) continue;
         var t = (el.getAttribute('title') || el.textContent || '').replace(/\s+/g, ' ').trim();
         if (!t || t.length > 48) continue;
-        // Skip numeric-only / password-adjacent icons
         if (/^[0-9\W]+$/.test(t)) continue;
         if (!seen[t]) {
           seen[t] = true;
           out.push(t);
         }
       }
+      cachedCaps = out;
     } catch (_) {}
     return out;
   }
@@ -199,14 +201,15 @@
       }
     } catch (_) {}
 
-    // Safe operational workflow metadata (strictly non-PII UI badges/headings)
+    // Safe operational workflow metadata (strictly non-PII bounded selector scan)
     var selectedTable = '';
     var assignedWaiter = '';
     var cartItemCount = 0;
     var shiftOpen = null;
     try {
-      var allSpans = doc.querySelectorAll('main span, main button');
-      for (var si = 0; si < allSpans.length; si++) {
+      var allSpans = doc.querySelectorAll('main span.bg-amber-600, main .bg-amber-100, main button.bg-amber-600, main button[class*="emerald"], main button[class*="rose"]');
+      var scanMax = Math.min(allSpans.length, 32);
+      for (var si = 0; si < scanMax; si++) {
         var node = allSpans[si];
         if (node.closest('#novaAiPanel')) continue;
         var stxt = (node.textContent || '').replace(/\s+/g, ' ').trim();
@@ -218,7 +221,7 @@
         }
         var kotMatch = stxt.match(/Fire KOT to Kitchen\s*\((\d+)\)/i);
         if (kotMatch) cartItemCount = parseInt(kotMatch[1], 10) || 0;
-        if (node.tagName === 'BUTTON' && node.offsetParent !== null) {
+        if (node.tagName === 'BUTTON') {
           if (/Close Shift\s*\/\s*Z-Report|Close Register/i.test(stxt)) shiftOpen = true;
           else if (/Open Shift|Start Register/i.test(stxt) && shiftOpen === null) shiftOpen = false;
         }
@@ -293,68 +296,114 @@
   global.dsGetNovaPortalContext = getLivePortalContext;
 
   var lastFingerprint = '';
+  var lastContextSnapshot = null;
+  var lastBroadcastTs = 0;
+  var isBroadcasting = false;
+  var obsTimer = null;
+  var clickTimer = null;
+  var activeObserver = null;
+
   function checkAndBroadcastContextChange(force) {
-    var ctx = getLivePortalContext();
-    var fp = JSON.stringify({
-      p: ctx.platform,
-      r: ctx.route,
-      v: ctx.verticalHint,
-      m: ctx.currentModule,
-      s: ctx.currentSubModule,
-      b: ctx.branchHint,
-      w: ctx.activeWorkflow,
-      ws: ctx.workflowState
-    });
-    if (force || fp !== lastFingerprint) {
-      lastFingerprint = fp;
-      global.dispatchEvent(new CustomEvent('dn-nova-portal-context-changed', { detail: ctx }));
+    if (isBroadcasting || doc.hidden || global.__dnNovaStreaming) return;
+    var now = Date.now();
+    if (!force && (now - lastBroadcastTs) < 400) return;
+    isBroadcasting = true;
+    try {
+      var ctx = getLivePortalContext();
+      var fp = JSON.stringify({
+        p: ctx.platform,
+        r: ctx.route,
+        v: ctx.verticalHint,
+        m: ctx.currentModule,
+        s: ctx.currentSubModule,
+        b: ctx.branchHint,
+        w: ctx.activeWorkflow,
+        ws: ctx.workflowState
+      });
+      if (force || fp !== lastFingerprint) {
+        lastFingerprint = fp;
+        lastContextSnapshot = ctx;
+        lastBroadcastTs = now;
+        global.dispatchEvent(new CustomEvent('dn-nova-portal-context-changed', { detail: ctx }));
+      }
+    } finally {
+      isBroadcasting = false;
     }
   }
 
-  // Record ONLY non-PII navigation/button interactions and run continuous real-time observer
-  doc.addEventListener('click', function (ev) {
-    var btn = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="tab"]') : null;
-    if (btn && !btn.closest('#novaAiPanel') && !btn.closest('#nova-launcher-root') && !btn.closest('.ds-nova-tour-tooltip')) {
+  function disconnectPortalObserver() {
+    if (obsTimer) { clearTimeout(obsTimer); obsTimer = null; }
+    if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
+    if (activeObserver) {
+      try { activeObserver.disconnect(); } catch (_) {}
+      activeObserver = null;
+    }
+  }
+  global.__dnNovaDisconnectObserver = disconnectPortalObserver;
+
+  // Record ONLY non-PII navigation/button interactions (ignoring NOVA AI widget & robot interactions)
+  function onDocClick(ev) {
+    if (global.__dnNovaStreaming) return;
+    var raw = ev.target;
+    var el = raw && raw.nodeType === 1 ? raw : (raw ? raw.parentElement : null);
+    var btn = el && el.closest ? el.closest('button, a, [role="tab"]') : null;
+    if (btn && !btn.closest('#novaAiPanel') && !btn.closest('#nova-launcher-root') && !btn.closest('#novaAdminRoot') && !btn.closest('.ds-nova-tour-tooltip')) {
       var lbl = (btn.getAttribute('title') || btn.textContent || '').replace(/\s+/g, ' ').trim();
       if (lbl && lbl.length <= 48) {
         if (btn.closest('aside')) pushUiAction('Navigated -> ' + lbl);
         else pushUiAction('Clicked -> ' + lbl);
       }
-      setTimeout(function () { checkAndBroadcastContextChange(false); }, 110);
+      if (clickTimer) clearTimeout(clickTimer);
+      clickTimer = setTimeout(function () { checkAndBroadcastContextChange(false); }, 180);
     }
-  }, true);
+  }
 
-  doc.addEventListener('change', function (ev) {
+  function onDocSelectChange(ev) {
+    if (global.__dnNovaStreaming) return;
     var el = ev.target;
-    if (!el || el.tagName !== 'SELECT' || el.closest('#novaAiPanel')) return;
+    if (!el || el.tagName !== 'SELECT' || (el.closest && el.closest('#novaAiPanel'))) return;
     var optTxt = el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : '';
     if (optTxt && optTxt.length <= 48 && !/password|pin|card/i.test(el.name || '')) {
       pushUiAction('Selected -> ' + optTxt);
-      setTimeout(function () { checkAndBroadcastContextChange(false); }, 100);
+      if (clickTimer) clearTimeout(clickTimer);
+      clickTimer = setTimeout(function () { checkAndBroadcastContextChange(false); }, 160);
     }
-  }, true);
+  }
 
-  global.addEventListener('popstate', function () { setTimeout(function () { checkAndBroadcastContextChange(true); }, 80); });
-  global.addEventListener('hashchange', function () { setTimeout(function () { checkAndBroadcastContextChange(true); }, 80); });
+  function onRouteChange() {
+    if (obsTimer) clearTimeout(obsTimer);
+    obsTimer = setTimeout(function () { checkAndBroadcastContextChange(true); }, 120);
+  }
+
+  doc.addEventListener('click', onDocClick, true);
+  doc.addEventListener('change', onDocSelectChange, true);
+  global.addEventListener('popstate', onRouteChange);
+  global.addEventListener('hashchange', onRouteChange);
+  global.addEventListener('pagehide', disconnectPortalObserver);
 
   if (typeof global.MutationObserver === 'function') {
-    var obsTimer = null;
     var attachObserver = function () {
-      var target = doc.getElementById('root') || doc.body;
-      if (!target) return;
-      var observer = new MutationObserver(function (muts) {
+      // Strictly observe React app #root only — NEVER attach subtree observer to document.body (avoids all NOVA widget/robot/SSE DOM churn)
+      var rootEl = doc.getElementById('root');
+      if (!rootEl || activeObserver) return;
+      activeObserver = new MutationObserver(function (muts) {
+        if (global.__dnNovaStreaming || doc.hidden || isBroadcasting) return;
         var relevant = false;
         for (var i = 0; i < muts.length; i++) {
           var t = muts[i].target;
-          if (t && t.closest && (t.closest('#novaAiPanel') || t.closest('#nova-launcher-root') || t.closest('.ds-nova-tour-tooltip'))) continue;
+          var el = t && t.nodeType === 1 ? t : (t ? t.parentElement : null);
+          if (!el) continue;
+          if (el.closest('#novaAiPanel') || el.closest('#nova-launcher-root') || el.closest('#novaAdminRoot') || el.closest('.ds-nova-tour-tooltip') || el.closest('.nova-robot-stage')) {
+            continue;
+          }
           relevant = true;
           break;
         }
         if (!relevant) return;
         if (obsTimer) clearTimeout(obsTimer);
-        obsTimer = setTimeout(function () { checkAndBroadcastContextChange(false); }, 200);
+        obsTimer = setTimeout(function () { checkAndBroadcastContextChange(false); }, 350);
       });
-      observer.observe(target, { childList: true, subtree: true });
+      activeObserver.observe(rootEl, { childList: true, subtree: true });
     };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', attachObserver);
     else attachObserver();

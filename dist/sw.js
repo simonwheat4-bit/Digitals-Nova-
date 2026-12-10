@@ -1,5 +1,5 @@
 // DigitalsNova Enterprise POS Offline Service Worker & PWA Cache (Root Scope)
-const CACHE_NAME = 'digitalsnova-pos-v21-offline';
+const CACHE_NAME = 'digitalsnova-pos-v31-offline';
 const PRECACHE_ASSETS = [
   './portal/',
   './portal/index.html',

@@ -76,6 +76,7 @@
     }
 
     while (i < lines.length) {
+      var startI = i;
       var ln = lines[i];
       if (!ln.trim()) { i++; continue; }
 
@@ -125,12 +126,12 @@
         continue;
       }
 
-      // Paragraph block
+      // Paragraph block (regex guards must match above block conditions strictly so i always advances)
       var para = [];
       while (
         i < lines.length &&
         lines[i].trim() &&
-        !/^\s*(#{1,4})\s+/.test(lines[i]) &&
+        !/^\s*(#{1,4})\s+(.+)$/.test(lines[i]) &&
         !/^\s*[-*•]\s+/.test(lines[i]) &&
         !/^\s*\d+\.\s+/.test(lines[i]) &&
         !(lines[i].indexOf('|') !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1]))
@@ -139,8 +140,18 @@
         i++;
       }
       if (para.length) html.push('<p class="nova-md-p">' + para.join('<br>') + '</p>');
+      if (i <= startI) {
+        html.push('<p class="nova-md-p">' + formatInlineMd(lines[i]) + '</p>');
+        i++;
+      }
     }
     return '<div class="nova-md">' + html.join('') + '</div>';
+  }
+
+  function formatStreamingLite(text) {
+    var safe = esc(String(text == null ? '' : text).replace(/\r\n?/g, '\n'));
+    safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    return '<div class="nova-md"><p class="nova-md-p">' + safe.replace(/\n/g, '<br>') + '</p></div>';
   }
 
   global.NOVA_RENDER_MARKDOWN = formatRichText;
@@ -384,6 +395,9 @@
           items = ['How can I grow my online sales?', 'Compare SEO & Web packages', 'I need a customized quotation'];
         }
       }
+      var suggKey = items.join('||');
+      if (box.dataset.lastKey === suggKey) return;
+      box.dataset.lastKey = suggKey;
       box.innerHTML = items.map(function (q) {
         return '<button type="button" class="nova-suggest-chip">' + esc(q) + '</button>';
       }).join('');
@@ -402,7 +416,9 @@
         var dirAttr = m.rtl ? ' dir="rtl"' : '';
         var html = '<div class="nova-msg-row ' + (isUser ? 'is-user' : 'is-assistant') + '">';
         if (!isUser && m.thinkingState) {
-          html += '<div class="nova-bubble nova-thinking-bubble"' + dirAttr + '><span class="nova-status-dot"></span> ' + esc(m.thinkingState) + '</div>';
+          html += '<div id="novaActiveThinkingBubble" class="nova-bubble nova-thinking-bubble"' + dirAttr + '><span class="nova-status-dot"></span> ' + esc(m.thinkingState) + '</div>';
+        } else if (!isUser && m.isStreaming) {
+          html += '<div id="novaActiveStreamBubble" class="nova-bubble"' + dirAttr + '>' + formatStreamingLite(m.content) + '</div>';
         } else {
           html += '<div class="nova-bubble' + (m.temporaryFailure ? ' is-temp-error' : '') + '"' + dirAttr + '>' + formatRichText(m.content) + '</div>';
         }
@@ -705,6 +721,7 @@
       var msg = String(rawText || '').trim();
       if (!msg || state.sending) return;
       state.sending = true;
+      global.__dnNovaStreaming = true;
       state.lastUserPrompt = msg;
       state.abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var sendBtnEl = doc.getElementById('novaSendBtn');
@@ -719,23 +736,78 @@
         state.messages = state.messages.filter(function (x) { return x.id !== opts.replaceId; });
       }
 
-      var assistantPlaceholder = { id: 'm_a_' + Date.now(), role: 'assistant', content: '', thinkingState: 'Thinking...', rtl: false };
+      var assistantPlaceholder = { id: 'm_a_' + Date.now(), role: 'assistant', content: '', thinkingState: 'Thinking...', isStreaming: false, rtl: false };
       state.messages.push(assistantPlaceholder);
       renderMessages();
       setBotMood('thinking');
 
+      function updateThinkingLabel(lbl) {
+        assistantPlaceholder.thinkingState = lbl;
+        var tEl = doc.getElementById('novaActiveThinkingBubble');
+        if (tEl) tEl.innerHTML = '<span class="nova-status-dot"></span> ' + esc(lbl);
+      }
+
       var prepTimer = setTimeout(function () {
         if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
-          assistantPlaceholder.thinkingState = 'Preparing your response...';
-          renderMessages();
+          updateThinkingLabel('Preparing your response...');
         }
       }, 2200);
       var reconnectTimer = setTimeout(function () {
         if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
-          assistantPlaceholder.thinkingState = 'Reconnecting...';
-          renderMessages();
+          updateThinkingLabel('Reconnecting...');
         }
       }, 4800);
+
+      var streamRaf = 0;
+      var streamFlushPending = false;
+      var lastStreamPaintAt = 0;
+      var streamShellMounted = false;
+      var activeReader = null;
+
+      function cancelPendingStreamPaint() {
+        streamFlushPending = false;
+        if (streamRaf && typeof global.cancelAnimationFrame === 'function') {
+          try { global.cancelAnimationFrame(streamRaf); } catch (_) {}
+          streamRaf = 0;
+        }
+      }
+
+      function paintActiveStreamBubbleNow() {
+        streamFlushPending = false;
+        streamRaf = 0;
+        lastStreamPaintAt = Date.now();
+        var listEl = doc.getElementById('novaMessages');
+        if (!streamShellMounted) {
+          streamShellMounted = true;
+          assistantPlaceholder.isStreaming = true;
+          renderMessages();
+          return;
+        }
+        var streamEl = doc.getElementById('novaActiveStreamBubble');
+        if (streamEl) {
+          streamEl.innerHTML = formatStreamingLite(assistantPlaceholder.content);
+          if (assistantPlaceholder.rtl) streamEl.setAttribute('dir', 'rtl');
+          if (listEl) listEl.scrollTop = listEl.scrollHeight;
+        }
+      }
+
+      function scheduleStreamPaint() {
+        if (streamFlushPending) return;
+        streamFlushPending = true;
+        var elapsed = Date.now() - lastStreamPaintAt;
+        if (elapsed >= 55 && typeof global.requestAnimationFrame === 'function') {
+          streamRaf = global.requestAnimationFrame(paintActiveStreamBubbleNow);
+        } else {
+          setTimeout(function () {
+            if (!streamFlushPending) return;
+            if (typeof global.requestAnimationFrame === 'function') {
+              streamRaf = global.requestAnimationFrame(paintActiveStreamBubbleNow);
+            } else {
+              paintActiveStreamBubbleNow();
+            }
+          }, Math.max(16, 55 - elapsed));
+        }
+      }
 
       try {
         var telemetry = getLivePortalTelemetry();
@@ -765,7 +837,7 @@
 
         var ctype = res.headers.get('content-type') || '';
         if (ctype.indexOf('text/event-stream') >= 0 && res.body) {
-          var reader = res.body.getReader();
+          activeReader = res.body.getReader();
           var decoder = new TextDecoder();
           var buffer = '';
           var sawDone = false;
@@ -782,19 +854,20 @@
                 assistantPlaceholder.rtl = Boolean(ev.rtl);
               } else if (ev.type === 'status') {
                 if (assistantPlaceholder.thinkingState && !assistantPlaceholder.content) {
-                  assistantPlaceholder.thinkingState = ev.statusLabel || 'Reconnecting...';
-                  renderMessages();
+                  updateThinkingLabel(ev.statusLabel || 'Reconnecting...');
                 }
               } else if (ev.type === 'chunk') {
                 clearTimeout(prepTimer);
                 clearTimeout(reconnectTimer);
                 assistantPlaceholder.thinkingState = '';
-                assistantPlaceholder.content += ev.delta;
-                renderMessages();
+                assistantPlaceholder.content += (ev.delta || '');
+                scheduleStreamPaint();
               } else if (ev.type === 'done') {
                 sawDone = true;
                 clearTimeout(prepTimer);
                 clearTimeout(reconnectTimer);
+                cancelPendingStreamPaint();
+                assistantPlaceholder.isStreaming = false;
                 assistantPlaceholder.thinkingState = '';
                 assistantPlaceholder.id = ev.messageId || assistantPlaceholder.id;
                 assistantPlaceholder.language = ev.language?.code || 'en';
@@ -830,17 +903,19 @@
           }
 
           while (true) {
-            var chunk = await reader.read();
+            var chunk = await activeReader.read();
             if (chunk.done) break;
             buffer += decoder.decode(chunk.value, { stream: true });
             var parts = buffer.split('\n\n');
             buffer = parts.pop() || '';
-            parts.forEach(handleSseBlock);
+            for (var pi = 0; pi < parts.length; pi++) handleSseBlock(parts[pi]);
           }
           if (buffer.trim()) handleSseBlock(buffer);
           if (!sawDone) {
             clearTimeout(prepTimer);
             clearTimeout(reconnectTimer);
+            cancelPendingStreamPaint();
+            assistantPlaceholder.isStreaming = false;
             assistantPlaceholder.thinkingState = '';
             assistantPlaceholder.truncated = true;
             assistantPlaceholder.retryPrompt = msg;
@@ -856,6 +931,8 @@
         } else {
           clearTimeout(prepTimer);
           clearTimeout(reconnectTimer);
+          cancelPendingStreamPaint();
+          assistantPlaceholder.isStreaming = false;
           assistantPlaceholder.thinkingState = '';
           var json = await res.json();
           assistantPlaceholder.id = json.messageId || assistantPlaceholder.id;
@@ -884,6 +961,8 @@
       } catch (err) {
         clearTimeout(prepTimer);
         clearTimeout(reconnectTimer);
+        cancelPendingStreamPaint();
+        assistantPlaceholder.isStreaming = false;
         assistantPlaceholder.thinkingState = '';
         if (err && err.name === 'AbortError') {
           if (!assistantPlaceholder.content) assistantPlaceholder.content = 'Generation stopped. You can edit or retry anytime.';
@@ -899,6 +978,12 @@
       } finally {
         clearTimeout(prepTimer);
         clearTimeout(reconnectTimer);
+        cancelPendingStreamPaint();
+        if (activeReader) {
+          try { activeReader.cancel(); } catch (_) {}
+          activeReader = null;
+        }
+        global.__dnNovaStreaming = false;
         state.sending = false;
         state.abortCtrl = null;
         if (sendBtnEl) { sendBtnEl.disabled = false; sendBtnEl.type = 'submit'; sendBtnEl.innerHTML = 'Send &uarr;'; }
@@ -996,10 +1081,13 @@
     }
 
     // Wire Launcher & Panel Controls
+    if (headerBot && headerBot.setPaused) headerBot.setPaused(true);
     launcherBtn.addEventListener('click', function () {
       panel.classList.add('is-open');
       panel.classList.remove('is-minimized');
       launcherRoot.style.display = 'none';
+      if (launcherBot && launcherBot.setPaused) launcherBot.setPaused(true);
+      if (headerBot && headerBot.setPaused) headerBot.setPaused(false);
       setBotMood('greeting', 1800);
       hydrateSession();
       renderSuggestions();
@@ -1009,6 +1097,8 @@
     doc.getElementById('novaCloseBtn').addEventListener('click', function () {
       panel.classList.remove('is-open');
       launcherRoot.style.display = 'flex';
+      if (headerBot && headerBot.setPaused) headerBot.setPaused(true);
+      if (launcherBot && launcherBot.setPaused) launcherBot.setPaused(false);
       setBotMood('idle');
     });
 
@@ -1215,19 +1305,27 @@
     });
 
     var ctxSyncTimer = null;
-    global.addEventListener('dn-nova-portal-context-changed', function () {
+    var lastContextRenderKey = '';
+    var lastSessionSyncKey = '';
+    global.addEventListener('dn-nova-portal-context-changed', function (ev) {
+      if (state.sending || global.__dnNovaStreaming) return;
+      var t = (ev && ev.detail) || getLivePortalTelemetry();
+      var rk = [t.verticalHint || t.sector, t.module, t.subModule, t.activeWorkflow, t.workflowState && t.workflowState.selectedTable, t.workflowState && t.workflowState.openModalTitle].join('|');
+      if (rk === lastContextRenderKey) return;
+      lastContextRenderKey = rk;
       updateContextLabel();
-      var t = getLivePortalTelemetry();
       var subEl = doc.getElementById('novaHeaderSubtitle');
       if (subEl && isPortalPagePath()) {
         subEl.textContent = formatSectorTitle((state.session && state.session.vertical !== 'PUBLIC_WEB') ? state.session.vertical : t.sector) + (t.subModule ? (' · ' + t.subModule) : (t.module ? (' · ' + t.module) : ' Assistant'));
       }
-      if (!state.sending) {
-        renderSuggestions();
-        if (panel.classList.contains('is-open')) {
-          if (ctxSyncTimer) clearTimeout(ctxSyncTimer);
-          ctxSyncTimer = setTimeout(function () { hydrateSession(true); }, 280);
-        }
+      renderSuggestions();
+      var sk = [t.verticalHint || t.sector, t.module, t.subModule, t.activeWorkflow].join('|');
+      if (panel.classList.contains('is-open') && sk !== lastSessionSyncKey) {
+        lastSessionSyncKey = sk;
+        if (ctxSyncTimer) clearTimeout(ctxSyncTimer);
+        ctxSyncTimer = setTimeout(function () {
+          if (!state.sending && !global.__dnNovaStreaming) hydrateSession(true);
+        }, 650);
       }
     });
     global.addEventListener('dn-nova-auth-changed', function () {
