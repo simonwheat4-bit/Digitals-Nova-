@@ -147,7 +147,25 @@
 
   function isPortalPagePath(p) {
     var pathStr = String(p || (global.location && global.location.pathname) || '/').toLowerCase();
-    return pathStr.indexOf('/portal') === 0 || pathStr.indexOf('/super-admin') === 0 || pathStr.indexOf('/admin') === 0;
+    if (pathStr.indexOf('/portal') === 0 || pathStr.indexOf('/super-admin') === 0 || pathStr.indexOf('/admin') === 0) return true;
+    try {
+      if (global.matchMedia && (global.matchMedia('(display-mode: standalone)').matches || global.matchMedia('(display-mode: window-controls-overlay)').matches)) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function getLivePortalTelemetry() {
+    if (typeof global.dsGetNovaPortalContext === 'function') {
+      try {
+        return global.dsGetNovaPortalContext() || {};
+      } catch (_) {}
+    }
+    return {
+      isPortal: isPortalPagePath(),
+      route: (global.location && (global.location.pathname + (global.location.search || ''))) || '/'
+    };
   }
 
   function getAuthHeaders(pageOverride) {
@@ -165,6 +183,8 @@
     if (doc.getElementById('nova-launcher-root')) return;
 
     var currentPage = (global.location && global.location.pathname) || '/';
+    var initialTelemetry = getLivePortalTelemetry();
+    var isPortalWorkspace = isPortalPagePath(currentPage) || Boolean(initialTelemetry.isPortal || initialTelemetry.isPwa);
     var isMobile = global.innerWidth <= 640;
     var launcherSize = isMobile ? 68 : 87;
 
@@ -173,7 +193,9 @@
     launcherRoot.id = 'nova-launcher-root';
     launcherRoot.className = 'nova-launcher-root';
     launcherRoot.innerHTML =
-      '<div class="nova-hover-bubble" id="novaHoverBubble" role="status">Hi! Need help growing your business?</div>' +
+      '<div class="nova-hover-bubble" id="novaHoverBubble" role="status">' +
+        (isPortalWorkspace ? 'Need help operating your portal or POS?' : 'Hi! Need help growing your business?') +
+      '</div>' +
       '<button type="button" class="nova-launcher-btn" id="novaLauncherBtn" aria-label="Open NOVA AI Intelligent Assistant">' +
         '<span id="novaLauncherRobotSlot"></span>' +
       '</button>';
@@ -220,7 +242,9 @@
           '<span id="novaHeaderRobotSlot"></span>' +
           '<div class="nova-header-meta">' +
             '<h3>NOVA AI <span class="nova-ai-pill">AI Copilot</span></h3>' +
-            '<div class="nova-header-sub" id="novaHeaderSubtitle">Your Digital Growth Partner</div>' +
+            '<div class="nova-header-sub" id="novaHeaderSubtitle">' +
+              (isPortalWorkspace ? 'Portal Operations & Workflow Assistant' : 'Your Digital Growth Partner') +
+            '</div>' +
           '</div>' +
         '</div>' +
         '<div class="nova-header-controls">' +
@@ -253,9 +277,9 @@
           '<button type="submit" class="nova-send-btn" id="novaSendBtn">Send &uarr;</button>' +
         '</div>' +
         '<div class="nova-composer-footer">' +
-          '<span>AI Consultant · Verified Platform Data</span>' +
+          '<span id="novaComposerFooterLabel">' + (isPortalWorkspace ? 'NOVA AI · Verified Workspace Guidance' : 'AI Consultant · Verified Platform Data') + '</span>' +
           '<div style="display:flex;gap:8px;flex-shrink:0;">' +
-            '<button type="button" class="nova-mini-btn" id="novaLeadQuickBtn" style="color:#4F46E5;">Quote</button>' +
+            '<button type="button" class="nova-mini-btn" id="novaLeadQuickBtn" style="color:#4F46E5;' + (isPortalWorkspace ? 'display:none;' : '') + '">Quote</button>' +
             '<button type="button" class="nova-mini-btn" id="novaEscalateBtn">Support</button>' +
           '</div>' +
         '</div>' +
@@ -313,7 +337,33 @@
       if (!items.length) {
         var docLang = (doc.documentElement.lang || '').toLowerCase();
         var lastLang = state.messages.length ? (state.messages[state.messages.length - 1].language || '') : '';
-        if (lastLang === 'roman_ur') {
+        var liveCtx = getLivePortalTelemetry();
+        var inPortal = isPortalPagePath() || Boolean(liveCtx.isPortal);
+        if (inPortal) {
+          var v = String((state.session && state.session.vertical) || liveCtx.sector || 'RETAIL_MART').toUpperCase();
+          var r = String((state.session && state.session.role) || liveCtx.uiRole || '').toUpperCase();
+          if (r === 'SUPER_ADMIN') {
+            items = lastLang === 'roman_ur'
+              ? ['Platform MRR aur active tenants dikhao', 'NOVA AI configuration aur latency check karo', 'Tenant license keys aur cron logs kaise dekhein?']
+              : ['Show platform MRR and active tenants', 'How does tenant license management work?', 'Check NOVA AI configuration & health'];
+          } else if (v === 'RESTAURANT') {
+            items = lastLang === 'roman_ur'
+              ? ['Dine-in table select aur KOT kitchen ko kaise bhejein?', 'Takeaway/parcel bill aur receipt print kaise karein?', 'Aaj ki restaurant sales aur shift Z-Report dikhao']
+              : ['How do dining tables & Fire KOT work?', 'How to apply discount & print receipt (F2)?', 'Show today\'s restaurant sales summary'];
+          } else if (v === 'CLINIC_HMS') {
+            items = lastLang === 'roman_ur'
+              ? ['New patient register (F4) aur billing kaise karein?', 'Treatment catalog aur installment dues kaise dekhein?', 'Aaj ki clinic sales aur pending dues dikhao']
+              : ['How do I register a patient (F4) & create a bill?', 'How does multi-session treatment ledger work?', 'Show today\'s clinic revenue & low stock'];
+          } else if (v === 'PHARMACY') {
+            items = lastLang === 'roman_ur'
+              ? ['Barcode scan aur batch expiry sell kaise karein?', 'Near-expiry aur low stock medicines dikhao', 'CSV se pharmacy inventory import kaise karein?']
+              : ['How to bill medicines with batch & expiry?', 'Show near-expiry & low stock medicines', 'How do I import medicines via CSV?'];
+          } else {
+            items = lastLang === 'roman_ur'
+              ? ['Fast POS billing aur parked cart (F6) kaise use karein?', 'Barcode scanner aur stock entry kaise karein?', 'Aaj ki total sales aur register Z-Report dikhao']
+              : ['How to process fast POS billing & held bills (F6)?', 'How do I add stock & print barcodes?', 'Show today\'s sales summary & low stock'];
+          }
+        } else if (lastLang === 'roman_ur') {
           items = ['Mere business ki sales kaise barhaun?', 'Mujhe SEO services chahiye', 'Mere liye konsa package suitable hai?'];
         } else if (lastLang === 'ur' || docLang === 'ur') {
           items = ['اپنے کاروبار کی فروخت کیسے بڑھاؤں؟', 'مجھے SEO سروسز چاہیے', 'میرے کاروبار کے لیے کوٹیشن بنائیں'];
@@ -675,6 +725,7 @@
       }, 4800);
 
       try {
+        var telemetry = getLivePortalTelemetry();
         var res = await fetch(API_BASE + '?action=chat', {
           method: 'POST',
           headers: Object.assign({ Accept: 'text/event-stream' }, getAuthHeaders()),
@@ -683,7 +734,8 @@
             message: msg,
             conversationId: state.conversationId,
             sessionKey: getSessionKey(),
-            currentPage: currentPage,
+            currentPage: (telemetry && telemetry.route) || currentPage,
+            portalContext: telemetry,
             attachmentName: state.attachmentName || undefined,
             retryLast: Boolean(opts.retryLast),
             stream: true
@@ -737,16 +789,20 @@
                 assistantPlaceholder.temporaryFailure = Boolean(ev.temporaryFailure);
                 assistantPlaceholder.truncated = Boolean(ev.truncated);
                 assistantPlaceholder.retryPrompt = (ev.temporaryFailure || ev.truncated) ? msg : '';
+                var hidePortalMkt = (isPortalPagePath() || Boolean(telemetry.isPortal)) && !ev.allowPortalMarketingCards;
                 if (!assistantPlaceholder.truncated && !assistantPlaceholder.temporaryFailure) {
                   assistantPlaceholder.actions = ev.actions || [];
-                  assistantPlaceholder.serviceCards = ev.serviceCards || [];
-                  assistantPlaceholder.comparisonServiceSlug = ev.comparisonServiceSlug || null;
-                  assistantPlaceholder.leadIntentDetected = Boolean(ev.leadIntentDetected);
+                  assistantPlaceholder.serviceCards = hidePortalMkt ? [] : (ev.serviceCards || []);
+                  assistantPlaceholder.comparisonServiceSlug = hidePortalMkt ? null : (ev.comparisonServiceSlug || null);
+                  assistantPlaceholder.leadIntentDetected = hidePortalMkt ? false : Boolean(ev.leadIntentDetected);
                 } else {
                   assistantPlaceholder.actions = [];
                   assistantPlaceholder.serviceCards = [];
                   assistantPlaceholder.comparisonServiceSlug = null;
                   assistantPlaceholder.leadIntentDetected = false;
+                }
+                if (ev.portalContext && typeof ev.portalContext === 'object') {
+                  state.session = Object.assign({}, state.session, ev.portalContext);
                 }
                 assistantPlaceholder.toolResult = ev.toolResult || null;
                 assistantPlaceholder.guidedTour = ev.guidedTour || null;
@@ -795,12 +851,16 @@
           assistantPlaceholder.temporaryFailure = Boolean(json.temporaryFailure);
           assistantPlaceholder.truncated = Boolean(json.truncated);
           assistantPlaceholder.retryPrompt = (json.temporaryFailure || json.truncated) ? msg : '';
+          var hidePortalMktJson = (isPortalPagePath() || Boolean(telemetry.isPortal)) && !json.allowPortalMarketingCards;
           assistantPlaceholder.actions = (!json.truncated && !json.temporaryFailure) ? (json.actions || []) : [];
-          assistantPlaceholder.serviceCards = (!json.truncated && !json.temporaryFailure) ? (json.serviceCards || []) : [];
-          assistantPlaceholder.comparisonServiceSlug = (!json.truncated && !json.temporaryFailure) ? (json.comparisonServiceSlug || null) : null;
+          assistantPlaceholder.serviceCards = (!json.truncated && !json.temporaryFailure && !hidePortalMktJson) ? (json.serviceCards || []) : [];
+          assistantPlaceholder.comparisonServiceSlug = (!json.truncated && !json.temporaryFailure && !hidePortalMktJson) ? (json.comparisonServiceSlug || null) : null;
           assistantPlaceholder.toolResult = json.toolResult || null;
           assistantPlaceholder.guidedTour = json.guidedTour || null;
-          assistantPlaceholder.leadIntentDetected = Boolean(json.leadIntentDetected);
+          assistantPlaceholder.leadIntentDetected = hidePortalMktJson ? false : Boolean(json.leadIntentDetected);
+          if (json.portalContext && typeof json.portalContext === 'object') {
+            state.session = Object.assign({}, state.session, json.portalContext);
+          }
           if (json.quotationPrefill) state.quotationPrefill = json.quotationPrefill;
           if (json.assistantMode) updateContextLabel(json.assistantMode, json.statusLabel);
           if (json.suggestedQuestions) renderSuggestions(json.suggestedQuestions);
@@ -832,10 +892,21 @@
       }
     }
 
+    function formatSectorTitle(v) {
+      var s = String(v || '').toUpperCase();
+      if (s === 'RESTAURANT') return 'Restaurant & Cafe POS';
+      if (s === 'CLINIC_HMS') return 'Hospital & Clinic HMS';
+      if (s === 'PHARMACY') return 'Pharmacy POS';
+      if (s === 'RETAIL_MART') return 'Retail Mart POS';
+      return s || 'Portal';
+    }
+
     function updateContextLabel(assistantMode, statusLabelText) {
       var ctxEl = doc.getElementById('novaContextLabel');
       if (!ctxEl) return;
       var s = state.session || {};
+      var liveCtx = getLivePortalTelemetry();
+      var inPortal = isPortalPagePath() || Boolean(liveCtx.isPortal);
       var mode = assistantMode || (state.assistantCfg && state.assistantCfg.assistantMode) || 'limited_knowledge_mode';
       // Strict white-label status tags — NEVER render external providers or technical model IDs to customers
       var modeBadge = mode === 'live_llm'
@@ -843,8 +914,11 @@
         : mode === 'provider_temporarily_unavailable'
           ? '<span class="nova-mode-tag is-limited">Temporary Delay</span>'
           : '<span class="nova-mode-tag is-limited">NOVA AI Unavailable</span>';
-      if (isPortalPagePath() && s.authenticated) {
-        ctxEl.innerHTML = 'Workspace: <strong>' + esc(s.tenantName || s.role) + ' (' + esc(s.vertical) + ')</strong>' + modeBadge;
+      if (inPortal) {
+        var tName = s.tenantName || liveCtx.tenantName || liveCtx.storeSubdomain || 'DigitalsNova Portal';
+        var vName = s.softwareProduct || formatSectorTitle((s.vertical && s.vertical !== 'PUBLIC_WEB') ? s.vertical : liveCtx.sector);
+        var modPart = liveCtx.module ? (' · ' + liveCtx.module) : '';
+        ctxEl.innerHTML = 'Workspace: <strong>' + esc(tName + ' · ' + vName + modPart) + '</strong>' + modeBadge;
       } else {
         ctxEl.innerHTML = 'Page: <strong>' + esc(currentPage === '/' ? 'Home' : currentPage.replace('/', '')) + '</strong>' + modeBadge;
       }
@@ -852,24 +926,46 @@
 
     async function hydrateSession() {
       try {
-        var res = await fetch(API_BASE + '?action=session&currentPage=' + encodeURIComponent(currentPage), { method: 'GET', headers: getAuthHeaders(), cache: 'no-store' });
+        var telemetry = getLivePortalTelemetry();
+        var qs = [
+          'action=session',
+          'currentPage=' + encodeURIComponent(telemetry.route || currentPage),
+          telemetry.sector ? ('sector=' + encodeURIComponent(telemetry.sector)) : '',
+          telemetry.module ? ('module=' + encodeURIComponent(telemetry.module)) : '',
+          telemetry.subModule ? ('subModule=' + encodeURIComponent(telemetry.subModule)) : '',
+          telemetry.branch ? ('branch=' + encodeURIComponent(telemetry.branch)) : '',
+          telemetry.isPwa ? 'isPwa=1' : '',
+          telemetry.tenantName ? ('tenantHint=' + encodeURIComponent(telemetry.tenantName)) : ''
+        ].filter(Boolean).join('&');
+        var res = await fetch(API_BASE + '?' + qs, { method: 'GET', headers: getAuthHeaders(), cache: 'no-store' });
         if (!res.ok) return;
         var data = await res.json();
         if (data && data.session) {
           state.session = data.session;
           state.assistantCfg = data.assistant || {};
           updateContextLabel(state.assistantCfg.assistantMode, state.assistantCfg.statusLabel);
-          if (isPortalPagePath() && data.session.authenticated) {
-            hoverBubble.textContent = 'Need help inside ' + (data.session.tenantName || 'your portal') + '?';
+          var inPortal = isPortalPagePath() || Boolean(telemetry.isPortal);
+          if (inPortal) {
+            var prodLabel = data.session.softwareProduct || formatSectorTitle(data.session.vertical !== 'PUBLIC_WEB' ? data.session.vertical : telemetry.sector);
+            var tenantLabel = data.session.tenantName || telemetry.tenantName || 'your workspace';
+            hoverBubble.textContent = 'Need help inside ' + tenantLabel + ' (' + prodLabel + ')?';
+            var subEl = doc.getElementById('novaHeaderSubtitle');
+            if (subEl) subEl.textContent = prodLabel + (telemetry.module ? (' · ' + telemetry.module) : ' Assistant');
+          }
+          if (Array.isArray(data.suggestedQuestions) && data.suggestedQuestions.length) {
+            renderSuggestions(data.suggestedQuestions);
           }
           if (state.messages.length === 0) {
-            state.messages.push({
-              id: 'welcome',
-              role: 'assistant',
-              content: (isPortalPagePath() && data.session.authenticated)
-                ? 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to your authorized **' + data.session.vertical + '** workspace. Ask for sales, inventory, or workflow help.'
-                : (state.assistantCfg.welcomeEn || 'Hi! I am **NOVA AI**, your DigitalsNova business growth consultant. Tell me what you are working on or trying to grow, and we will figure it out together.')
-            });
+            var welcomeMsg = data.assistant && data.assistant.welcomeEn;
+            if (inPortal && data.session.authenticated) {
+              welcomeMsg = 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to **' + (data.session.tenantName || telemetry.tenantName || 'your portal') + '** (' + (data.session.softwareProduct || formatSectorTitle(data.session.vertical)) + '). Ask me how any workflow, POS tab, or authorized report works.';
+            } else if (inPortal) {
+              var gProd = formatSectorTitle(telemetry.sector);
+              welcomeMsg = 'Hi! I am **NOVA AI**, your **' + gProd + '** assistant. Ask me how tables, KOT, billing, inventory, or any module works — or sign in again once if you also want live sales & stock data.';
+            } else if (!welcomeMsg) {
+              welcomeMsg = 'Hi! I am **NOVA AI**, your DigitalsNova business growth consultant. Tell me what you are working on or trying to grow, and we will figure it out together.';
+            }
+            state.messages.push({ id: 'welcome', role: 'assistant', content: welcomeMsg });
             renderMessages();
           }
         }
@@ -1095,8 +1191,21 @@
       }
     });
 
+    global.addEventListener('dn-nova-portal-context-changed', function () {
+      updateContextLabel();
+      var t = getLivePortalTelemetry();
+      var subEl = doc.getElementById('novaHeaderSubtitle');
+      if (subEl && isPortalPagePath()) {
+        subEl.textContent = formatSectorTitle((state.session && state.session.vertical !== 'PUBLIC_WEB') ? state.session.vertical : t.sector) + (t.module ? (' · ' + t.module) : ' Assistant');
+      }
+      if (!state.messages || state.messages.length <= 1) renderSuggestions();
+    });
+    global.addEventListener('dn-nova-auth-changed', function () {
+      hydrateSession();
+    });
+
     resetSleepTimer();
-    global.dsNovaWidget = { open: function () { launcherBtn.click(); }, send: sendMessage, setMood: setBotMood };
+    global.dsNovaWidget = { open: function () { launcherBtn.click(); }, send: sendMessage, setMood: setBotMood, syncContext: hydrateSession };
   }
 
   // Lazy non-blocking init so Core Web Vitals (LCP / INP) are zero-impact

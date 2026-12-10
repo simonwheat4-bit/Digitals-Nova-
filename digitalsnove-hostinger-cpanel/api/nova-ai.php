@@ -130,6 +130,28 @@ function novaIsPortalPage($page) {
     return strpos($p, '/portal') === 0 || strpos($p, '/super-admin') === 0 || strpos($p, '/admin') === 0 || strpos($p, 'portal/') === 0;
 }
 
+function novaNormalizeVerticalKey($raw) {
+    $v = strtoupper(trim((string)$raw));
+    if ($v === '' || $v === 'PUBLIC_WEB' || $v === 'GUEST') return '';
+    if (strpos($v, 'RESTAURANT') !== false || strpos($v, 'CAFE') !== false || strpos($v, 'FOOD') !== false) return 'RESTAURANT';
+    if (strpos($v, 'CLINIC') !== false || strpos($v, 'HOSPITAL') !== false || strpos($v, 'HMS') !== false || strpos($v, 'MEDICAL') !== false) return 'CLINIC_HMS';
+    if (strpos($v, 'PHARMACY') !== false || strpos($v, 'DRUG') !== false || strpos($v, 'CHEMIST') !== false) return 'PHARMACY';
+    if (strpos($v, 'RETAIL') !== false || strpos($v, 'MART') !== false || strpos($v, 'SUPERSTORE') !== false || strpos($v, 'STORE') !== false) return 'RETAIL_MART';
+    if ($v === 'SUPER_ADMIN') return 'SUPER_ADMIN';
+    return 'RETAIL_MART';
+}
+
+function novaSoftwareProductForVertical($v) {
+    switch (strtoupper((string)$v)) {
+        case 'RESTAURANT': return 'Restaurant & Cafe POS';
+        case 'CLINIC_HMS': return 'Hospital & Clinic HMS';
+        case 'PHARMACY': return 'Pharmacy & Medical POS';
+        case 'RETAIL_MART': return 'Retail Mart & Superstore POS';
+        case 'SUPER_ADMIN': return 'DigitalsNova Super Admin Command Center';
+        default: return 'DigitalsNova Website';
+    }
+}
+
 function novaGuestSession() {
     return [
         'authenticated' => false,
@@ -139,6 +161,7 @@ function novaGuestSession() {
         'tenantId' => null,
         'subdomain' => null,
         'vertical' => 'PUBLIC_WEB',
+        'softwareProduct' => 'DigitalsNova Website',
         'permissions' => ['PUBLIC_WEB']
     ];
 }
@@ -151,6 +174,129 @@ function novaEffectiveSession($sess, $curPage, $isPlayground = false) {
         return novaGuestSession();
     }
     return $sess;
+}
+
+function novaBuildPortalContext($sess, $curPage, $telemetry = [], $queryParams = [], $isPlayground = false) {
+    $tel = is_array($telemetry) ? $telemetry : [];
+    $qp = is_array($queryParams) ? $queryParams : [];
+    $isPortalSurface = novaIsPortalPage($curPage) || !empty($tel['isPortal']) || !empty($tel['isPwa']) || !empty($qp['isPwa']);
+    if ($isPlayground && !empty($sess['authenticated']) && ($sess['role'] ?? '') === 'SUPER_ADMIN') {
+        $isPortalSurface = true;
+    }
+
+    if (!$isPortalSurface) {
+        return [
+            'application' => 'DigitalsNova Public Website',
+            'surface' => 'public_website',
+            'isPortal' => false,
+            'isPwa' => false,
+            'authenticated' => false,
+            'role' => 'GUEST',
+            'userId' => 'guest',
+            'tenantId' => null,
+            'subdomain' => null,
+            'tenantName' => null,
+            'vertical' => 'PUBLIC_WEB',
+            'softwareProduct' => 'DigitalsNova Website',
+            'route' => $curPage ?: '/',
+            'currentModule' => 'Public Website',
+            'currentSubModule' => '',
+            'activeBranch' => '',
+            'subscriptionStatus' => '',
+            'planName' => '',
+            'enabledModules' => [],
+            'permissions' => ['PUBLIC_WEB'],
+            'toolsAllowed' => false
+        ];
+    }
+
+    $isPwa = !empty($tel['isPwa']) || !empty($qp['isPwa']);
+    $uiModule = substr(trim((string)($tel['module'] ?? ($qp['module'] ?? ''))), 0, 80);
+    $uiSubModule = substr(trim((string)($tel['subModule'] ?? ($qp['subModule'] ?? ''))), 0, 80);
+    $uiBranch = substr(trim((string)($tel['branch'] ?? ($qp['branch'] ?? 'Main Branch'))), 0, 80);
+    $uiRoute = substr(trim((string)($tel['route'] ?? $curPage)), 0, 180);
+
+    // Authenticated user: derive identity, role, tenant, permissions, vertical ONLY from server-verified session
+    if (!empty($sess['authenticated'])) {
+        $v = ($sess['role'] === 'SUPER_ADMIN') ? 'SUPER_ADMIN' : (novaNormalizeVerticalKey($sess['vertical'] ?? '') ?: 'RETAIL_MART');
+        $role = strtoupper((string)($sess['role'] ?? 'STAFF'));
+        $defaultMod = $role === 'SUPER_ADMIN' ? 'Super Admin Console' : ($role === 'STAFF' ? 'POS Counter' : ($v === 'CLINIC_HMS' ? 'Clinic Admin' : 'Store Admin'));
+        $allowedNamespaces = ($role === 'SUPER_ADMIN')
+            ? ['portal_restaurant', 'portal_clinic', 'portal_pharmacy', 'portal_retail', 'portal_pos_counter', 'portal_tenant_admin', 'portal_super_admin']
+            : array_values(array_filter([
+                $v === 'RESTAURANT' ? 'portal_restaurant' : ($v === 'CLINIC_HMS' ? 'portal_clinic' : ($v === 'PHARMACY' ? 'portal_pharmacy' : 'portal_retail')),
+                'portal_pos_counter',
+                $role !== 'STAFF' ? 'portal_tenant_admin' : null
+            ]));
+        return [
+            'application' => $isPwa ? 'DigitalsNova Portal (Installed PWA)' : 'DigitalsNova Portal',
+            'surface' => 'portal',
+            'isPortal' => true,
+            'isPwa' => $isPwa,
+            'authenticated' => true,
+            'portalGuest' => false,
+            'role' => $role,
+            'roleLabel' => $role === 'SUPER_ADMIN' ? 'Super Admin' : ($role === 'STAFF' ? 'Cashier / POS Staff' : ($v === 'CLINIC_HMS' ? 'Clinic Admin / Owner' : 'Store Owner / Admin')),
+            'userId' => $sess['userId'] ?? '',
+            'name' => $sess['name'] ?? ($sess['username'] ?? 'Workspace User'),
+            'tenantId' => $sess['tenantId'] ?? null,
+            'subdomain' => $sess['subdomain'] ?? null,
+            'tenantName' => $sess['tenantName'] ?? 'DigitalsNova Workspace',
+            'vertical' => $v,
+            'softwareProduct' => novaSoftwareProductForVertical($v),
+            'route' => $uiRoute ?: '/portal/',
+            'currentModule' => $uiModule !== '' ? $uiModule : $defaultMod,
+            'currentSubModule' => $uiSubModule,
+            'activeBranch' => $uiBranch !== '' ? $uiBranch : 'Main Branch',
+            'subscriptionStatus' => (string)($sess['subscriptionState'] ?? 'ACTIVE'),
+            'planName' => (string)($sess['planName'] ?? 'Active Plan'),
+            'enabledModules' => is_array($sess['enabledModules'] ?? null) ? $sess['enabledModules'] : [],
+            'permissions' => $sess['permissions'] ?? ['POS_OPERATE', 'GUIDED_TOUR'],
+            'allowedNamespaces' => $allowedNamespaces,
+            'toolsAllowed' => true
+        ];
+    }
+
+    // Unauthenticated / legacy PWA session on /portal/: isolate cleanly to portal software documentation ONLY (zero DB tools, zero public agency leakage)
+    $hintSector = novaNormalizeVerticalKey($tel['sector'] ?? ($qp['sector'] ?? ''));
+    if ($hintSector === '' && preg_match('/[?&]sector=([a-z0-9_]+)/i', (string)$uiRoute, $sm)) {
+        $hintSector = novaNormalizeVerticalKey($sm[1]);
+    }
+    if ($hintSector === '') $hintSector = 'RESTAURANT';
+    if (preg_match('/[?&]store=([a-z0-9_-]+)/i', (string)$uiRoute, $stm)) {
+        $storeHint = $stm[1];
+    } else {
+        $storeHint = (string)($tel['storeSubdomain'] ?? '');
+    }
+    $hintTenantName = trim((string)($tel['tenantName'] ?? ($qp['tenantHint'] ?? ($storeHint !== '' ? ucwords(str_replace(['_', '-'], ' ', $storeHint)) : 'DigitalsNova Portal Workspace'))));
+    $nsPrimary = $hintSector === 'CLINIC_HMS' ? 'portal_clinic' : ($hintSector === 'PHARMACY' ? 'portal_pharmacy' : ($hintSector === 'RESTAURANT' ? 'portal_restaurant' : 'portal_retail'));
+    return [
+        'application' => $isPwa ? 'DigitalsNova Portal (Installed PWA)' : 'DigitalsNova Portal',
+        'surface' => 'portal',
+        'isPortal' => true,
+        'isPwa' => $isPwa,
+        'authenticated' => false,
+        'portalGuest' => true,
+        'role' => 'PORTAL_GUEST',
+        'roleLabel' => trim((string)($tel['uiRole'] ?? 'Workspace User')),
+        'userId' => 'portal_guest',
+        'name' => null,
+        'tenantId' => null,
+        'subdomain' => $storeHint ?: null,
+        'tenantName' => substr($hintTenantName, 0, 80),
+        'vertical' => $hintSector,
+        'softwareProduct' => novaSoftwareProductForVertical($hintSector),
+        'route' => $uiRoute ?: '/portal/',
+        'currentModule' => $uiModule !== '' ? $uiModule : 'POS Counter',
+        'currentSubModule' => $uiSubModule,
+        'activeBranch' => $uiBranch !== '' ? $uiBranch : 'Main Branch',
+        'subscriptionStatus' => '',
+        'planName' => '',
+        'enabledModules' => [],
+        'permissions' => ['PORTAL_DOCS_READ'],
+        'allowedNamespaces' => [$nsPrimary, 'portal_pos_counter', 'portal_tenant_admin'],
+        'toolsAllowed' => false
+    ];
 }
 
 function novaResolveSession($dataDir) {
@@ -703,6 +849,32 @@ function novaExpandTokens($text) {
         'pharmacy' => ['pharmacy', 'ecommerce', 'local', 'seo', 'pos', 'medicine'],
         'mareez' => ['patient', 'clinic', 'hms', 'appointment', 'local'],
         'khana' => ['restaurant', 'cafe', 'menu', 'kot', 'pos'],
+        'portal' => ['pos', 'workspace', 'workflow', 'module', 'counter'],
+        'tarha' => ['workflow', 'guide', 'use', 'work'],
+        'tarah' => ['workflow', 'guide', 'use', 'work'],
+        'kaise' => ['workflow', 'guide', 'steps', 'how'],
+        'kese' => ['workflow', 'guide', 'steps', 'how'],
+        'work' => ['workflow', 'guide', 'use', 'module'],
+        'kaam' => ['workflow', 'guide', 'use', 'module'],
+        'table' => ['restaurant', 'dine-in', 'kot', 'waiter', 'pos'],
+        'tables' => ['restaurant', 'dine-in', 'kot', 'waiter', 'pos'],
+        'kot' => ['kitchen', 'order', 'ticket', 'restaurant', 'table'],
+        'waiter' => ['restaurant', 'dine-in', 'table', 'order', 'staff'],
+        'parcel' => ['takeaway', 'delivery', 'restaurant', 'pos'],
+        'takeaway' => ['parcel', 'delivery', 'restaurant', 'pos'],
+        'bill' => ['pos', 'receipt', 'invoice', 'checkout', 'print'],
+        'parchi' => ['receipt', 'thermal', 'print', 'invoice', 'kot'],
+        'receipt' => ['thermal', 'print', 'f2', 'invoice', 'pos'],
+        'shift' => ['drawer', 'z-report', 'closing', 'cash', 'pos'],
+        'z-report' => ['closing', 'shift', 'drawer', 'reports', 'pos'],
+        'discount' => ['pin', 'approval', 'pos', 'checkout'],
+        'barcode' => ['scanner', 'stock', 'inventory', 'pos', 'sku'],
+        'stock' => ['inventory', 'csv', 'supplier', 'expiry', 'low'],
+        'expiry' => ['pharmacy', 'batch', 'medicine', 'alert'],
+        'batch' => ['pharmacy', 'expiry', 'lot', 'medicine'],
+        'patient' => ['clinic', 'hms', 'mr', 'treatment', 'ledger', 'f4'],
+        'treatment' => ['clinic', 'hms', 'catalog', 'installment', 'ledger'],
+        'branch' => ['multi-branch', 'admin', 'staff', 'pin'],
         'barhani' => ['growth', 'seo', 'ads', 'marketing', 'ecommerce'],
         'sales' => ['ecommerce', 'seo', 'ads', 'cro', 'growth', 'marketing'],
         'orders' => ['ecommerce', 'cro', 'seo', 'ads', 'website'],
@@ -779,6 +951,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
         $docs[] = [
             'id' => 'doc_' . $slug,
             'scope' => 'public',
+            'namespace' => 'public_website',
             'sourceUrl' => $route,
             'title' => $title,
             'category' => strpos($slug, 'seo') !== false ? 'SEO Services' : (strpos($slug, 'web') !== false ? 'Web Development' : 'DigitalSnove Page'),
@@ -792,6 +965,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
     $docs[] = [
         'id' => 'doc_saas_pos_pricing',
         'scope' => 'public',
+        'namespace' => 'saas_marketing',
         'sourceUrl' => '/cloud-pos-saas',
         'title' => 'Cloud POS & HMS SaaS Suites',
         'category' => 'SaaS POS Software',
@@ -804,6 +978,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
     $docs[] = [
         'id' => 'doc_verified_differentiators',
         'scope' => 'public',
+        'namespace' => 'public_website',
         'sourceUrl' => '/about',
         'title' => 'Why Choose DigitalsNova — Verified Standards & Ownership',
         'category' => 'Company Differentiators',
@@ -816,6 +991,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
     $docs[] = [
         'id' => 'doc_value_roi_guide',
         'scope' => 'public',
+        'namespace' => 'public_website',
         'sourceUrl' => '/services',
         'title' => 'Service Value, Phased Budgets & ROI Evaluation',
         'category' => 'Consultation Guide',
@@ -835,11 +1011,126 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
         $docs[] = [
             'id' => 'pricing_' . $svcKey,
             'scope' => 'public',
+            'namespace' => 'public_website',
             'sourceUrl' => '/' . $svcKey,
             'title' => ($svc['name'] ?? $svcKey) . ' Verified Packages & Pricing',
             'category' => $svc['category'] ?? 'Service Pricing',
             'text' => $svcText,
             'tokens' => novaExpandTokens($svcKey . ' ' . ($svc['name'] ?? '') . ' ' . ($svc['category'] ?? '') . ' ' . $svcText),
+            'updatedAt' => date('c')
+        ];
+    }
+
+    // VERIFIED AUTHENTICATED PORTAL KNOWLEDGE NAMESPACES (strictly grounded in implemented codebase modules)
+    $portalDocs = [
+        [
+            'id' => 'portal_doc_restaurant_overview',
+            'namespace' => 'portal_restaurant',
+            'sourceUrl' => '/portal/#pos',
+            'title' => 'Restaurant & Cafe POS — How This Portal Works (Overview & Daily Workflow)',
+            'category' => 'Restaurant & Cafe POS',
+            'text' => 'DigitalsNova Restaurant & Cafe POS manages dine-in tables, takeaway/parcel, delivery, kitchen KOT printing, cashier billing, stock deduction, and owner reports in one workspace. Left sidebar switches between Role Views: Store Admin (Financial Reports & Closing Z-Reports, Food Menu & Recipe Stocks, Waiters & Cashier Accounts, Subscription & License Key, Audit Logs) and Cashier / POS (1. Dine-In Tables & POS, 3. Menu Items & Ingredients, 4. Completed Orders & Bills). Daily restaurant flow: Open Shift Drawer with opening cash float -> Select Dining Table (T1-T12) or Takeaway/Parcel/Delivery -> Assign Waiter (Waiter Ali, Ahmed, Hamza, Usman, Captain Farhan, or Self Service) -> Add Menu items -> Fire KOT to Kitchen with special chef notes -> Park/Hold open table carts (F6) while serving multiple tables -> Process Payment & Save & Print Thermal Receipt (F2) -> Close Shift for Official Z-Report.'
+        ],
+        [
+            'id' => 'portal_doc_restaurant_counter',
+            'namespace' => 'portal_restaurant',
+            'sourceUrl' => '/portal/#pos-counter',
+            'title' => 'Restaurant POS Counter — Tables T1-T12, Waiters, Fire KOT, Held Bills (F6) & Checkout',
+            'category' => 'Restaurant & Cafe POS',
+            'text' => 'Inside 1. Dine-In Tables & POS: Choose order type (Dining Table T1 through T12, Takeaway / Parcel, or Delivery) and assign Waiter before adding dishes. Click category chips or dish cards to add items to Cart with automatic ingredient/stock deduction and stock alert badges. Customer defaults to Walk-in Customer or searchable saved customer (F4 quick registration). Click Fire KOT to Kitchen to add chef/preparation instructions and print a Kitchen Order Ticket (KOT) directly. Click Hold/Park Cart (F6) to pause an active table bill and resume it later via Held Bills. Staff discounts beyond Cashier limit require a 4-Digit Admin PIN or live Admin approval ping. Press F2 (Save & Print) for Thermal Receipt printing; reprint past receipts anytime in 4. Completed Orders & Bills.'
+        ],
+        [
+            'id' => 'portal_doc_restaurant_admin',
+            'namespace' => 'portal_restaurant',
+            'sourceUrl' => '/portal/#store-admin',
+            'title' => 'Restaurant Store Admin — Menu CSV Import, Kitchen Prep Station, Waiter PINs & Z-Reports',
+            'category' => 'Restaurant & Cafe POS',
+            'text' => 'Inside Store Admin workspace: Food Menu & Recipe Stocks lets you add/edit dishes, costs, categories, supplier info, low-stock thresholds, bulk CSV import, and Kitchen Prep Station items. Waiters & Cashier Accounts creates staff logins with 4-digit PIN codes and locks staff to All Branches or a specific branch. Financial Reports & Closing filters Today/Monthly/Custom sales, shows live Cashier discount approval requests, lists register Open/Close shift Z-Reports, and allows Admin-only invoice refund or deletion. Multi-branch selector filters live sales and stocks by branch.'
+        ],
+        [
+            'id' => 'portal_doc_clinic_overview',
+            'namespace' => 'portal_clinic',
+            'sourceUrl' => '/portal/#clinic-pos',
+            'title' => 'Hospital & Clinic HMS — Verified Modules, Patient Registration (F4) & Billing',
+            'category' => 'Hospital & Clinic HMS',
+            'text' => 'DigitalsNova Hospital & Clinic HMS unifies reception billing, multi-session treatment tracking, medicines stock, and clinic admin reports. Cashier / POS sub-tabs: 1. Fast POS Billing & Cart (Quick Register New Patient via F4 generating an MR# patientCode, select Doctor Name e.g. Dr. Ayesha/Dr. Bilal, add consultation/treatment/medicine items, print thermal receipt F2), 2. Patient Sessions & Ledger (track active clinic cases, multi-session progress, installment payments, and remaining patient dues), 3. Medicines & Formulations (medicine & formulation stock entry with batch/expiry), and 4. Completed Invoices. Register Open/Close shift generates daily Clinic Z-Report.'
+        ],
+        [
+            'id' => 'portal_doc_clinic_admin',
+            'namespace' => 'portal_clinic',
+            'sourceUrl' => '/portal/#clinic-admin',
+            'title' => 'Clinic Admin — Treatment Catalog, Pharmacy Stock & Expiry, Staff PINs & Reports',
+            'category' => 'Hospital & Clinic HMS',
+            'text' => 'Inside Clinic Admin workspace: Treatment Catalog & Dues manages standardized consultation/procedure templates and pricing for billing and patient ledgers. Pharmacy Stock & Expiry tracks clinic medicine inventory, supplier lots, low-stock alerts, and CSV bulk upload. Financial Reports & Closing tracks collection totals, pending installment dues, Z-Reports, and Admin-only invoice refunds. Staff Accounts & 4-Digit PIN manages doctors/receptionists/cashiers and branch access.'
+        ],
+        [
+            'id' => 'portal_doc_pharmacy_pos',
+            'namespace' => 'portal_pharmacy',
+            'sourceUrl' => '/portal/#pharmacy-pos',
+            'title' => 'Pharmacy & Medical POS — Billing, Batch/Lot, Expiry Alerts & Barcode Scanning',
+            'category' => 'Pharmacy & Medical POS',
+            'text' => 'DigitalsNova Pharmacy POS supports fast medicine counter billing, batch & expiry tracking, barcode scanning, and CSV stock uploads. POS Counter includes 1. Fast POS Billing & Cart (Walk-in or searchable patient/customer, category filters, Hold/Park Bill F6, discount control, Save & Print Receipt F2, Open/Close Shift Z-Report), 3. Medicines & Formulations (Batch/Lot #, Expiry Date, Supplier, Min Stock Alert, USB Barcode Scanner + Wireless Mobile Scanner Hub pairing, CSV upload format Barcode, Name, Category, Supplier, Qty, PurchasePrice, SellingPrice, Unit, Expiry), and 4. Completed Invoices.'
+        ],
+        [
+            'id' => 'portal_doc_pharmacy_admin',
+            'namespace' => 'portal_pharmacy',
+            'sourceUrl' => '/portal/#pharmacy-admin',
+            'title' => 'Pharmacy Admin — Expiry Monitor, Suppliers, Staff 4-Digit PINs & Z-Reports',
+            'category' => 'Pharmacy & Medical POS',
+            'text' => 'Pharmacy Store Admin provides Pharmacy Stock & Expiry dashboards (flagging near-expiry and out-of-stock medicines by batch), Financial Reports & Closing (Today/Monthly/Custom sales, Z-Reports, Admin refunds), Staff Accounts & 4-Digit PIN with branch assignment, Subscription & License Key management, and Audit Logs & History.'
+        ],
+        [
+            'id' => 'portal_doc_retail_pos',
+            'namespace' => 'portal_retail',
+            'sourceUrl' => '/portal/#retail-pos',
+            'title' => 'Retail Mart & Superstore POS — Fast Checkout, Barcode Gun & Held Carts (F6)',
+            'category' => 'Retail Mart & Superstore POS',
+            'text' => 'DigitalsNova Retail Mart POS optimizes high-speed counter checkout across branches. Features 1. Fast POS Billing & Cart (USB Barcode Gun ready + Wireless Mobile Scanner Hub, category tabs, Walk-in/saved customers, Hold/Park Bill F6 for queued shoppers, Save & Print Receipt F2, Open/Close Shift Z-Report), 3. Stock Entry & Barcodes (SKU entry, barcode label generation, CSV bulk import), and 4. Completed Invoices.'
+        ],
+        [
+            'id' => 'portal_doc_retail_admin',
+            'namespace' => 'portal_retail',
+            'sourceUrl' => '/portal/#retail-admin',
+            'title' => 'Retail Admin — Inventory Management, Multi-Branch Filter, Staff PINs & Reports',
+            'category' => 'Retail Mart & Superstore POS',
+            'text' => 'Retail Store Admin manages Financial Reports & Closing (daily cash/card/wallet sales, cashier discount approvals, shift Z-Reports, Admin invoice refund/deletion), Inventory & Stock Management (suppliers, stock counts, CSV import), Staff Accounts & 4-Digit PIN (per-branch or All Branches access), Multi-Branch switching, Subscription & License Key, and Audit Logs.'
+        ],
+        [
+            'id' => 'portal_doc_pos_counter_shared',
+            'namespace' => 'portal_pos_counter',
+            'sourceUrl' => '/portal/#counter-shortcuts',
+            'title' => 'POS Counter Rules — Hotkeys (F2, F4, F6), Register Shifts & Discount Approval',
+            'category' => 'POS Counter Operations',
+            'text' => 'Across all DigitalsNova POS counters: Use F2 to Save & Print receipt immediately, F4 to Quick-Register a Patient or Customer, and F6 to Hold/Park the active cart and recall it under Held Bills. Cashiers open a register shift with Opening Cash Float and Close Shift at day end for the Z-Report. Cashiers cannot refund or delete past invoices (Admin-only permission) and discounts require 4-Digit Admin PIN or live Admin approval notification.'
+        ],
+        [
+            'id' => 'portal_doc_tenant_admin_shared',
+            'namespace' => 'portal_tenant_admin',
+            'sourceUrl' => '/portal/#admin-overview',
+            'title' => 'Store & Clinic Admin Console — Role Switcher, Multi-Branch & Subscription',
+            'category' => 'Tenant Admin Operations',
+            'text' => 'Owners and Managers switch between 2. Admin (reports, stock/menu CSV import, staff PIN accounts, branch management, subscription/license key, audit logs) and 3. Cashier / POS directly from the left sidebar without signing out. All branch records, invoices, staff accounts, and inventories remain strictly isolated per business tenant.'
+        ],
+        [
+            'id' => 'portal_doc_super_admin',
+            'namespace' => 'portal_super_admin',
+            'sourceUrl' => '/portal/#super-admin',
+            'title' => 'Super Admin Command Center — Multi-Tenant Subdomains, MRR, Licenses & NOVA AI',
+            'category' => 'Super Admin',
+            'text' => 'DigitalsNova Super Admin Console manages platform-wide Global MRR & Clinics revenue, Multi-Tenant Subdomains (provision, block/unblock, sector settings), Central License Engine (keys & trial/active extensions), Live Cron Jobs & Logs, and NOVA AI Platform configuration (AI Overview, Configuration, Knowledge Base, Conversation History, AI Playground, Usage & Analytics, Portal Configuration, Security & Audit Logs).'
+        ]
+    ];
+
+    foreach ($portalDocs as $pd) {
+        $docs[] = [
+            'id' => $pd['id'],
+            'scope' => 'portal',
+            'namespace' => $pd['namespace'],
+            'sourceUrl' => $pd['sourceUrl'],
+            'title' => $pd['title'],
+            'category' => $pd['category'],
+            'text' => $pd['text'],
+            'tokens' => novaExpandTokens($pd['namespace'] . ' ' . $pd['category'] . ' ' . $pd['title'] . ' ' . $pd['text']),
             'updatedAt' => date('c')
         ];
     }
@@ -851,7 +1142,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
     }
 
     $idx = [
-        'version' => 1,
+        'version' => 2,
         'reason' => $reason,
         'indexedAt' => date('c'),
         'docCount' => count($docs),
@@ -886,20 +1177,31 @@ if ($action === 'session') {
     $rawSess = novaResolveSession($dataDir);
     $curPage = trim((string)($_GET['currentPage'] ?? '/'));
     $sess = novaEffectiveSession($rawSess, $curPage, false);
+    $portalCtx = novaBuildPortalContext($sess, $curPage, [], $_GET, false);
     $isAdminView = !empty($sess['authenticated']) && ($sess['role'] ?? '') === 'SUPER_ADMIN';
     $settings = novaPublicSettings(novaLoadSettings($novaDir, $dataDir), $dataDir, $novaDir, $isAdminView);
+    $suggLang = ['code' => 'en', 'label' => 'English', 'rtl' => false];
+    $suggestions = novaBuildSuggestedQuestions($suggLang, $sess, [], $portalCtx);
     echo json_encode([
         'success' => true,
-        'contextSurface' => novaIsPortalPage($curPage) ? 'portal' : 'public_website',
+        'contextSurface' => $portalCtx['surface'],
+        'portalContext' => $portalCtx,
+        'suggestedQuestions' => $suggestions,
         'session' => [
             'authenticated' => $sess['authenticated'],
-            'role' => $sess['role'],
-            'name' => $sess['name'] ?? null,
-            'tenantId' => $sess['tenantId'],
-            'subdomain' => $sess['subdomain'],
-            'vertical' => $sess['vertical'],
-            'tenantName' => $sess['tenantName'] ?? null,
-            'permissions' => $sess['permissions']
+            'portalGuest' => !empty($portalCtx['portalGuest']),
+            'role' => $portalCtx['role'],
+            'name' => $portalCtx['name'] ?? null,
+            'tenantId' => $portalCtx['tenantId'],
+            'subdomain' => $portalCtx['subdomain'],
+            'vertical' => $portalCtx['vertical'],
+            'softwareProduct' => $portalCtx['softwareProduct'],
+            'currentModule' => $portalCtx['currentModule'],
+            'currentSubModule' => $portalCtx['currentSubModule'],
+            'activeBranch' => $portalCtx['activeBranch'],
+            'isPwa' => $portalCtx['isPwa'],
+            'tenantName' => $portalCtx['tenantName'] ?? null,
+            'permissions' => $portalCtx['permissions']
         ],
         'assistant' => $settings
     ]);
@@ -1068,7 +1370,7 @@ if (in_array($action, $adminActions, true)) {
     }
     if ($action === 'admin_dashboard') {
         $idx = novaReadJson($novaDir . '/nova_knowledge.json', null);
-        if (!$idx) $idx = novaRebuildKnowledge($dataDir, $novaDir, 'init');
+        if (!$idx || intval($idx['version'] ?? 1) < 2) $idx = novaRebuildKnowledge($dataDir, $novaDir, 'schema_v2');
         $stats = novaReadJson($novaDir . '/nova_usage.json', ['totalRequests' => 0, 'websiteRequests' => 0, 'portalRequests' => 0, 'qualifiedLeads' => 0, 'resolvedCount' => 0, 'totalTokensIn' => 0, 'totalTokensOut' => 0, 'estimatedCostUsd' => 0, 'avgLatencyMs' => 0, 'dailyRequests' => [], 'providerCounts' => [], 'portalBreakdown' => []]);
         $logs = novaReadJson($novaDir . '/nova_audit_logs.json', []);
         $convs = novaReadJson($novaDir . '/nova_conversations.json', []);
@@ -1230,11 +1532,11 @@ if (in_array($action, $adminActions, true)) {
     }
 }
 
-function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = []) {
-    $isPortal = !empty($sess['authenticated']) && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB';
+function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = [], $portalCtx = []) {
+    $isPortalSurface = !empty($portalCtx['isPortal']) || (!empty($sess['authenticated']) && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB');
     $stage = (string)($memory['buyingStage'] ?? 'general_info');
     if ($stage === 'casual') {
-        return '<consultation_strategy>MODE: CASUAL_CHAT. Reply warmly and concisely in the user\'s language/script. Do NOT mention external AI providers/models unless explicitly asked. No unsolicited sales pitch.</consultation_strategy>';
+        return '<consultation_strategy>MODE: CASUAL_CHAT (' . ($isPortalSurface ? 'Portal Workspace: ' . ($portalCtx['softwareProduct'] ?? 'DigitalsNova Portal') : 'Public Website') . '). Reply warmly and concisely in the user\'s language/script. Do NOT mention external AI providers/models unless explicitly asked. No unsolicited sales pitch.</consultation_strategy>';
     }
     $sales = is_array($settings['salesIntelligence'] ?? null) ? $settings['salesIntelligence'] : [];
     $tone = (string)($sales['persuasionTone'] ?? 'consultative_confident');
@@ -1242,17 +1544,46 @@ function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = []) {
         ? 'advisory and low-pressure'
         : ($tone === 'direct_conversion' ? 'confident, ROI-clear, conversion-oriented' : 'experienced senior consultant: helpful, transparent, value-driven');
 
-    $modeLine = $isPortal
-        ? "MODE: AUTHENTICATED_PORTAL ({$sess['vertical']}). Prioritize workspace workflows, troubleshooting, and <authorized_workspace_data> metrics. Never invent numbers; separate real data from analysis."
-        : "MODE: PUBLIC_CONSULTANT (BuyingStage={$stage}, PersuasionTone={$toneDesc}). Guidance First, Value-Justified Sales Second. Identify strictly as DigitalsNova's NOVA AI.";
-    $lines = [
-        '<consultation_strategy>',
-        $modeLine,
-        '- COMPLETE ANSWER FIRST: Fully diagnose WHY the customer asked, address their exact concern/objection, and give useful guidance before any next-step link. Never cut off mid-thought and never push generic package blurbs.',
-        '- DO NOT REPEAT: Use <memory> context (businessType, platform, budget, currentTurnObjection); never re-ask known details or repeat greetings.',
-        '- COMPLETE PROPERLY IN USER SCRIPT: Match exact user language/script even with informal Roman Urdu typos (e.g., "EXAPNSIVE", "ITNA MENGA KYU"). Keep English tech terms natural in Roman Urdu.'
-    ];
-    if (!$isPortal) {
+    if ($isPortalSurface) {
+        $pApp = (string)($portalCtx['application'] ?? 'DigitalsNova Portal');
+        $pTenant = (string)($portalCtx['tenantName'] ?? ($sess['tenantName'] ?? 'Workspace'));
+        $pVertical = (string)($portalCtx['vertical'] ?? ($sess['vertical'] ?? 'RETAIL_MART'));
+        $pProd = (string)($portalCtx['softwareProduct'] ?? novaSoftwareProductForVertical($pVertical));
+        $pRole = (string)($portalCtx['role'] ?? ($sess['role'] ?? 'PORTAL_GUEST'));
+        $pMod = (string)($portalCtx['currentModule'] ?? 'POS Counter');
+        $pSub = (string)($portalCtx['currentSubModule'] ?? '');
+        $pBranch = (string)($portalCtx['activeBranch'] ?? 'Main Branch');
+        $pPerms = implode(', ', is_array($portalCtx['permissions'] ?? null) ? $portalCtx['permissions'] : ['PORTAL_DOCS_READ']);
+        $authState = !empty($portalCtx['authenticated']) ? 'AUTHENTICATED' : 'PORTAL_WORKSPACE_DOCS_ONLY';
+
+        $lines = [
+            '<verified_runtime_context>',
+            "Application: {$pApp}",
+            "Tenant: {$pTenant}",
+            "Industry Vertical: {$pVertical}",
+            "Software Product: {$pProd}",
+            "User Role: {$pRole} ({$authState})",
+            "Active Module: {$pMod}" . ($pSub !== '' ? " -> {$pSub}" : ''),
+            "Active Branch: {$pBranch}",
+            "Verified Permissions: {$pPerms}",
+            '</verified_runtime_context>',
+            '<consultation_strategy>',
+            "MODE: ACTIVE_SOFTWARE_PORTAL ({$pProd}).",
+            "- STRICT PRODUCT GROUNDING: The user is CURRENTLY inside {$pProd} ({$pTenant}). When they ask how this portal works, how to do a task, or ask short/broad questions, explain ONLY the actual implemented features of {$pProd} (using <retrieved_context>) in clear, concise, practical steps.",
+            "- ZERO MARKETING HALLUCINATION: NEVER mention SEO packages, digital marketing project tracking, GA4, GTM, Google Ads, agency client portals, or website quotations inside {$pProd} unless the user explicitly asks about hiring DigitalsNova agency marketing services.",
+            "- NEVER INVENT FEATURES: Only describe workflows verified in <retrieved_context> (do NOT invent a separate doctor appointment calendar or unimplemented modules). Separate real <authorized_workspace_data> numbers from workflow guidance.",
+            "- AUTH BOUNDARY: If AuthState is PORTAL_WORKSPACE_DOCS_ONLY and the user asks for private live sales totals or stock counts, politely explain you can answer all software workflow questions now, and ask them to Log Out and Sign In once so live workspace data syncs.",
+            '- LANGUAGE & TONE MATCH: Match exact user language/script (Roman Urdu, Urdu, English, etc.). If user asks for a short answer ("short answer"), keep it crisp and scannable in Markdown.'
+        ];
+    } else {
+        $modeLine = "MODE: PUBLIC_CONSULTANT (BuyingStage={$stage}, PersuasionTone={$toneDesc}). Guidance First, Value-Justified Sales Second. Identify strictly as DigitalsNova's NOVA AI.";
+        $lines = [
+            '<consultation_strategy>',
+            $modeLine,
+            '- COMPLETE ANSWER FIRST: Fully diagnose WHY the customer asked, address their exact concern/objection, and give useful guidance before any next-step link. Never cut off mid-thought and never push generic package blurbs.',
+            '- DO NOT REPEAT: Use <memory> context (businessType, platform, budget, currentTurnObjection); never re-ask known details or repeat greetings.',
+            '- COMPLETE PROPERLY IN USER SCRIPT: Match exact user language/script even with informal Roman Urdu typos (e.g., "EXAPNSIVE", "ITNA MENGA KYU"). Keep English tech terms natural in Roman Urdu.'
+        ];
         if (!empty($sales['benefitExplanationEnabled'])) {
             $lines[] = '- FEATURE->BENEFIT->VALUE: For any service mentioned, translate Technical Feature -> Practical Benefit -> Business Value -> Relevance to customer\'s business/platform.';
         }
@@ -1265,8 +1596,8 @@ function novaConsultationStrategyXml($sess, $curPage, $memory, $settings = []) {
         $claims = trim((string)($sales['approvedServiceClaims'] ?? ''));
         if ($diffs !== '') $lines[] = "<verified_differentiators>\n" . substr($diffs, 0, 620) . "\n</verified_differentiators>";
         if ($claims !== '') $lines[] = "<approved_claims_rules>\n" . substr($claims, 0, 420) . "\n</approved_claims_rules>";
+        if (!empty($memory['platform'])) $lines[] = "CUSTOMER_PLATFORM: {$memory['platform']}";
     }
-    if (!$isPortal && !empty($memory['platform'])) $lines[] = "CUSTOMER_PLATFORM: {$memory['platform']}";
     if (!empty($memory['currentTurnObjection'])) $lines[] = "ACTIVE_TURN_OBJECTION: {$memory['currentTurnObjection']}";
     elseif (!empty($memory['objection'])) $lines[] = "PRIOR_OBJECTION: {$memory['objection']}";
     $lines[] = '- Output clean Markdown (### headings, **bold**, lists, tables) cleanly.';
@@ -1302,8 +1633,9 @@ function novaResolveServiceSlugs($msg, $memory) {
     return array_slice(array_values(array_unique($targetSlugs)), 0, 2);
 }
 
-function novaBuildServiceCards($msg, $lang, $sess, $memory) {
-    if (!empty($sess['authenticated']) && ($sess['role'] ?? '') !== 'SUPER_ADMIN') return [];
+function novaBuildServiceCards($msg, $lang, $sess, $memory, $portalCtx = [], $allowMarketingOptIn = false) {
+    $isPortalSurface = !empty($portalCtx['isPortal']) || (!empty($sess['authenticated']) && ($sess['role'] ?? '') !== 'SUPER_ADMIN');
+    if ($isPortalSurface && !$allowMarketingOptIn) return [];
     $stage = (string)($memory['buyingStage'] ?? 'general_info');
     if ($stage === 'casual' || novaIsPureGreeting($msg)) return [];
 
@@ -1364,7 +1696,7 @@ function novaBuildServiceCards($msg, $lang, $sess, $memory) {
     return $cards;
 }
 
-function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPureGreeting, $settings = []) {
+function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPureGreeting, $settings = [], $portalCtx = [], $allowMarketingOptIn = false) {
     if ($isPureGreeting) return [];
     $sales = is_array($settings['salesIntelligence'] ?? null) ? $settings['salesIntelligence'] : [];
     if (array_key_exists('contextualActionsEnabled', $sales) && empty($sales['contextualActionsEnabled'])) {
@@ -1372,19 +1704,38 @@ function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPur
     }
     $low = strtolower((string)$msg);
     $acts = [];
-    // STRICT ISOLATION: Portal / Super Admin action pills NEVER appear on public website sessions
-    if (!empty($sess['authenticated']) && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB') {
-        $vMap = [
-            'CLINIC_HMS' => ['Appointments & Patients', '/portal/#clinic-queue'],
-            'PHARMACY' => ['Expiry & Batch Stock', '/portal/#pharmacy-inventory'],
-            'RESTAURANT' => ['Kitchen & Tables View', '/portal/#restaurant-kds'],
-            'RETAIL_MART' => ['Retail Analytics', '/portal/#retail-analytics'],
-            'SUPER_ADMIN' => ['NOVA Command Center', '/portal/#nova-super-admin']
-        ];
-        if (isset($vMap[$sess['vertical']])) {
-            $acts[] = ['label' => $vMap[$sess['vertical']][0], 'href' => $vMap[$sess['vertical']][1], 'type' => 'portal'];
+    $isPortalSurface = !empty($portalCtx['isPortal']) || (!empty($sess['authenticated']) && !empty($sess['vertical']) && $sess['vertical'] !== 'PUBLIC_WEB');
+    // STRICT ISOLATION: Portal / Super Admin action pills NEVER appear on public website sessions; Public marketing pills NEVER appear inside portals unless explicitly opted in
+    if ($isPortalSurface && !$allowMarketingOptIn) {
+        $v = strtoupper((string)($portalCtx['vertical'] ?? ($sess['vertical'] ?? 'RETAIL_MART')));
+        $role = strtoupper((string)($portalCtx['role'] ?? ($sess['role'] ?? 'STAFF')));
+        $isRom = ($lang['code'] ?? '') === 'roman_ur';
+        if ($role === 'SUPER_ADMIN') {
+            return [
+                ['label' => $isRom ? 'Tenant Subdomains Dekhein' : 'Multi-Tenant Subdomains', 'href' => '/portal/', 'type' => 'portal'],
+                ['label' => $isRom ? 'NOVA AI Settings' : 'NOVA AI Command Center', 'href' => '/portal/', 'type' => 'portal']
+            ];
         }
-        return array_slice($acts, 0, 2);
+        $vMap = [
+            'CLINIC_HMS' => [
+                ['label' => $isRom ? 'Patient Bill / F4 Register' : 'Patient Billing & Registration (F4)', 'href' => '/portal/', 'type' => 'portal'],
+                ['label' => $isRom ? 'Patient Ledger & Dues' : 'Patient Sessions & Ledger', 'href' => '/portal/', 'type' => 'portal']
+            ],
+            'PHARMACY' => [
+                ['label' => $isRom ? 'Batch & Expiry Stock' : 'Medicines, Batch & Expiry', 'href' => '/portal/', 'type' => 'portal'],
+                ['label' => $isRom ? 'Shift & Sales Reports' : 'Sales Reports & Closing', 'href' => '/portal/', 'type' => 'portal']
+            ],
+            'RESTAURANT' => [
+                ['label' => $isRom ? 'Tables & KOT Guide' : 'Dine-In Tables & Fire KOT', 'href' => '/portal/', 'type' => 'prompt', 'promptText' => $isRom ? 'Dining table select karke Fire KOT to Kitchen aur F2 receipt print karne ka step-by-step tareeqa batao' : 'Show step-by-step how to select a table, fire KOT to kitchen, and print F2 receipt'],
+                ['label' => $isRom ? 'Menu, Stock & Z-Report' : 'Menu Stocks & Shift Z-Report', 'href' => '/portal/', 'type' => 'prompt', 'promptText' => $isRom ? 'Food Menu CSV import aur Shift Close Z-Report kaise kaam karta hai?' : 'How do Food Menu stock management and Shift Closing Z-Report work?']
+            ],
+            'RETAIL_MART' => [
+                ['label' => $isRom ? 'Fast POS & Hold Bill (F6)' : 'Fast POS Billing & Held Carts (F6)', 'href' => '/portal/', 'type' => 'prompt', 'promptText' => $isRom ? 'Fast POS barcode checkout aur F6 Held Cart kaise use karein?' : 'How do fast barcode checkout and F6 Held Bills work?'],
+                ['label' => $isRom ? 'Stock & Z-Report Guide' : 'Stock Entry & Closing Reports', 'href' => '/portal/', 'type' => 'portal']
+            ]
+        ];
+        $cand = $vMap[$v] ?? $vMap['RETAIL_MART'];
+        return ($role === 'STAFF') ? array_slice($cand, 0, 1) : array_slice($cand, 0, 2);
     }
 
     $curObj = (string)($memory['currentTurnObjection'] ?? '');
@@ -1435,20 +1786,39 @@ function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPur
     return array_slice($acts, 0, 3);
 }
 
-function novaBuildSuggestedQuestions($lang, $sess, $memory) {
-    if (!empty($sess['authenticated']) && ($sess['vertical'] ?? 'PUBLIC_WEB') !== 'PUBLIC_WEB') {
-        $v = $sess['vertical'];
-        if ($v === 'SUPER_ADMIN') {
-            return ['Show NOVA AI runtime health & lead metrics', 'Audit recent security events'];
+function novaBuildSuggestedQuestions($lang, $sess, $memory, $portalCtx = []) {
+    $isPortalSurface = !empty($portalCtx['isPortal']) || (!empty($sess['authenticated']) && ($sess['vertical'] ?? 'PUBLIC_WEB') !== 'PUBLIC_WEB');
+    if ($isPortalSurface) {
+        $v = strtoupper((string)($portalCtx['vertical'] ?? ($sess['vertical'] ?? 'RETAIL_MART')));
+        $role = strtoupper((string)($portalCtx['role'] ?? ($sess['role'] ?? 'STAFF')));
+        $lc = $lang['code'] ?? 'en';
+        $isRom = $lc === 'roman_ur';
+        $isUr = $lc === 'ur';
+        if ($role === 'SUPER_ADMIN') {
+            return $isRom
+                ? ['Platform MRR aur active tenants dikhao', 'Tenant license keys aur cron logs kaise manage karein?', 'NOVA AI configuration aur health check karo']
+                : ['Show NOVA AI runtime health & lead metrics', 'How do tenant subdomains and license keys work?', 'Audit recent security events'];
+        }
+        if ($v === 'RESTAURANT') {
+            if ($isUr) return ['ڈائن ان ٹیبل اور KOT کچن آرڈر کیسے بھیجیں؟', 'بل ہولڈ (F6) اور رسید پرنٹ (F2) کیسے کریں؟', 'آج کی ریسٹورنٹ سیلز اور شفٹ Z-Report بتائیں'];
+            return $isRom
+                ? ['Dine-in table (T1-T12) aur Fire KOT kaise use karein?', 'Waiter assign, F6 Hold Bill aur F2 receipt print kaise karein?', 'Store Admin mein menu stock aur Z-Report kaise dekhein?']
+                : ['How do dining tables & Fire KOT work?', 'How to apply discount, park bill (F6) & print receipt (F2)?', "Summarize today's restaurant sales"];
         }
         if ($v === 'CLINIC_HMS') {
-            return ($lang['code'] ?? '') === 'roman_ur'
-                ? ['Mujhe new patient register karna hai', 'Aaj ki clinic revenue batao', 'Appointment queue kaise manage karein?']
-                : ['How do I register a new patient?', "Summarize today's clinic revenue", 'Check clinic inventory levels'];
+            if ($isUr) return ['نیا مریض رجسٹر (F4) اور بل کیسے بنائیں؟', 'ٹریٹمنٹ لیجر اور قسطوں کے واجبات کیسے دیکھیں؟', 'آج کی کلینک آمدنی بتائیں'];
+            return $isRom
+                ? ['New patient register (F4) aur billing kaise karein?', 'Treatment Sessions Ledger aur dues kaise check karein?', 'Aaj ki clinic revenue aur low stock batao']
+                : ['How do I register a new patient (F4) & create a bill?', 'How does multi-session treatment ledger work?', "Summarize today's clinic revenue"];
         }
-        return ($lang['code'] ?? '') === 'roman_ur'
-            ? ['Aaj ki total sales aur orders batao', 'Low stock items check karein']
-            : ["Summarize today's sales revenue", 'Check low-stock or expiring items'];
+        if ($v === 'PHARMACY') {
+            return $isRom
+                ? ['Barcode scan aur batch/expiry medicine bill kaise banayein?', 'Near-expiry aur low stock medicines check karein', 'CSV se pharmacy inventory import kaise karein?']
+                : ['How to bill medicines with batch & expiry?', 'Check expiring or low-stock medicines', 'How do I import pharmacy CSV inventory?'];
+        }
+        return $isRom
+            ? ['Fast POS barcode billing aur F6 Hold Bill kaise use karein?', 'Stock entry aur staff 4-digit PIN kaise set karein?', 'Aaj ki total sales aur Z-Report dikhao']
+            : ["How to process fast POS billing & F6 Held Bills?", "Summarize today's sales revenue", 'Check low-stock items'];
     }
     $sel = (string)($memory['selectedService'] ?? '');
     $plat = (string)($memory['platform'] ?? '');
@@ -1984,10 +2354,11 @@ function novaRecordUsage($novaDir, $tokIn, $tokOut, $latMs, $provider, $portal, 
     return $st;
 }
 
-function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memory) {
+function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memory, $portalCtx = []) {
     $lc = $lang['code'];
     $low = strtolower((string)$msg);
     $isGreeting = novaIsPureGreeting($msg);
+    $isPortalSurface = !empty($portalCtx['isPortal']) || (!empty($sess['authenticated']) && ($sess['vertical'] ?? 'PUBLIC_WEB') !== 'PUBLIC_WEB');
 
     if ($toolResult && ($toolResult['tool'] ?? '') === 'get_sales_and_revenue_summary') {
         $s = $toolResult['summary'];
@@ -1999,6 +2370,21 @@ function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memo
         $s = $toolResult['summary'];
         if ($lc === 'roman_ur') return "**{$sess['tenantName']}** ki verified inventory mein **{$s['totalSkus']} SKUs** hain jin mein **{$s['lowStockCount']}** low-stock alerts par hain.";
         return "Verified inventory for **{$sess['tenantName']}**: **{$s['totalSkus']}** total SKUs, with **{$s['lowStockCount']}** items flagged as low-stock.";
+    }
+
+    if ($isPortalSurface) {
+        $prod = (string)($portalCtx['softwareProduct'] ?? novaSoftwareProductForVertical($portalCtx['vertical'] ?? 'RETAIL_MART'));
+        if ($isGreeting) {
+            if ($lc === 'roman_ur') return "Haan bhai, **{$prod}** workspace active hai! Batayein kis module ya billing step mein help chahiye?";
+            if ($lc === 'ur') return "جی ضرور! آپ کا **{$prod}** پورٹل فعال ہے۔ بتائیں کس فیچر یا بلنگ ورک فلو میں مدد چاہیے؟";
+            return "Ready to help inside **{$prod}**! Which module, POS screen, or report do you need help with?";
+        }
+        if (!empty($docs)) {
+            $d = $docs[0];
+            if ($lc === 'roman_ur') return "**{$d['title']}**\n\n" . $d['text'] . "\n\nKisi specific button ya step (jaise KOT, Hold Bill F6, Z-Report ya Stock CSV) ke baare mein poochna ho to batayein.";
+            return "**{$d['title']}**\n\n" . $d['text'];
+        }
+        return "You are currently in **{$prod}**. Ask about POS billing, shortcuts (F2/F4/F6), inventory management, staff PINs, or shift closing Z-Reports.";
     }
 
     if (preg_match('/^\s*(bat\s+suno|baat\s+suno|suno|hello\s+bhai)\s*[!?.]*$/i', (string)$msg)) {
@@ -2069,9 +2455,11 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     $rawSess = novaResolveSession($dataDir);
     $settings = novaLoadSettings($novaDir, $dataDir);
     $curPage = (string)($body['currentPage'] ?? '/');
+    $telemetry = is_array($body['portalContext'] ?? null) ? $body['portalContext'] : [];
     $isPlayground = (!empty($body['isPlayground']) || $action === 'admin_playground_test') && !empty($rawSess['authenticated']) && ($rawSess['role'] ?? '') === 'SUPER_ADMIN';
-    // Enforce Public Website vs Authenticated Portal boundary on backend
+    // Enforce Public Website vs Portal Workspace boundary on backend
     $sess = novaEffectiveSession($rawSess, $curPage, $isPlayground);
+    $portalCtx = novaBuildPortalContext($sess, $curPage, $telemetry, [], $isPlayground);
     $isSuperAdminView = $isPlayground || (!empty($sess['authenticated']) && ($sess['role'] ?? '') === 'SUPER_ADMIN');
     $tStart = microtime(true);
 
@@ -2080,7 +2468,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         echo json_encode(['success' => false, 'disabled' => true, 'error' => 'NOVA AI is currently paused by administrator.']);
         exit();
     }
-    $portalKey = $sess['vertical'] ?: 'PUBLIC_WEB';
+    $portalKey = !empty($portalCtx['isPortal']) ? ($portalCtx['vertical'] ?: 'RETAIL_MART') : 'PUBLIC_WEB';
     if (isset($settings['portalConfig'][$portalKey]['enabled']) && empty($settings['portalConfig'][$portalKey]['enabled']) && !$isPlayground) {
         http_response_code(403);
         echo json_encode(['success' => false, 'error' => 'NOVA AI is unavailable on this surface.']);
@@ -2124,8 +2512,8 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     }
     $conv = $existingIdx >= 0 ? $convs[$existingIdx] : [
         'id' => $convId, 'sessionKey' => $sKey, 'scope' => $sess['scope'],
-        'tenantId' => $sess['tenantId'], 'userId' => $sess['userId'], 'userRole' => $sess['role'],
-        'portalVertical' => $sess['vertical'], 'currentPage' => $curPage, 'messages' => [], 'memory' => null
+        'tenantId' => $sess['tenantId'], 'userId' => $sess['userId'], 'userRole' => $portalCtx['role'],
+        'portalVertical' => $portalKey, 'currentPage' => $curPage, 'messages' => [], 'memory' => null
     ];
 
     $lang = novaDetectLanguage($msg);
@@ -2133,16 +2521,34 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     $isGreeting = novaIsPureGreeting($msg);
 
     $idx = novaReadJson($novaDir . '/nova_knowledge.json', null);
-    if (!$idx) $idx = novaRebuildKnowledge($dataDir, $novaDir, 'init');
+    if (!$idx || intval($idx['version'] ?? 1) < 2) $idx = novaRebuildKnowledge($dataDir, $novaDir, 'schema_v2');
+
+    // Explicit marketing opt-in ONLY inside portals when user clearly asks for agency services instead of POS software
+    $allowMarketingOptIn = empty($portalCtx['isPortal'])
+        ? true
+        : (bool)(preg_match('/\b(seo|google\s+ads|meta\s+ads|facebook\s+ads|website\s+banwani|web\s+development|landing\s+page|graphic\s+design|branding|logo\s+design|ga4|gtm|digital\s+marketing|digitalsnova\s+agency)\b/i', $msg)
+            && !preg_match('/\b(portal|pos|table|kot|waiter|parcel|receipt|shift|z-report|menu|inventory|stock|patient|ledger|batch|expiry|barcode|cashier)\b/i', $msg));
 
     $scoredDocs = [];
     $topDocs = [];
     if (!$isGreeting) {
-        $ragQuery = novaResolveContextualQuery($msg, $memory);
+        $ragQuery = !empty($portalCtx['isPortal']) && !$allowMarketingOptIn
+            ? trim($msg . ' ' . $portalCtx['softwareProduct'] . ' ' . $portalCtx['currentModule'] . ' ' . $portalCtx['currentSubModule'])
+            : novaResolveContextualQuery($msg, $memory);
         $qToks = novaExpandTokens($ragQuery);
         $curPageClean = strtolower(preg_replace('/\.html$/', '', $curPage));
+        $allowedNs = !empty($portalCtx['allowedNamespaces']) ? $portalCtx['allowedNamespaces'] : ['portal_restaurant', 'portal_pos_counter'];
+        $primaryNs = $allowedNs[0] ?? 'portal_restaurant';
+
         foreach (($idx['docs'] ?? []) as $d) {
-            if (($d['scope'] ?? 'public') !== 'public' && !$sess['authenticated']) continue;
+            $dScope = $d['scope'] ?? 'public';
+            $dNs = (string)($d['namespace'] ?? ($dScope === 'public' ? 'public_website' : 'portal_pos_counter'));
+            if (!empty($portalCtx['isPortal'])) {
+                if (!$allowMarketingOptIn && $dScope === 'public') continue;
+                if ($dScope !== 'public' && !in_array($dNs, $allowedNs, true)) continue;
+            } else {
+                if ($dScope !== 'public') continue;
+            }
             $sc = 0; $dToks = array_flip($d['tokens'] ?? []);
             $titleLow = strtolower((string)($d['title'] ?? ''));
             $urlLow = strtolower((string)($d['sourceUrl'] ?? ''));
@@ -2151,13 +2557,26 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
                 if ($qt !== '' && strpos($titleLow, $qt) !== false) $sc += 3;
                 if ($qt !== '' && strpos($urlLow, $qt) !== false) $sc += 2;
             }
+            if (!empty($portalCtx['isPortal']) && $dNs === $primaryNs) $sc += 8;
+            if (!empty($portalCtx['isPortal']) && stripos($titleLow, 'overview') !== false && preg_match('/\b(work|how|kaise|kese|tarha|tarah|explain|overview|guide)\b/i', $msg)) {
+                $sc += 10;
+            }
             if ($curPageClean !== '/' && $curPageClean !== '' && $urlLow === $curPageClean) $sc += 6;
             if ($sc > 0) $scoredDocs[] = ['doc' => $d, 'score' => $sc];
         }
-        if (empty($scoredDocs) && !$sess['authenticated']) {
-            foreach (($idx['docs'] ?? []) as $d) {
-                if (in_array($d['sourceUrl'] ?? '', ['/service-seo', '/service-web-development', '/service-ecommerce', '/pricing', '/cloud-pos-saas'], true)) {
-                    $scoredDocs[] = ['doc' => $d, 'score' => 2];
+        if (empty($scoredDocs)) {
+            if (!empty($portalCtx['isPortal'])) {
+                foreach (($idx['docs'] ?? []) as $d) {
+                    $dNs = (string)($d['namespace'] ?? '');
+                    if ($dNs === $primaryNs || $dNs === 'portal_pos_counter') {
+                        $scoredDocs[] = ['doc' => $d, 'score' => ($dNs === $primaryNs ? 6 : 2)];
+                    }
+                }
+            } else {
+                foreach (($idx['docs'] ?? []) as $d) {
+                    if (in_array($d['sourceUrl'] ?? '', ['/service-seo', '/service-web-development', '/service-ecommerce', '/pricing', '/cloud-pos-saas'], true)) {
+                        $scoredDocs[] = ['doc' => $d, 'score' => 2];
+                    }
                 }
             }
         }
@@ -2166,15 +2585,15 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     }
 
     $toolResult = null;
-    if ($sess['authenticated'] && !empty($sess['subdomain'])) {
+    if (!empty($portalCtx['toolsAllowed']) && $sess['authenticated'] && !empty($sess['subdomain'])) {
         $ws = dnLoadWorkspace($dataDir, $sess['subdomain']);
-        if (preg_match('/sales|revenue|aaj|month|report/i', $msg) && $sess['role'] !== 'STAFF') {
+        if (preg_match('/sales|revenue|aaj|month|report|z-report/i', $msg) && $sess['role'] !== 'STAFF') {
             $sales = $ws['sales'] ?? []; $today = date('Y-m-d'); $todayRev = 0; $todayCnt = 0;
             foreach ($sales as $s) {
                 if (strpos((string)($s['createdAt'] ?? ''), $today) === 0) { $todayRev += floatval($s['total'] ?? 0); $todayCnt++; }
             }
             $toolResult = ['authorized' => true, 'tool' => 'get_sales_and_revenue_summary', 'isActualVerifiedData' => true, 'summary' => ['todayRevenue' => $todayRev, 'todayOrders' => $todayCnt, 'totalRecordedOrders' => count($sales)]];
-        } elseif (preg_match('/inventory|stock|expiry|batch/i', $msg)) {
+        } elseif (preg_match('/inventory|stock|expiry|batch|menu/i', $msg)) {
             $inv = $ws['inventory'] ?? [];
             $low = array_filter($inv, function($i) { return floatval($i['quantity'] ?? 0) <= floatval($i['minStockAlert'] ?? 10); });
             $toolResult = ['authorized' => true, 'tool' => 'search_portal_inventory', 'summary' => ['totalSkus' => count($inv), 'lowStockCount' => count($low)]];
@@ -2185,14 +2604,14 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     $ctxStr = '';
     foreach ($topDocs as $td) {
         $snippet = preg_replace('/\s+/', ' ', (string)$td['text']);
-        if (strlen($snippet) > 380) $snippet = substr($snippet, 0, 380) . '...';
+        if (strlen($snippet) > 650) $snippet = substr($snippet, 0, 650) . '...';
         $ctxStr .= "- [{$td['title']}]({$td['sourceUrl']}): {$snippet}\n";
     }
     $memCompact = array_filter([
-        'businessType' => $memory['businessType'] ?? null,
-        'platform' => $memory['platform'] ?? null,
-        'hasWebsite' => $memory['hasWebsite'] ?? null,
-        'buyingStage' => $memory['buyingStage'] ?? null,
+        'businessType' => !empty($portalCtx['isPortal']) ? $portalCtx['softwareProduct'] : ($memory['businessType'] ?? null),
+        'platform' => !empty($portalCtx['isPortal']) ? null : ($memory['platform'] ?? null),
+        'hasWebsite' => !empty($portalCtx['isPortal']) ? null : ($memory['hasWebsite'] ?? null),
+        'buyingStage' => !empty($portalCtx['isPortal']) ? 'portal_operations' : ($memory['buyingStage'] ?? null),
         'selectedService' => $memory['selectedService'] ?? null,
         'budget' => $memory['budget'] ?? null,
         'objection' => $memory['objection'] ?? null,
@@ -2203,7 +2622,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     $baseSys = strlen((string)$settings['systemInstructions']) > 1600
         ? (novaDefaultSettings()['systemInstructions'])
         : (string)$settings['systemInstructions'];
-    $consultXml = novaConsultationStrategyXml($sess, $curPage, $memory, $settings);
+    $consultXml = novaConsultationStrategyXml($sess, $curPage, $memory, $settings, $portalCtx);
     $systemPrompt = $baseSys . "\n\n" . $consultXml . "\nLang: {$lang['label']} ({$lang['code']}), Tone: {$memory['toneStyle']}, Page: {$curPage}\n<memory>{$memJson}</memory>";
     if ($ctxStr !== '') $systemPrompt .= "\n<retrieved_context>{$ctxStr}</retrieved_context>";
     if ($toolResult) $systemPrompt .= "\n<authorized_workspace_data>" . json_encode($toolResult) . "</authorized_workspace_data>";
@@ -2278,7 +2697,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         $modelUsed = (string)(($isComplex ? ($settings['complexModel'] ?? '') : ($settings['routineModel'] ?? '')) ?: 'gemini-3.5-flash-lite');
     } else {
         $assistantMode = 'limited_knowledge_mode';
-        $reply = novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory);
+        $reply = novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory, $portalCtx);
         $providerUsed = 'limited-knowledge-php';
         $modelUsed = 'limited-knowledge-fallback';
     }
@@ -2305,9 +2724,9 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
 
     $mid = 'm_' . time() . '_a';
     $truncated = !empty($llmRes['truncated']) || (($llmRes['finishReason'] ?? '') === 'MAX_TOKENS');
-    $actions = ($temporaryFailure || $truncated) ? [] : novaBuildActionCards($msg, $reply, $topDocs, $lang, $sess, $memory, $isGreeting, $settings);
-    $serviceCards = ($temporaryFailure || $truncated) ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory);
-    $suggestions = novaBuildSuggestedQuestions($lang, $sess, $memory);
+    $actions = ($temporaryFailure || $truncated) ? [] : novaBuildActionCards($msg, $reply, $topDocs, $lang, $sess, $memory, $isGreeting, $settings, $portalCtx, $allowMarketingOptIn);
+    $serviceCards = ($temporaryFailure || $truncated) ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory, $portalCtx, $allowMarketingOptIn);
+    $suggestions = novaBuildSuggestedQuestions($lang, $sess, $memory, $portalCtx);
     if (!empty($serviceCards)) {
         $conv['memory']['lastShownServiceCards'] = array_map(function($c) { return $c['slug']; }, $serviceCards);
         $conv['memory']['lastCardTurn'] = intval($conv['memory']['turnCount'] ?? 1);
@@ -2329,9 +2748,9 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     novaWriteJson($novaDir . '/nova_conversations.json', array_slice($convs, 0, 400));
 
     $stage = (string)($memory['buyingStage'] ?? 'general_info');
-    $leadIntent = !$temporaryFailure && !$truncated && !$sess['authenticated'] && !$isGreeting && in_array($stage, ['high_purchase_intent', 'package_comparison', 'quotation_request'], true);
-    $comparisonSlug = (!$temporaryFailure && !$truncated && $stage === 'package_comparison' && !empty($serviceCards[0]['slug'])) ? $serviceCards[0]['slug'] : null;
-    $quotationPrefill = !$sess['authenticated'] ? array_filter([
+    $leadIntent = !$temporaryFailure && !$truncated && empty($portalCtx['isPortal']) && !$sess['authenticated'] && !$isGreeting && in_array($stage, ['high_purchase_intent', 'package_comparison', 'quotation_request'], true);
+    $comparisonSlug = (!$temporaryFailure && !$truncated && empty($portalCtx['isPortal']) && $stage === 'package_comparison' && !empty($serviceCards[0]['slug'])) ? $serviceCards[0]['slug'] : null;
+    $quotationPrefill = (empty($portalCtx['isPortal']) && !$sess['authenticated']) ? array_filter([
         'businessType' => $memory['businessType'] ?? '',
         'platform' => $memory['platform'] ?? '',
         'websiteUrl' => $memory['websiteUrl'] ?? '',
@@ -2345,12 +2764,14 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
 
     $payload = [
         'success' => true, 'type' => 'done', 'conversationId' => $convId, 'messageId' => $mid,
-        'contextSurface' => novaIsPortalPage($curPage) ? 'portal' : 'public_website',
+        'contextSurface' => $portalCtx['surface'],
+        'portalContext' => $portalCtx,
+        'allowPortalMarketingCards' => !empty($portalCtx['isPortal']) ? $allowMarketingOptIn : false,
         'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode, 'isRealLlm' => $isRealLlm,
         'statusLabel' => $isRealLlm ? 'NOVA AI Online' : ($temporaryFailure ? 'Temporary Delay' : 'NOVA AI Online'),
         'temporaryFailure' => $temporaryFailure, 'retryable' => $temporaryFailure, 'truncated' => $truncated, 'canContinue' => $truncated,
         'robotMood' => $temporaryFailure ? 'error' : 'speaking',
-        'sources' => array_map(function($x) { return ['title' => $x['doc']['title'], 'url' => $x['doc']['sourceUrl'], 'scope' => $x['doc']['scope'], 'score' => $x['score']]; }, array_slice($scoredDocs, 0, 3)),
+        'sources' => array_map(function($x) { return ['title' => $x['doc']['title'], 'url' => $x['doc']['sourceUrl'], 'scope' => $x['doc']['scope'], 'namespace' => $x['doc']['namespace'] ?? 'public_website', 'score' => $x['score']]; }, array_slice($scoredDocs, 0, 3)),
         'actions' => $actions, 'serviceCards' => $serviceCards, 'comparisonServiceSlug' => $comparisonSlug,
         'quotationPrefill' => $quotationPrefill, 'toolResult' => $toolResult, 'leadIntentDetected' => $leadIntent,
         'memorySnapshot' => [

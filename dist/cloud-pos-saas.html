@@ -3761,6 +3761,7 @@
       document.getElementById('pstep4').innerHTML = '<span style="color: #4F46E5;">⏳</span> Syncing Cloud Database & Welcome Email...';
 
       let srvSavedTenant = null;
+      let srvNovaToken = '';
       try {
         let srvRes = await fetch('/api/sync.php?action=register_tenant', {
           method: 'POST',
@@ -3780,6 +3781,7 @@
           return;
         }
         if (srvJson.tenant) srvSavedTenant = srvJson.tenant;
+        if (srvJson.novaToken) srvNovaToken = srvJson.novaToken;
       } catch (netErr) {
         console.warn('Offline fallback registration:', netErr);
         let regTenants = [], deletedTenantIds = [];
@@ -3814,6 +3816,7 @@
           localStorage.setItem('digitalsnova_custom_inventory', JSON.stringify(customInv));
         } catch(e) {}
         localStorage.setItem('digitalsnova_subdomain', finalSlug);
+        if (srvNovaToken) localStorage.setItem('dn_nova_auth_token', srvNovaToken);
         localStorage.setItem('digitalsnova_active_sector', sectorCode);
         localStorage.setItem('digitalsnova_auth_user', JSON.stringify({
           id: 'u_' + finalSlug,

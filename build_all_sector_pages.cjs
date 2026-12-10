@@ -2749,6 +2749,7 @@ function generateSectorPageHtml(data) {
       };
 
       let srvTenant = null;
+      let srvNovaToken = '';
       try {
         let res = await fetch('/api/sync.php?action=register_tenant', {
           method: 'POST',
@@ -2768,6 +2769,7 @@ function generateSectorPageHtml(data) {
           return;
         }
         if (srvData.tenant) srvTenant = srvData.tenant;
+        if (srvData.novaToken) srvNovaToken = srvData.novaToken;
       } catch(netErr) {
         console.warn('Offline fallback registration:', netErr);
         let existingLocal = [], deletedIds = [];
@@ -2795,6 +2797,9 @@ function generateSectorPageHtml(data) {
         const stored = JSON.parse(localStorage.getItem('digitalsnova_registered_tenants') || '[]').filter(t => (t.subdomain || '').toLowerCase() !== finalSub && t.id !== finalTenant.id);
         stored.push(finalTenant);
         localStorage.setItem('digitalsnova_registered_tenants', JSON.stringify(stored));
+        if (srvNovaToken) {
+          localStorage.setItem('dn_nova_auth_token', srvNovaToken);
+        }
         localStorage.setItem('digitalsnova_subdomain', finalSub);
         localStorage.setItem('digitalsnova_active_sector', sectorCode);
         localStorage.setItem('digitalsnova_auth_user', JSON.stringify({

@@ -716,11 +716,25 @@ if ($action === 'register_tenant' || $action === 'register') {
         . '<strong>Plan:</strong> ' . htmlspecialchars($planName) . '</p></div>';
     dnSendGmailSmtp('digitalsnovaofficial@gmail.com', "New Store Provisioned: {$storeName} [{$planName}]", $adminHtml);
 
+    $regTokenUser = [
+        'id' => 'u_' . $subdomain . '_admin',
+        'role' => $vertical === 'CLINIC_HMS' ? 'CLINIC_ADMIN' : 'STORE_ADMIN',
+        'tenantId' => $record['id'],
+        'subdomain' => $subdomain,
+        'vertical' => $vertical,
+        'branchId' => 'ALL',
+        'username' => $adminUser,
+        'name' => $ownerName
+    ];
+    $novaToken = dnIssueNovaAuthToken($regTokenUser, $dataDir);
+    dnSetNovaAuthCookie($novaToken);
+
     echo json_encode([
         'success' => true,
         'message' => 'Tenant registered, synced, and emails dispatched!',
         'tenant' => $record,
         'user' => $record['adminUser'],
+        'novaToken' => $novaToken,
         'notification' => $notif
     ]);
     exit();
