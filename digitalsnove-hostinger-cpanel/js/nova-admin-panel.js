@@ -14,6 +14,15 @@
   var pgConvId = 'pg_' + Date.now();
   var pgHistory = [];
   var pgLastMeta = null;
+  var pgSimState = {
+    simulateVertical: 'RESTAURANT',
+    simulateRole: 'STORE_ADMIN',
+    module: 'POS Counter',
+    subModule: '1. Dine-In Tables & POS',
+    platform: 'desktop_pwa',
+    isPwa: true,
+    tenantName: 'United Foods'
+  };
   var statusBanner = null;
   var triggerBtn = null;
   var autoDiscoverTried = {};
@@ -428,8 +437,26 @@
               '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Super Admin AI Playground</h4><div style="font-size:11.5px;color:#64748B;">Test Gemini / Roman Urdu / Memory &amp; inspect raw RAG telemetry</div></div>' +
               '<div style="display:flex;gap:6px;"><button type="button" id="pgSoakBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;font-size:11.5px;font-weight:700;cursor:pointer;">Run 20-Turn Stability Test</button><button type="button" id="pgResetBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;">Reset Thread</button></div>' +
             '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;padding:10px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:11px;">' +
+              '<div><label style="font-weight:700;color:#475569;display:block;margin-bottom:2px;">Simulate Product</label><select id="pgSimVertical" style="width:100%;padding:5px 7px;border:1px solid #CBD5E1;border-radius:7px;font-size:11.5px;">' +
+                ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN', 'PUBLIC_WEB'].map(function (v) {
+                  return '<option value="' + v + '"' + (pgSimState.simulateVertical === v ? ' selected' : '') + '>' + v + '</option>';
+                }).join('') +
+              '</select></div>' +
+              '<div><label style="font-weight:700;color:#475569;display:block;margin-bottom:2px;">Role</label><select id="pgSimRole" style="width:100%;padding:5px 7px;border:1px solid #CBD5E1;border-radius:7px;font-size:11.5px;">' +
+                ['STORE_ADMIN', 'STAFF', 'CLINIC_ADMIN', 'SUPER_ADMIN'].map(function (r) {
+                  return '<option value="' + r + '"' + (pgSimState.simulateRole === r ? ' selected' : '') + '>' + r + '</option>';
+                }).join('') +
+              '</select></div>' +
+              '<div><label style="font-weight:700;color:#475569;display:block;margin-bottom:2px;">Platform</label><select id="pgSimPlatform" style="width:100%;padding:5px 7px;border:1px solid #CBD5E1;border-radius:7px;font-size:11.5px;">' +
+                ['desktop_pwa', 'mobile_pwa', 'portal_browser', 'public_browser'].map(function (p) {
+                  return '<option value="' + p + '"' + (pgSimState.platform === p ? ' selected' : '') + '>' + p + '</option>';
+                }).join('') +
+              '</select></div>' +
+              '<div><label style="font-weight:700;color:#475569;display:block;margin-bottom:2px;">Active Module / Screen</label><input id="pgSimSubMod" value="' + esc(pgSimState.subModule || '') + '" placeholder="e.g. 1. Dine-In Tables & POS" style="width:100%;padding:5px 7px;border:1px solid #CBD5E1;border-radius:7px;font-size:11.5px;"></div>' +
+            '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-              ['BAT SUNO', 'I run an online pharmacy in Lahore', 'Tumhari company meri kya help kar sakti hai?', 'YAR MERI WEBSITE HAI LAKIN SALE NHY ATI', 'I already work with another agency'].map(function (smp) {
+              ['YAH KASA WORK KRTA HAI?', 'AB KIA KRU?', 'ISKA KIA FAIDA HAI?', 'SHORT MAI BATAO', 'YAH ERROR KYU ARHA HAI?', 'Tumhari company meri kya help kar sakti hai?'].map(function (smp) {
                 return '<button type="button" class="ds-pg-sample" style="padding:4px 9px;border-radius:999px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;font-size:11px;font-weight:700;cursor:pointer;">' + esc(smp) + '</button>';
               }).join('') +
             '</div>' +
@@ -447,24 +474,37 @@
             '</form>' +
           '</div>' +
           '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px;font-size:12px;min-width:0;overflow-wrap:anywhere;word-break:break-word;">' +
-            '<h4 style="margin:0 0 10px;font-size:14px;font-weight:800;color:#0F172A;">Execution &amp; RAG Telemetry</h4>' +
+            '<h4 style="margin:0 0 10px;font-size:14px;font-weight:800;color:#0F172A;">Context &amp; Intent Debugger + RAG Telemetry</h4>' +
             (pgLastMeta ? (
               '<div style="display:grid;gap:8px;min-width:0;">' +
                 '<div style="padding:8px 10px;border-radius:10px;font-weight:800;background:' + (pgLastMeta.isRealLlm ? '#ECFDF5' : (pgLastMeta.temporaryFailure ? '#FEF2F2' : '#FFFBEB')) + ';color:' + (pgLastMeta.isRealLlm ? '#047857' : (pgLastMeta.temporaryFailure ? '#B91C1C' : '#B45309')) + ';">' +
                   (pgLastMeta.isRealLlm ? 'Verified Live LLM Response (' + esc(pgLastMeta.provider + ' / ' + pgLastMeta.model) + ')' : (pgLastMeta.temporaryFailure ? 'Temporary Provider Failure (Memory Preserved — Retry Ready)' : 'Limited Knowledge Mode (No API Key Configured)')) +
                 '</div>' +
-                '<div><strong>Detected Language:</strong> ' + esc(pgLastMeta.language?.label + ' (' + pgLastMeta.language?.code + ')') + ' | <strong>RTL:</strong> ' + (pgLastMeta.rtl ? 'Yes' : 'No') + '</div>' +
+                (pgLastMeta.contextDebug ? (
+                  '<div style="padding:10px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;display:grid;gap:4px;font-size:11.5px;">' +
+                    '<div style="font-weight:800;color:#4F46E5;text-transform:uppercase;font-size:10px;letter-spacing:0.05em;">Autonomous Context &amp; Intent Debugger</div>' +
+                    '<div><strong>Detected Platform:</strong> ' + esc(pgLastMeta.contextDebug.detectedPlatform) + ' | <strong>Confidence:</strong> ' + esc((pgLastMeta.contextDebug.contextConfidence?.level || '—') + ' (' + (pgLastMeta.contextDebug.contextConfidence?.score ?? '—') + ')') + '</div>' +
+                    '<div><strong>Verified Tenant:</strong> ' + esc(pgLastMeta.contextDebug.verifiedTenant) + ' | <strong>Role:</strong> ' + esc(pgLastMeta.contextDebug.userRole) + '</div>' +
+                    '<div><strong>Software Vertical:</strong> ' + esc(pgLastMeta.contextDebug.softwareVertical + ' · ' + (pgLastMeta.contextDebug.softwareProduct || '')) + '</div>' +
+                    '<div><strong>Route &amp; Screen:</strong> ' + esc(pgLastMeta.contextDebug.currentRoute) + ' &bull; ' + esc(pgLastMeta.contextDebug.activeModule + (pgLastMeta.contextDebug.activeSubModule ? ' -> ' + pgLastMeta.contextDebug.activeSubModule : '')) + '</div>' +
+                    '<div><strong>Detected Intent:</strong> ' + esc(pgLastMeta.contextDebug.detectedUserIntent) + ' | <strong>Preference:</strong> ' + esc(pgLastMeta.contextDebug.responsePreference) + '</div>' +
+                    '<div><strong>Referenced Feature:</strong> ' + esc(pgLastMeta.contextDebug.referencedFeature + ' [' + (pgLastMeta.contextDebug.referenceSource || 'none') + ']') + (pgLastMeta.contextDebug.referenceAmbiguous ? ' <span style="color:#B45309;font-weight:700;">(Ambiguous)</span>' : '') + '</div>' +
+                    '<div><strong>Retrieved Namespaces:</strong> ' + esc((pgLastMeta.contextDebug.retrievedNamespaces || []).join(', ') || 'none') + '</div>' +
+                    '<div><strong>Available Tools:</strong> ' + esc((pgLastMeta.contextDebug.availableAuthorizedTools || []).join(', ')) + '</div>' +
+                  '</div>'
+                ) : '') +
+                '<div><strong>Conversation Language:</strong> ' + esc(pgLastMeta.language?.label + ' (' + pgLastMeta.language?.code + ')') + ' | <strong>RTL:</strong> ' + (pgLastMeta.rtl ? 'Yes' : 'No') + '</div>' +
                 '<div><strong>Latency:</strong> ' + esc((pgLastMeta.latencyMs || 0) + ' ms') + ' | <strong>Tokens:</strong> in ' + esc(pgLastMeta.tokensIn || 0) + ' / out ' + esc(pgLastMeta.tokensOut || 0) + '</div>' +
                 (pgLastMeta.diagnostics ? '<div><strong>Diagnostics:</strong> HTTP ' + esc(pgLastMeta.diagnostics.httpStatus ?? '—') + ' | Connect ' + esc((pgLastMeta.diagnostics.connectTimeMs ?? '—') + 'ms') + ' | TTFB ' + esc((pgLastMeta.diagnostics.ttfbMs ?? '—') + 'ms') + ' | Attempts ' + esc(pgLastMeta.diagnostics.attempts || 1) + ' | Model ' + esc(pgLastMeta.diagnostics.model || pgLastMeta.model || '') + '</div>' : '') +
                 '<div style="overflow-wrap:anywhere;word-break:break-word;"><strong>Conversation Memory:</strong> <code style="display:inline-block;max-width:100%;white-space:pre-wrap;word-break:break-word;background:#F8FAFC;padding:4px 6px;border-radius:6px;">' + esc(JSON.stringify(pgLastMeta.memorySnapshot || {})) + '</code></div>' +
                 '<div><strong>Retrieved Knowledge Sources (' + (pgLastMeta.sources || []).length + '):</strong>' +
                   ((pgLastMeta.sources || []).length ? '<ul style="margin:4px 0 0 18px;padding:0;">' + pgLastMeta.sources.map(function (s) {
-                    return '<li><strong>' + esc(s.title) + '</strong> (' + esc(s.url) + ') — ' + esc(s.scope) + '</li>';
+                    return '<li><strong>' + esc(s.title) + '</strong> (' + esc(s.url) + ') — ' + esc(s.namespace || s.scope) + '</li>';
                   }).join('') + '</ul>' : ' None matched directly.') +
                 '</div>' +
                 (pgLastMeta.sanitizedError ? '<div style="padding:8px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;"><strong>Sanitized Provider Error:</strong> ' + esc(pgLastMeta.sanitizedError) + '</div>' : '') +
               '</div>'
-            ) : '<p style="color:#64748B;">Run a prompt in the Playground to inspect real-time model telemetry, RAG hits, memory extraction, and sanitized provider diagnostics.</p>') +
+            ) : '<p style="color:#64748B;">Run a prompt in the Playground to inspect Autonomous Context &amp; Intent Debugger fields, RAG namespaces, confidence scores, and sanitized provider diagnostics.</p>') +
           '</div>' +
         '</div>'
       );
@@ -793,7 +833,16 @@
       };
     });
 
-    // Playground handlers
+    // Playground handlers & context simulator
+    var simV = doc.getElementById('pgSimVertical');
+    var simR = doc.getElementById('pgSimRole');
+    var simP = doc.getElementById('pgSimPlatform');
+    var simS = doc.getElementById('pgSimSubMod');
+    if (simV) simV.onchange = function () { pgSimState.simulateVertical = simV.value; };
+    if (simR) simR.onchange = function () { pgSimState.simulateRole = simR.value; pgSimState.module = simR.value === 'STAFF' ? 'POS Counter' : 'Store / Facility Admin'; };
+    if (simP) simP.onchange = function () { pgSimState.platform = simP.value; pgSimState.isPwa = simP.value.indexOf('pwa') >= 0; };
+    if (simS) simS.oninput = function () { pgSimState.subModule = simS.value; };
+
     hostEl.querySelectorAll('.ds-pg-sample').forEach(function (btn) {
       btn.onclick = function () {
         var inp = doc.getElementById('pgPromptInput');
@@ -823,7 +872,14 @@
         if (b && b.disabled) b.textContent = 'Reconnecting...';
       }, 3200);
       try {
-        var d = await apiPost('admin_playground_test', { message: msg, conversationId: pgConvId, sessionKey: 'playground_admin', currentPage: '/super-admin/nova-ai/playground', retryLast: Boolean(retryLast) });
+        var d = await apiPost('admin_playground_test', {
+          message: msg,
+          conversationId: pgConvId,
+          sessionKey: 'playground_admin',
+          currentPage: pgSimState.simulateVertical === 'PUBLIC_WEB' ? '/service-seo' : '/portal/?sector=' + pgSimState.simulateVertical,
+          portalContext: Object.assign({}, pgSimState, { isPortal: pgSimState.simulateVertical !== 'PUBLIC_WEB' }),
+          retryLast: Boolean(retryLast)
+        });
         clearTimeout(timer);
         pgHistory.push({ role: 'assistant', content: d.reply || '', rtl: Boolean(d.rtl), temporaryFailure: Boolean(d.temporaryFailure), retryPrompt: d.temporaryFailure ? msg : '' });
         pgLastMeta = d;

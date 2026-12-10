@@ -154,14 +154,160 @@ function softwareProductForVertical(v) {
   }
 }
 
+export function analyzeIntentAndContext(message, portalCtx, memory, convMessages = [], allowMarketingOptIn = false) {
+  const q = String(message || '').trim();
+  const low = q.toLowerCase();
+  const isPortal = Boolean(portalCtx?.isPortal);
+  const mod = String(portalCtx?.currentModule || '');
+  const sub = String(portalCtx?.currentSubModule || '');
+  const wf = String(portalCtx?.activeWorkflow || '');
+  const wfState = (portalCtx?.workflowState && typeof portalCtx.workflowState === 'object') ? portalCtx.workflowState : {};
+  const openModal = String(wfState.openModalTitle || '').trim();
+  const selectedTable = String(wfState.selectedTable || '').trim();
+  const activeSec = String(portalCtx?.activeSection || '').trim();
+
+  let pref = 'balanced';
+  if (/\b(short(\s+(answer|mai|mein|me|reply))?|brief(ly)?|2\s*-?\s*3\s*lines?|mukhtasar|in\s+short|tldr)\b/i.test(low)) {
+    pref = 'short_concise';
+  } else if (/\b(step\s*by\s*step|kaha+n?\s+click|kaise\s+use|kasa\s+use|kaise\s+kar|ab\s+ki[ay]|mai\s+abhi\s+ki[ay]|guide\s+me|walk\s*through|how\s+to\s+(use|do|add|create|open))\b/i.test(low)) {
+    pref = 'step_by_step';
+  } else if (/\b(compare|vs|difference|farq|better\s+option)\b/i.test(low)) {
+    pref = 'comparison';
+  } else if (/\b(simple|asaan|easy|plain)\b/i.test(low)) {
+    pref = 'simple_language';
+  } else if (/\b(technical|schema|api|error\s+code|debug|latency)\b/i.test(low)) {
+    pref = 'technical';
+  } else if (/\b(detail(ed)?|mukammal|tafseel|full\s+explanation|complete\s+guide)\b/i.test(low)) {
+    pref = 'detailed';
+  }
+
+  let intent = 'general_knowledge';
+  if (/^(hi|hello|hey|salam|assalam[\w\s-]*|bhai\s+kya\s+haal|kya\s+haal|kaise\s+ho|thanks|shukriya)[\s!?.]*$/i.test(q)) {
+    intent = 'casual_chat';
+  } else if (/\b(error|kyu\s+arha|nahi\s+chal|nhy\s+chal|disabled|greyed?\s*out|issue|bug|fail(ed)?|not\s+working|kam\s+nh[iy]|kaam\s+nahi|masla|blocked|invalid\s+pin)\b/i.test(low)) {
+    intent = 'troubleshooting';
+  } else if (isPortal && /\b(aaj|today|this\s+month|total\s+sales|revenue|kitni\s+sale|kitne\s+order|low\s+stock|near\s+expiry|expiring|current\s+stock)\b/i.test(low)) {
+    intent = 'live_business_data';
+  } else if (isPortal && /\b(z-report|closing\s+report|financial\s+report|analytics|monthly\s+report|profit|sales\s+summary)\b/i.test(low)) {
+    intent = 'report_analysis';
+  } else if (/\b(kaha+n?\s+click|kasa\s+use|kaise\s+use|isko\s+kaise|is\s+ko\s+kasa|ab\s+ki[ay]|mai\s+abhi\s+ki[ay]|next\s+step|steps|how\s+do\s+i|where\s+to\s+click)\b/i.test(low)) {
+    intent = 'step_by_step_guidance';
+  } else if (/\b(portal\s+kis\s+tar|how\s+(does\s+)?(this\s+)?portal\s+work|software\s+overview|what\s+can\s+this\s+portal)\b/i.test(low)) {
+    intent = 'software_overview';
+  } else if (/\b(yah\s+k[ae]s[ae]\s+work|ye\s+k[ae]s[ae]|yah\s+kis\s+liy[ae]|ye\s+kis\s+liy[ae]|iska\s+ki[ay]\s+faida|what\s+is\s+this|how\s+does\s+this\s+work|explain\s+this|ye\s+screen|is\s+module|is\s+option)\b/i.test(low)) {
+    intent = 'current_screen_explanation';
+  } else if (/\b(quote|quotation|proposal|custom\s+quote)\b/i.test(low)) {
+    intent = 'quotation_request';
+  } else if (/\b(price|pricing|cost|package|packages|compare|qeemat|kharcha)\b/i.test(low)) {
+    intent = allowMarketingOptIn ? 'pricing_comparison' : 'feature_explanation';
+  } else if (allowMarketingOptIn && /\b(seo|google\s+ads|meta\s+ads|website|ecommerce|shopify|branding|marketing)\b/i.test(low)) {
+    intent = 'service_information';
+  } else if (isPortal) {
+    intent = /\b(faida|benefit|purpose|use|kya\s+hai|feature)\b/i.test(low) ? 'feature_explanation' : 'step_by_step_guidance';
+  }
+
+  const hasDeictic = /\b(yah|ye|yeh|iska|isko|iskay|is\s+ka|is\s+option|is\s+page|is\s+screen|is\s+button|ye\s+wala|this|that|it|here|ab\s+ki[ay]|ab\s+kya)\b/i.test(low);
+  let resolvedRef = '';
+  let refSource = 'none';
+  if (openModal) {
+    resolvedRef = `Active Modal/Form: ${openModal}`;
+    refSource = 'active_modal';
+  } else if (isPortal && selectedTable && /table|kot|order|bill|ab\s+ki|yah|iska|isko/i.test(low)) {
+    resolvedRef = `Restaurant Order on ${selectedTable} (Cart items: ${Number(wfState.cartItemCount || 0)}) inside ${sub}`;
+    refSource = 'workflow_state';
+  } else if (isPortal && sub) {
+    resolvedRef = `${sub} (in ${mod})`;
+    refSource = 'active_submodule';
+  } else if (memory?.lastTopicSlug) {
+    resolvedRef = `Prior topic: ${memory.lastTopicSlug}`;
+    refSource = 'conversation_memory';
+  } else if (!isPortal && activeSec) {
+    resolvedRef = `Website section ${activeSec} on ${portalCtx?.route || '/'}`;
+    refSource = 'public_section';
+  } else if (isPortal && portalCtx?.softwareProduct) {
+    resolvedRef = `${portalCtx.softwareProduct}${mod ? ` (${mod})` : ''}`;
+    refSource = 'software_product';
+  }
+
+  const wordCount = q.split(/\s+/).filter(Boolean).length;
+  const hasKnownScreen = Boolean(openModal || sub || (wf && wf !== 'workspace_overview') || portalCtx?.authenticated);
+  const refAmbiguous = hasDeictic && wordCount <= 6 && !hasKnownScreen && !memory?.lastTopicSlug && intent !== 'software_overview' && intent !== 'casual_chat';
+
+  let confScore = 0.50;
+  if (portalCtx?.authenticated) confScore += 0.30;
+  else if (isPortal && portalCtx?.vertical) confScore += 0.22;
+  else if (!isPortal && portalCtx?.route) confScore += 0.25;
+  if (sub || openModal || activeSec) confScore += 0.15;
+  if (refAmbiguous) confScore = Math.min(confScore, 0.48);
+  confScore = Number(Math.min(0.99, confScore).toFixed(2));
+  const confLevel = confScore >= 0.85 ? 'high' : (confScore >= 0.65 ? 'medium' : 'low');
+
+  return {
+    detectedIntent: intent,
+    responsePreference: pref,
+    hasDeicticReference: hasDeictic,
+    resolvedReference: resolvedRef || 'Current workspace view',
+    referenceSource: refSource,
+    referenceAmbiguous: refAmbiguous,
+    contextConfidence: {
+      score: confScore,
+      level: confLevel,
+      verifiedAppContext: Boolean(portalCtx?.authenticated || portalCtx?.route),
+      workflowSignalAvailable: Boolean(sub || openModal || selectedTable)
+    }
+  };
+}
+
 export function buildPortalContext(session, currentPage, telemetry = {}, queryParams = {}, isPlayground = false) {
   const tel = (telemetry && typeof telemetry === 'object') ? telemetry : {};
   const qp = (queryParams && typeof queryParams === 'object') ? queryParams : {};
+
+  if (isPlayground && session?.authenticated && session?.role === 'SUPER_ADMIN' && tel.simulateVertical) {
+    const simVert = normalizeVerticalKey(tel.simulateVertical) || 'RESTAURANT';
+    const simRole = String(tel.simulateRole || 'STORE_ADMIN').toUpperCase();
+    const simMod = String(tel.module || (simRole === 'STAFF' ? 'POS Counter' : 'Store / Facility Admin')).trim();
+    const simSub = String(tel.subModule || '').trim();
+    const nsPrimary = simVert === 'CLINIC_HMS' ? 'portal_clinic' : (simVert === 'PHARMACY' ? 'portal_pharmacy' : (simVert === 'RESTAURANT' ? 'portal_restaurant' : (simVert === 'SUPER_ADMIN' ? 'portal_super_admin' : 'portal_retail')));
+    return {
+      application: 'DigitalsNova Portal (Super Admin Simulation)',
+      platform: String(tel.platform || 'portal_browser'),
+      surface: simVert === 'PUBLIC_WEB' ? 'public_website' : 'portal',
+      isPortal: simVert !== 'PUBLIC_WEB',
+      isPwa: Boolean(tel.isPwa),
+      authenticated: true,
+      portalGuest: false,
+      simulatedBySuperAdmin: true,
+      role: simRole,
+      roleLabel: simRole,
+      userId: session.userId || 'u_ubaid',
+      name: session.name || 'Super Admin',
+      tenantId: session.tenantId || 'sim_tenant',
+      subdomain: String(tel.storeSubdomain || 'sim_workspace'),
+      tenantName: String(tel.tenantName || 'Simulated Workspace'),
+      vertical: simVert,
+      softwareProduct: softwareProductForVertical(simVert),
+      route: String(tel.route || '/portal/'),
+      currentModule: simMod,
+      currentSubModule: simSub,
+      selectedTab: String(tel.selectedTab || simSub),
+      activeBranch: String(tel.branch || 'Main Branch'),
+      activeWorkflow: String(tel.activeWorkflow || 'workspace_overview'),
+      workflowState: (tel.workflowState && typeof tel.workflowState === 'object') ? tel.workflowState : {},
+      availableFeatures: Array.isArray(tel.availableFeatures) ? tel.availableFeatures.slice(0, 12) : [],
+      recentActions: [],
+      permissions: simRole === 'STAFF' ? ['POS_OPERATE', 'INVENTORY_READ', 'GUIDED_TOUR'] : ['TENANT_ADMIN', 'POS_OPERATE', 'INVENTORY_READ', 'ANALYTICS_FULL', 'GUIDED_TOUR'],
+      allowedNamespaces: [nsPrimary, 'portal_pos_counter', 'portal_tenant_admin'],
+      toolsAllowed: false
+    };
+  }
+
   const isPortal = isPortalSurface(currentPage) || Boolean(tel.isPortal) || Boolean(tel.isPwa) || Boolean(qp.isPwa) || (isPlayground && Boolean(session?.authenticated && session?.role === 'SUPER_ADMIN'));
+  const platformType = String(tel.platform || qp.platform || ((tel.isPwa || qp.isPwa) ? 'desktop_pwa' : (isPortal ? 'portal_browser' : 'public_browser'))).trim().slice(0, 32);
 
   if (!isPortal) {
     return {
       application: 'DigitalsNova Public Website',
+      platform: platformType,
       surface: 'public_website',
       isPortal: false,
       isPwa: false,
@@ -176,8 +322,15 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
       softwareProduct: 'DigitalsNova Website',
       route: currentPage || '/',
       currentModule: 'Public Website',
-      currentSubModule: '',
+      currentSubModule: String(tel.subModule || '').trim().slice(0, 80),
+      selectedTab: String(tel.activeSection || '').trim().slice(0, 60),
+      activeSection: String(tel.activeSection || '').trim().slice(0, 60),
+      pageHeading: String(tel.pageHeading || '').trim().slice(0, 90),
       activeBranch: '',
+      activeWorkflow: String(tel.activeWorkflow || 'browsing_service').trim().slice(0, 60),
+      workflowState: {},
+      availableFeatures: Array.isArray(tel.availableFeatures) ? tel.availableFeatures.slice(0, 8) : [],
+      recentActions: Array.isArray(tel.recentActions) ? tel.recentActions.slice(-3).map((x) => String(x?.action || x || '').slice(0, 72)).filter(Boolean) : [],
       permissions: ['PUBLIC_WEB'],
       allowedNamespaces: ['public_website', 'saas_marketing'],
       toolsAllowed: false
@@ -187,8 +340,20 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
   const isPwa = Boolean(tel.isPwa || qp.isPwa);
   const uiModule = String(tel.module || qp.module || '').trim().slice(0, 80);
   const uiSubModule = String(tel.subModule || qp.subModule || '').trim().slice(0, 80);
+  const uiTab = String(tel.selectedTab || uiSubModule).trim().slice(0, 80);
   const uiBranch = String(tel.branch || qp.branch || 'Main Branch').trim().slice(0, 80);
   const uiRoute = String(tel.route || currentPage || '/portal/').trim().slice(0, 180);
+  const uiWorkflow = String(tel.activeWorkflow || qp.workflow || 'workspace_overview').trim().slice(0, 60);
+  const rawWfState = (tel.workflowState && typeof tel.workflowState === 'object') ? tel.workflowState : {};
+  const safeWfState = {
+    selectedTable: String(rawWfState.selectedTable || '').trim().slice(0, 32) || null,
+    assignedWaiter: String(rawWfState.assignedWaiter || '').trim().slice(0, 40) || null,
+    cartItemCount: Number(rawWfState.cartItemCount || 0) || 0,
+    shiftOpen: typeof rawWfState.shiftOpen === 'boolean' ? rawWfState.shiftOpen : null,
+    openModalTitle: String(rawWfState.openModalTitle || qp.modal || '').trim().slice(0, 80) || null
+  };
+  const safeCaps = Array.isArray(tel.availableFeatures) ? tel.availableFeatures.slice(0, 12).map((x) => String(x || '').trim().slice(0, 48)).filter(Boolean) : [];
+  const safeRecent = Array.isArray(tel.recentActions) ? tel.recentActions.slice(-5).map((x) => String(x?.action || x || '').trim().slice(0, 72)).filter(Boolean) : [];
 
   if (session?.authenticated) {
     const v = session.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : (normalizeVerticalKey(session.vertical) || 'RETAIL_MART');
@@ -200,6 +365,7 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
       : [nsPrimary, 'portal_pos_counter', ...(role !== 'STAFF' ? ['portal_tenant_admin'] : [])];
     return {
       application: isPwa ? 'DigitalsNova Portal (Installed PWA)' : 'DigitalsNova Portal',
+      platform: platformType,
       surface: 'portal',
       isPortal: true,
       isPwa,
@@ -217,7 +383,12 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
       route: uiRoute || '/portal/',
       currentModule: uiModule || defaultMod,
       currentSubModule: uiSubModule,
+      selectedTab: uiTab,
       activeBranch: uiBranch || 'Main Branch',
+      activeWorkflow: uiWorkflow,
+      workflowState: safeWfState,
+      availableFeatures: safeCaps,
+      recentActions: safeRecent,
       permissions: session.permissions || (role === 'STAFF' ? ['POS_OPERATE', 'INVENTORY_READ', 'GUIDED_TOUR', 'ANALYTICS_BASIC'] : ['TENANT_ADMIN', 'POS_OPERATE', 'INVENTORY_READ', 'ANALYTICS_FULL', 'SUBSCRIPTION_READ', 'GUIDED_TOUR']),
       allowedNamespaces,
       toolsAllowed: true
@@ -236,6 +407,7 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
   const nsPrimary = hintSector === 'CLINIC_HMS' ? 'portal_clinic' : (hintSector === 'PHARMACY' ? 'portal_pharmacy' : (hintSector === 'RESTAURANT' ? 'portal_restaurant' : 'portal_retail'));
   return {
     application: isPwa ? 'DigitalsNova Portal (Installed PWA)' : 'DigitalsNova Portal',
+    platform: platformType,
     surface: 'portal',
     isPortal: true,
     isPwa,
@@ -253,7 +425,12 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
     route: uiRoute || '/portal/',
     currentModule: uiModule || 'POS Counter',
     currentSubModule: uiSubModule,
+    selectedTab: uiTab,
     activeBranch: uiBranch || 'Main Branch',
+    activeWorkflow: uiWorkflow,
+    workflowState: safeWfState,
+    availableFeatures: safeCaps,
+    recentActions: safeRecent,
     permissions: ['PORTAL_DOCS_READ'],
     allowedNamespaces: [nsPrimary, 'portal_pos_counter', 'portal_tenant_admin'],
     toolsAllowed: false
@@ -1028,6 +1205,15 @@ export function rebuildNovaKnowledgeIndex(reason = 'manual') {
       text: 'Owners and Managers switch between 2. Admin (reports, stock/menu CSV import, staff PIN accounts, branch management, subscription/license key, audit logs) and 3. Cashier / POS directly from the left sidebar without signing out. All branch records, invoices, staff accounts, and inventories remain strictly isolated per business tenant.'
     },
     {
+      id: 'portal_doc_pos_troubleshooting',
+      namespace: 'portal_pos_counter',
+      vertical: '',
+      sourceUrl: '/portal/#troubleshooting',
+      title: 'POS Counter Troubleshooting — Disabled KOT, Discount PIN, Shift Drawer & CSV Errors',
+      category: 'POS Counter Operations',
+      text: 'Common POS operational issues & fixes: (1) "Fire KOT to Kitchen" button disabled -> Cart is empty; click menu dishes first so count > 0, then click Fire KOT. (2) Discount blocked or "Approval Required" -> Cashier role cannot exceed staff discount limit; enter Store Admin 4-Digit PIN or submit live discount request to Store Admin Financial Reports tab. (3) "Cannot refund/delete invoice" -> Invoice deletion/refunds are Admin-only (switch to 2. Admin > Financial Reports). (4) CSV Import errors -> Match exact column order (Barcode, Name, Category, Supplier, Qty, PurchasePrice, SellingPrice, Unit, Expiry). (5) Open/Close Shift mismatch -> Open Register with float before billing and Close Shift at end of day for Official Z-Report.'
+    },
+    {
       id: 'portal_doc_super_admin',
       namespace: 'portal_super_admin',
       vertical: 'SUPER_ADMIN',
@@ -1064,7 +1250,7 @@ export function rebuildNovaKnowledgeIndex(reason = 'manual') {
   }
 
   const indexObj = {
-    version: 2,
+    version: 3,
     reason,
     indexedAt: new Date().toISOString(),
     docCount: docs.length,
@@ -1078,8 +1264,8 @@ export function rebuildNovaKnowledgeIndex(reason = 'manual') {
 function getKnowledgeIndex() {
   const indexPath = path.join(getRuntimeDir(), 'nova_knowledge.json');
   const existing = readJson(indexPath, null);
-  if (!existing || Number(existing.version || 1) < 2 || !Array.isArray(existing.docs) || existing.docs.length === 0) {
-    return rebuildNovaKnowledgeIndex('auto_init_v2');
+  if (!existing || Number(existing.version || 1) < 3 || !Array.isArray(existing.docs) || existing.docs.length === 0) {
+    return rebuildNovaKnowledgeIndex('auto_init_v3');
   }
   // Auto-sync check: if js/pricing-config.js changed more recently than indexedAt, auto-refresh!
   try {
@@ -1097,7 +1283,7 @@ function isMarketingOptInMessage(msg) {
     && !/\b(portal|pos|table|kot|waiter|parcel|receipt|shift|z-report|menu|inventory|stock|patient|ledger|batch|expiry|barcode|cashier)\b/i.test(s);
 }
 
-function retrieveRagDocuments(query, session, currentPage = '/', topK = 5, portalCtx = null, allowMarketingOptIn = false) {
+function retrieveRagDocuments(query, session, currentPage = '/', topK = 5, portalCtx = null, allowMarketingOptIn = false, intentInfo = null) {
   const index = getKnowledgeIndex();
   const qTokens = expandQueryTokens(query);
   const pageClean = String(currentPage || '/').replace(/\.html$/, '').toLowerCase();
@@ -1116,18 +1302,34 @@ function retrieveRagDocuments(query, session, currentPage = '/', topK = 5, porta
     return doc.scope === 'public';
   });
 
+  const activeSubLow = String(portalCtx?.currentSubModule || '').toLowerCase();
+  const activeWfLow = String(portalCtx?.activeWorkflow || '').toLowerCase();
+  const detIntent = intentInfo?.detectedIntent || '';
+
   const scored = eligible.map((doc) => {
     let score = 0;
     const ns = doc.namespace || (doc.scope === 'public' ? 'public_website' : 'portal_pos_counter');
+    const titleLow = doc.title.toLowerCase();
     const docTokenSet = new Set(doc.tokens || []);
     for (const qt of qTokens) {
       if (docTokenSet.has(qt)) score += 3;
-      if (doc.title.toLowerCase().includes(qt)) score += 4;
+      if (titleLow.includes(qt)) score += 4;
       if (doc.sourceUrl.toLowerCase().includes(qt)) score += 2.5;
     }
-    if (isPortal && ns === primaryNs) score += 8;
-    if (isPortal && /overview/i.test(doc.title) && /\b(work|how|kaise|kese|tarha|tarah|explain|overview|guide)\b/i.test(query)) {
-      score += 10;
+    if (isPortal) {
+      if (ns === primaryNs) score += 8;
+      if (detIntent === 'troubleshooting' && titleLow.includes('troubleshooting')) {
+        score += 65;
+      }
+      if (activeSubLow && (activeSubLow.includes('report') || activeWfLow.includes('financial')) && titleLow.includes('admin')) {
+        score += 45;
+      } else if ((activeSubLow.includes('menu') || activeSubLow.includes('inventory') || activeSubLow.includes('stock') || activeWfLow.includes('inventory')) && (titleLow.includes('admin') || titleLow.includes('expiry') || titleLow.includes('menu'))) {
+        score += 45;
+      } else if ((activeWfLow === 'table_order_billing' || activeWfLow === 'kot_dispatch') && titleLow.includes('counter')) {
+        score += 40;
+      } else if (detIntent === 'software_overview' && titleLow.includes('overview')) {
+        score += 38;
+      }
     }
     if (pageClean !== '/' && doc.sourceUrl.toLowerCase() === pageClean) {
       score += 6;
@@ -1183,61 +1385,72 @@ function loadAuthorizedWorkspace(subdomain) {
   return { inventory: [], sales: [], patients: [], treatments: [], parkedSales: [], branches: [] };
 }
 
-function getGuidedStepsForPortal(vertical, intentText) {
+function getGuidedStepsForPortal(vertical, intentText, langCode = 'en') {
   const txt = String(intentText || '').toLowerCase();
-  if (/patient|mareez|emr|register|appointment|opd/.test(txt)) {
+  const isRom = langCode === 'roman_ur';
+  const v = String(vertical || 'RETAIL_MART').toUpperCase();
+  if (v === 'RESTAURANT' && /kot|table|dine-in|table_order/.test(txt)) {
     return {
-      title: 'Register a New Patient in Clinic HMS',
+      title: isRom ? 'Restaurant Table & Fire KOT Workflow' : 'Restaurant Table Order & Fire KOT Guide',
+      portal: 'RESTAURANT',
+      route: '/portal/',
+      buttonLabel: isRom ? 'Screen Par Steps Highlight Karein' : 'Highlight Steps On Screen',
+      targetMatch: '1\\. Dine-In Tables|Fire KOT to Kitchen',
+      steps: [
+        { text: isRom ? 'Pehle "T1..T12", "Takeaway / Parcel" ya "Delivery" button select karein aur Waiter choose karein.' : 'Select a Dining Table (T1-T12) or Takeaway/Delivery and assign the Waiter.', targetMatch: '^T1$|Takeaway|Dine-In Tables' },
+        { text: isRom ? 'Ab menu item cards par click karke dish Cart mein add karein (is se Fire KOT active ho jayega).' : 'Click any menu item card to add dishes to the cart (this enables Fire KOT).', targetMatch: 'Fire KOT to Kitchen' },
+        { text: isRom ? '"Fire KOT to Kitchen" par click karke kitchen parchi bhejein, aur checkout ke liye F2 Save & Print dabayein.' : 'Click "Fire KOT to Kitchen" to print kitchen ticket, or press F2 Save & Print at billing.', targetMatch: 'Fire KOT to Kitchen|Save.*Print|Complete' }
+      ]
+    };
+  }
+  if (/patient|mareez|emr|register|ledger|treatment|f4/.test(txt)) {
+    return {
+      title: 'Clinic Patient Registration (F4) & Ledger',
       portal: 'CLINIC_HMS',
       route: '/portal/?sector=CLINIC_HMS',
-      buttonLabel: 'Open Patient Registration',
-      targetMatch: 'Patients|New Patient|Patient Ledger',
+      buttonLabel: 'Highlight Clinic Controls',
+      targetMatch: '2\\. Patient Sessions|Register Patient|1\\. Fast POS Billing',
       steps: [
-        'Open the Patients / EMR section from the Clinic workspace navigation.',
-        'Click "Add Patient / Registration" and enter full name, phone, and age.',
-        'Select treatment package or OPD visit notes and click Save Patient.'
+        { text: 'Press F4 / Register Patient to generate an MR#, or open 2. Patient Sessions & Ledger.', targetMatch: 'Patient|Register|1\\. Fast POS' },
+        { text: 'Assign Doctor Name, add treatments/medicines, and press F2 to print receipt.', targetMatch: '2\\. Patient Sessions|Save' }
       ]
     };
   }
-  if (/inventory|stock|product|item|expiry|batch|csv/.test(txt)) {
+  if (/inventory|stock|product|item|expiry|batch|csv|menu/.test(txt)) {
     return {
-      title: 'Manage Products & Inventory Stock',
-      portal: vertical || 'RETAIL_MART',
+      title: 'Manage Inventory, Menu & CSV Upload',
+      portal: v,
       route: '/portal/',
-      buttonLabel: 'Open Inventory Module',
-      targetMatch: 'Inventory',
+      buttonLabel: 'Highlight Stock Controls',
+      targetMatch: 'Food Menu & Recipe Stocks|Pharmacy.*Stock|Inventory & Stock|3\\. Menu Items|3\\. Medicines|3\\. Stock Entry',
       steps: [
-        'Navigate to Inventory & Stock Control from the top/side navigation.',
-        'Use "+ Add New Product" or "Bulk Import (CSV)" to add items, barcodes, cost & retail prices.',
-        'Enable "Low Stock Only" or review expiry dates to prioritize restocking.'
+        { text: 'Click the highlighted Inventory / Menu Stocks module tab.', targetMatch: 'Food Menu|Pharmacy.*Stock|Inventory & Stock|3\\. Menu|3\\. Medicines|3\\. Stock Entry' },
+        { text: 'Use Add Item for single products or Bulk CSV Import for spreadsheet uploads.', targetMatch: 'Add|CSV|Import' }
       ]
     };
   }
-  if (/sale|bill|checkout|pos|kot|table|z-report|closing/.test(txt)) {
+  if (/sale|bill|checkout|pos|z-report|closing|report|shift/.test(txt)) {
     return {
-      title: vertical === 'RESTAURANT' ? 'Process Orders & KOT in Restaurant POS' : 'Create Bill & View Daily Sales / Z-Report',
-      portal: vertical || 'RETAIL_MART',
+      title: v === 'RESTAURANT' ? 'Restaurant POS Billing & Z-Report Guide' : 'POS Billing & Shift Closing Z-Report',
+      portal: v,
       route: '/portal/',
-      buttonLabel: 'Open POS Billing & Reports',
-      targetMatch: 'POS Billing|Sales|Z-Report',
+      buttonLabel: 'Highlight Billing & Reports',
+      targetMatch: 'Financial Reports|Close Shift|Open Shift|1\\. Fast POS|1\\. Dine-In Tables',
       steps: [
-        'Select POS Billing from the workspace tabs.',
-        vertical === 'RESTAURANT' ? 'Choose dining table or takeaway, add menu items, and send KOT.' : 'Scan barcode or search items to add them to the cart.',
-        'Complete checkout with Cash/Card and inspect Daily Z-Report in Sales Ledger.'
+        { text: 'Select the POS Billing tab or Open/Close Shift control.', targetMatch: '1\\. Dine-In|1\\. Fast POS|Open Shift|Close Shift' },
+        { text: 'Press F2 to Save & Print receipt or open Financial Reports & Closing for Z-Reports.', targetMatch: 'Financial Reports|Save.*Print|Z-Report' }
       ]
     };
   }
-  if (/subscription|license|key|renew|billing/.test(txt)) {
+  if (/subscription|license|key|renew/.test(txt)) {
     return {
       title: 'Check Subscription & Activation Key Status',
-      portal: vertical || 'RETAIL_MART',
+      portal: v,
       route: '/portal/',
       buttonLabel: 'Open Subscription Tab',
       targetMatch: 'Subscription|License',
       steps: [
-        'Open the Subscription / License tab in your Admin dashboard.',
-        'Review remaining cycle days, active plan pricing, and renewal options.',
-        'Enter an activation key or use approved payment options to extend access.'
+        { text: 'Open Subscription & License Key in your Admin sidebar.', targetMatch: 'Subscription|License' }
       ]
     };
   }
@@ -1632,29 +1845,48 @@ function buildSuggestedQuestions(session, currentPage, memory, portalCtx = null)
     const role = String(portalCtx?.role || session.role || 'STAFF').toUpperCase();
     const lc = memory?.preferredLanguage || 'en';
     const isRom = lc === 'roman_ur';
+    const wf = String(portalCtx?.activeWorkflow || '').toLowerCase();
     if (role === 'SUPER_ADMIN') {
       return isRom
         ? ['Platform MRR aur active tenants dikhao', 'Tenant license keys aur cron logs kaise manage karein?', 'NOVA AI configuration check karo']
         : ['Show NOVA AI runtime health & lead metrics', 'How do tenant subdomains and license keys work?', 'Audit recent security events'];
     }
-    if (v === 'RESTAURANT') {
+    if (wf.includes('inventory') || wf.includes('csv')) {
       return isRom
-        ? ['Dine-in table (T1-T12) aur Fire KOT kaise use karein?', 'Waiter assign, F6 Hold Bill aur F2 receipt print kaise karein?', 'Store Admin mein menu stock aur Z-Report kaise dekhein?']
-        : ['How do dining tables & Fire KOT work?', 'How to apply discount, park bill (F6) & print receipt (F2)?', "Summarize today's restaurant sales"];
+        ? ['CSV se bulk items kaise import karein?', 'Low stock items kaise update karein?', 'New item aur barcode kaise add karein?']
+        : ['How do I import items via CSV here?', 'How do low-stock alerts & edits work?', 'How to add a new item & barcode?'];
+    }
+    if (wf.includes('financial') || wf.includes('z_report') || wf.includes('shift')) {
+      return isRom
+        ? ['Shift Z-Report aur closing kaise check karein?', 'Discount approval ya refund kaise kaam karta hai?', 'Aaj aur is mahine ki sales summary dikhao']
+        : ['How do Shift Z-Report & cash closing work?', 'How do admin discount approvals & refunds work?', "Summarize today's & monthly sales"];
+    }
+    if (wf.includes('staff') && role !== 'STAFF') {
+      return isRom
+        ? ['Staff / Waiter 4-digit PIN account kaise banayen?', 'Branch access lock kaise set karein?', 'Cashier aur Admin permissions mein kya farq hai?']
+        : ['How to create a 4-digit staff/waiter PIN?', 'How to assign staff to a single branch?', 'Cashier vs Admin role permissions'];
+    }
+    if (v === 'RESTAURANT') {
+      const lastRest = role === 'STAFF'
+        ? (isRom ? 'Fire KOT disabled kyu hota hai?' : 'Why is Fire KOT disabled when cart is empty?')
+        : (isRom ? 'Store Admin mein menu stock aur Z-Report kaise dekhein?' : "Summarize today's restaurant sales");
+      return isRom
+        ? ['Dine-in table (T1-T12) aur Fire KOT kaise use karein?', 'Waiter assign, F6 Hold Bill aur F2 receipt print kaise karein?', lastRest]
+        : ['How do dining tables & Fire KOT work?', 'How to apply discount, park bill (F6) & print receipt (F2)?', lastRest];
     }
     if (v === 'CLINIC_HMS') {
       return isRom
-        ? ['New patient register (F4) aur billing kaise karein?', 'Treatment Sessions Ledger aur dues kaise check karein?', 'Aaj ki clinic revenue aur low stock batao']
-        : ['How do I register a new patient (F4) & create a bill?', 'How does multi-session treatment ledger work?', "Summarize today's clinic revenue"];
+        ? ['New patient register (F4) aur billing kaise karein?', 'Treatment Sessions Ledger aur dues kaise check karein?', role === 'STAFF' ? 'Medicines & Formulations stock kaise check karein?' : 'Aaj ki clinic revenue aur low stock batao']
+        : ['How do I register a new patient (F4) & create a bill?', 'How does multi-session treatment ledger work?', role === 'STAFF' ? 'How to check medicine stock?' : "Summarize today's clinic revenue"];
     }
     if (v === 'PHARMACY') {
       return isRom
-        ? ['Barcode scan aur batch/expiry medicine bill kaise banayein?', 'Near-expiry aur low stock medicines check karein', 'CSV se pharmacy inventory import kaise karein?']
-        : ['How to bill medicines with batch & expiry?', 'Check expiring or low-stock medicines', 'How do I import pharmacy CSV inventory?'];
+        ? ['Barcode scan aur batch/expiry medicine bill kaise banayein?', 'Near-expiry aur low stock medicines check karein', role === 'STAFF' ? 'Held bill (F6) aur F2 receipt kaise print karein?' : 'CSV se pharmacy inventory import kaise karein?']
+        : ['How to bill medicines with batch & expiry?', 'Check expiring or low-stock medicines', role === 'STAFF' ? 'How to hold carts (F6) & print receipt (F2)?' : 'How do I import pharmacy CSV inventory?'];
     }
     return isRom
-      ? ['Fast POS barcode billing aur F6 Hold Bill kaise use karein?', 'Stock entry aur staff 4-digit PIN kaise set karein?', 'Aaj ki total sales aur Z-Report dikhao']
-      : ['How to process fast POS billing & F6 Held Bills?', "Summarize today's sales revenue", 'Check low-stock items'];
+      ? ['Fast POS barcode billing aur F6 Hold Bill kaise use karein?', 'Stock entry aur barcode print kaise karein?', role === 'STAFF' ? 'Open Shift aur F2 Save & Print kaise karein?' : 'Aaj ki total sales aur Z-Report dikhao']
+      : ['How to process fast POS billing & F6 Held Bills?', 'Check low-stock items', role === 'STAFF' ? 'How do Open Shift & F2 Print work?' : "Summarize today's sales revenue"];
   }
   const sel = String(memory?.selectedService || '');
   const plat = String(memory?.platform || '');
@@ -1749,7 +1981,7 @@ function buildServiceCards(query, session, memory, rawMessage = '', portalCtx = 
   return out;
 }
 
-function buildConsultationStrategyXml(session, currentPage, memory, settings = {}, portalCtx = null) {
+function buildConsultationStrategyXml(session, currentPage, memory, settings = {}, portalCtx = null, intentInfo = null) {
   const isPortal = Boolean(portalCtx?.isPortal) || Boolean(session?.authenticated && session?.vertical && session.vertical !== 'PUBLIC_WEB');
   const stage = String(memory?.buyingStage || 'general_info');
   if (stage === 'casual') {
@@ -1759,33 +1991,78 @@ function buildConsultationStrategyXml(session, currentPage, memory, settings = {
   const tone = String(sales.persuasionTone || 'consultative_confident');
   const toneDesc = tone === 'advisory_soft' ? 'advisory and low-pressure' : (tone === 'direct_conversion' ? 'confident, ROI-clear, conversion-oriented' : 'experienced senior consultant: helpful, transparent, value-driven');
 
+  const detectedIntent = intentInfo?.detectedIntent || 'general_knowledge';
+  const respPref = intentInfo?.responsePreference || 'balanced';
+  const resolvedRef = intentInfo?.resolvedReference || 'Current workspace view';
+  const refAmbiguous = Boolean(intentInfo?.referenceAmbiguous);
+  const conf = intentInfo?.contextConfidence || { level: 'medium', score: 0.75 };
+
+  const prefLine = respPref === 'short_concise'
+    ? 'RESPONSE_PREFERENCE: SHORT_CONCISE (Maximum 2-4 crisp sentences or compact bullets).'
+    : (respPref === 'step_by_step'
+      ? 'RESPONSE_PREFERENCE: STEP_BY_STEP (Give numbered actionable steps citing actual implemented buttons/tabs).'
+      : (respPref === 'simple_language' ? 'RESPONSE_PREFERENCE: SIMPLE_PLAIN_LANGUAGE.' : 'RESPONSE_PREFERENCE: BALANCED_CLEAR.'));
+
+  const hierarchyXml = [
+    '<context_priority_hierarchy>',
+    `1. Explicit Current User Request & Preference (${prefLine})`,
+    '2. Verified User Permissions & Security Restrictions',
+    '3. Active Application, Route, Screen & Module Context',
+    '4. Current Operational Workflow & Safe UI State',
+    '5. Conversation History & <conversation_memory>',
+    '6. Verified <retrieved_context> & <verified_tool_data>',
+    '</context_priority_hierarchy>',
+    '<intent_and_reference_resolution>',
+    `DetectedIntent: ${detectedIntent}`,
+    `ResolvedPronounOrScreenReference: ${resolvedRef}`,
+    `AmbiguousReference: ${refAmbiguous ? 'YES — ask ONE concise clarification question.' : 'NO'}`,
+    `ContextConfidence: ${conf.level} (${conf.score})`,
+    '</intent_and_reference_resolution>'
+  ].join('\n');
+
   if (isPortal) {
     const pc = portalCtx || {};
+    const wfs = pc.workflowState || {};
+    const wfExtra = [
+      wfs.selectedTable ? `SelectedTable=${wfs.selectedTable}` : '',
+      wfs.assignedWaiter ? `AssignedWaiter=${wfs.assignedWaiter}` : '',
+      wfs.cartItemCount ? `CartItems=${wfs.cartItemCount}` : '',
+      wfs.openModalTitle ? `OpenDialog=${wfs.openModalTitle}` : ''
+    ].filter(Boolean).join(', ');
     const lines = [
       '<verified_runtime_context>',
-      `Application: ${pc.application || 'DigitalsNova Portal'}`,
+      `Application: ${pc.application || 'DigitalsNova Portal'} (${pc.platform || 'portal_browser'})`,
       `Tenant: ${pc.tenantName || session.tenantName || 'Workspace'}`,
       `Industry Vertical: ${pc.vertical || session.vertical || 'RETAIL_MART'}`,
       `Software Product: ${pc.softwareProduct || softwareProductForVertical(session.vertical)}`,
       `User Role: ${pc.role || session.role || 'PORTAL_GUEST'} (${pc.authenticated ? 'AUTHENTICATED' : 'PORTAL_WORKSPACE_DOCS_ONLY'})`,
       `Active Module: ${pc.currentModule || 'POS Counter'}${pc.currentSubModule ? ` -> ${pc.currentSubModule}` : ''}`,
       `Active Branch: ${pc.activeBranch || 'Main Branch'}`,
+      `Active Workflow: ${pc.activeWorkflow || 'workspace_overview'}${wfExtra ? ` (${wfExtra})` : ''}`,
+      pc.availableFeatures?.length ? `Visible Controls On Screen: ${pc.availableFeatures.slice(0, 10).join(', ')}` : '',
       `Verified Permissions: ${(pc.permissions || ['PORTAL_DOCS_READ']).join(', ')}`,
       '</verified_runtime_context>',
+      hierarchyXml,
       '<consultation_strategy>',
       `MODE: ACTIVE_SOFTWARE_PORTAL (${pc.softwareProduct || session.vertical}).`,
-      `- STRICT PRODUCT GROUNDING: The user is CURRENTLY inside ${pc.softwareProduct || session.vertical} (${pc.tenantName || 'their portal'}). Explain ONLY implemented features of ${pc.softwareProduct || 'this portal'} from <retrieved_context> in concise, practical steps.`,
+      '- AUTONOMOUS SCREEN AWARENESS: Never ask the user which software, module, or tab they are in — you ALREADY see it in <verified_runtime_context> and <intent_and_reference_resolution>.',
       '- ZERO MARKETING HALLUCINATION: NEVER mention SEO packages, GA4, GTM, digital marketing project tracking, Google Ads, or website quotations unless the user explicitly asks about agency marketing services.',
-      '- NEVER INVENT FEATURES: Only describe verified features present in <retrieved_context>. Separate real <verified_tool_data> numbers from workflow explanations.',
+      '- NEVER INVENT FEATURES: Only describe verified features present in <retrieved_context> / Visible Controls On Screen. Separate real <verified_tool_data> numbers from workflow explanations.',
       '- AUTH BOUNDARY: If AuthState is PORTAL_WORKSPACE_DOCS_ONLY and they ask for private live sales or stock numbers, tell them you can explain all software workflows right now and ask them to sign out & sign in once to sync live workspace data.',
       '- Output clean Markdown in the exact user language/script cleanly.'
-    ];
+    ].filter(Boolean);
     if (currentPage) lines.push(`CURRENT_PAGE: ${currentPage}`);
     lines.push('</consultation_strategy>');
     return lines.join('\n');
   }
 
   const lines = [
+    '<verified_runtime_context>',
+    `Application: DigitalsNova Public Website (${portalCtx?.platform || 'public_browser'})`,
+    `Current Route: ${portalCtx?.route || currentPage || '/'}${portalCtx?.activeSection ? ` (${portalCtx.activeSection})` : ''}`,
+    `Active Workflow: ${portalCtx?.activeWorkflow || 'browsing_service'}`,
+    '</verified_runtime_context>',
+    hierarchyXml,
     '<consultation_strategy>',
     `MODE: PUBLIC_CONSULTANT (BuyingStage=${stage}, PersuasionTone=${toneDesc}). Guidance First, Value-Justified Sales Second.`,
     '- COMPLETE ANSWER FIRST: Fully diagnose WHY the customer asked, address their exact concern/objection, and give useful guidance before any next-step link. Never cut off mid-thought and never push generic package blurbs.',
@@ -2670,7 +2947,8 @@ export function registerNovaRoutes(app) {
     const portalCtx = buildPortalContext(session, curPage, {}, req.query, false);
     const isAdmin = Boolean(session.authenticated && session.role === 'SUPER_ADMIN');
     const settings = getPublicSafeSettings(loadNovaSettings(), isAdmin);
-    const suggestions = buildSuggestedQuestions(session, curPage, {}, portalCtx);
+    const suggLang = { preferredLanguage: String(req.query.lang || 'en') || 'en' };
+    const suggestions = buildSuggestedQuestions(session, curPage, suggLang, portalCtx);
     res.json({
       success: true,
       contextSurface: portalCtx.surface,
@@ -2814,14 +3092,19 @@ export function registerNovaRoutes(app) {
     }
 
     const allowMarketingOptIn = portalCtx.isPortal ? isMarketingOptInMessage(cleanUserMsg) : true;
+    const intentInfo = analyzeIntentAndContext(cleanUserMsg, portalCtx, memory, conv.messages, allowMarketingOptIn);
+    const wfBoost = String(portalCtx.activeWorkflow || '').replace(/_/g, ' ');
     const resolvedQuery = (portalCtx.isPortal && !allowMarketingOptIn)
-      ? `${cleanUserMsg} ${portalCtx.softwareProduct} ${portalCtx.currentModule} ${portalCtx.currentSubModule} ${attachmentSummary}`.trim()
-      : resolveContextualQuery(`${cleanUserMsg} ${attachmentSummary}`, memory);
-    const { hits: ragHits, validRoutes } = retrieveRagDocuments(resolvedQuery, session, currentPage, 4, portalCtx, allowMarketingOptIn);
+      ? `${cleanUserMsg} ${portalCtx.softwareProduct} ${portalCtx.currentModule} ${portalCtx.currentSubModule} ${wfBoost} ${intentInfo.resolvedReference} ${attachmentSummary}`.trim()
+      : `${resolveContextualQuery(`${cleanUserMsg} ${attachmentSummary}`, memory)} ${portalCtx.activeSection || ''}`.trim();
+    const { hits: ragHits, validRoutes } = retrieveRagDocuments(resolvedQuery, session, currentPage, 4, portalCtx, allowMarketingOptIn, intentInfo);
 
     // 3. Guided Portal Tour & Authorized Read-Only Workspace Tools
-    const guidedTour = session.authenticated && /how|kaise|kahan|register|add|create|guide|step|where/i.test(message)
-      ? getGuidedStepsForPortal(session.vertical, message)
+    const guidedTour = portalCtx.isPortal && (
+      ['step_by_step_guidance', 'current_screen_explanation', 'troubleshooting'].includes(intentInfo.detectedIntent) ||
+      /\b(how|kaise|kasa|kahan|register|add|create|guide|step|where|highlight)\b/i.test(message)
+    )
+      ? getGuidedStepsForPortal(portalCtx.vertical, `${message} ${portalCtx.activeWorkflow} ${portalCtx.currentSubModule}`, lang.code)
       : null;
 
     const autoToolReq = portalCtx.toolsAllowed ? selectAutoTool(resolvedQuery, session) : null;
@@ -2854,7 +3137,7 @@ export function registerNovaRoutes(app) {
       memory.summary ? `Earlier Conversation Summary: ${memory.summary}` : ''
     ].filter(Boolean).join('\n');
 
-    const consultationXml = buildConsultationStrategyXml(session, currentPage, memory, settings, portalCtx);
+    const consultationXml = buildConsultationStrategyXml(session, currentPage, memory, settings, portalCtx, intentInfo);
 
     const sysPrompt = [
       settings.systemInstructions,
@@ -3038,6 +3321,9 @@ export function registerNovaRoutes(app) {
       toolResult: assistantMsg.toolResult,
       guidedTour: assistantMsg.guidedTour,
       leadIntentDetected: !temporaryFailure && !truncated && !portalCtx.isPortal && !session.authenticated && ['high_purchase_intent', 'package_comparison', 'quotation_request'].includes(stage),
+      detectedIntent: intentInfo.detectedIntent,
+      responsePreference: intentInfo.responsePreference,
+      contextConfidence: intentInfo.contextConfidence,
       memorySnapshot: {
         businessType: portalCtx.isPortal ? portalCtx.softwareProduct : memory.businessType,
         platform: portalCtx.isPortal ? null : (memory.platform || null),
@@ -3061,6 +3347,29 @@ export function registerNovaRoutes(app) {
       payloadDone.tokensOut = tokensOut;
       payloadDone.diagnostics = diagnostics;
       payloadDone.sanitizedError = sanitizedError;
+      payloadDone.contextDebug = {
+        detectedPlatform: portalCtx.platform || (portalCtx.isPwa ? 'desktop_pwa' : 'portal_browser'),
+        verifiedTenant: portalCtx.tenantName || 'Public Visitor',
+        userRole: `${portalCtx.role || 'GUEST'} (${portalCtx.authenticated ? 'VERIFIED' : 'DOCS_ONLY'})`,
+        softwareVertical: portalCtx.vertical || 'PUBLIC_WEB',
+        softwareProduct: portalCtx.softwareProduct || 'DigitalsNova Website',
+        currentRoute: portalCtx.route || currentPage,
+        activeModule: portalCtx.currentModule || 'Public Website',
+        activeSubModule: portalCtx.currentSubModule || '',
+        activeWorkflow: portalCtx.activeWorkflow || '',
+        workflowState: portalCtx.workflowState || {},
+        detectedUserIntent: intentInfo.detectedIntent,
+        responsePreference: intentInfo.responsePreference,
+        referencedFeature: intentInfo.resolvedReference,
+        referenceSource: intentInfo.referenceSource,
+        referenceAmbiguous: intentInfo.referenceAmbiguous,
+        retrievedNamespaces: Array.from(new Set(sources.map((s) => s.namespace || 'public_website'))),
+        conversationLanguage: `${lang.label || 'English'} (${lang.code || 'en'})`,
+        availableAuthorizedTools: portalCtx.toolsAllowed
+          ? (portalCtx.role === 'STAFF' ? ['search_portal_inventory'] : ['get_sales_and_revenue_summary', 'search_portal_inventory'])
+          : ['NONE (Unauthenticated / Public)'],
+        contextConfidence: intentInfo.contextConfidence
+      };
     }
 
     if (wantsStream) {

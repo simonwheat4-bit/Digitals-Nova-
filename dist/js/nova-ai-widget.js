@@ -342,10 +342,23 @@
         if (inPortal) {
           var v = String((state.session && state.session.vertical) || liveCtx.sector || 'RETAIL_MART').toUpperCase();
           var r = String((state.session && state.session.role) || liveCtx.uiRole || '').toUpperCase();
+          var wf = String(liveCtx.activeWorkflow || '').toLowerCase();
           if (r === 'SUPER_ADMIN') {
             items = lastLang === 'roman_ur'
               ? ['Platform MRR aur active tenants dikhao', 'NOVA AI configuration aur latency check karo', 'Tenant license keys aur cron logs kaise dekhein?']
               : ['Show platform MRR and active tenants', 'How does tenant license management work?', 'Check NOVA AI configuration & health'];
+          } else if (wf.indexOf('inventory') >= 0 || wf.indexOf('csv') >= 0) {
+            items = lastLang === 'roman_ur'
+              ? ['Yahan CSV se bulk items kaise import karein?', 'Low stock items kaise check aur update karein?', 'New item aur barcode kaise add karein?']
+              : ['How do I import stock using CSV here?', 'Show low-stock items for this branch', 'How do I add a new item & barcode?'];
+          } else if (wf.indexOf('financial') >= 0 || wf.indexOf('z_report') >= 0 || wf.indexOf('shift_closing') >= 0) {
+            items = lastLang === 'roman_ur'
+              ? ['Shift Z-Report aur cash closing kaise check karein?', 'Discount approval ya refund kaise kaam karta hai?', 'Aaj aur is mahine ki sales summary dikhao']
+              : ['How do Shift Z-Report and closing work?', 'How do admin discount approvals & refunds work?', 'Summarize today & monthly revenue'];
+          } else if (wf.indexOf('staff') >= 0) {
+            items = lastLang === 'roman_ur'
+              ? ['Naya waiter ya cashier 4-digit PIN kaise banayen?', 'Staff ko specific branch par lock kaise karein?', 'Cashier aur Admin permissions mein kya farq hai?']
+              : ['How do I create a 4-digit staff/waiter PIN?', 'How to lock staff to one branch?', 'Difference between Cashier and Admin permissions?'];
           } else if (v === 'RESTAURANT') {
             items = lastLang === 'roman_ur'
               ? ['Dine-in table select aur KOT kitchen ko kaise bhejein?', 'Takeaway/parcel bill aur receipt print kaise karein?', 'Aaj ki restaurant sales aur shift Z-Report dikhao']
@@ -917,25 +930,35 @@
       if (inPortal) {
         var tName = s.tenantName || liveCtx.tenantName || liveCtx.storeSubdomain || 'DigitalsNova Portal';
         var vName = s.softwareProduct || formatSectorTitle((s.vertical && s.vertical !== 'PUBLIC_WEB') ? s.vertical : liveCtx.sector);
-        var modPart = liveCtx.module ? (' · ' + liveCtx.module) : '';
-        ctxEl.innerHTML = 'Workspace: <strong>' + esc(tName + ' · ' + vName + modPart) + '</strong>' + modeBadge;
+        var screenLabel = liveCtx.subModule || liveCtx.module || '';
+        var modPart = screenLabel ? (' · ' + screenLabel) : '';
+        var wfBadge = (liveCtx.workflowState && liveCtx.workflowState.openModalTitle)
+          ? (' [' + liveCtx.workflowState.openModalTitle + ']')
+          : (liveCtx.workflowState && liveCtx.workflowState.selectedTable ? (' (' + liveCtx.workflowState.selectedTable + ')') : '');
+        ctxEl.innerHTML = 'Workspace: <strong>' + esc(tName + ' · ' + vName + modPart + wfBadge) + '</strong>' + modeBadge;
       } else {
-        ctxEl.innerHTML = 'Page: <strong>' + esc(currentPage === '/' ? 'Home' : currentPage.replace('/', '')) + '</strong>' + modeBadge;
+        var secPart = liveCtx.activeSection ? (' ' + liveCtx.activeSection) : '';
+        ctxEl.innerHTML = 'Page: <strong>' + esc((currentPage === '/' ? 'Home' : currentPage.replace('/', '')) + secPart) + '</strong>' + modeBadge;
       }
     }
 
-    async function hydrateSession() {
+    async function hydrateSession(quietSync) {
       try {
         var telemetry = getLivePortalTelemetry();
+        var lastLang = state.messages.length ? (state.messages[state.messages.length - 1].language || '') : '';
         var qs = [
           'action=session',
           'currentPage=' + encodeURIComponent(telemetry.route || currentPage),
+          telemetry.platform ? ('platform=' + encodeURIComponent(telemetry.platform)) : '',
           telemetry.sector ? ('sector=' + encodeURIComponent(telemetry.sector)) : '',
           telemetry.module ? ('module=' + encodeURIComponent(telemetry.module)) : '',
           telemetry.subModule ? ('subModule=' + encodeURIComponent(telemetry.subModule)) : '',
           telemetry.branch ? ('branch=' + encodeURIComponent(telemetry.branch)) : '',
+          telemetry.activeWorkflow ? ('workflow=' + encodeURIComponent(telemetry.activeWorkflow)) : '',
+          (telemetry.workflowState && telemetry.workflowState.openModalTitle) ? ('modal=' + encodeURIComponent(telemetry.workflowState.openModalTitle)) : '',
           telemetry.isPwa ? 'isPwa=1' : '',
-          telemetry.tenantName ? ('tenantHint=' + encodeURIComponent(telemetry.tenantName)) : ''
+          telemetry.tenantName ? ('tenantHint=' + encodeURIComponent(telemetry.tenantName)) : '',
+          lastLang ? ('lang=' + encodeURIComponent(lastLang)) : ''
         ].filter(Boolean).join('&');
         var res = await fetch(API_BASE + '?' + qs, { method: 'GET', headers: getAuthHeaders(), cache: 'no-store' });
         if (!res.ok) return;
@@ -950,12 +973,12 @@
             var tenantLabel = data.session.tenantName || telemetry.tenantName || 'your workspace';
             hoverBubble.textContent = 'Need help inside ' + tenantLabel + ' (' + prodLabel + ')?';
             var subEl = doc.getElementById('novaHeaderSubtitle');
-            if (subEl) subEl.textContent = prodLabel + (telemetry.module ? (' · ' + telemetry.module) : ' Assistant');
+            if (subEl) subEl.textContent = prodLabel + (telemetry.subModule ? (' · ' + telemetry.subModule) : (telemetry.module ? (' · ' + telemetry.module) : ' Assistant'));
           }
-          if (Array.isArray(data.suggestedQuestions) && data.suggestedQuestions.length) {
+          if (Array.isArray(data.suggestedQuestions) && data.suggestedQuestions.length && !state.sending) {
             renderSuggestions(data.suggestedQuestions);
           }
-          if (state.messages.length === 0) {
+          if (!quietSync && state.messages.length === 0) {
             var welcomeMsg = data.assistant && data.assistant.welcomeEn;
             if (inPortal && data.session.authenticated) {
               welcomeMsg = 'Welcome back **' + (data.session.name || data.session.role) + '**! I am synced to **' + (data.session.tenantName || telemetry.tenantName || 'your portal') + '** (' + (data.session.softwareProduct || formatSectorTitle(data.session.vertical)) + '). Ask me how any workflow, POS tab, or authorized report works.';
@@ -1191,17 +1214,24 @@
       }
     });
 
+    var ctxSyncTimer = null;
     global.addEventListener('dn-nova-portal-context-changed', function () {
       updateContextLabel();
       var t = getLivePortalTelemetry();
       var subEl = doc.getElementById('novaHeaderSubtitle');
       if (subEl && isPortalPagePath()) {
-        subEl.textContent = formatSectorTitle((state.session && state.session.vertical !== 'PUBLIC_WEB') ? state.session.vertical : t.sector) + (t.module ? (' · ' + t.module) : ' Assistant');
+        subEl.textContent = formatSectorTitle((state.session && state.session.vertical !== 'PUBLIC_WEB') ? state.session.vertical : t.sector) + (t.subModule ? (' · ' + t.subModule) : (t.module ? (' · ' + t.module) : ' Assistant'));
       }
-      if (!state.messages || state.messages.length <= 1) renderSuggestions();
+      if (!state.sending) {
+        renderSuggestions();
+        if (panel.classList.contains('is-open')) {
+          if (ctxSyncTimer) clearTimeout(ctxSyncTimer);
+          ctxSyncTimer = setTimeout(function () { hydrateSession(true); }, 280);
+        }
+      }
     });
     global.addEventListener('dn-nova-auth-changed', function () {
-      hydrateSession();
+      hydrateSession(false);
     });
 
     resetSleepTimer();
