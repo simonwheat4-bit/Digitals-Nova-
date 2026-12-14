@@ -23,13 +23,16 @@
                 hydratedFromParent = true;
                 try {
                     const cfg = ev.data.initialConfig;
+                    applyTheme(cfg);
                     state.config = cfg;
                     state.visitorToken = cfg.visitorToken || '';
                     state.conversationId = cfg.conversationId || '';
-                    applyTheme(cfg);
                     $('nv-messages').innerHTML = '';
                     appendMessage('bot', cfg.behavior?.welcomeMessage || `Hi! Welcome to **${cfg.assistantName}**.`);
-                } catch {}
+                } catch (err) {
+                    hydratedFromParent = false;
+                    console.warn('[NOVA] initMsg error:', err && err.message ? err.message : err);
+                }
             }
         }
     });
@@ -84,8 +87,9 @@
         const root = document.documentElement;
         if (theme.primaryColor) root.style.setProperty('--nv-primary', theme.primaryColor);
         if (theme.secondaryColor) root.style.setProperty('--nv-secondary', theme.secondaryColor);
-        $('nv-frame-app').classList.toggle('dark', theme.surfaceTheme === 'dark');
-        $('nv-title').textContent = cfg.assistantName || 'AI Assistant';
+        const appEl = $('nova-frame-app') || $('nv-frame-app');
+        if (appEl) appEl.classList.toggle('dark', theme.surfaceTheme === 'dark');
+        if ($('nv-title')) $('nv-title').textContent = cfg.assistantName || 'AI Assistant';
         const avatarEl = $('nv-avatar');
         if (theme.avatarMode === 'custom_logo' && theme.customLogoUrl) {
             avatarEl.innerHTML = `<img src="${escHtml(theme.customLogoUrl)}" alt="">`;
@@ -217,10 +221,10 @@
                 return;
             }
             if (state.config) return;
+            applyTheme(cfg);
             state.config = cfg;
             state.visitorToken = cfg.visitorToken || '';
             state.conversationId = cfg.conversationId || '';
-            applyTheme(cfg);
             appendMessage('bot', cfg.behavior?.welcomeMessage || `Hi! Welcome to **${cfg.assistantName}**.`);
         } catch (err) {
             if (!state.config) {
