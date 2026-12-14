@@ -53,7 +53,11 @@ export function createSaasRouter(dataFilePath) {
     };
     const isPrivateIp = (ip) => {
         if (!net.isIP(ip)) return true;
-        if (ip === '::1' || ip.startsWith('fc') || ip.startsWith('fd') || ip.startsWith('fe80:')) return true;
+        if (ip === '::' || ip === '::1' || ip.startsWith('fc') || ip.startsWith('fd') || ip.startsWith('fe80:') || ip.startsWith('ff')) return true;
+        if (ip.toLowerCase().startsWith('::ffff:')) {
+            const v4 = ip.slice(7);
+            if (net.isIPv4(v4)) return isPrivateIp(v4);
+        }
         const p = ip.split('.').map(Number);
         if (p.length !== 4) return false;
         const [a, b] = p;

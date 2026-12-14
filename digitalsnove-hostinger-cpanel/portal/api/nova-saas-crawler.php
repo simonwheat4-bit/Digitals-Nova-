@@ -17,8 +17,20 @@ if (!function_exists('novaSaasNormalizeHost')) {
 
 if (!function_exists('novaSaasIsPrivateIp')) {
     function novaSaasIsPrivateIp($ip) {
+        $ip = trim((string)$ip);
         if (!filter_var($ip, FILTER_VALIDATE_IP)) return true;
+        // Unwrap IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1 or ::ffff:169.254.169.254)
+        if (stripos($ip, '::ffff:') === 0) {
+            $mapped = substr($ip, 7);
+            if (filter_var($mapped, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                $ip = $mapped;
+            }
+        }
         if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return true;
+        }
+        $low = strtolower($ip);
+        if ($low === '::' || $low === '::1' || preg_match('/^(fe[89ab][0-9a-f]:|fc|fd|ff)/i', $low)) {
             return true;
         }
         return false;
@@ -696,7 +708,9 @@ if (!function_exists('novaSaasCrawlSite')) {
             'ok' => !empty($crawledPages),
             'jobId' => $jobId,
             'mode' => $usedMode,
+            'jsWorkerAvailable' => ($workerUrl !== ''),
             'requiresJsWorker' => $jsNeeded && $usedMode !== 'js_worker',
+            'jsWorkerNotice' => ($jsNeeded && $usedMode !== 'js_worker') ? 'JavaScript-rendered SPA detected; shared PHP hosting extracted static HTML only because external headless worker (NOVA_JS_WORKER_URL) is not configured.' : '',
             'pagesIndexed' => $indexedCount,
             'pagesChanged' => $changedCount,
             'pagesRemoved' => $removedCount,

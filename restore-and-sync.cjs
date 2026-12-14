@@ -279,6 +279,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}\\.html -f
   RewriteRule ^(.*)$ $1.html [L]
+  # Block internal backend artifacts, SQLite DBs, vault keys & worker scripts from public HTTP access
+  RewriteRule ^(server|worker|\.digitalsnova_data)/ - [F,L]
+  RewriteRule \.(sqlite|sqlite3|db|key|log|bak)$ - [F,L]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -314,6 +317,8 @@ ErrorDocument 404 /404.html
 AddDefaultCharset UTF-8
 AddType application/vnd.android.package-archive .apk
 AddType application/x-msdos-program .bat
+AddType application/zip .zip
+AddType application/javascript .js
 `;
 
 fs.writeFileSync('.htaccess', htaccessRules, 'utf8');

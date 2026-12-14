@@ -91,6 +91,7 @@ class NovaSaasStore {
     }
 
     private function initDriver() {
+        $isProdHost = (DIRECTORY_SEPARATOR === '/' && !preg_match('/^(localhost|127\.0\.0\.1)/i', (string)($_SERVER['HTTP_HOST'] ?? '')));
         if (class_exists('PDO') && in_array('sqlite', PDO::getAvailableDrivers(), true)) {
             try {
                 $dbFile = $this->saasDir . '/nova_saas.sqlite';
@@ -98,13 +99,18 @@ class NovaSaasStore {
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
                 ]);
-                $this->pdo->exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+                $this->pdo->exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;');
                 $this->runMigrations();
                 $this->driver = 'sqlite';
                 return;
             } catch (Throwable $e) {
                 $this->pdo = null;
+                if ($isProdHost) {
+                    throw new RuntimeException('Primary transactional SQLite database unavailable in production.');
+                }
             }
+        } elseif ($isProdHost) {
+            throw new RuntimeException('PDO SQLite driver is required for multi-tenant production runtime.');
         }
         $this->driver = 'json';
         $this->bootstrapJsonDb();

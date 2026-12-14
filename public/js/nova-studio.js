@@ -300,7 +300,10 @@
         if (!state.activeAssistantId) return toast('Create an assistant first');
         toast('Crawling public website...');
         const r = await api('crawl_start', { method: 'POST', body: { assistantId: state.activeAssistantId, url: $('wiz-url').value.trim(), sandboxPreview } });
-        $('wiz-crawl-result').textContent = r.ok ? `Indexed ${r.pagesIndexed} page(s). Detected industry: ${r.businessProfile?.industry || 'General'}.` : (r.error || 'Crawl failed');
+        let statusText = r.ok ? `Indexed ${r.pagesIndexed} page(s). Detected industry: ${r.businessProfile?.industry || 'General'}.` : (r.error || 'Crawl failed');
+        if (r.jsWorkerNotice) statusText += ` Note: ${r.jsWorkerNotice}`;
+        $('wiz-crawl-result').textContent = statusText;
+        if (r.jsWorkerNotice) toast('SPA detected — JS headless worker not configured; upload Docs/FAQ for full coverage.');
         await loadAssistantDetail(state.activeAssistantId);
         renderAssistantControls();
     }

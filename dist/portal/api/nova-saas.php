@@ -4,6 +4,17 @@
  * Strictly isolated from POS/HMS tenant copilot (api/nova-ai.php).
  */
 
+@ini_set('display_errors', '0');
+error_reporting(E_ALL);
+set_exception_handler(function ($ex) {
+    if (!headers_sent()) {
+        http_response_code(503);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    echo json_encode(['ok' => false, 'error' => 'Service temporarily unavailable.'], JSON_UNESCAPED_UNICODE);
+    exit;
+});
+
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/nova-core.php';
 require_once __DIR__ . '/nova-saas-db.php';
@@ -177,13 +188,30 @@ function novaSaasDispatchLeadWebhook($store, $orgId, $assistantId, $lead) {
 // 1. PUBLIC UTILITIES & PRICING CATALOG
 // =====================================================================
 if ($action === 'ping') {
-    echo json_encode(['ok' => true, 'service' => 'NOVA AI for Business SaaS', 'driver' => $store->driver, 'time' => date('c')]);
+    $ss = $store->loadSaasSettings();
+    echo json_encode([
+        'ok' => true,
+        'service' => 'NOVA AI for Business SaaS',
+        'releaseStage' => 'controlled_beta',
+        'livePaymentsEnabled' => false,
+        'driver' => $store->driver,
+        'storageIsolated' => (strpos($dataDir, '.digitalsnova_data') !== false),
+        'jsWorkerAvailable' => (trim((string)($ss['jsWorkerUrl'] ?? '')) !== ''),
+        'time' => date('c')
+    ]);
     exit;
 }
 
 if ($action === 'billing_plans') {
     $ss = $store->loadSaasSettings();
-    echo json_encode(['ok' => true, 'plans' => array_values($ss['plans']), 'billingMode' => 'sandbox_ready']);
+    echo json_encode([
+        'ok' => true,
+        'plans' => array_values($ss['plans']),
+        'releaseStage' => 'controlled_beta',
+        'livePaymentsEnabled' => false,
+        'billingMode' => 'controlled_beta_sandbox',
+        'merchantNote' => 'Live payment collection is disabled pending merchant gateway onboarding (Pakistan entities typically require PayFast/Safepay/2Checkout/Lemon Squeezy or Paddle rather than domestic Stripe).'
+    ]);
     exit;
 }
 
@@ -696,6 +724,9 @@ if ($action === 'account_delete') {
 // =====================================================================
 if ($action === 'billing_checkout') {
     $auth = novaSaasRequireAuth($dataDir, $store);
+    if (($body['mode'] ?? 'sandbox') === 'live') {
+        novaSaasJsonErr('Live card payments are disabled during Controlled Beta. Use sandbox evaluation or request manual onboarding.', 403);
+    }
     $planId = trim((string)($body['planId'] ?? 'starter'));
     $cycle = ($body['billingCycle'] ?? 'monthly') === 'annual' ? 'annual' : 'monthly';
     $plans = $store->loadSaasSettings()['plans'];
@@ -775,11 +806,18 @@ if ($action === 'billing_webhook') {
     if (!$matched) novaSaasJsonErr('Invalid webhook signature.', 400);
 
     $evt = json_decode((string)$rawInput, true);
+    $evtId = trim((string)($evt['id'] ?? ''));
     $type = (string)($evt['type'] ?? '');
     $obj = $evt['data']['object'] ?? [];
     $orgId = (string)($obj['metadata']['organization_id'] ?? '');
     $planId = (string)($obj['metadata']['plan_id'] ?? '');
-    if ($orgId !== '' && ($type === 'checkout.session.completed' || $type === 'invoice.paid')) {
+
+    if ($evtId !== '' && $store->findOne('billing_invoices', ['stripe_event_id' => $evtId])) {
+        echo json_encode(['ok' => true, 'verified' => true, 'duplicateIgnored' => true, 'eventId' => $evtId]);
+        exit;
+    }
+
+    if ($orgId !== '' && in_array($type, ['checkout.session.completed', 'invoice.paid', 'invoice.payment_succeeded'], true)) {
         $plans = $saasSettings['plans'];
         if (!empty($plans[$planId])) {
             $pl = $plans[$planId];
@@ -794,14 +832,28 @@ if ($action === 'billing_webhook') {
                 'id' => 'inv_' . bin2hex(random_bytes(5)), 'organization_id' => $orgId,
                 'subscription_id' => (string)($obj['subscription'] ?? ''), 'plan_id' => $planId,
                 'amount_usd' => floatval($pl['priceUsd']), 'currency' => 'USD', 'status' => 'paid',
-                'mode' => ($evt['livemode'] ?? false) ? 'live' : 'sandbox', 'stripe_event_id' => (string)($evt['id'] ?? ''),
+                'mode' => ($evt['livemode'] ?? false) ? 'live' : 'sandbox', 'stripe_event_id' => $evtId,
                 'created_at' => date('c')
             ]);
         }
+    } elseif ($orgId !== '' && $type === 'invoice.payment_failed') {
+        $store->updateWhere('subscriptions', ['organization_id' => $orgId], ['status' => 'past_due', 'updated_at' => date('c')]);
+        $store->insert('billing_invoices', [
+            'id' => 'inv_' . bin2hex(random_bytes(5)), 'organization_id' => $orgId,
+            'subscription_id' => (string)($obj['subscription'] ?? ''), 'plan_id' => $planId ?: 'starter',
+            'amount_usd' => 0, 'currency' => 'USD', 'status' => 'failed',
+            'mode' => ($evt['livemode'] ?? false) ? 'live' : 'sandbox', 'stripe_event_id' => $evtId,
+            'created_at' => date('c')
+        ]);
     } elseif ($orgId !== '' && $type === 'customer.subscription.deleted') {
-        $store->updateWhere('subscriptions', ['organization_id' => $orgId], ['status' => 'canceled', 'updated_at' => date('c')]);
+        $plans = $saasSettings['plans'];
+        $trial = $plans['trial'];
+        $store->updateWhere('subscriptions', ['organization_id' => $orgId], [
+            'plan_id' => 'trial', 'status' => 'canceled', 'msg_limit' => intval($trial['monthlyMessages']), 'updated_at' => date('c')
+        ]);
+        $store->updateWhere('ai_organizations', ['id' => $orgId], ['plan_id' => 'trial', 'updated_at' => date('c')]);
     }
-    echo json_encode(['ok' => true, 'verified' => true, 'type' => $type]);
+    echo json_encode(['ok' => true, 'verified' => true, 'duplicateIgnored' => false, 'type' => $type]);
     exit;
 }
 
