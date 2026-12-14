@@ -23,7 +23,7 @@ try {
 }
 
 // Keep portal/api PHP files mirrored from root api/
-['bootstrap.php', 'sync.php', 'nova-ai.php', 'pricing-catalog.json'].forEach(apiFile => {
+['bootstrap.php', 'sync.php', 'nova-core.php', 'nova-ai.php', 'nova-saas-db.php', 'nova-saas-crawler.php', 'nova-saas.php', 'pricing-catalog.json'].forEach(apiFile => {
   const srcApi = path.join(__dirname, 'api', apiFile);
   const dstApi = path.join(__dirname, 'portal', 'api', apiFile);
   if (fs.existsSync(srcApi) && fs.existsSync(path.join(__dirname, 'portal', 'api'))) {
@@ -120,7 +120,7 @@ targetDirectories.forEach(destDir => {
       });
     }
   });
-  ['css', 'js', 'assets', 'portal', 'api', 'downloads'].forEach(folder => {
+  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations'].forEach(folder => {
     if (fs.existsSync(folder)) {
       copyFolderRecursiveSync(folder, path.join(destDir, folder));
     }
@@ -145,6 +145,8 @@ const redirectRules = `/admin              /portal/index.html?view=super-admin 2
 /super-admin/*      /portal/index.html?view=super-admin 200
 /portal/super-admin /portal/index.html?view=super-admin 200
 /portal/admin       /portal/index.html?view=super-admin 200
+/nova-ai/studio     /nova-ai/studio/index.html 200
+/nova-ai/studio/*   /nova-ai/studio/index.html 200
 /pricing            /pricing.html           200
 /cloud-pos-saas     /cloud-pos-saas.html    200
 /clinics            /clinics.html           200
@@ -255,6 +257,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^portal/super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^portal/admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
+  RewriteRule ^nova-ai/studio/?$ nova-ai/studio/index.html [L,QSA]
 
   # Automated Stripe & Card Payment Gateway Endpoints
   RewriteRule ^api/subscription/card-checkout/?$ api/stripe-checkout.php [L,QSA]

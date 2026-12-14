@@ -7,11 +7,13 @@
   'use strict';
 
   var API = '/api/nova-ai.php';
+  var SAAS_API = '/api/nova-saas.php';
   var hostEl = null;
   var activeSubpage = 'overview';
   var onSubpageCallback = null;
   var dashboardData = null;
   var registryData = null;
+  var saasData = null;
   var pgConvId = 'pg_' + Date.now();
   var pgHistory = [];
   var pgLastMeta = null;
@@ -37,6 +39,7 @@
     { id: 'playground', label: 'AI Playground' },
     { id: 'analytics', label: 'Usage & Analytics' },
     { id: 'portals', label: 'Portal Configuration' },
+    { id: 'saas-platform', label: 'Commercial SaaS' },
     { id: 'security', label: 'Security & Audit Logs' }
   ];
 
@@ -128,6 +131,10 @@
     try {
       var rr = await fetch(API + '?action=admin_registry', { headers: authHeaders(), cache: 'no-store' });
       if (rr.ok) registryData = await rr.json();
+    } catch (_) {}
+    try {
+      var sr = await fetch(SAAS_API + '?action=sa_overview', { headers: authHeaders(), cache: 'no-store' });
+      if (sr.ok) saasData = await sr.json();
     } catch (_) {}
     return dashboardData;
   }
@@ -580,6 +587,60 @@
             }).join('') +
           '</div>' +
           '<button type="button" id="novaSavePortalsBtn" style="justify-self:end;padding:9px 16px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:pointer;">Save Portal Controls</button>' +
+        '</div>'
+      );
+    }
+
+    if (activeSubpage === 'saas-platform') {
+      var sd = saasData || {};
+      var ss = sd.saasSettings || {};
+      var orgs = sd.organizations || [];
+      var plans = ss.plans || {};
+      var jobs = sd.crawlJobs || [];
+      var m = sd.metrics || {};
+      var globalKilled = Boolean(ss.globalKillSwitch);
+      return (
+        '<div style="display:grid;gap:14px;">' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">' +
+            kpiBox('SaaS Organizations', m.orgCount || orgs.length || 0, 'External commercial accounts', '#4F46E5') +
+            kpiBox('Client Assistants', m.assistantCount || (sd.assistants || []).length || 0, 'Isolated multi-tenant bots', '#0EA5E9') +
+            kpiBox('SaaS Messages', m.totalMessages || 0, 'Tracked billing usage', '#10B981') +
+            kpiBox('Est. Token Cost', '$' + Number(m.totalCostUsd || 0).toFixed(4), 'Cap: $' + Number(ss.maxMonthlyPlatformUsdCap || 250), '#F59E0B') +
+          '</div>' +
+          '<div style="background:#FFFFFF;border:1px solid ' + (globalKilled ? '#FCA5A5' : '#E2E8F0') + ';border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">' +
+            '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Global Commercial SaaS Kill Switch &amp; Cap</h4><div style="font-size:12px;color:#64748B;">Immediately pause all external embeddable client widgets without affecting internal POS/HMS copilots.</div></div>' +
+            '<div style="display:flex;align-items:center;gap:10px;">' +
+              '<button type="button" id="novaSaasGlobalKillBtn" data-killed="' + (globalKilled ? '1' : '0') + '" style="padding:9px 16px;border-radius:10px;border:none;background:' + (globalKilled ? '#10B981' : '#DC2626') + ';color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:pointer;">' + (globalKilled ? 'Resume External SaaS Widgets' : 'Emergency Pause All SaaS Widgets') + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">SaaS Plans &amp; Limits</h4><button type="button" id="novaSaasSavePlansBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">Save SaaS Plan Config</button></div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">' +
+              Object.keys(plans).map(function (pid) {
+                var p = plans[pid];
+                return '<div style="border:1px solid #E2E8F0;border-radius:12px;padding:12px;">' +
+                  '<strong style="font-size:13px;color:#0F172A;">' + esc(p.name) + '</strong>' +
+                  '<div style="margin-top:8px;display:grid;gap:6px;font-size:11.5px;">' +
+                    '<label>USD/mo <input type="number" class="ds-saas-plan-price" data-plan="' + esc(pid) + '" value="' + esc(p.priceUsd) + '" style="width:100%;padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;"></label>' +
+                    '<label>Msg Limit <input type="number" class="ds-saas-plan-msgs" data-plan="' + esc(pid) + '" value="' + esc(p.monthlyMessages) + '" style="width:100%;padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;"></label>' +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+            '<h4 style="margin:0 0 10px;font-size:15px;font-weight:800;color:#0F172A;">Customer Organizations &amp; Crawl Health</h4>' +
+            '<div style="max-height:260px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+              (orgs.length ? orgs.map(function (o) {
+                var susp = o.status === 'suspended';
+                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:12px;gap:10px;flex-wrap:wrap;">' +
+                  '<div><strong>' + esc(o.name) + '</strong> <span style="color:#64748B;">(' + esc(o.primary_domain || 'no domain') + ' • Plan: ' + esc(o.plan_id) + ')</span></div>' +
+                  '<button type="button" class="ds-saas-susp-btn" data-org="' + esc(o.id) + '" data-susp="' + (susp ? '0' : '1') + '" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:' + (susp ? '#047857' : '#B91C1C') + ';font-size:11px;font-weight:700;cursor:pointer;">' + (susp ? 'Activate Org' : 'Suspend Org') + '</button>' +
+                '</div>';
+              }).join('') : '<div style="padding:18px;text-align:center;color:#64748B;font-size:12px;">No commercial SaaS customer organizations created yet.</div>') +
+            '</div>' +
+            '<div style="margin-top:10px;font-size:11.5px;color:#64748B;">Recent Crawl Jobs: ' + jobs.length + ' &bull; Verified Domains: ' + (sd.domains || []).filter(function (d) { return Number(d.verified) === 1; }).length + '</div>' +
+          '</div>' +
         '</div>'
       );
     }
@@ -1041,6 +1102,51 @@
         }
       };
     }
+
+    var saasKillBtn = doc.getElementById('novaSaasGlobalKillBtn');
+    if (saasKillBtn) {
+      saasKillBtn.onclick = async function () {
+        var nextKill = saasKillBtn.getAttribute('data-killed') !== '1';
+        await fetch(SAAS_API + '?action=sa_kill_switch', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({ globalKillSwitch: nextKill })
+        });
+        await loadDashboard();
+        setBanner(true, nextKill ? 'Emergency Global SaaS Kill Switch ENABLED.' : 'External SaaS Widgets resumed.');
+        renderHost();
+      };
+    }
+    var saasPlansBtn = doc.getElementById('novaSaasSavePlansBtn');
+    if (saasPlansBtn) {
+      saasPlansBtn.onclick = async function () {
+        var nextPlans = {};
+        hostEl.querySelectorAll('.ds-saas-plan-price').forEach(function (inp) {
+          var pid = inp.getAttribute('data-plan');
+          nextPlans[pid] = Object.assign(nextPlans[pid] || {}, { priceUsd: Number(inp.value || 0) });
+        });
+        hostEl.querySelectorAll('.ds-saas-plan-msgs').forEach(function (inp) {
+          var pid = inp.getAttribute('data-plan');
+          nextPlans[pid] = Object.assign(nextPlans[pid] || {}, { monthlyMessages: Number(inp.value || 50) });
+        });
+        await fetch(SAAS_API + '?action=sa_plans_save', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({ plans: nextPlans })
+        });
+        await loadDashboard();
+        setBanner(true, 'Commercial SaaS plan pricing & quotas saved.');
+        renderHost();
+      };
+    }
+    hostEl.querySelectorAll('.ds-saas-susp-btn').forEach(function (btn) {
+      btn.onclick = async function () {
+        await fetch(SAAS_API + '?action=sa_suspend_org', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({ organizationId: btn.getAttribute('data-org'), suspend: btn.getAttribute('data-susp') === '1' })
+        });
+        await loadDashboard();
+        renderHost();
+      };
+    });
   }
 
   async function renderHost() {

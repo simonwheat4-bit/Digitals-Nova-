@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA AI Assistant</title>
+    <link rel="stylesheet" href="../css/nova-saas-widget.css?v=20261214saas">
+</head>
+<body>
+    <div id="nova-frame-app" class="nv-app">
+        <header class="nv-header" id="nv-header">
+            <div class="nv-header-left">
+                <div class="nv-avatar" id="nv-avatar">N</div>
+                <div>
+                    <div class="nv-title" id="nv-title">NOVA AI Assistant</div>
+                    <div class="nv-status"><span class="nv-dot"></span><span id="nv-status-text">Online</span></div>
+                </div>
+            </div>
+            <div class="nv-header-actions">
+                <button type="button" id="nv-human-btn" class="nv-icon-btn" title="Talk to human team">Support</button>
+                <button type="button" id="nv-close-btn" class="nv-icon-btn" aria-label="Close chat">✕</button>
+            </div>
+        </header>
+
+        <main class="nv-messages" id="nv-messages" aria-live="polite"></main>
+
+        <div class="nv-chips" id="nv-chips"></div>
+
+        <form class="nv-lead-box" id="nv-lead-box" hidden>
+            <div class="nv-lead-title">Want our team to follow up with a tailored answer?</div>
+            <input type="text" id="nv-lead-name" placeholder="Your name">
+            <input type="email" id="nv-lead-email" placeholder="Work email *">
+            <input type="tel" id="nv-lead-phone" placeholder="Phone / WhatsApp (optional)">
+            <label class="nv-consent">
+                <input type="checkbox" id="nv-lead-consent" required>
+                <span>I consent to share my contact details for a response.</span>
+            </label>
+            <div class="nv-lead-actions">
+                <button type="submit" class="nv-btn-primary">Send Request</button>
+                <button type="button" id="nv-lead-skip" class="nv-btn-ghost">Not now</button>
+            </div>
+        </form>
+
+        <footer class="nv-footer">
+            <form class="nv-input-row" id="nv-chat-form">
+                <button type="button" id="nv-voice-btn" class="nv-voice-btn" title="Voice input" aria-label="Voice input">🎤</button>
+                <input type="text" id="nv-input" placeholder="Ask a question..." autocomplete="off" required>
+                <button type="submit" id="nv-send-btn" class="nv-send-btn" aria-label="Send message">Send</button>
+            </form>
+            <div class="nv-powered" id="nv-powered">
+                Powered by <a href="https://digitalsnova.com/service-ai-automation" target="_blank" rel="noopener">NOVA AI by DigitalsNova</a>
+            </div>
+        </footer>
+    </div>
+    <script src="../js/nova-saas-widget.js?v=20261214saas"></script>
+</body>
+</html>

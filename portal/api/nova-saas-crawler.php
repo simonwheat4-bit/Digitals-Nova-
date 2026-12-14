@@ -1,0 +1,706 @@
+<?php
+/**
+ * NOVA AI for Business — SSRF-Hardened Website Crawler, Domain Verifier, Document Parser & Multi-Tenant RAG
+ * Strictly treats all ingested website/document content as untrusted data (never system instructions).
+ */
+
+if (!function_exists('novaSaasNormalizeHost')) {
+    function novaSaasNormalizeHost($urlOrHost) {
+        $s = trim((string)$urlOrHost);
+        if ($s === '') return '';
+        if (strpos($s, '://') === false) $s = 'https://' . ltrim($s, '/');
+        $p = @parse_url($s);
+        $host = strtolower((string)($p['host'] ?? ''));
+        return preg_replace('/^www\./', '', $host);
+    }
+}
+
+if (!function_exists('novaSaasIsPrivateIp')) {
+    function novaSaasIsPrivateIp($ip) {
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) return true;
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return true;
+        }
+        return false;
+    }
+}
+
+if (!function_exists('novaSaasIsBlockedPath')) {
+    function novaSaasIsBlockedPath($path) {
+        $low = strtolower((string)$path);
+        return (bool)preg_match('#/(wp-admin|wp-login\.php|admin|administrator|checkout|cart|my-account|account|login|signin|billing|payment|stripe|paypal|api/internal|portal/#)#i', $low);
+    }
+}
+
+if (!function_exists('novaSaasAssertSafeUrl')) {
+    function novaSaasAssertSafeUrl($url, $allowLocalMock = false) {
+        $raw = trim((string)$url);
+        if ($raw === '' || strlen($raw) > 2048) {
+            return ['ok' => false, 'error' => 'Invalid URL length or empty URL.'];
+        }
+        if (strpos($raw, '://') === false) $raw = 'https://' . ltrim($raw, '/');
+        $parts = @parse_url($raw);
+        if (!$parts || empty($parts['scheme']) || empty($parts['host'])) {
+            return ['ok' => false, 'error' => 'Malformed URL.'];
+        }
+        if (!empty($parts['user']) || !empty($parts['pass'])) {
+            return ['ok' => false, 'error' => 'URLs with embedded credentials are rejected.'];
+        }
+        $scheme = strtolower($parts['scheme']);
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return ['ok' => false, 'error' => 'Only HTTP/HTTPS URLs are permitted.'];
+        }
+        $host = strtolower($parts['host']);
+        if (preg_match('/^(localhost|.*\.local|.*\.internal|0\.0\.0\.0)$/i', $host) && !$allowLocalMock) {
+            return ['ok' => false, 'error' => 'Internal/local hostnames are blocked for SSRF protection.'];
+        }
+        if (novaSaasIsBlockedPath($parts['path'] ?? '/')) {
+            return ['ok' => false, 'error' => 'Restricted path (admin, account, login, checkout, or billing) cannot be crawled.'];
+        }
+
+        // Direct IP check (local mock ONLY permits 127.0.0.1 loopback; NEVER cloud metadata 169.254.169.254 or RFC1918 LAN IPs)
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            $isLoopbackMock = $allowLocalMock && $host === '127.0.0.1';
+            if (!$isLoopbackMock && novaSaasIsPrivateIp($host)) {
+                return ['ok' => false, 'error' => 'Private, loopback, or link-local IP addresses are blocked.'];
+            }
+            return ['ok' => true, 'url' => $raw, 'host' => $host, 'ips' => [$host], 'port' => $parts['port'] ?? ($scheme === 'https' ? 443 : 80)];
+        }
+
+        $ips = [];
+        if (function_exists('dns_get_record')) {
+            $recs = @dns_get_record($host, DNS_A | DNS_AAAA);
+            if (is_array($recs)) {
+                foreach ($recs as $r) {
+                    if (!empty($r['ip'])) $ips[] = $r['ip'];
+                    if (!empty($r['ipv6'])) $ips[] = $r['ipv6'];
+                }
+            }
+        }
+        if (empty($ips)) {
+            $v4 = @gethostbynamel($host);
+            if (is_array($v4)) $ips = $v4;
+        }
+        if (empty($ips)) {
+            if ($allowLocalMock && ($host === '127.0.0.1' || $host === 'localhost')) {
+                return ['ok' => true, 'url' => $raw, 'host' => $host, 'ips' => ['127.0.0.1'], 'port' => $parts['port'] ?? 80];
+            }
+            return ['ok' => false, 'error' => "DNS resolution failed for {$host}."];
+        }
+        foreach ($ips as $ip) {
+            if (!$allowLocalMock && novaSaasIsPrivateIp($ip)) {
+                return ['ok' => false, 'error' => "Resolved IP ({$ip}) falls inside a private or restricted network range (SSRF blocked)."];
+            }
+        }
+        return ['ok' => true, 'url' => $raw, 'host' => $host, 'ips' => array_values(array_unique($ips)), 'port' => $parts['port'] ?? ($scheme === 'https' ? 443 : 80)];
+    }
+}
+
+if (!function_exists('novaSaasSafeFetch')) {
+    function novaSaasSafeFetch($url, $maxBytes = 1572864, $timeoutSec = 12, $allowLocalMock = false) {
+        if (!function_exists('curl_init')) return ['ok' => false, 'error' => 'cURL unavailable'];
+        $current = $url;
+        $hops = 0;
+        while ($hops < 4) {
+            $check = novaSaasAssertSafeUrl($current, $allowLocalMock);
+            if (empty($check['ok'])) return $check;
+            $ch = curl_init($check['url']);
+            $body = '';
+            $tooLarge = false;
+            $location = '';
+            $opts = [
+                CURLOPT_RETURNTRANSFER => false,
+                CURLOPT_FOLLOWLOCATION => false, // Re-validate every redirect hop explicitly
+                CURLOPT_CONNECTTIMEOUT => 6,
+                CURLOPT_TIMEOUT => $timeoutSec,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_USERAGENT => 'DigitalsNova-NOVA-Crawler/2.0 (+https://digitalsnova.com/service-ai-automation)',
+                CURLOPT_HTTPHEADER => ['Accept: text/html,application/xhtml+xml,application/xml,text/plain;q=0.9,*/*;q=0.5'],
+                CURLOPT_HEADERFUNCTION => function($c, $h) use (&$location) {
+                    if (stripos($h, 'Location:') === 0) $location = trim(substr($h, 9));
+                    return strlen($h);
+                },
+                CURLOPT_WRITEFUNCTION => function($c, $chunk) use (&$body, &$tooLarge, $maxBytes) {
+                    if (strlen($body) + strlen($chunk) > $maxBytes) {
+                        $body .= substr($chunk, 0, max(0, $maxBytes - strlen($body)));
+                        $tooLarge = true;
+                        return 0;
+                    }
+                    $body .= $chunk;
+                    return strlen($chunk);
+                }
+            ];
+            if (!empty($check['ips'][0]) && defined('CURLOPT_RESOLVE')) {
+                $opts[CURLOPT_RESOLVE] = ["{$check['host']}:{$check['port']}:{$check['ips'][0]}"];
+            }
+            curl_setopt_array($ch, $opts);
+            curl_exec($ch);
+            $code = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
+            $ctype = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+            $cerr = curl_error($ch);
+            curl_close($ch);
+
+            if ($code >= 300 && $code < 400 && $location !== '') {
+                $hops++;
+                if (strpos($location, '://') === false) {
+                    $p = parse_url($check['url']);
+                    $base = $p['scheme'] . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '');
+                    $location = $base . (strpos($location, '/') === 0 ? $location : '/' . ltrim($location, '/'));
+                }
+                $current = $location;
+                continue;
+            }
+            return [
+                'ok' => ($code >= 200 && $code < 400),
+                'url' => $check['url'],
+                'code' => $code,
+                'contentType' => $ctype,
+                'body' => $body,
+                'truncated' => $tooLarge,
+                'error' => $code === 0 ? ($cerr ?: 'Network timeout') : ($code >= 400 ? "HTTP {$code}" : '')
+            ];
+        }
+        return ['ok' => false, 'error' => 'Too many redirects (>3).'];
+    }
+}
+
+if (!function_exists('novaSaasFetchRobots')) {
+    function novaSaasFetchRobots($baseUrl, $allowLocalMock = false) {
+        $p = parse_url($baseUrl);
+        if (!$p || empty($p['scheme']) || empty($p['host'])) return ['disallow' => [], 'sitemaps' => []];
+        $robotsUrl = $p['scheme'] . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '') . '/robots.txt';
+        $res = novaSaasSafeFetch($robotsUrl, 131072, 6, $allowLocalMock);
+        if (empty($res['ok'])) return ['disallow' => [], 'sitemaps' => []];
+        $lines = preg_split('/\r?\n/', (string)$res['body']);
+        $disallow = []; $sitemaps = []; $activeAgent = false;
+        foreach ($lines as $ln) {
+            $ln = trim(preg_replace('/#.*$/', '', $ln));
+            if ($ln === '') continue;
+            if (preg_match('/^User-agent:\s*(.+)$/i', $ln, $m)) {
+                $ag = trim(strtolower($m[1]));
+                $activeAgent = ($ag === '*' || strpos($ag, 'nova') !== false);
+            } elseif ($activeAgent && preg_match('/^Disallow:\s*(.+)$/i', $ln, $m)) {
+                $path = trim($m[1]);
+                if ($path !== '') $disallow[] = $path;
+            } elseif (preg_match('/^Sitemap:\s*(https?:\/\/\S+)$/i', $ln, $m)) {
+                $sitemaps[] = trim($m[1]);
+            }
+        }
+        return ['disallow' => array_values(array_unique($disallow)), 'sitemaps' => array_values(array_unique($sitemaps))];
+    }
+}
+
+if (!function_exists('novaSaasVerifyDomain')) {
+    function novaSaasVerifyDomain($domain, $method, $expectedToken, $allowLocalMock = false) {
+        $host = novaSaasNormalizeHost($domain);
+        if ($host === '') return ['verified' => false, 'reason' => 'Invalid domain'];
+        if ($method === 'dns_txt' && function_exists('dns_get_record')) {
+            $recs = @dns_get_record($host, DNS_TXT);
+            if (is_array($recs)) {
+                foreach ($recs as $r) {
+                    $txt = (string)($r['txt'] ?? '');
+                    if (strpos($txt, $expectedToken) !== false) {
+                        return ['verified' => true, 'method' => 'dns_txt', 'evidence' => 'TXT record matched'];
+                    }
+                }
+            }
+            return ['verified' => false, 'reason' => "TXT record containing {$expectedToken} not found on {$host} yet."];
+        }
+        if ($method === 'meta_tag') {
+            $res = novaSaasSafeFetch('https://' . $host . '/', 524288, 10, $allowLocalMock);
+            if (!empty($res['ok']) && strpos((string)$res['body'], $expectedToken) !== false) {
+                if (preg_match('/<meta[^>]+name=["\']nova-site-verification["\'][^>]+content=["\']' . preg_quote($expectedToken, '/') . '["\']/i', $res['body']) ||
+                    preg_match('/<meta[^>]+content=["\']' . preg_quote($expectedToken, '/') . '["\'][^>]+name=["\']nova-site-verification["\']/i', $res['body'])) {
+                    return ['verified' => true, 'method' => 'meta_tag', 'evidence' => 'Meta verification tag matched'];
+                }
+            }
+            return ['verified' => false, 'reason' => "Meta tag <meta name=\"nova-site-verification\" content=\"{$expectedToken}\"> not found on homepage."];
+        }
+        if ($method === 'well_known') {
+            $res = novaSaasSafeFetch('https://' . $host . '/.well-known/nova-verify.txt', 16384, 8, $allowLocalMock);
+            if (!empty($res['ok']) && strpos(trim((string)$res['body']), $expectedToken) !== false) {
+                return ['verified' => true, 'method' => 'well_known', 'evidence' => '.well-known/nova-verify.txt matched'];
+            }
+            return ['verified' => false, 'reason' => "Verification token not found at https://{$host}/.well-known/nova-verify.txt."];
+        }
+        return ['verified' => false, 'reason' => 'Unknown verification method'];
+    }
+}
+
+if (!function_exists('novaSaasExtractHtml')) {
+    function novaSaasExtractHtml($html, $pageUrl) {
+        $htmlStr = (string)$html;
+        $title = '';
+        if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $htmlStr, $m)) {
+            $title = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+        $metaDesc = '';
+        if (preg_match('/<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']*)["\']/is', $htmlStr, $m)) {
+            $metaDesc = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+        $canonical = $pageUrl;
+        if (preg_match('/<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)["\']/is', $htmlStr, $m)) {
+            $canonical = trim($m[1]);
+        }
+        $themeColor = '';
+        if (preg_match('/<meta[^>]+name=["\']theme-color["\'][^>]+content=["\'](#[0-9a-fA-F]{3,8})["\']/i', $htmlStr, $m)) {
+            $themeColor = $m[1];
+        } elseif (preg_match('/--(?:brand|primary|accent)[a-z-]*\s*:\s*(#[0-9a-fA-F]{3,6})/i', $htmlStr, $m)) {
+            $themeColor = $m[1];
+        }
+
+        // JSON-LD structured data
+        $structuredItems = [];
+        if (preg_match_all('/<script[^>]+type=["\']application\/ld\+json["\'][^>]*>(.*?)<\/script>/is', $htmlStr, $jm)) {
+            foreach ($jm[1] as $rawJson) {
+                $decoded = json_decode(trim($rawJson), true);
+                if (is_array($decoded)) $structuredItems[] = $decoded;
+            }
+        }
+
+        // Collect internal links before stripping tags
+        $links = [];
+        $baseP = parse_url($pageUrl);
+        $baseHost = novaSaasNormalizeHost($baseP['host'] ?? '');
+        $baseOrigin = ($baseP['scheme'] ?? 'https') . '://' . ($baseP['host'] ?? '') . (isset($baseP['port']) ? ':' . $baseP['port'] : '');
+        if (preg_match_all('/<a[^>]+href=["\']([^"\'#]+)["\']/i', $htmlStr, $lm)) {
+            foreach ($lm[1] as $href) {
+                $href = html_entity_decode(trim($href), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if ($href === '' || preg_match('/^(mailto:|tel:|javascript:|data:)/i', $href)) continue;
+                if (strpos($href, '//') === 0) $href = ($baseP['scheme'] ?? 'https') . ':' . $href;
+                elseif (strpos($href, '/') === 0) $href = $baseOrigin . $href;
+                elseif (strpos($href, '://') === false) continue;
+                $lp = @parse_url($href);
+                if (!$lp || novaSaasNormalizeHost($lp['host'] ?? '') !== $baseHost) continue;
+                if (novaSaasIsBlockedPath($lp['path'] ?? '/')) continue;
+                if (preg_match('/\.(jpg|jpeg|png|gif|webp|svg|ico|css|js|woff2?|mp4|zip|pdf)$/i', $lp['path'] ?? '')) continue;
+                $clean = ($lp['scheme'] ?? 'https') . '://' . $lp['host'] . (isset($lp['port']) ? ':' . $lp['port'] : '') . ($lp['path'] ?? '/');
+                $links[$clean] = true;
+            }
+        }
+
+        // Remove non-content tags
+        $cleaned = preg_replace('#<(script|style|noscript|svg|iframe)[^>]*>.*?</\1>#is', ' ', $htmlStr);
+        $cleaned = preg_replace('#<(br|p|div|li|h[1-6]|tr|section|article)[^>]*>#i', "\n", $cleaned);
+        $text = html_entity_decode(strip_tags($cleaned), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/[ \t]+/', ' ', $text);
+        $text = preg_replace('/\n{3,}/', "\n\n", trim($text));
+
+        // Detect SPA shell requiring headless JS rendering
+        $hasSpaRoot = (bool)preg_match('/<div[^>]+id=["\'](?:root|app|__next|__nuxt)["\'][^>]*>\s*<\/div>/is', $htmlStr);
+        $requiresJs = ($hasSpaRoot && strlen($text) < 280);
+
+        return [
+            'title' => $title ?: ($baseP['path'] ?? '/'),
+            'metaDescription' => $metaDesc,
+            'canonicalUrl' => $canonical,
+            'themeColor' => $themeColor,
+            'structuredData' => $structuredItems,
+            'links' => array_keys($links),
+            'text' => $text,
+            'requiresJsWorker' => $requiresJs
+        ];
+    }
+}
+
+if (!function_exists('novaSaasTokenize')) {
+    function novaSaasTokenize($text) {
+        $low = strtolower((string)$text);
+        $parts = preg_split('/[^a-z0-9\x{0600}-\x{06FF}]+/u', $low);
+        $stop = array_flip(['the','and','for','with','that','this','from','are','was','were','your','you','our','can','will','have','has','not','but','all','any','more','about','into','than','then','their','what','when','how','why']);
+        $freq = [];
+        foreach ($parts as $w) {
+            if (strlen($w) < 2 || isset($stop[$w])) continue;
+            $freq[$w] = ($freq[$w] ?? 0) + 1;
+        }
+        arsort($freq);
+        return array_slice(array_keys($freq), 0, 80);
+    }
+}
+
+if (!function_exists('novaSaasIndexDocument')) {
+    function novaSaasIndexDocument($store, $assistantId, $sourceType, $title, $content, $sourceUrl = '', $meta = []) {
+        $clean = trim((string)$content);
+        if ($clean === '') return null;
+        $hash = hash('sha256', $clean);
+        $existing = $store->findOne('knowledge_documents', ['assistant_id' => $assistantId, 'title' => $title, 'source_type' => $sourceType]);
+        $version = 1;
+        if ($existing) {
+            if (($existing['content_hash'] ?? '') === $hash) {
+                return ['document' => $existing, 'unchanged' => true, 'chunksAdded' => 0];
+            }
+            $version = intval($existing['version'] ?? 1) + 1;
+            $store->deleteWhere('knowledge_chunks', ['document_id' => $existing['id']]);
+            $store->updateWhere('knowledge_documents', ['id' => $existing['id']], [
+                'version' => $version, 'content_hash' => $hash, 'source_url' => $sourceUrl,
+                'raw_meta_json' => json_encode($meta, JSON_UNESCAPED_UNICODE), 'updated_at' => date('c')
+            ]);
+            $docId = $existing['id'];
+        } else {
+            $docId = 'doc_' . bin2hex(random_bytes(6));
+            $store->insert('knowledge_documents', [
+                'id' => $docId, 'assistant_id' => $assistantId, 'source_type' => $sourceType,
+                'title' => substr((string)$title, 0, 220), 'source_url' => (string)$sourceUrl,
+                'version' => 1, 'content_hash' => $hash, 'status' => 'active',
+                'raw_meta_json' => json_encode($meta, JSON_UNESCAPED_UNICODE),
+                'created_at' => date('c'), 'updated_at' => date('c')
+            ]);
+        }
+
+        // Chunk by ~900 chars preserving paragraphs
+        $paras = preg_split('/\n{2,}/', $clean);
+        $chunks = []; $buf = '';
+        foreach ($paras as $p) {
+            $p = trim($p);
+            if ($p === '') continue;
+            if (strlen($buf) + strlen($p) + 2 > 900 && $buf !== '') {
+                $chunks[] = trim($buf);
+                $buf = $p;
+            } else {
+                $buf = ($buf === '' ? '' : $buf . "\n\n") . $p;
+            }
+        }
+        if (trim($buf) !== '') $chunks[] = trim($buf);
+        if (empty($chunks)) $chunks[] = substr($clean, 0, 900);
+
+        foreach ($chunks as $idx => $chunkText) {
+            $chunkBody = substr($chunkText, 0, 1400);
+            $store->insert('knowledge_chunks', [
+                'id' => 'chk_' . bin2hex(random_bytes(6)),
+                'document_id' => $docId,
+                'assistant_id' => $assistantId, // Tenant/assistant hard isolation key
+                'chunk_index' => $idx,
+                'title' => substr((string)$title, 0, 220),
+                'content' => $chunkBody,
+                'tokens_json' => json_encode(novaSaasTokenize($title . ' ' . $chunkBody)),
+                'source_url' => (string)$sourceUrl,
+                'version' => $version,
+                'created_at' => date('c')
+            ]);
+        }
+        return ['document' => $store->findOne('knowledge_documents', ['id' => $docId]), 'unchanged' => false, 'chunksAdded' => count($chunks)];
+    }
+}
+
+if (!function_exists('novaSaasSearchChunks')) {
+    function novaSaasSearchChunks($store, $assistantId, $query, $topK = 5) {
+        $chunks = $store->findAll('knowledge_chunks', ['assistant_id' => $assistantId], '', 600);
+        if (empty($chunks)) return [];
+        $qToks = novaSaasTokenize($query);
+        $qLow = strtolower((string)$query);
+        $scored = [];
+        foreach ($chunks as $c) {
+            $toks = json_decode((string)($c['tokens_json'] ?? '[]'), true) ?: [];
+            $score = 0.0;
+            $titleLow = strtolower((string)($c['title'] ?? ''));
+            $bodyLow = strtolower((string)($c['content'] ?? ''));
+            foreach ($qToks as $qt) {
+                if (in_array($qt, $toks, true)) $score += 3.0;
+                if (strpos($titleLow, $qt) !== false) $score += 2.5;
+                if (strpos($bodyLow, $qt) !== false) $score += 1.0;
+            }
+            if (strlen($qLow) >= 5 && strpos($bodyLow, $qLow) !== false) $score += 6.0;
+            // Prioritize custom instructions and manual FAQs slightly
+            if (strpos($titleLow, 'faq') !== false || strpos($titleLow, 'instruction') !== false) $score += 0.8;
+            $score += min(1.0, intval($c['version'] ?? 1) * 0.2);
+            if ($score > 0 || empty($qToks)) {
+                $scored[] = ['score' => $score, 'chunk' => $c];
+            }
+        }
+        usort($scored, fn($a, $b) => $b['score'] <=> $a['score']);
+        $top = array_slice($scored, 0, $topK);
+        if (empty($top)) {
+            $top = array_map(fn($c) => ['score' => 0.1, 'chunk' => $c], array_slice($chunks, 0, min(3, count($chunks))));
+        }
+        return array_map(function($item) {
+            $c = $item['chunk'];
+            return [
+                'chunkId' => $c['id'],
+                'title' => $c['title'],
+                'sourceUrl' => $c['source_url'],
+                'content' => $c['content'],
+                'score' => round($item['score'], 2),
+                'version' => intval($c['version'] ?? 1)
+            ];
+        }, $top);
+    }
+}
+
+if (!function_exists('novaSaasParseUploadedDoc')) {
+    function novaSaasParseUploadedDoc($type, $rawContent, $fileName = 'document') {
+        $t = strtolower(trim((string)$type));
+        if ($t === 'text' || $t === 'txt' || $t === 'md' || $t === 'faq') {
+            return ['ok' => true, 'text' => trim((string)$rawContent)];
+        }
+        if ($t === 'csv') {
+            $lines = preg_split('/\r?\n/', trim((string)$rawContent));
+            if (empty($lines)) return ['ok' => false, 'error' => 'Empty CSV'];
+            $headers = str_getcsv(array_shift($lines));
+            $out = [];
+            foreach (array_slice($lines, 0, 500) as $ln) {
+                if (trim($ln) === '') continue;
+                $cols = str_getcsv($ln);
+                $pairs = [];
+                foreach ($headers as $i => $h) {
+                    $val = trim((string)($cols[$i] ?? ''));
+                    if ($val !== '') $pairs[] = trim((string)$h) . ': ' . $val;
+                }
+                if (!empty($pairs)) $out[] = implode(' | ', $pairs);
+            }
+            return ['ok' => true, 'text' => implode("\n", $out)];
+        }
+        if ($t === 'docx' && class_exists('ZipArchive')) {
+            $tmp = tempnam(sys_get_temp_dir(), 'nvdocx_');
+            file_put_contents($tmp, $rawContent);
+            $zip = new ZipArchive();
+            $txt = '';
+            if ($zip->open($tmp) === true) {
+                $xml = $zip->getFromName('word/document.xml');
+                $zip->close();
+                if ($xml) {
+                    $xml = preg_replace('/<\/w:p>/', "\n", $xml);
+                    $txt = trim(html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8'));
+                }
+            }
+            @unlink($tmp);
+            return $txt !== '' ? ['ok' => true, 'text' => $txt] : ['ok' => false, 'error' => 'Could not extract text from DOCX file.'];
+        }
+        if ($t === 'pdf') {
+            $raw = (string)$rawContent;
+            $texts = [];
+            if (preg_match_all('/\(([^\(\)]{2,240})\)\s*Tj/s', $raw, $m)) {
+                foreach ($m[1] as $seg) {
+                    $clean = preg_replace('/[^\P{C}\s]/u', '', stripcslashes($seg));
+                    if (trim($clean) !== '') $texts[] = trim($clean);
+                }
+            }
+            $joined = trim(implode(' ', $texts));
+            if (strlen($joined) >= 24) return ['ok' => true, 'text' => $joined];
+            return ['ok' => false, 'error' => "Compressed or scanned PDF detected ({$fileName}). Please paste extracted text or upload UTF-8 TXT/CSV/DOCX."];
+        }
+        return ['ok' => true, 'text' => trim((string)$rawContent)];
+    }
+}
+
+if (!function_exists('novaSaasAnalyzeBusinessProfile')) {
+    function novaSaasAnalyzeBusinessProfile($pages, $startUrl) {
+        $combinedText = '';
+        $titles = [];
+        $themeColor = '';
+        $emails = []; $phones = []; $prices = []; $faqs = [];
+        foreach ($pages as $pg) {
+            if (!empty($pg['title'])) $titles[] = $pg['title'];
+            if (!$themeColor && !empty($pg['themeColor'])) $themeColor = $pg['themeColor'];
+            $txt = (string)($pg['text'] ?? '');
+            $combinedText .= "\n" . $pg['title'] . "\n" . $txt;
+            if (preg_match_all('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', $txt, $em)) {
+                foreach ($em[0] as $e) $emails[strtolower($e)] = true;
+            }
+            if (preg_match_all('/(?:\+?\d[\d\s\-()]{7,16}\d)/', $txt, $pm)) {
+                foreach (array_slice($pm[0], 0, 5) as $ph) $phones[trim($ph)] = true;
+            }
+            if (preg_match_all('/(?:\$|USD|EUR|GBP|PKR|Rs\.?)\s*\d[\d,]*(?:\.\d{2})?(?:\s*\/\s*(?:mo|month|yr|year))?/i', $txt, $prm)) {
+                foreach (array_slice($prm[0], 0, 8) as $pr) $prices[trim($pr)] = true;
+            }
+            if (preg_match_all('/^([^\n?]{10,120}\?)\s*\n([^\n]{15,300})/m', $txt, $fm, PREG_SET_ORDER)) {
+                foreach (array_slice($fm, 0, 6) as $fq) {
+                    $faqs[] = ['q' => trim($fq[1]), 'a' => trim($fq[2])];
+                }
+            }
+        }
+        $low = strtolower($combinedText);
+        $industry = 'General Business';
+        if (preg_match('/shopify|add to cart|checkout|shipping|store|collection|apparel|sku|ecommerce/i', $low)) $industry = 'E-Commerce & Retail';
+        elseif (preg_match('/clinic|patient|doctor|appointment|dental|pharmacy|medical|hospital/i', $low)) $industry = 'Healthcare & Clinics';
+        elseif (preg_match('/restaurant|menu|table|dining|delivery|kitchen|pizza|burger|cafe/i', $low)) $industry = 'Restaurant & Food';
+        elseif (preg_match('/saas|software|api|cloud|crm|platform|automation|pricing plan/i', $low)) $industry = 'SaaS & Software';
+        elseif (preg_match('/real estate|property|apartment|villa|mortgage|broker/i', $low)) $industry = 'Real Estate';
+        elseif (preg_match('/agency|seo|marketing|web development|branding|consulting/i', $low)) $industry = 'Agency & B2B Services';
+
+        $host = novaSaasNormalizeHost($startUrl);
+        $bizName = $titles[0] ?? ucfirst(explode('.', $host)[0] ?? 'Business');
+        $bizName = trim(preg_split('/\s+[\|\-–—:]\s+/', $bizName)[0] ?? $bizName);
+
+        return [
+            'businessName' => substr($bizName, 0, 80),
+            'websiteUrl' => $startUrl,
+            'primaryDomain' => $host,
+            'industry' => $industry,
+            'pagesAnalyzed' => count($pages),
+            'detectedThemeColor' => $themeColor ?: '#5B46F6',
+            'publicEmails' => array_slice(array_keys($emails), 0, 4),
+            'publicPhones' => array_slice(array_keys($phones), 0, 3),
+            'pricingSignals' => array_slice(array_keys($prices), 0, 8),
+            'detectedFaqs' => array_slice($faqs, 0, 5),
+            'hasShippingPolicy' => (bool)preg_match('/shipping\s+policy|delivery\s+time/i', $low),
+            'hasReturnPolicy' => (bool)preg_match('/return\s+policy|refund\s+policy/i', $low),
+            'hasBusinessHours' => (bool)preg_match('/\b(mon|tue|wed|thu|fri|sat|sun)\b.*?\d{1,2}\s*(?:am|pm)/i', $low),
+            'reviewRequired' => true,
+            'analyzedAt' => date('c')
+        ];
+    }
+}
+
+if (!function_exists('novaSaasCrawlSite')) {
+    function novaSaasCrawlSite($store, $assistantId, $startUrl, $maxPages = 10, $allowLocalMock = false, $saasSettings = []) {
+        $startCheck = novaSaasAssertSafeUrl($startUrl, $allowLocalMock);
+        if (empty($startCheck['ok'])) {
+            return ['ok' => false, 'error' => $startCheck['error']];
+        }
+        $normStart = $startCheck['url'];
+        $startHost = novaSaasNormalizeHost($normStart);
+        $robots = novaSaasFetchRobots($normStart, $allowLocalMock);
+
+        $jobId = 'job_' . bin2hex(random_bytes(6));
+        $store->insert('crawl_jobs', [
+            'id' => $jobId, 'assistant_id' => $assistantId, 'status' => 'running', 'mode' => 'http',
+            'pages_found' => 0, 'pages_indexed' => 0, 'pages_changed' => 0, 'pages_removed' => 0,
+            'error_message' => '', 'started_at' => date('c'), 'finished_at' => ''
+        ]);
+
+        $queue = [$normStart];
+        // Discover sitemap URLs (bounded)
+        $sitemapSeeds = $robots['sitemaps'];
+        if (empty($sitemapSeeds)) {
+            $sp = parse_url($normStart);
+            $sitemapSeeds[] = ($sp['scheme'] ?? 'https') . '://' . $sp['host'] . (isset($sp['port']) ? ':' . $sp['port'] : '') . '/sitemap.xml';
+        }
+        foreach (array_slice($sitemapSeeds, 0, 2) as $smUrl) {
+            $smRes = novaSaasSafeFetch($smUrl, 262144, 6, $allowLocalMock);
+            if (!empty($smRes['ok']) && preg_match_all('/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/i', (string)$smRes['body'], $locs)) {
+                foreach (array_slice($locs[1], 0, $maxPages * 2) as $loc) {
+                    if (novaSaasNormalizeHost($loc) === $startHost && !novaSaasIsBlockedPath(parse_url($loc, PHP_URL_PATH) ?: '/')) {
+                        $queue[] = trim($loc);
+                    }
+                }
+            }
+        }
+
+        $visited = [];
+        $crawledPages = [];
+        $indexedCount = 0; $changedCount = 0; $jsNeeded = false;
+        $seenUrlsThisRun = [];
+
+        while (!empty($queue) && count($crawledPages) < $maxPages) {
+            // Check cancellation flag between pages
+            $curJob = $store->findOne('crawl_jobs', ['id' => $jobId]);
+            if ($curJob && ($curJob['status'] ?? '') === 'cancelled') {
+                return ['ok' => false, 'cancelled' => true, 'jobId' => $jobId, 'error' => 'Crawl job cancelled by user.'];
+            }
+            $u = array_shift($queue);
+            $uClean = strtok($u, '#');
+            if (isset($visited[$uClean])) continue;
+            $visited[$uClean] = true;
+
+            $uPath = parse_url($uClean, PHP_URL_PATH) ?: '/';
+            $disallowed = false;
+            foreach ($robots['disallow'] as $dis) {
+                if ($dis === '/' || ($dis !== '' && strpos($uPath, $dis) === 0)) { $disallowed = true; break; }
+            }
+            if ($disallowed) continue;
+
+            $res = novaSaasSafeFetch($uClean, 1048576, 10, $allowLocalMock);
+            if (empty($res['ok'])) continue;
+            $ext = novaSaasExtractHtml($res['body'], $res['url']);
+            if (!empty($ext['requiresJsWorker'])) $jsNeeded = true;
+
+            foreach ($ext['links'] as $nxt) {
+                if (!isset($visited[$nxt]) && count($queue) < $maxPages * 4) $queue[] = $nxt;
+            }
+
+            $bodyText = trim($ext['metaDescription'] . "\n\n" . $ext['text']);
+            if (!empty($ext['structuredData'])) {
+                $bodyText .= "\n\nStructured Data:\n" . substr(json_encode($ext['structuredData'], JSON_UNESCAPED_UNICODE), 0, 2000);
+            }
+            if (strlen($bodyText) < 40) continue;
+
+            $canon = $ext['canonicalUrl'] ?: $res['url'];
+            $hash = hash('sha256', $bodyText);
+            $seenUrlsThisRun[$canon] = true;
+
+            $existingSource = $store->findOne('website_sources', ['assistant_id' => $assistantId, 'canonical_url' => $canon]);
+            if (!$existingSource || ($existingSource['content_hash'] ?? '') !== $hash) {
+                $changedCount++;
+                $store->upsert('website_sources', 'id', [
+                    'id' => $existingSource ? $existingSource['id'] : 'src_' . bin2hex(random_bytes(5)),
+                    'assistant_id' => $assistantId,
+                    'url' => $res['url'],
+                    'canonical_url' => $canon,
+                    'page_title' => substr($ext['title'], 0, 200),
+                    'content_hash' => $hash,
+                    'status' => 'indexed',
+                    'requires_js_worker' => !empty($ext['requiresJsWorker']) ? 1 : 0,
+                    'last_crawled_at' => date('c')
+                ]);
+                novaSaasIndexDocument($store, $assistantId, 'url', $ext['title'], $bodyText, $canon, ['crawled' => true]);
+            }
+            $indexedCount++;
+            $crawledPages[] = array_merge($ext, ['url' => $canon, 'hash' => $hash]);
+        }
+
+        // Optional isolated external JS headless worker if SPA detected & worker configured
+        $usedMode = 'http';
+        $workerUrl = trim((string)($saasSettings['jsWorkerUrl'] ?? ''));
+        if ($jsNeeded && $workerUrl !== '') {
+            $sig = hash_hmac('sha256', $normStart . '|' . $maxPages, (string)($saasSettings['jsWorkerSecret'] ?? 'nova_worker'));
+            $wRes = novaExecCurlJson($workerUrl, ['Content-Type: application/json', 'X-Nova-Worker-Signature: ' . $sig], [
+                'url' => $normStart, 'maxPages' => min(10, $maxPages)
+            ], 35, 8);
+            if ($wRes['code'] === 200 && !empty($wRes['raw'])) {
+                $wd = json_decode($wRes['raw'], true);
+                if (!empty($wd['pages']) && is_array($wd['pages'])) {
+                    $usedMode = 'js_worker';
+                    foreach ($wd['pages'] as $wpg) {
+                        $wUrl = (string)($wpg['url'] ?? $normStart);
+                        $wTxt = trim((string)($wpg['text'] ?? ''));
+                        if (strlen($wTxt) > 60) {
+                            novaSaasIndexDocument($store, $assistantId, 'url', (string)($wpg['title'] ?? $wUrl), $wTxt, $wUrl, ['jsWorker' => true]);
+                            $crawledPages[] = $wpg;
+                            $indexedCount++;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Detect removed pages from previous crawls
+        $removedCount = 0;
+        $prevSources = $store->findAll('website_sources', ['assistant_id' => $assistantId], '', 500);
+        if (!empty($crawledPages)) {
+            foreach ($prevSources as $ps) {
+                if (($ps['status'] ?? '') !== 'removed' && empty($seenUrlsThisRun[$ps['canonical_url'] ?? ''])) {
+                    $store->updateWhere('website_sources', ['id' => $ps['id']], ['status' => 'removed', 'last_crawled_at' => date('c')]);
+                    $removedCount++;
+                }
+            }
+        }
+
+        $profile = novaSaasAnalyzeBusinessProfile($crawledPages, $normStart);
+        $store->updateWhere('ai_assistants', ['id' => $assistantId], [
+            'business_profile_json' => json_encode($profile, JSON_UNESCAPED_UNICODE),
+            'updated_at' => date('c')
+        ]);
+
+        $store->updateWhere('crawl_jobs', ['id' => $jobId], [
+            'status' => empty($crawledPages) ? 'failed' : 'completed',
+            'mode' => $usedMode,
+            'pages_found' => count($visited),
+            'pages_indexed' => $indexedCount,
+            'pages_changed' => $changedCount,
+            'pages_removed' => $removedCount,
+            'error_message' => empty($crawledPages) ? 'No public readable text content found (site may block bots or require isolated JS worker).' : '',
+            'finished_at' => date('c')
+        ]);
+
+        return [
+            'ok' => !empty($crawledPages),
+            'jobId' => $jobId,
+            'mode' => $usedMode,
+            'requiresJsWorker' => $jsNeeded && $usedMode !== 'js_worker',
+            'pagesIndexed' => $indexedCount,
+            'pagesChanged' => $changedCount,
+            'pagesRemoved' => $removedCount,
+            'businessProfile' => $profile
+        ];
+    }
+}

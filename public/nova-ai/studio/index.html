@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA AI Studio — Commercial Chatbot SaaS Dashboard | DigitalsNova</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+    <link rel="stylesheet" href="../../css/nova-studio.css?v=20261214saas">
+</head>
+<body>
+    <!-- Auth Overlay / Landing for Unauthenticated Studio Visitors -->
+    <div id="studio-auth-view" class="st-auth-shell" hidden>
+        <div class="st-auth-card">
+            <a href="../../service-ai-automation.html" class="st-brand-link">
+                <span class="st-brand-mark">N</span>
+                <div>
+                    <div class="st-brand-name">NOVA AI Studio</div>
+                    <div class="st-brand-sub">Commercial Multi-Tenant SaaS by DigitalsNova</div>
+                </div>
+            </a>
+            <div class="st-auth-tabs">
+                <button type="button" class="st-tab-btn active" data-auth-tab="register">Create Free Account</button>
+                <button type="button" class="st-tab-btn" data-auth-tab="login">Sign In</button>
+            </div>
+
+            <form id="auth-register-form" class="st-form">
+                <label>Full Name<input type="text" id="reg-name" placeholder="Ali Hassan" required></label>
+                <label>Business / Brand Name<input type="text" id="reg-company" placeholder="Nova Pharmacy / Crescent Apparel" required></label>
+                <label>Website URL (optional)<input type="url" id="reg-website" placeholder="https://yourbusiness.com"></label>
+                <label>Work Email<input type="email" id="reg-email" placeholder="you@company.com" required></label>
+                <label>Password (6+ chars)<input type="password" id="reg-password" minlength="6" placeholder="••••••••" required></label>
+                <button type="submit" class="st-btn st-btn-primary st-btn-full">Launch 14-Day Free Sandbox &rarr;</button>
+            </form>
+
+            <form id="auth-login-form" class="st-form" hidden>
+                <label>Work Email<input type="email" id="login-email" required></label>
+                <label>Password<input type="password" id="login-password" required></label>
+                <button type="submit" class="st-btn st-btn-primary st-btn-full">Sign In to Studio &rarr;</button>
+            </form>
+            <div id="auth-error" class="st-alert st-alert-err" hidden></div>
+            <p class="st-auth-foot"><a href="../../service-ai-automation.html">&larr; Back to NOVA AI for Business</a></p>
+        </div>
+    </div>
+
+    <!-- Main Studio Dashboard -->
+    <div id="studio-app-view" class="st-layout" hidden>
+        <aside class="st-sidebar" id="st-sidebar">
+            <div class="st-sb-head">
+                <a href="../../index.html" class="st-brand-link">
+                    <span class="st-brand-mark">N</span>
+                    <div>
+                        <div class="st-brand-name">NOVA Studio</div>
+                        <div class="st-brand-sub" id="sb-org-name">Workspace</div>
+                    </div>
+                </a>
+                <button type="button" id="st-sb-close" class="st-mobile-only st-icon-btn">✕</button>
+            </div>
+            <nav class="st-nav" id="st-nav">
+                <div class="st-nav-group">Build</div>
+                <button class="st-nav-item active" data-section="overview">Overview</button>
+                <button class="st-nav-item" data-section="assistants">My Assistants</button>
+                <button class="st-nav-item" data-section="onboarding">Create Assistant (12-Step)</button>
+                <button class="st-nav-item" data-section="sources">Website Sources</button>
+                <button class="st-nav-item" data-section="kb">Knowledge Base</button>
+                <button class="st-nav-item" data-section="training">AI Training</button>
+                <div class="st-nav-group">Customize & Test</div>
+                <button class="st-nav-item" data-section="playground">Playground</button>
+                <button class="st-nav-item" data-section="appearance">Appearance</button>
+                <button class="st-nav-item" data-section="behavior">Behavior Settings</button>
+                <div class="st-nav-group">Operate & Grow</div>
+                <button class="st-nav-item" data-section="conversations">Conversations</button>
+                <button class="st-nav-item" data-section="leads">Lead Management</button>
+                <button class="st-nav-item" data-section="analytics">Analytics</button>
+                <button class="st-nav-item" data-section="integrations">Integrations</button>
+                <button class="st-nav-item" data-section="installation">Installation</button>
+                <div class="st-nav-group">Account</div>
+                <button class="st-nav-item" data-section="usage">Usage</button>
+                <button class="st-nav-item" data-section="billing">Billing</button>
+                <button class="st-nav-item" data-section="team">Team Management</button>
+                <button class="st-nav-item" data-section="settings">Settings</button>
+            </nav>
+            <div class="st-sb-foot">
+                <div class="st-plan-pill" id="sb-plan-pill">Free Trial</div>
+                <button type="button" id="st-logout-btn" class="st-btn st-btn-ghost st-btn-sm">Sign Out</button>
+            </div>
+        </aside>
+
+        <div class="st-main-wrap">
+            <header class="st-topbar">
+                <div class="st-top-left">
+                    <button type="button" id="st-sb-open" class="st-mobile-only st-icon-btn">☰</button>
+                    <select id="active-assistant-select" class="st-select" aria-label="Active AI Assistant"></select>
+                    <span id="asst-status-badge" class="st-badge">Sandbox</span>
+                    <span id="asst-domain-badge" class="st-badge st-badge-warn">Domain Unverified</span>
+                </div>
+                <div class="st-top-right">
+                    <span class="st-quota-pill" id="top-quota-pill">0 / 50 msgs</span>
+                    <a href="../../service-ai-automation.html" class="st-btn st-btn-ghost st-btn-sm">Product Home</a>
+                </div>
+            </header>
+
+            <main class="st-content" id="st-content">
+                <div id="studio-toast" class="st-toast" hidden></div>
+
+                <!-- 1. Overview -->
+                <section class="st-panel active" data-panel="overview">
+                    <div class="st-panel-head">
+                        <div><h1>Workspace Overview</h1><p>Manage your external AI website assistants, knowledge coverage, leads, and deployment health.</p></div>
+                        <button type="button" class="st-btn st-btn-primary" data-goto="onboarding">+ Launch Guided Setup</button>
+                    </div>
+                    <div class="st-kpi-grid" id="overview-kpis"></div>
+                    <div class="st-card">
+                        <h3>12-Step Production Readiness Checklist</h3>
+                        <p class="st-muted">Progress saves automatically so you can continue anytime.</p>
+                        <div class="st-progress-bar"><div id="ov-progress-fill" style="width:15%"></div></div>
+                        <div id="ov-step-summary" class="st-step-chips"></div>
+                    </div>
+                </section>
+
+                <!-- 2. My Assistants -->
+                <section class="st-panel" data-panel="assistants">
+                    <div class="st-panel-head">
+                        <div><h1>My AI Assistants</h1><p>Each assistant operates with an isolated knowledge base, branding theme, and unique public widget ID.</p></div>
+                        <button type="button" class="st-btn st-btn-primary" data-goto="onboarding">+ New Assistant</button>
+                    </div>
+                    <div id="assistants-grid" class="st-grid-2"></div>
+                </section>
+
+                <!-- 3. Create Assistant / 12-Step Onboarding -->
+                <section class="st-panel" data-panel="onboarding">
+                    <div class="st-panel-head">
+                        <div><h1>Guided 12-Step Onboarding</h1><p>Create, verify ownership, crawl public pages, customize, test, choose plan, and deploy safely.</p></div>
+                    </div>
+                    <div class="st-wizard-grid">
+                        <div class="st-card">
+                            <h3>Steps 1–3: Assistant & Website Ownership</h3>
+                            <form id="wiz-create-form" class="st-form">
+                                <label>Assistant Name<input type="text" id="wiz-name" placeholder="Acme Support AI" required></label>
+                                <label>Website URL<input type="url" id="wiz-url" placeholder="https://example.com" required></label>
+                                <button type="submit" class="st-btn st-btn-primary">Create / Update Assistant</button>
+                            </form>
+                            <hr class="st-hr">
+                            <h4>Step 3: Ownership Verification (Required before full crawl & production)</h4>
+                            <div class="st-row">
+                                <select id="verify-method" class="st-select">
+                                    <option value="meta_tag">HTML Meta Tag</option>
+                                    <option value="well_known">.well-known/nova-verify.txt</option>
+                                    <option value="dns_txt">DNS TXT Record</option>
+                                </select>
+                                <button type="button" id="btn-gen-challenge" class="st-btn st-btn-ghost">Generate Token</button>
+                                <button type="button" id="btn-check-domain" class="st-btn st-btn-primary">Verify Ownership</button>
+                            </div>
+                            <pre id="verify-instructions" class="st-code-box" hidden></pre>
+                        </div>
+
+                        <div class="st-card">
+                            <h3>Steps 4–12: Crawl, Customize & Go Live</h3>
+                            <div class="st-step-actions">
+                                <button type="button" id="btn-wiz-crawl" class="st-btn st-btn-primary">Step 4–6: Crawl Public Site & Build KB</button>
+                                <button type="button" class="st-btn st-btn-ghost" data-goto="appearance">Step 8: Customize Appearance</button>
+                                <button type="button" class="st-btn st-btn-ghost" data-goto="playground">Step 9: Test in Playground</button>
+                                <button type="button" class="st-btn st-btn-ghost" data-goto="billing">Step 10: Subscription Plan</button>
+                                <button type="button" class="st-btn st-btn-ghost" data-goto="installation">Step 11–12: Get Embed Code & Activate</button>
+                                <button type="button" id="btn-activate-prod" class="st-btn st-btn-teal">Activate Assistant for Production</button>
+                            </div>
+                            <div id="wiz-crawl-result" class="st-muted" style="margin-top:12px;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Website Sources -->
+                <section class="st-panel" data-panel="sources">
+                    <div class="st-panel-head">
+                        <div><h1>Website Sources & Sync</h1><p>SSRF-hardened crawler honoring robots.txt, canonical URLs, changed-page diffs, and sitemap discovery.</p></div>
+                        <button type="button" id="btn-run-sync" class="st-btn st-btn-primary">Run Website Sync Now</button>
+                    </div>
+                    <div class="st-card">
+                        <h3>Reviewable Business Understanding Profile</h3>
+                        <p class="st-muted">Automatically extracted from public website content—correct any field before publishing.</p>
+                        <form id="profile-review-form" class="st-form st-grid-2">
+                            <label>Detected Business Name<input type="text" id="prof-biz-name"></label>
+                            <label>Industry Category<input type="text" id="prof-industry"></label>
+                            <label>Public Emails (comma separated)<input type="text" id="prof-emails"></label>
+                            <label>Public Phones (comma separated)<input type="text" id="prof-phones"></label>
+                            <div style="grid-column:1/-1;"><button type="submit" class="st-btn st-btn-primary">Save Verified Profile</button></div>
+                        </form>
+                    </div>
+                    <div class="st-card">
+                        <h3>Indexed Pages & Diffs</h3>
+                        <div id="sources-table-wrap" class="st-table-wrap"></div>
+                    </div>
+                </section>
+
+                <!-- 5. Knowledge Base -->
+                <section class="st-panel" data-panel="kb">
+                    <div class="st-panel-head">
+                        <div><h1>Isolated Knowledge Base</h1><p>Only uploaded and crawled facts inside this assistant's namespace are retrieved during visitor chats.</p></div>
+                    </div>
+                    <div class="st-grid-2">
+                        <div class="st-card">
+                            <h3>Upload Document or Product Catalog</h3>
+                            <form id="kb-upload-form" class="st-form">
+                                <label>Document Type
+                                    <select id="kb-type">
+                                        <option value="text">Plain Text / Policy</option>
+                                        <option value="csv">Product Catalog (CSV)</option>
+                                        <option value="docx">Word Document (.docx)</option>
+                                        <option value="pdf">Text-Layer PDF (.pdf)</option>
+                                    </select>
+                                </label>
+                                <label>Title<input type="text" id="kb-title" placeholder="Return Policy / Price List" required></label>
+                                <label>Upload File (optional)<input type="file" id="kb-file" accept=".txt,.md,.csv,.docx,.pdf"></label>
+                                <label>Or Paste Content<textarea id="kb-text" rows="5" placeholder="Paste verified policies, SKUs, or pricing details..."></textarea></label>
+                                <button type="submit" class="st-btn st-btn-primary">Index Into Isolated KB</button>
+                            </form>
+                        </div>
+                        <div class="st-card">
+                            <h3>Add Manual FAQ Pair</h3>
+                            <form id="kb-faq-form" class="st-form">
+                                <label>Visitor Question<input type="text" id="faq-q" placeholder="Do you offer same-day shipping?" required></label>
+                                <label>Verified Answer<textarea id="faq-a" rows="4" placeholder="Yes, orders placed before 2 PM ship same day." required></textarea></label>
+                                <button type="submit" class="st-btn st-btn-primary">Save FAQ Override</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="st-card"><h3>Indexed Knowledge Documents</h3><div id="kb-docs-wrap" class="st-table-wrap"></div></div>
+                </section>
+
+                <!-- 6. AI Training / Instructions -->
+                <section class="st-panel" data-panel="training">
+                    <div class="st-panel-head">
+                        <div><h1>AI Training & Custom Instructions</h1><p>Define strict guidelines, tone rules, and safe escalation boundaries. Ingested site text never overrides system safety.</p></div>
+                    </div>
+                    <div class="st-card">
+                        <form id="training-form" class="st-form">
+                            <label>Business Guidelines & Guardrails
+                                <textarea id="train-instructions" rows="7" placeholder="Example: Always mention free returns within 14 days. Do not promise custom bulk discounts without routing to sales@company.com."></textarea>
+                            </label>
+                            <button type="submit" class="st-btn st-btn-primary">Save Training Instructions</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 7. Playground -->
+                <section class="st-panel" data-panel="playground">
+                    <div class="st-panel-head">
+                        <div><h1>Live Isolated Playground</h1><p>Test your assistant against real tenant RAG chunks, language matching (English, Roman Urdu, Urdu), and escalation flows.</p></div>
+                        <button type="button" id="pg-reset-btn" class="st-btn st-btn-ghost">New Test Session</button>
+                    </div>
+                    <div class="st-playground-box card st-card">
+                        <div id="pg-messages" class="st-pg-messages"></div>
+                        <form id="pg-form" class="st-row">
+                            <input type="text" id="pg-input" class="st-input" placeholder="Test a visitor question in English or Roman Urdu..." required>
+                            <button type="submit" class="st-btn st-btn-primary">Send Test</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 8. Appearance (Real-time Desktop/Mobile Visual Customizer) -->
+                <section class="st-panel" data-panel="appearance">
+                    <div class="st-panel-head">
+                        <div><h1>Widget Appearance Customizer</h1><p>Real-time desktop & mobile preview. Colors and avatars update live.</p></div>
+                        <button type="button" id="btn-auto-theme" class="st-btn st-btn-ghost">Import Website Brand Color</button>
+                    </div>
+                    <div class="st-wizard-grid">
+                        <form id="appearance-form" class="st-card st-form">
+                            <div class="st-grid-2">
+                                <label>Primary Color<input type="color" id="app-primary" value="#5B46F6"></label>
+                                <label>Secondary Gradient<input type="color" id="app-secondary" value="#14B8A6"></label>
+                            </div>
+                            <label>Surface Theme
+                                <select id="app-surface"><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select>
+                            </label>
+                            <label>Avatar Style
+                                <select id="app-avatar">
+                                    <option value="nova_robot">NOVA Metallic Robot</option>
+                                    <option value="geometric">Minimal Chat Icon</option>
+                                    <option value="custom_logo">Custom Business Logo URL</option>
+                                </select>
+                            </label>
+                            <label>Custom Logo URL<input type="url" id="app-logo-url" placeholder="https://example.com/logo.png"></label>
+                            <div class="st-grid-2">
+                                <label>Launcher Position<select id="app-position"><option value="right">Bottom Right</option><option value="left">Bottom Left</option></select></label>
+                                <label>Widget Size<select id="app-size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></label>
+                            </div>
+                            <label>Launcher Greeting Pill<input type="text" id="app-greeting" value="Hi! Questions? Ask our AI assistant."></label>
+                            <label class="st-check"><input type="checkbox" id="app-branding" checked> Show "Powered by NOVA AI" footer (Professional+ plans can hide)</label>
+                            <div id="contrast-badge" class="st-badge">Contrast Check: AAA Ready</div>
+                            <button type="submit" class="st-btn st-btn-primary">Save Visual Theme</button>
+                        </form>
+                        <div class="st-card">
+                            <div class="st-panel-head" style="margin-bottom:10px;">
+                                <h3>Live Preview</h3>
+                                <div class="st-row">
+                                    <button type="button" id="prev-mode-desktop" class="st-btn st-btn-sm st-btn-primary">Desktop</button>
+                                    <button type="button" id="prev-mode-mobile" class="st-btn st-btn-sm st-btn-ghost">Mobile (375px)</button>
+                                </div>
+                            </div>
+                            <div id="appearance-preview-frame" class="st-preview-shell desktop">
+                                <iframe id="studio-preview-iframe" title="Live Widget Preview"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. Behavior Settings -->
+                <section class="st-panel" data-panel="behavior">
+                    <div class="st-panel-head">
+                        <div><h1>Behavior, Personality & Guardrails</h1></div>
+                    </div>
+                    <div class="st-card">
+                        <form id="behavior-form" class="st-form st-grid-2">
+                            <label>Public Assistant Name<input type="text" id="beh-name" placeholder="Support AI"></label>
+                            <label>Industry Preset
+                                <select id="beh-industry">
+                                    <option value="general">General Business</option>
+                                    <option value="ecommerce">E-Commerce Store</option>
+                                    <option value="healthcare">Clinic / Healthcare</option>
+                                    <option value="restaurant">Restaurant / Hospitality</option>
+                                    <option value="realestate">Real Estate</option>
+                                    <option value="saas">SaaS & B2B</option>
+                                </select>
+                            </label>
+                            <label style="grid-column:1/-1;">Welcome Message<input type="text" id="beh-welcome"></label>
+                            <label style="grid-column:1/-1;">Suggested Quick Questions (one per line)<textarea id="beh-chips" rows="3"></textarea></label>
+                            <label>Escalation Contact Email<input type="email" id="beh-handoff-email"></label>
+                            <label>Human Handoff Notice<input type="text" id="beh-handoff-notice"></label>
+                            <label class="st-check"><input type="checkbox" id="beh-leads" checked> Consent-gated lead capture on purchase/quote intent</label>
+                            <label class="st-check"><input type="checkbox" id="beh-handoff" checked> Allow human agent escalation request</label>
+                            <div style="grid-column:1/-1;"><button type="submit" class="st-btn st-btn-primary">Save Behavior Settings</button></div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 10. Conversations + Human Takeover -->
+                <section class="st-panel" data-panel="conversations">
+                    <div class="st-panel-head">
+                        <div><h1>Conversations & Human Handoff</h1><p>Inspect visitor threads, review grounded sources, or take over live replies anytime.</p></div>
+                        <button type="button" id="btn-refresh-convs" class="st-btn st-btn-ghost">Refresh Inbox</button>
+                    </div>
+                    <div id="conversations-wrap" class="st-stack"></div>
+                </section>
+
+                <!-- 11. Lead Management -->
+                <section class="st-panel" data-panel="leads">
+                    <div class="st-panel-head">
+                        <div><h1>Captured Leads</h1><p>Consented visitor inquiries captured inside your widget.</p></div>
+                        <button type="button" id="btn-export-leads" class="st-btn st-btn-primary">Export CSV</button>
+                    </div>
+                    <div class="st-card"><div id="leads-table-wrap" class="st-table-wrap"></div></div>
+                </section>
+
+                <!-- 12. Analytics -->
+                <section class="st-panel" data-panel="analytics">
+                    <div class="st-panel-head"><div><h1>Analytics & Resolution Metrics</h1></div></div>
+                    <div id="analytics-grid" class="st-kpi-grid"></div>
+                </section>
+
+                <!-- 13. Integrations -->
+                <section class="st-panel" data-panel="integrations">
+                    <div class="st-panel-head">
+                        <div><h1>External Business Integrations</h1><p>Configure authorized webhooks, CRM syncs, or commerce connectors. Assistants never invent unverified integration capabilities.</p></div>
+                    </div>
+                    <div class="st-grid-2" id="integrations-cards">
+                        <form class="st-card st-form int-form" data-provider="webhook">
+                            <h3>Lead Capture Webhook (REST / Make / Zapier)</h3>
+                            <label>HTTPS Endpoint URL<input type="url" name="webhookUrl" placeholder="https://hooks.example.com/nova-lead"></label>
+                            <label>Signing Secret<input type="text" name="secret" placeholder="Optional HMAC secret"></label>
+                            <label class="st-check"><input type="checkbox" name="enabled"> Enable Webhook Dispatch</label>
+                            <button type="submit" class="st-btn st-btn-primary">Save Webhook</button>
+                        </form>
+                        <form class="st-card st-form int-form" data-provider="shopify">
+                            <h3>Shopify Storefront Sync</h3>
+                            <label>Shop Domain<input type="text" name="shopDomain" placeholder="brand.myshopify.com"></label>
+                            <label>Storefront Token (read-only)<input type="password" name="storefrontToken" placeholder="••••••••"></label>
+                            <label class="st-check"><input type="checkbox" name="enabled"> Connect Shopify Product Sync</label>
+                            <button type="submit" class="st-btn st-btn-primary">Save Shopify Config</button>
+                        </form>
+                        <form class="st-card st-form int-form" data-provider="woocommerce">
+                            <h3>WooCommerce REST Connector</h3>
+                            <label>Store URL<input type="url" name="storeUrl" placeholder="https://shop.example.com"></label>
+                            <label>Consumer Key<input type="text" name="consumerKey" placeholder="ck_..."></label>
+                            <label class="st-check"><input type="checkbox" name="enabled"> Connect WooCommerce</label>
+                            <button type="submit" class="st-btn st-btn-primary">Save WooCommerce</button>
+                        </form>
+                        <form class="st-card st-form int-form" data-provider="hubspot">
+                            <h3>HubSpot / CRM Lead Sync</h3>
+                            <label>Private App Token<input type="password" name="apiToken" placeholder="pat-..."></label>
+                            <label class="st-check"><input type="checkbox" name="enabled"> Enable CRM Contact Creation</label>
+                            <button type="submit" class="st-btn st-btn-primary">Save CRM Connector</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 14. Installation -->
+                <section class="st-panel" data-panel="installation">
+                    <div class="st-panel-head">
+                        <div><h1>Installation & Embed Code</h1><p>Copy one lightweight async script or install our official WordPress plugin.</p></div>
+                    </div>
+                    <div class="st-card">
+                        <h3>Universal Async Embed Snippet</h3>
+                        <pre id="install-script-code" class="st-code-box"></pre>
+                        <div class="st-row">
+                            <button type="button" id="btn-copy-embed" class="st-btn st-btn-primary">Copy Embed Code</button>
+                            <button type="button" id="btn-verify-install" class="st-btn st-btn-ghost">Check Installation Ping</button>
+                        </div>
+                        <div id="install-ping-status" class="st-muted" style="margin-top:10px;"></div>
+                    </div>
+                    <div class="st-grid-2">
+                        <div class="st-card">
+                            <h3>WordPress & WooCommerce Plugin</h3>
+                            <p class="st-muted">Install via ZIP or paste shortcode on any page:</p>
+                            <pre id="install-wp-shortcode" class="st-code-box"></pre>
+                            <a href="../../downloads/digitalsnova-nova-ai.zip" class="st-btn st-btn-teal" download>Download WordPress Plugin (.zip)</a>
+                        </div>
+                        <div class="st-card">
+                            <h3>Shopify / Webflow / Wix / Next.js</h3>
+                            <p class="st-muted">Paste the async snippet right before <code>&lt;/body&gt;</code> in Shopify <code>theme.liquid</code>, Webflow Custom Code Footer, Wix Custom Code, or Next.js <code>&lt;Script strategy="afterInteractive" /&gt;</code>.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 15. Usage -->
+                <section class="st-panel" data-panel="usage">
+                    <div class="st-panel-head"><div><h1>Monthly Usage & Entitlements</h1></div></div>
+                    <div id="usage-card" class="st-card"></div>
+                </section>
+
+                <!-- 16. Billing -->
+                <section class="st-panel" data-panel="billing">
+                    <div class="st-panel-head">
+                        <div><h1>Subscription Plans & Billing</h1><p>Transparent SaaS plans with sandbox checkout preview and signed Stripe webhook enforcement.</p></div>
+                        <span class="st-badge">Sandbox Billing Mode Active</span>
+                    </div>
+                    <div id="billing-plans-grid" class="st-plans-grid"></div>
+                    <div class="st-card"><h3>Billing Invoices</h3><div id="invoices-wrap" class="st-table-wrap"></div></div>
+                </section>
+
+                <!-- 17. Team Management -->
+                <section class="st-panel" data-panel="team">
+                    <div class="st-panel-head"><div><h1>Team Roles & Access</h1></div></div>
+                    <div class="st-card">
+                        <form id="team-invite-form" class="st-row">
+                            <input type="email" id="tm-email" class="st-input" placeholder="teammate@company.com" required>
+                            <select id="tm-role" class="st-select">
+                                <option value="admin">Admin</option>
+                                <option value="editor">Editor</option>
+                                <option value="support_agent">Support Agent</option>
+                                <option value="viewer">Viewer</option>
+                            </select>
+                            <button type="submit" class="st-btn st-btn-primary">Invite Member</button>
+                        </form>
+                        <div id="team-list-wrap" class="st-table-wrap" style="margin-top:16px;"></div>
+                    </div>
+                </section>
+
+                <!-- 18. Settings -->
+                <section class="st-panel" data-panel="settings">
+                    <div class="st-panel-head"><div><h1>Privacy, GDPR Export & Danger Zone</h1></div></div>
+                    <div class="st-grid-2">
+                        <div class="st-card">
+                            <h3>Export Organization Data (GDPR JSON)</h3>
+                            <p class="st-muted">Download assistants, verified domains, conversations, leads, and billing history.</p>
+                            <button type="button" id="btn-export-gdpr" class="st-btn st-btn-primary">Download JSON Export</button>
+                        </div>
+                        <div class="st-card">
+                            <h3>Delete Workspace & Purge Data</h3>
+                            <p class="st-muted">Permanently deletes assistants, knowledge chunks, and visitor logs.</p>
+                            <div class="st-row">
+                                <input type="email" id="del-confirm-email" class="st-input" placeholder="Confirm owner email">
+                                <button type="button" id="btn-delete-org" class="st-btn st-btn-danger">Delete Forever</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="../../js/nova-studio.js?v=20261214saas"></script>
+</body>
+</html>

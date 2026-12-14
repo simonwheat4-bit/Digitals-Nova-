@@ -1,0 +1,494 @@
+<?php
+/**
+ * NOVA AI for Business — Multi-Tenant SaaS Data Layer
+ * Supports versioned SQLite PDO schema migrations with automatic JSON atomic fallback
+ * when pdo_sqlite is unavailable in shared hosting. Strictly isolated from POS/HMS tenant stores.
+ */
+
+if (!function_exists('novaSaasDefaultPlans')) {
+    function novaSaasDefaultPlans() {
+        return [
+            'trial' => [
+                'id' => 'trial',
+                'name' => 'Free Trial',
+                'priceUsd' => 0,
+                'annualPriceUsd' => 0,
+                'billingLabel' => '14-Day Free Sandbox',
+                'maxAssistants' => 1,
+                'monthlyMessages' => 50,
+                'maxCrawlPages' => 10,
+                'kbLimitMb' => 5,
+                'removeBranding' => false,
+                'syncFrequency' => 'manual',
+                'features' => ['1 AI Assistant', '50 trial messages', 'Up to 10 crawled pages', '5 MB Knowledge Base', 'Live Playground & Website Embed']
+            ],
+            'starter' => [
+                'id' => 'starter',
+                'name' => 'Starter',
+                'priceUsd' => 19,
+                'annualPriceUsd' => 180,
+                'billingLabel' => '/month',
+                'maxAssistants' => 1,
+                'monthlyMessages' => 1000,
+                'maxCrawlPages' => 50,
+                'kbLimitMb' => 25,
+                'removeBranding' => false,
+                'syncFrequency' => 'weekly',
+                'features' => ['1 AI Assistant', '1,000 messages/month', 'Up to 50 pages auto-crawled', '25 MB Docs (PDF/DOCX/CSV)', 'Lead Capture & CSV Export']
+            ],
+            'pro' => [
+                'id' => 'pro',
+                'name' => 'Professional',
+                'priceUsd' => 49,
+                'annualPriceUsd' => 468,
+                'billingLabel' => '/month',
+                'maxAssistants' => 3,
+                'monthlyMessages' => 5000,
+                'maxCrawlPages' => 500,
+                'kbLimitMb' => 100,
+                'removeBranding' => true,
+                'syncFrequency' => 'daily',
+                'features' => ['3 AI Assistants', '5,000 messages/month', 'Up to 500 pages auto-crawled', 'White-label Branding Option', 'CRM / Shopify / Webhook Actions & Human Handoff']
+            ],
+            'business' => [
+                'id' => 'business',
+                'name' => 'Business',
+                'priceUsd' => 99,
+                'annualPriceUsd' => 948,
+                'billingLabel' => '/month',
+                'maxAssistants' => 5,
+                'monthlyMessages' => 15000,
+                'maxCrawlPages' => 2000,
+                'kbLimitMb' => 250,
+                'removeBranding' => true,
+                'syncFrequency' => 'hourly',
+                'features' => ['5 AI Assistants', '15,000 messages/month', 'Up to 2,000 pages auto-crawled', 'Dedicated Team Seats & RBAC', 'Priority Sync, Multi-Channel & API Integrations']
+            ]
+        ];
+    }
+}
+
+class NovaSaasStore {
+    public $saasDir;
+    public $dataDir;
+    public $pdo = null;
+    public $driver = 'json';
+    private $storePath;
+    private $tables = [
+        'ai_organizations', 'ai_users', 'ai_assistants', 'assistant_configurations',
+        'verified_domains', 'website_sources', 'crawl_jobs', 'knowledge_documents',
+        'knowledge_chunks', 'widget_installations', 'conversations', 'messages',
+        'leads', 'subscriptions', 'usage_events', 'integration_connections',
+        'action_audit_logs', 'team_members', 'billing_invoices'
+    ];
+
+    public function __construct($dataDir) {
+        $this->dataDir = rtrim((string)$dataDir, "/\\");
+        $this->saasDir = $this->dataDir . '/nova_saas';
+        if (!is_dir($this->saasDir)) @mkdir($this->saasDir, 0755, true);
+        $this->storePath = $this->saasDir . '/saas_db.json';
+        $this->initDriver();
+    }
+
+    private function initDriver() {
+        if (class_exists('PDO') && in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+            try {
+                $dbFile = $this->saasDir . '/nova_saas.sqlite';
+                $this->pdo = new PDO('sqlite:' . $dbFile, null, null, [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+                ]);
+                $this->pdo->exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+                $this->runMigrations();
+                $this->driver = 'sqlite';
+                return;
+            } catch (Throwable $e) {
+                $this->pdo = null;
+            }
+        }
+        $this->driver = 'json';
+        $this->bootstrapJsonDb();
+    }
+
+    private function runMigrations() {
+        $this->pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)");
+        $applied = [];
+        foreach ($this->pdo->query("SELECT version FROM schema_migrations") as $r) {
+            $applied[$r['version']] = true;
+        }
+        if (empty($applied['v001_initial_saas_schema'])) {
+            $sql = <<<'SQL'
+CREATE TABLE IF NOT EXISTS ai_organizations (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, primary_domain TEXT DEFAULT '', status TEXT DEFAULT 'active',
+    plan_id TEXT DEFAULT 'trial', kill_switched INTEGER DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ai_users (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL,
+    password_hash TEXT NOT NULL, role TEXT DEFAULT 'owner', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ai_assistants (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, widget_id TEXT UNIQUE NOT NULL, name TEXT NOT NULL,
+    website_url TEXT DEFAULT '', primary_domain TEXT DEFAULT '', domain_verified INTEGER DEFAULT 0,
+    status TEXT DEFAULT 'sandbox', onboarding_step INTEGER DEFAULT 1, business_profile_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS assistant_configurations (
+    assistant_id TEXT PRIMARY KEY, theme_json TEXT DEFAULT '{}', behavior_json TEXT DEFAULT '{}',
+    system_instructions TEXT DEFAULT '', branding_enabled INTEGER DEFAULT 1,
+    lead_capture_json TEXT DEFAULT '{}', escalation_json TEXT DEFAULT '{}', updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS verified_domains (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, assistant_id TEXT NOT NULL, domain TEXT NOT NULL,
+    method TEXT NOT NULL, token TEXT NOT NULL, verified INTEGER DEFAULT 0, verified_at TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS website_sources (
+    id TEXT PRIMARY KEY, assistant_id TEXT NOT NULL, url TEXT NOT NULL, canonical_url TEXT DEFAULT '',
+    page_title TEXT DEFAULT '', content_hash TEXT DEFAULT '', status TEXT DEFAULT 'indexed',
+    requires_js_worker INTEGER DEFAULT 0, last_crawled_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS crawl_jobs (
+    id TEXT PRIMARY KEY, assistant_id TEXT NOT NULL, status TEXT NOT NULL, mode TEXT DEFAULT 'http',
+    pages_found INTEGER DEFAULT 0, pages_indexed INTEGER DEFAULT 0, pages_changed INTEGER DEFAULT 0,
+    pages_removed INTEGER DEFAULT 0, error_message TEXT DEFAULT '', started_at TEXT NOT NULL, finished_at TEXT DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS knowledge_documents (
+    id TEXT PRIMARY KEY, assistant_id TEXT NOT NULL, source_type TEXT NOT NULL, title TEXT NOT NULL,
+    source_url TEXT DEFAULT '', version INTEGER DEFAULT 1, content_hash TEXT DEFAULT '', status TEXT DEFAULT 'active',
+    raw_meta_json TEXT DEFAULT '{}', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS knowledge_chunks (
+    id TEXT PRIMARY KEY, document_id TEXT NOT NULL, assistant_id TEXT NOT NULL, chunk_index INTEGER DEFAULT 0,
+    title TEXT DEFAULT '', content TEXT NOT NULL, tokens_json TEXT DEFAULT '[]', source_url TEXT DEFAULT '',
+    version INTEGER DEFAULT 1, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_chunks_asst ON knowledge_chunks(assistant_id);
+CREATE TABLE IF NOT EXISTS widget_installations (
+    id TEXT PRIMARY KEY, assistant_id TEXT NOT NULL, platform TEXT DEFAULT 'html', installed_domain TEXT DEFAULT '',
+    last_ping_at TEXT DEFAULT '', ping_status TEXT DEFAULT 'pending', user_agent_sample TEXT DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS conversations (
+    id TEXT PRIMARY KEY, assistant_id TEXT NOT NULL, organization_id TEXT NOT NULL, visitor_token_hash TEXT NOT NULL,
+    visitor_name TEXT DEFAULT '', visitor_email TEXT DEFAULT '', visitor_phone TEXT DEFAULT '',
+    channel TEXT DEFAULT 'web_widget', status TEXT DEFAULT 'ai_active', assigned_human_name TEXT DEFAULT '',
+    page_url TEXT DEFAULT '', page_title TEXT DEFAULT '', lang TEXT DEFAULT 'en', memory_json TEXT DEFAULT '{}',
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_conv_asst ON conversations(assistant_id);
+CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, assistant_id TEXT NOT NULL, role TEXT NOT NULL,
+    content TEXT NOT NULL, sources_json TEXT DEFAULT '[]', action_json TEXT DEFAULT '{}',
+    tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0, cost_usd REAL DEFAULT 0, latency_ms INTEGER DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_msg_conv ON messages(conversation_id);
+CREATE TABLE IF NOT EXISTS leads (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, assistant_id TEXT NOT NULL, conversation_id TEXT DEFAULT '',
+    name TEXT DEFAULT '', email TEXT DEFAULT '', phone TEXT DEFAULT '', company TEXT DEFAULT '',
+    intent_summary TEXT DEFAULT '', source_url TEXT DEFAULT '', consent_given INTEGER DEFAULT 1,
+    status TEXT DEFAULT 'new', webhook_status TEXT DEFAULT 'none', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id TEXT PRIMARY KEY, organization_id TEXT UNIQUE NOT NULL, plan_id TEXT NOT NULL, billing_cycle TEXT DEFAULT 'monthly',
+    status TEXT NOT NULL, mode TEXT DEFAULT 'sandbox', stripe_customer_id TEXT DEFAULT '', stripe_sub_id TEXT DEFAULT '',
+    current_period_start TEXT NOT NULL, current_period_end TEXT NOT NULL,
+    msg_limit INTEGER DEFAULT 50, bot_limit INTEGER DEFAULT 1, page_limit INTEGER DEFAULT 10, kb_mb_limit INTEGER DEFAULT 5,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS usage_events (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, assistant_id TEXT NOT NULL, month_key TEXT NOT NULL,
+    event_type TEXT NOT NULL, messages_delta INTEGER DEFAULT 0, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0,
+    cost_usd REAL DEFAULT 0, latency_ms INTEGER DEFAULT 0, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS integration_connections (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, assistant_id TEXT NOT NULL, provider TEXT NOT NULL,
+    status TEXT DEFAULT 'disconnected', config_enc TEXT DEFAULT '', allowed_actions_json TEXT DEFAULT '[]',
+    last_tested_at TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS action_audit_logs (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, assistant_id TEXT DEFAULT '', actor_id TEXT DEFAULT '',
+    event_type TEXT NOT NULL, target TEXT DEFAULT '', status TEXT DEFAULT 'ok', detail_json TEXT DEFAULT '{}',
+    ip TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS team_members (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, user_id TEXT DEFAULT '', email TEXT NOT NULL,
+    name TEXT DEFAULT '', role TEXT DEFAULT 'viewer', status TEXT DEFAULT 'active', invited_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS billing_invoices (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, subscription_id TEXT NOT NULL, plan_id TEXT NOT NULL,
+    amount_usd REAL DEFAULT 0, currency TEXT DEFAULT 'USD', status TEXT DEFAULT 'paid', mode TEXT DEFAULT 'sandbox',
+    stripe_event_id TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+SQL;
+            $this->pdo->exec($sql);
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v001_initial_saas_schema', date('c')]);
+        }
+        if (empty($applied['v002_integrations_usage_audit'])) {
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v002_integrations_usage_audit', date('c')]);
+        }
+    }
+
+    private function bootstrapJsonDb() {
+        if (!file_exists($this->storePath)) {
+            $init = ['schemaVersion' => 'v002_integrations_usage_audit'];
+            foreach ($this->tables as $t) $init[$t] = [];
+            dnWriteJsonFile($this->storePath, $init);
+        }
+    }
+
+    private function readJsonDb() {
+        $db = dnReadJsonFile($this->storePath, []);
+        foreach ($this->tables as $t) {
+            if (!isset($db[$t]) || !is_array($db[$t])) $db[$t] = [];
+        }
+        return $db;
+    }
+
+    private function writeJsonDb($db) {
+        return dnWriteJsonFile($this->storePath, $db);
+    }
+
+    public function insert($table, $row) {
+        if ($this->driver === 'sqlite') {
+            $cols = array_keys($row);
+            $place = implode(',', array_fill(0, count($cols), '?'));
+            $colSql = implode(',', array_map(fn($c) => '"' . preg_replace('/[^a-zA-Z0-9_]/', '', $c) . '"', $cols));
+            $stmt = $this->pdo->prepare("INSERT INTO \"{$table}\" ({$colSql}) VALUES ({$place})");
+            $stmt->execute(array_values($row));
+            return $row;
+        }
+        $db = $this->readJsonDb();
+        $db[$table][] = $row;
+        $this->writeJsonDb($db);
+        return $row;
+    }
+
+    public function upsert($table, $keyCol, $row) {
+        if ($this->driver === 'sqlite') {
+            $cols = array_keys($row);
+            $place = implode(',', array_fill(0, count($cols), '?'));
+            $colSql = implode(',', array_map(fn($c) => '"' . preg_replace('/[^a-zA-Z0-9_]/', '', $c) . '"', $cols));
+            $updates = implode(',', array_map(fn($c) => "\"{$c}\"=excluded.\"{$c}\"", $cols));
+            $stmt = $this->pdo->prepare("INSERT INTO \"{$table}\" ({$colSql}) VALUES ({$place}) ON CONFLICT(\"{$keyCol}\") DO UPDATE SET {$updates}");
+            $stmt->execute(array_values($row));
+            return $row;
+        }
+        $db = $this->readJsonDb();
+        $found = false;
+        foreach ($db[$table] as $i => $existing) {
+            if (($existing[$keyCol] ?? null) === ($row[$keyCol] ?? '__never__')) {
+                $db[$table][$i] = array_merge($existing, $row);
+                $found = true;
+                break;
+            }
+        }
+        if (!$found) $db[$table][] = $row;
+        $this->writeJsonDb($db);
+        return $row;
+    }
+
+    public function updateWhere($table, $where, $fields) {
+        if ($this->driver === 'sqlite') {
+            $setParts = []; $vals = [];
+            foreach ($fields as $k => $v) {
+                $setParts[] = '"' . preg_replace('/[^a-zA-Z0-9_]/', '', $k) . '" = ?';
+                $vals[] = $v;
+            }
+            $wParts = [];
+            foreach ($where as $k => $v) {
+                $wParts[] = '"' . preg_replace('/[^a-zA-Z0-9_]/', '', $k) . '" = ?';
+                $vals[] = $v;
+            }
+            $stmt = $this->pdo->prepare("UPDATE \"{$table}\" SET " . implode(', ', $setParts) . " WHERE " . implode(' AND ', $wParts));
+            $stmt->execute($vals);
+            return $stmt->rowCount();
+        }
+        $db = $this->readJsonDb();
+        $cnt = 0;
+        foreach ($db[$table] as $i => $r) {
+            $match = true;
+            foreach ($where as $wk => $wv) {
+                if (($r[$wk] ?? null) != $wv) { $match = false; break; }
+            }
+            if ($match) {
+                $db[$table][$i] = array_merge($r, $fields);
+                $cnt++;
+            }
+        }
+        if ($cnt > 0) $this->writeJsonDb($db);
+        return $cnt;
+    }
+
+    public function deleteWhere($table, $where) {
+        if ($this->driver === 'sqlite') {
+            $wParts = []; $vals = [];
+            foreach ($where as $k => $v) {
+                $wParts[] = '"' . preg_replace('/[^a-zA-Z0-9_]/', '', $k) . '" = ?';
+                $vals[] = $v;
+            }
+            $stmt = $this->pdo->prepare("DELETE FROM \"{$table}\" WHERE " . implode(' AND ', $wParts));
+            $stmt->execute($vals);
+            return $stmt->rowCount();
+        }
+        $db = $this->readJsonDb();
+        $before = count($db[$table]);
+        $db[$table] = array_values(array_filter($db[$table], function($r) use ($where) {
+            foreach ($where as $wk => $wv) {
+                if (($r[$wk] ?? null) != $wv) return true;
+            }
+            return false;
+        }));
+        $removed = $before - count($db[$table]);
+        if ($removed > 0) $this->writeJsonDb($db);
+        return $removed;
+    }
+
+    public function findAll($table, $where = [], $orderBy = '', $limit = 500) {
+        if ($this->driver === 'sqlite') {
+            $sql = "SELECT * FROM \"{$table}\"";
+            $vals = [];
+            if (!empty($where)) {
+                $wParts = [];
+                foreach ($where as $k => $v) {
+                    $wParts[] = '"' . preg_replace('/[^a-zA-Z0-9_]/', '', $k) . '" = ?';
+                    $vals[] = $v;
+                }
+                $sql .= ' WHERE ' . implode(' AND ', $wParts);
+            }
+            if ($orderBy !== '') {
+                $cleanOrder = preg_replace('/[^a-zA-Z0-9_ ,]/', '', $orderBy);
+                $sql .= ' ORDER BY ' . $cleanOrder;
+            }
+            $sql .= ' LIMIT ' . max(1, intval($limit));
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($vals);
+            return $stmt->fetchAll();
+        }
+        $db = $this->readJsonDb();
+        $rows = array_values(array_filter($db[$table], function($r) use ($where) {
+            foreach ($where as $wk => $wv) {
+                if (($r[$wk] ?? null) != $wv) return false;
+            }
+            return true;
+        }));
+        if ($orderBy !== '') {
+            $parts = preg_split('/\s+/', trim($orderBy));
+            $col = $parts[0] ?? '';
+            $desc = strtoupper($parts[1] ?? 'ASC') === 'DESC';
+            usort($rows, function($a, $b) use ($col, $desc) {
+                $va = $a[$col] ?? '';
+                $vb = $b[$col] ?? '';
+                $cmp = $va <=> $vb;
+                return $desc ? -$cmp : $cmp;
+            });
+        }
+        return array_slice($rows, 0, max(1, intval($limit)));
+    }
+
+    public function findOne($table, $where) {
+        $rows = $this->findAll($table, $where, '', 1);
+        return $rows[0] ?? null;
+    }
+
+    public function loadSaasSettings() {
+        $file = $this->saasDir . '/saas_settings.json';
+        $def = [
+            'plans' => novaSaasDefaultPlans(),
+            'globalKillSwitch' => false,
+            'jsWorkerUrl' => trim((string)(getenv('NOVA_JS_WORKER_URL') ?: '')),
+            'jsWorkerSecret' => trim((string)(getenv('NOVA_JS_WORKER_SECRET') ?: '')),
+            'stripeWebhookSecret' => trim((string)(getenv('STRIPE_WEBHOOK_SECRET') ?: '')),
+            'maxMonthlyPlatformUsdCap' => floatval(getenv('NOVA_SAAS_MAX_USD_CAP') ?: 250.0),
+            'updatedAt' => date('c')
+        ];
+        $cur = dnReadJsonFile($file, []);
+        return array_merge($def, is_array($cur) ? $cur : []);
+    }
+
+    public function saveSaasSettings($incoming) {
+        $cur = $this->loadSaasSettings();
+        $next = array_merge($cur, is_array($incoming) ? $incoming : []);
+        $next['updatedAt'] = date('c');
+        dnWriteJsonFile($this->saasDir . '/saas_settings.json', $next);
+        return $next;
+    }
+
+    public function getOrgUsageMonth($orgId, $monthKey = '') {
+        if ($monthKey === '') $monthKey = date('Y-m');
+        $events = $this->findAll('usage_events', ['organization_id' => $orgId, 'month_key' => $monthKey], '', 5000);
+        $msgs = 0; $tokIn = 0; $tokOut = 0; $cost = 0.0;
+        foreach ($events as $e) {
+            $msgs += intval($e['messages_delta'] ?? 0);
+            $tokIn += intval($e['tokens_in'] ?? 0);
+            $tokOut += intval($e['tokens_out'] ?? 0);
+            $cost += floatval($e['cost_usd'] ?? 0);
+        }
+        return ['month' => $monthKey, 'messages' => $msgs, 'tokensIn' => $tokIn, 'tokensOut' => $tokOut, 'costUsd' => round($cost, 6)];
+    }
+
+    public function recordUsageEvent($orgId, $assistantId, $eventType, $msgsDelta, $tokIn, $tokOut, $latencyMs) {
+        $cost = ($tokIn * 0.0000001) + ($tokOut * 0.0000004);
+        return $this->insert('usage_events', [
+            'id' => 'ue_' . bin2hex(random_bytes(6)),
+            'organization_id' => $orgId,
+            'assistant_id' => $assistantId,
+            'month_key' => date('Y-m'),
+            'event_type' => $eventType,
+            'messages_delta' => intval($msgsDelta),
+            'tokens_in' => intval($tokIn),
+            'tokens_out' => intval($tokOut),
+            'cost_usd' => round($cost, 6),
+            'latency_ms' => intval($latencyMs),
+            'created_at' => date('c')
+        ]);
+    }
+
+    public function logAudit($orgId, $assistantId, $actorId, $eventType, $target, $status, $detail = []) {
+        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+        return $this->insert('action_audit_logs', [
+            'id' => 'aud_' . bin2hex(random_bytes(6)),
+            'organization_id' => (string)$orgId,
+            'assistant_id' => (string)$assistantId,
+            'actor_id' => (string)$actorId,
+            'event_type' => (string)$eventType,
+            'target' => (string)$target,
+            'status' => (string)$status,
+            'detail_json' => json_encode($detail, JSON_UNESCAPED_UNICODE),
+            'ip' => substr((string)$ip, 0, 64),
+            'created_at' => date('c')
+        ]);
+    }
+
+    public function exportOrganizationData($orgId) {
+        return [
+            'exportedAt' => date('c'),
+            'organization' => $this->findOne('ai_organizations', ['id' => $orgId]),
+            'assistants' => $this->findAll('ai_assistants', ['organization_id' => $orgId]),
+            'verifiedDomains' => $this->findAll('verified_domains', ['organization_id' => $orgId]),
+            'leads' => $this->findAll('leads', ['organization_id' => $orgId], 'created_at DESC', 5000),
+            'conversations' => $this->findAll('conversations', ['organization_id' => $orgId], 'updated_at DESC', 2000),
+            'subscription' => $this->findOne('subscriptions', ['organization_id' => $orgId]),
+            'invoices' => $this->findAll('billing_invoices', ['organization_id' => $orgId], 'created_at DESC', 200)
+        ];
+    }
+
+    public function purgeOrganizationData($orgId) {
+        $assistants = $this->findAll('ai_assistants', ['organization_id' => $orgId]);
+        foreach ($assistants as $a) {
+            $aid = $a['id'];
+            $this->deleteWhere('assistant_configurations', ['assistant_id' => $aid]);
+            $this->deleteWhere('website_sources', ['assistant_id' => $aid]);
+            $this->deleteWhere('crawl_jobs', ['assistant_id' => $aid]);
+            $this->deleteWhere('knowledge_documents', ['assistant_id' => $aid]);
+            $this->deleteWhere('knowledge_chunks', ['assistant_id' => $aid]);
+            $this->deleteWhere('widget_installations', ['assistant_id' => $aid]);
+            $this->deleteWhere('messages', ['assistant_id' => $aid]);
+        }
+        foreach (['verified_domains', 'conversations', 'leads', 'usage_events', 'integration_connections', 'billing_invoices', 'team_members', 'subscriptions', 'ai_assistants', 'ai_users', 'ai_organizations'] as $tbl) {
+            $col = ($tbl === 'ai_organizations') ? 'id' : 'organization_id';
+            $this->deleteWhere($tbl, [$col => $orgId]);
+        }
+        return true;
+    }
+}
