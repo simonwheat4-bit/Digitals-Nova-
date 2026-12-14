@@ -128,7 +128,8 @@
                         title: document.title || '',
                         domain: location.hostname,
                         platform: overridePlatform
-                    }
+                    },
+                    initialConfig: cfg
                 }, originBase);
             } catch {}
         }

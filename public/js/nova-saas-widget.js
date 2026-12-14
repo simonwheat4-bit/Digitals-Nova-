@@ -15,9 +15,22 @@
 
     const $ = id => document.getElementById(id);
 
+    let hydratedFromParent = false;
     window.addEventListener('message', (ev) => {
-        if (ev.data && ev.data.type === 'nova_page_context' && ev.data.payload) {
-            state.pageContext = ev.data.payload;
+        if (ev.data && ev.data.type === 'nova_page_context') {
+            if (ev.data.payload) state.pageContext = ev.data.payload;
+            if (ev.data.initialConfig && ev.data.initialConfig.ok && !state.config && !hydratedFromParent) {
+                hydratedFromParent = true;
+                try {
+                    const cfg = ev.data.initialConfig;
+                    state.config = cfg;
+                    state.visitorToken = cfg.visitorToken || '';
+                    state.conversationId = cfg.conversationId || '';
+                    applyTheme(cfg);
+                    $('nv-messages').innerHTML = '';
+                    appendMessage('bot', cfg.behavior?.welcomeMessage || `Hi! Welcome to **${cfg.assistantName}**.`);
+                } catch {}
+            }
         }
     });
 
@@ -198,18 +211,22 @@
             return;
         }
         try {
-            const cfg = await fetch(`${apiBase}?action=widget_config&widgetId=${encodeURIComponent(widgetId)}`).then(r => r.json());
+            const cfg = await fetch(`${apiBase}?action=widget_config&widgetId=${encodeURIComponent(widgetId)}&_=${Date.now()}`, { cache: 'no-store' }).then(r => r.json());
             if (!cfg.ok) {
-                appendMessage('bot', cfg.error || 'Assistant unavailable.');
+                if (!state.config) appendMessage('bot', cfg.error || 'Assistant unavailable.');
                 return;
             }
+            if (state.config) return;
             state.config = cfg;
             state.visitorToken = cfg.visitorToken || '';
             state.conversationId = cfg.conversationId || '';
             applyTheme(cfg);
             appendMessage('bot', cfg.behavior?.welcomeMessage || `Hi! Welcome to **${cfg.assistantName}**.`);
-        } catch {
-            appendMessage('bot', 'Unable to load assistant configuration.');
+        } catch (err) {
+            if (!state.config) {
+                console.warn('[NOVA] init error:', err && err.message ? err.message : err);
+                appendMessage('bot', 'Unable to load assistant configuration.');
+            }
         }
     }
 
