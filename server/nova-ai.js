@@ -24,6 +24,7 @@ import {
   loadUnsupportedRequests,
   getEffectiveAuthRole
 } from './nova-ai-actions.js';
+import { computeCommercialMetricsSnapshot } from './nova-saas.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1487,7 +1488,8 @@ export function executeAuthorizedTool(toolName, args, session) {
     'get_sales_and_revenue_summary',
     'search_clinic_records',
     'get_restaurant_kot_and_tables',
-    'get_subscription_and_license_status'
+    'get_subscription_and_license_status',
+    'get_commercial_saas_metrics'
   ];
 
   if (portalOnlyTools.includes(toolName)) {
@@ -1623,6 +1625,25 @@ export function executeAuthorizedTool(toolName, args, session) {
         plan: session.planName,
         status: session.subscriptionState
       }
+    };
+  }
+
+  if (toolName === 'get_commercial_saas_metrics') {
+    if (String(session.role || '').toUpperCase() !== 'SUPER_ADMIN') {
+      return { authorized: false, error: 'Commercial SaaS platform metrics are restricted exclusively to DigitalsNova Super Admin.' };
+    }
+    const dbCandidates = [
+      process.env.NOVA_SAAS_DB_PATH,
+      path.join(ROOT_DIR, 'server', 'data', 'nova_saas.json'),
+      path.join(getRuntimeDir(), 'nova_saas.json')
+    ].filter(Boolean);
+    const targetDb = dbCandidates.find((p) => fs.existsSync(p)) || dbCandidates[0];
+    const metrics = computeCommercialMetricsSnapshot(targetDb);
+    return {
+      authorized: true,
+      tool: toolName,
+      isActualVerifiedData: true,
+      summary: metrics
     };
   }
 
@@ -2646,6 +2667,13 @@ function synthesizeLimitedKnowledgeReply({ message, lang, session, memory, ragHi
   // 1. Authorized Portal Data (Sales / Inventory / Clinic / KOT / Subscription) — Always genuine data!
   if (toolResult && toolResult.authorized) {
     const s = toolResult.summary;
+    if (toolResult.tool === 'get_commercial_saas_metrics') {
+      const m = toolResult.summary || {};
+      const reply = isRom
+        ? `NOVA AI SaaS live verified metrics: Total Customers **${m.totalCustomers || 0}** (Aaj new: **${m.newCustomersToday || 0}**), Aaj ki paid purchases: **${m.todaysPurchases || 0}** (Sandbox test: ${m.todaysSandboxPurchases || 0}), Active Paid: **${m.activePaidCustomers || 0}**, Free Trial: **${m.freeTrialCustomers || 0}**, Expired: **${m.expiredSubscriptions || 0}**, Verified Websites Installed: **${m.verifiedInstallations || 0}**, Collected Revenue: **$${Number(m.collectedRevenueUsd || 0).toFixed(2)}** (MRR: $${Number(m.mrrUsd || 0).toFixed(2)}), AI Provider Cost: **$${Number(m.aiProviderCostUsd || 0).toFixed(5)}**.`
+        : `**NOVA AI for Business — Verified Commercial Metrics (Sandbox Excluded):**\n- **Registered Customers:** ${m.totalCustomers || 0} (${m.newCustomersToday || 0} new today)\n- **Purchases Today:** ${m.todaysPurchases || 0} verified paid (${m.monthlyPurchases || 0} this month; ${m.todaysSandboxPurchases || 0} sandbox simulated excluded)\n- **Subscriptions:** ${m.activePaidCustomers || 0} active paid, ${m.freeTrialCustomers || 0} free trial, ${m.expiredSubscriptions || 0} expired, ${m.cancelledSubscriptions || 0} canceled\n- **Verified Website Installations:** ${m.verifiedInstallations || 0} (${m.verifiedDomainsCount || 0} unique domains)\n- **Collected Revenue:** $${Number(m.collectedRevenueUsd || 0).toFixed(2)} (MRR: $${Number(m.mrrUsd || 0).toFixed(2)} | ARR: $${Number(m.arrUsd || 0).toFixed(2)})\n- **AI Provider Cost:** $${Number(m.aiProviderCostUsd || 0).toFixed(5)} across ${m.totalMessages || 0} messages | **Gross Contribution:** $${Number(m.grossContributionUsd || 0).toFixed(2)}`;
+      return { reply, robotMood: 'success', leadIntentDetected: false };
+    }
     if (toolResult.tool === 'get_sales_and_revenue_summary') {
       const reply = isRom
         ? `Aaj ${session.tenantName} ki verified sales Rs. ${s.todayRevenue.toLocaleString()} hain (${s.todayOrders} orders). Is mahine ab tak Rs. ${s.thisMonthRevenue.toLocaleString()} aur pichle mahine Rs. ${s.lastMonthRevenue.toLocaleString()} record hui hain.`
@@ -2850,6 +2878,9 @@ function synthesizeLimitedKnowledgeReply({ message, lang, session, memory, ragHi
 function selectAutoTool(message, session) {
   if (!session.authenticated) return null;
   const ql = String(message || '').toLowerCase();
+  if (String(session.role || '').toUpperCase() === 'SUPER_ADMIN' && /\b(nova\s*ai|saas|commercial\s+saas|provider\s+cost|registrations?|installed|expired\s+subscriptions?|purchased\s+nova)\b/i.test(ql)) {
+    return { tool: 'get_commercial_saas_metrics', args: {} };
+  }
   if (/sales|revenue|aaj ki|month|income|profit|top.*(product|selling)|report/.test(ql)) {
     return { tool: 'get_sales_and_revenue_summary', args: {} };
   }

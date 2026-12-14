@@ -359,18 +359,46 @@ document.addEventListener('DOMContentLoaded', function () {
         { name: 'Pricing & Slide Scopes', href: 'service-pitch-deck-design.html#pricing', desc: 'Sales deck, Seed/Series A & enterprise' }
       ]
     },
+    'nova-ai': {
+      title: 'NOVA AI for Business',
+      subtitle: 'Self-service website AI chatbot SaaS & Studio',
+      badge: 'Controlled Beta · From $0',
+      overviewLabel: 'Explore NOVA AI →',
+      items: [
+        { name: 'Product Overview & Demo', href: 'nova-ai', desc: 'Multilingual AI chatbot trained on your site' },
+        { name: 'Website URL Analyzer', href: 'nova-ai#nova-website-analyzer', desc: 'Instant public site category & crawl check' },
+        { name: 'Widget Visual Customizer', href: 'nova-ai#nova-live-preview', desc: 'Live brand colors, avatar & tone preview' },
+        { name: 'Beta SaaS Pricing Plans', href: 'nova-ai#saas-pricing', desc: '$0 Free Trial, $19 Starter, $49 Pro, $99 Business' },
+        { name: 'Launch NOVA AI Studio', href: 'nova-ai/studio/', desc: '12-step onboarding, KB, leads & embed code' },
+        { name: 'WordPress & Platform Embeds', href: 'nova-ai/studio/#installation', desc: 'Async JS script tag & WP [nova_ai] plugin' }
+      ]
+    },
+    'service-ai-automation.html#custom-automation': {
+      title: 'Custom AI Workflow Automation',
+      subtitle: 'WhatsApp triage, CRM webhooks & ERP pipelines',
+      badge: 'Custom Engineering SOW',
+      overviewLabel: 'Automation Hub →',
+      items: [
+        { name: 'NOVA AI for Business (Product)', href: 'nova-ai', desc: 'Self-service website AI assistant platform' },
+        { name: 'Multi-App CRM Pipelines', href: 'service-ai-automation.html#custom-automation', desc: 'HubSpot, Sheets, Make, n8n & REST hooks' },
+        { name: 'WhatsApp & Lead Triage', href: 'service-ai-automation.html#custom-automation', desc: '24/7 booking & qualified staff handoff' },
+        { name: 'DigitalsNova Portal Copilot', href: 'cloud-pos-saas.html', desc: 'Action-capable AI inside Restaurant/Clinic POS' },
+        { name: 'Engineering Packages', href: 'service-ai-automation.html#pricing', desc: 'Workflow Audit, Pilot Bot & Enterprise Pod' },
+        { name: 'Request Automation Proposal', href: 'quote.html?service=ai-automation', desc: 'Custom scoped engineering inquiry' }
+      ]
+    },
     'service-ai-automation.html#service-scopes': {
       title: 'AI Tools & Automation',
-      subtitle: 'Bots, CRM workflows, APIs & early access',
-      badge: 'Coming Soon · Custom Pilot',
+      subtitle: 'NOVA AI SaaS, Portal Copilot & workflow engineering',
+      badge: 'Products + Custom Builds',
       overviewLabel: 'AI Hub Overview →',
       items: [
-        { name: 'AI Customer & Booking Bots', href: 'service-ai-automation.html#service-scopes', desc: '24/7 WhatsApp & web triage workflows' },
-        { name: 'CRM & Lead Routing', href: 'service-ai-automation.html#service-scopes', desc: 'Auto-qualification & instant handoff' },
-        { name: 'Custom API & Webhooks', href: 'service-ai-automation.html#service-scopes', desc: 'Connect ERP, POS, Slack & billing' },
-        { name: 'AI Hub Portfolio Cases', href: 'service-ai-automation.html#service-portfolio', desc: 'Real workflow concepts & safeguards' },
-        { name: 'Pilot Pricing & Scopes', href: 'service-ai-automation.html#pricing', desc: 'Discovery, workflow build & retainer' },
-        { name: 'Join Early Access Waitlist', href: 'quote.html?service=ai-automation', desc: 'Reserve priority pilot onboarding' }
+        { name: 'NOVA AI for Business', href: 'nova-ai', desc: 'Self-service website AI assistant SaaS' },
+        { name: 'NOVA AI Studio', href: 'nova-ai/studio/', desc: 'Crawl URLs, train bot & get embed snippet' },
+        { name: 'Custom Workflow Automation', href: 'service-ai-automation.html#custom-automation', desc: 'Connect ERP, CRM, WhatsApp & POS webhooks' },
+        { name: 'DigitalsNova Portal Copilot', href: 'cloud-pos-saas.html', desc: 'Built-in semantic copilot for POS & HMS' },
+        { name: 'Engineering Packages', href: 'service-ai-automation.html#pricing', desc: 'Workflow Audit, Pilot Bot & Enterprise Pod' },
+        { name: 'Request Custom Architecture', href: 'quote.html?service=ai-automation', desc: 'Scoped automation SOW inquiry' }
       ]
     },
     'service-website-copywriting.html': {
@@ -543,21 +571,125 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   };
 
+  // Centralized Global Navigation Config & Progressive Subpage Lookup
+  const DS_NAV_CONFIG = {
+    aiCategory: {
+      key: 'ai',
+      title: 'AI Tools & Automation',
+      shortDesc: 'NOVA AI SaaS, Copilots & Workflows',
+      href: 'service-ai-automation.html',
+      paneTitle: 'AI Tools &amp; Automation',
+      paneDesc: 'Self-service NOVA AI for Business SaaS &amp; bespoke workflow automation.',
+      cards: [
+        {
+          href: 'nova-ai',
+          title: 'NOVA AI for Business',
+          badge: 'Product',
+          desc: 'Self-service website AI chatbot SaaS, Studio &amp; embed'
+        },
+        {
+          href: 'nova-ai/studio/',
+          title: 'NOVA AI Studio',
+          badge: 'SaaS App',
+          desc: 'Verify site, crawl pages, customize widget &amp; test live'
+        },
+        {
+          href: 'service-ai-automation.html#custom-automation',
+          title: 'Custom Workflow Automation',
+          badge: 'Custom',
+          desc: 'CRM, WhatsApp Cloud &amp; multi-app REST webhooks'
+        },
+        {
+          href: 'service-ai-automation.html#pricing',
+          title: 'Custom Automation Packages',
+          badge: 'Custom Quote',
+          desc: 'Workflow Audit, Pilot Bot &amp; Enterprise Pod'
+        }
+      ]
+    },
+    subpageAliases: {
+      'nova-ai.html': 'nova-ai',
+      'nova-ai': 'nova-ai',
+      'nova-ai/': 'nova-ai',
+      'nova-ai/studio/': 'nova-ai',
+      'nova-ai/studio': 'nova-ai'
+    }
+  };
+  window.DS_NAV_CONFIG = DS_NAV_CONFIG;
+
   function getSubpageKey(href) {
     if (!href) return '';
-    const raw = href.trim();
+    const raw = href.trim().replace(/^\//, '');
     if (SUBPAGE_DRILLDOWN[raw]) return raw;
+    if (DS_NAV_CONFIG.subpageAliases[raw]) return DS_NAV_CONFIG.subpageAliases[raw];
     const base = raw.split('#')[0].split('?')[0];
     if (SUBPAGE_DRILLDOWN[base]) return base;
-    if (raw.includes('service-ai-automation.html')) return 'service-ai-automation.html#service-scopes';
+    if (DS_NAV_CONFIG.subpageAliases[base]) return DS_NAV_CONFIG.subpageAliases[base];
+    if (raw.includes('nova-ai')) return 'nova-ai';
+    if (raw.includes('service-ai-automation.html')) return 'service-ai-automation.html#custom-automation';
     return '';
   }
+
+  // Hydrate AI Tools & Automation menu items uniformly across every page + mobile drawer
+  function hydrateCentralizedNav() {
+    const aiCfg = DS_NAV_CONFIG.aiCategory;
+    document.querySelectorAll('.ds-srv-trigger[data-srv="ai"]').forEach((tr) => {
+      const link = tr.querySelector('a.ds-srv-trigger-link');
+      if (link) {
+        link.setAttribute('href', aiCfg.href);
+        const strong = link.querySelector('.ds-srv-trigger-text strong');
+        const small = link.querySelector('.ds-srv-trigger-text small');
+        if (strong) strong.textContent = aiCfg.title;
+        if (small) small.textContent = aiCfg.shortDesc;
+      }
+      const cbtn = tr.querySelector('.ds-srv-caret-btn');
+      if (cbtn) cbtn.setAttribute('aria-label', 'Show ' + aiCfg.title + ' sub-services');
+    });
+
+    document.querySelectorAll('.ds-sub-pane[data-srv="ai"]').forEach((pane) => {
+      const headH4 = pane.querySelector('.ds-sub-pane-head h4');
+      const headP = pane.querySelector('.ds-sub-pane-head p');
+      const ovLink = pane.querySelector('.ds-sub-overview-link');
+      const grid = pane.querySelector('.ds-sub-grid');
+      if (headH4) headH4.innerHTML = aiCfg.paneTitle;
+      if (headP) headP.innerHTML = aiCfg.paneDesc;
+      if (ovLink) {
+        ovLink.setAttribute('href', aiCfg.href);
+        ovLink.textContent = 'Category Hub →';
+      }
+      if (grid) {
+        grid.innerHTML = aiCfg.cards.map((card) =>
+          '<a href="' + card.href + '" class="ds-sub-card">' +
+            '<strong>' + card.title + ' <span>' + card.badge + '</span></strong>' +
+            '<small>' + card.desc + '</small>' +
+          '</a>'
+        ).join('');
+      }
+    });
+
+    // Update mobile drawer AI accordion links uniformly
+    document.querySelectorAll('.drawer-srv-group').forEach((grp) => {
+      const link = grp.querySelector('a.drawer-srv-link');
+      if (!link || !(link.getAttribute('href') || '').includes('service-ai-automation')) return;
+      link.innerHTML = '&#9889; ' + aiCfg.title;
+      const childrenWrap = grp.querySelector('.drawer-srv-children');
+      if (childrenWrap) {
+        childrenWrap.innerHTML =
+          '<a href="nova-ai">&rarr; NOVA AI for Business (Product)</a>' +
+          '<a href="nova-ai/studio/">&rarr; Launch NOVA AI Studio</a>' +
+          '<a href="service-ai-automation.html#custom-automation">&rarr; Custom Workflow Automation</a>' +
+          '<a href="service-ai-automation.html#pricing">&rarr; Automation Packages</a>';
+      }
+    });
+  }
+  hydrateCentralizedNav();
 
   document.querySelectorAll('.ds-services-mega').forEach((mega) => {
     const triggers = mega.querySelectorAll('.ds-srv-trigger');
     const panes = mega.querySelectorAll('.ds-sub-pane');
     const rightCol = mega.querySelector('.ds-mega-right');
     const parentDropdown = mega.closest('.dropdown-parent');
+    const parentTriggerLink = parentDropdown ? parentDropdown.querySelector(':scope > a.nav-link') : null;
     const footerEl = mega.querySelector('.dropdown-footer');
 
     // Create Column 3 container dynamically right after .ds-mega-right
@@ -577,9 +709,12 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!parentDropdown) return;
       const pRect = parentDropdown.getBoundingClientRect();
       const vw = window.innerWidth || document.documentElement.clientWidth;
-      const targetW = mega.classList.contains('ds-mega--has-col3')
-        ? Math.min(1090, vw - 24)
-        : Math.min(760, vw - 32);
+      let targetW = Math.min(300, vw - 24);
+      if (mega.classList.contains('ds-mega--has-col3')) {
+        targetW = Math.min(1090, vw - 24);
+      } else if (mega.classList.contains('ds-mega--has-col2')) {
+        targetW = Math.min(760, vw - 32);
+      }
       const minLeft = -pRect.left + 12;
       const maxLeft = vw - pRect.left - targetW - 12;
       const clampedLeft = Math.max(minLeft, Math.min(-32, maxLeft));
@@ -588,8 +723,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function clearCol3() {
       mega.classList.remove('ds-mega--has-col3');
-      mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => c.classList.remove('is-col2-active'));
+      mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => {
+        c.classList.remove('is-col2-active');
+        c.setAttribute('aria-expanded', 'false');
+      });
       if (col3) col3.innerHTML = '';
+      clampMegaPosition();
+    }
+
+    function resetMegaSelection() {
+      mega.classList.remove('ds-mega--has-col2');
+      clearCol3();
+      triggers.forEach((tr) => {
+        tr.classList.remove('active');
+        tr.setAttribute('aria-expanded', 'false');
+      });
+      panes.forEach((pn) => pn.classList.remove('active'));
+      delete mega.dataset.activeHub;
       clampMegaPosition();
     }
 
@@ -603,8 +753,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => c.classList.remove('is-col2-active'));
+      mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => {
+        c.classList.remove('is-col2-active');
+        c.setAttribute('aria-expanded', 'false');
+      });
       card.classList.add('is-col2-active');
+      card.setAttribute('aria-expanded', 'true');
 
       const overviewHref = href;
       const isNineGrid = data.items.length >= 9;
@@ -631,27 +785,31 @@ document.addEventListener('DOMContentLoaded', function () {
       clampMegaPosition();
     }
 
-    function openDefaultCol3ForPane(paneEl, hubKey) {
-      if (!paneEl) return;
-      const firstCard = paneEl.querySelector('a.ds-sub-card');
-      if (firstCard) {
-        openCol3ForCard(firstCard, hubKey);
+    function activateServicePane(key) {
+      if (!key) {
+        resetMegaSelection();
+        return;
+      }
+      const changed = mega.dataset.activeHub !== key;
+      mega.classList.add('ds-mega--has-col2');
+      triggers.forEach((tr) => {
+        const match = tr.dataset.srv === key;
+        tr.classList.toggle('active', match);
+        tr.setAttribute('aria-expanded', match ? 'true' : 'false');
+      });
+      panes.forEach((pn) => {
+        pn.classList.toggle('active', pn.dataset.srv === key);
+      });
+      mega.dataset.activeHub = key;
+      // Strict progressive disclosure: switching categories resets Column 3 (never auto-selects!)
+      if (changed) {
+        clearCol3();
+      } else {
+        clampMegaPosition();
       }
     }
 
-    function activateServicePane(key) {
-      triggers.forEach((tr) => tr.classList.toggle('active', tr.dataset.srv === key));
-      let activePane = null;
-      panes.forEach((pn) => {
-        const match = pn.dataset.srv === key;
-        pn.classList.toggle('active', match);
-        if (match) activePane = pn;
-      });
-      // Immediately populate Column 3 with the hovered hub's first sub-service (zero width jump!)
-      openDefaultCol3ForPane(activePane, key);
-    }
-
-    // Add drill-down hover indicator on ALL Column 2 cards + open Column 3 automatically on hover/focus
+    // Wire Column 2 subcategory cards (open Column 3 ONLY on hover/focus/click)
     panes.forEach((pane) => {
       const hubKey = pane.dataset.srv;
       pane.querySelectorAll('a.ds-sub-card').forEach((card) => {
@@ -664,9 +822,10 @@ document.addEventListener('DOMContentLoaded', function () {
           badgeSpan.innerHTML = info.items.length + ' &#9656;';
         }
         card.setAttribute('aria-haspopup', 'true');
+        card.setAttribute('aria-expanded', 'false');
         card.addEventListener('mouseenter', () => openCol3ForCard(card, hubKey));
         card.addEventListener('focus', () => openCol3ForCard(card, hubKey));
-        // On touch devices: first tap opens Column 3 sub-pages; second tap navigates
+        // On touch or closed Col 3 state: first click expands Column 3; second click navigates
         card.addEventListener('click', (e) => {
           const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
           if (isTouch && !card.classList.contains('is-col2-active')) {
@@ -679,33 +838,131 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
-    // Seed initial active pane + Column 3 immediately on load so hover NEVER jumps width!
-    const initialActiveTrigger = mega.querySelector('.ds-srv-trigger.active') || triggers[0];
-    if (initialActiveTrigger) {
-      activateServicePane(initialActiveTrigger.dataset.srv);
-    }
+    // Strict progressive init: NO pre-selected category or subcategory! Start with Col 1 only.
+    resetMegaSelection();
 
     if (parentDropdown) {
       parentDropdown.addEventListener('mouseenter', clampMegaPosition);
       parentDropdown.addEventListener('mouseleave', () => {
         if (window.matchMedia('(hover: hover)').matches) {
           parentDropdown.classList.remove('open');
+          resetMegaSelection();
+        }
+      });
+      parentDropdown.addEventListener('focusout', (e) => {
+        if (!parentDropdown.contains(e.relatedTarget)) {
+          parentDropdown.classList.remove('open');
+          resetMegaSelection();
+        }
+      });
+      // Keyboard navigation across Services -> Col 1 -> Col 2 -> Col 3
+      parentDropdown.addEventListener('keydown', (e) => {
+        const key = e.key;
+        if (key === 'Escape') {
+          parentDropdown.classList.remove('open');
+          resetMegaSelection();
+          if (parentTriggerLink) parentTriggerLink.focus();
+          return;
+        }
+        if (key === 'ArrowDown' || key === 'ArrowUp') {
+          const activeEl = document.activeElement;
+          if (activeEl === parentTriggerLink && key === 'ArrowDown') {
+            e.preventDefault();
+            parentDropdown.classList.add('open');
+            const firstLink = mega.querySelector('.ds-srv-trigger-link');
+            if (firstLink) firstLink.focus();
+            return;
+          }
+          if (mega.contains(activeEl)) {
+            let groupLinks = [];
+            if (activeEl.closest('.ds-mega-left')) {
+              groupLinks = Array.from(mega.querySelectorAll('.ds-mega-left .ds-srv-trigger-link'));
+            } else if (activeEl.closest('.ds-mega-right')) {
+              const ap = mega.querySelector('.ds-sub-pane.active');
+              if (ap) groupLinks = Array.from(ap.querySelectorAll('a.ds-sub-card'));
+            } else if (activeEl.closest('.ds-mega-col3')) {
+              groupLinks = Array.from(col3.querySelectorAll('a'));
+            }
+            const idx = groupLinks.indexOf(activeEl);
+            if (idx !== -1 && groupLinks.length) {
+              e.preventDefault();
+              const nextIdx = key === 'ArrowDown'
+                ? (idx + 1) % groupLinks.length
+                : (idx - 1 + groupLinks.length) % groupLinks.length;
+              groupLinks[nextIdx].focus();
+            }
+          }
+        } else if (key === 'ArrowRight') {
+          const activeEl = document.activeElement;
+          const tr = activeEl.closest && activeEl.closest('.ds-srv-trigger');
+          if (tr) {
+            e.preventDefault();
+            activateServicePane(tr.dataset.srv);
+            const firstCard = mega.querySelector('.ds-sub-pane.active a.ds-sub-card');
+            if (firstCard) firstCard.focus();
+          } else if (activeEl.classList && activeEl.classList.contains('ds-sub-card') && activeEl.closest('.ds-mega-right')) {
+            e.preventDefault();
+            openCol3ForCard(activeEl, mega.dataset.activeHub);
+            const firstCol3 = col3 && col3.querySelector('.ds-col3-grid a');
+            if (firstCol3) firstCol3.focus();
+          }
+        } else if (key === 'ArrowLeft') {
+          const activeEl = document.activeElement;
+          if (activeEl.closest && activeEl.closest('.ds-mega-col3')) {
+            e.preventDefault();
+            const actCard = mega.querySelector('.ds-sub-card.is-col2-active');
+            clearCol3();
+            if (actCard) actCard.focus();
+          } else if (activeEl.closest && activeEl.closest('.ds-mega-right')) {
+            e.preventDefault();
+            const actTrLink = mega.querySelector('.ds-srv-trigger.active .ds-srv-trigger-link');
+            resetMegaSelection();
+            if (actTrLink) actTrLink.focus();
+          }
         }
       });
     }
 
     triggers.forEach((tr) => {
+      tr.setAttribute('aria-expanded', 'false');
       tr.addEventListener('mouseenter', () => activateServicePane(tr.dataset.srv));
       tr.addEventListener('focusin', () => activateServicePane(tr.dataset.srv));
+      const trLink = tr.querySelector('.ds-srv-trigger-link');
+      if (trLink) {
+        trLink.addEventListener('click', (e) => {
+          const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+          if (isTouch && !tr.classList.contains('active')) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (parentDropdown) parentDropdown.classList.add('open');
+            activateServicePane(tr.dataset.srv);
+          }
+        });
+      }
       const caretBtn = tr.querySelector('.ds-srv-caret-btn');
       if (caretBtn) {
         caretBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
+          if (parentDropdown) parentDropdown.classList.add('open');
           activateServicePane(tr.dataset.srv);
         });
       }
     });
+  });
+
+  // Clicking outside closes mega menus and clears active Col 2/3 state
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dropdown-parent')) {
+      document.querySelectorAll('.ds-services-mega').forEach((mega) => {
+        mega.classList.remove('ds-mega--has-col2', 'ds-mega--has-col3');
+        mega.querySelectorAll('.ds-srv-trigger.active').forEach((t) => t.classList.remove('active'));
+        mega.querySelectorAll('.ds-sub-pane.active').forEach((p) => p.classList.remove('active'));
+        mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => c.classList.remove('is-col2-active'));
+        const c3 = mega.querySelector('.ds-mega-col3');
+        if (c3) c3.innerHTML = '';
+      });
+    }
   });
 
   // Expandable sub-page links inside Mobile Drawer across ALL service categories

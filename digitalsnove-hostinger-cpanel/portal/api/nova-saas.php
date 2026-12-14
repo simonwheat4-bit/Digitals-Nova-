@@ -284,6 +284,12 @@ if ($action === 'register') {
         'created_at' => $now, 'updated_at' => $now
     ]);
     $store->logAudit($orgId, '', $userId, 'org.register', $email, 'ok', ['company' => $company]);
+    $store->pushAdminNotification(
+        'new_registration',
+        'New SaaS Registration & 14-Day Trial',
+        "{$company} ({$email}) registered on the 14-day Free Trial sandbox.",
+        $orgId, '', 'customers', 'info', ['email' => $email, 'company' => $company]
+    );
     $tok = novaSaasIssueUserToken($userRow, $dataDir);
     echo json_encode(['ok' => true, 'token' => $tok, 'user' => ['id' => $userId, 'email' => $email, 'name' => $userRow['name'], 'role' => 'owner'], 'organization' => $store->findOne('ai_organizations', ['id' => $orgId])]);
     exit;
@@ -519,6 +525,14 @@ if ($action === 'crawl_start') {
     $saasSettings = $store->loadSaasSettings();
     $res = novaSaasCrawlSite($store, $aid, $url, $maxPages, (bool)getenv('NOVA_ALLOW_LOCAL_MOCK'), $saasSettings);
     $store->logAudit($auth['org']['id'], $aid, $auth['user']['id'], 'crawl.run', $url, !empty($res['ok']) ? 'ok' : 'failed', ['pagesIndexed' => $res['pagesIndexed'] ?? 0]);
+    if (empty($res['ok'])) {
+        $store->pushAdminNotification(
+            'crawl_failed',
+            'Website Crawl Failed',
+            "Crawl error for {$asst['name']} ({$url}): " . substr((string)($res['error'] ?? 'Fetch timeout or blocked'), 0, 140),
+            $auth['org']['id'], $aid, 'assistants', 'warning'
+        );
+    }
     echo json_encode($res, JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -756,6 +770,18 @@ if ($action === 'billing_checkout') {
         'created_at' => $now
     ];
     $store->insert('billing_invoices', $inv);
+    $store->insert('financial_transactions', [
+        'id' => 'txn_' . bin2hex(random_bytes(5)), 'organization_id' => $auth['org']['id'],
+        'subscription_id' => $sub['id'] ?? '', 'invoice_id' => $inv['id'], 'type' => 'sandbox_test',
+        'payment_method' => 'sandbox_card', 'amount_usd' => $price, 'currency' => 'USD',
+        'status' => 'paid', 'mode' => 'sandbox', 'reference' => $inv['stripe_event_id'], 'created_at' => $now
+    ]);
+    $store->pushAdminNotification(
+        'sandbox_purchase',
+        'Sandbox Checkout Simulated',
+        "{$auth['org']['name']} evaluated {$plan['name']} (\${$price}/{$cycle}) in Controlled Beta Sandbox.",
+        $auth['org']['id'], '', 'subscriptions', 'info', ['planId' => $planId, 'mode' => 'sandbox']
+    );
     $store->logAudit($auth['org']['id'], '', $auth['user']['id'], 'billing.upgrade', $planId, 'ok', ['mode' => 'sandbox', 'amountUsd' => $price]);
     echo json_encode([
         'ok' => true, 'billingMode' => 'sandbox',
@@ -775,6 +801,64 @@ if ($action === 'billing_cancel') {
     ]);
     $store->updateWhere('ai_organizations', ['id' => $auth['org']['id']], ['plan_id' => 'trial', 'updated_at' => date('c')]);
     echo json_encode(['ok' => true, 'subscription' => $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']])]);
+    exit;
+}
+
+if ($action === 'billing_manual_submit') {
+    $auth = novaSaasRequireAuth($dataDir, $store);
+    $planId = trim((string)($body['planId'] ?? 'starter'));
+    $cycle = ($body['billingCycle'] ?? 'monthly') === 'annual' ? 'annual' : 'monthly';
+    $plans = $store->loadSaasSettings()['plans'];
+    if (empty($plans[$planId]) || $planId === 'trial') novaSaasJsonErr('Please choose a valid paid plan for manual payment proof.');
+    $plan = $plans[$planId];
+    $usd = $cycle === 'annual' ? floatval($plan['annualPriceUsd'] ?? ($plan['priceUsd'] * 12)) : floatval($plan['priceUsd']);
+    $pkr = floatval($body['amountPkr'] ?? 0);
+    $method = trim((string)($body['paymentMethod'] ?? 'meezan_bank'));
+    $ref = trim((string)($body['referenceId'] ?? ''));
+    $note = trim((string)($body['proofNote'] ?? ''));
+    if ($ref === '') novaSaasJsonErr('Transaction / IBFT reference ID is required.');
+    $now = date('c');
+    $claim = [
+        'id' => 'mpc_' . bin2hex(random_bytes(5)), 'organization_id' => $auth['org']['id'],
+        'user_id' => $auth['user']['id'], 'plan_id' => $planId, 'billing_cycle' => $cycle,
+        'amount_usd' => $usd, 'amount_pkr' => $pkr,
+        'payment_method' => substr($method, 0, 50), 'reference_id' => substr($ref, 0, 80),
+        'proof_note' => substr($note, 0, 300), 'status' => 'pending',
+        'reviewed_by' => '', 'review_note' => '', 'reviewed_at' => '', 'created_at' => $now
+    ];
+    $store->insert('manual_payment_claims', $claim);
+    $store->logAudit($auth['org']['id'], '', $auth['user']['id'], 'billing.manual_submit', $ref, 'pending', ['planId' => $planId, 'amountUsd' => $usd]);
+    $store->pushAdminNotification(
+        'manual_payment_pending',
+        'Manual Payment Proof Submitted',
+        "{$auth['org']['name']} submitted {$method} ref #{$ref} for {$plan['name']} (\${$usd}). Pending admin verification.",
+        $auth['org']['id'], '', 'manual-payments', 'warning', ['claimId' => $claim['id'], 'reference' => $ref]
+    );
+    echo json_encode(['ok' => true, 'claim' => $claim, 'message' => 'Payment proof submitted for manual Super Admin verification. Plan activates once verified.']);
+    exit;
+}
+
+if ($action === 'support_ticket_create') {
+    $auth = novaSaasRequireAuth($dataDir, $store);
+    $subj = trim((string)($body['subject'] ?? ''));
+    $msgTxt = trim((string)($body['message'] ?? ''));
+    if ($subj === '' || $msgTxt === '') novaSaasJsonErr('Subject and message are required.');
+    $now = date('c');
+    $tkt = [
+        'id' => 'tkt_' . bin2hex(random_bytes(5)), 'organization_id' => $auth['org']['id'],
+        'user_email' => $auth['user']['email'], 'subject' => substr($subj, 0, 140),
+        'message' => substr($msgTxt, 0, 1000), 'priority' => in_array($body['priority'] ?? '', ['low', 'normal', 'high'], true) ? $body['priority'] : 'normal',
+        'status' => 'open', 'admin_reply' => '', 'created_at' => $now, 'updated_at' => $now
+    ];
+    $store->insert('support_tickets', $tkt);
+    $store->pushAdminNotification('support_ticket', 'New Support Ticket', "{$auth['org']['name']}: {$tkt['subject']}", $auth['org']['id'], '', 'support', 'warning');
+    echo json_encode(['ok' => true, 'ticket' => $tkt]);
+    exit;
+}
+
+if ($action === 'support_tickets_list') {
+    $auth = novaSaasRequireAuth($dataDir, $store);
+    echo json_encode(['ok' => true, 'tickets' => $store->findAll('support_tickets', ['organization_id' => $auth['org']['id']], 'created_at DESC', 50)]);
     exit;
 }
 
@@ -836,6 +920,14 @@ if ($action === 'billing_webhook') {
                 'mode' => ($evt['livemode'] ?? false) ? 'live' : 'sandbox', 'stripe_event_id' => $evtId,
                 'created_at' => date('c')
             ]);
+            $isLive = !empty($evt['livemode']);
+            $isRenewal = ($type === 'invoice.paid' || $type === 'invoice.payment_succeeded');
+            $store->pushAdminNotification(
+                $isRenewal ? 'subscription_renewal' : 'verified_purchase',
+                $isRenewal ? 'Subscription Renewal Event' : 'Checkout Completed',
+                "Webhook {$type} for {$orgId} ({$pl['name']} • mode=" . ($isLive ? 'live' : 'sandbox') . ').',
+                $orgId, '', 'subscriptions', $isLive ? 'success' : 'info'
+            );
         }
     } elseif ($orgId !== '' && $type === 'invoice.payment_failed') {
         $store->updateWhere('subscriptions', ['organization_id' => $orgId], ['status' => 'past_due', 'updated_at' => date('c')]);
@@ -846,6 +938,7 @@ if ($action === 'billing_webhook') {
             'mode' => ($evt['livemode'] ?? false) ? 'live' : 'sandbox', 'stripe_event_id' => $evtId,
             'created_at' => date('c')
         ]);
+        $store->pushAdminNotification('payment_failed', 'Payment Failed', "Subscription charge failed for org {$orgId}.", $orgId, '', 'transactions', 'critical');
     } elseif ($orgId !== '' && $type === 'customer.subscription.deleted') {
         $plans = $saasSettings['plans'];
         $trial = $plans['trial'];
@@ -914,6 +1007,12 @@ if ($action === 'widget_verify_install') {
         'user_agent_sample' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 120)
     ];
     $store->upsert('widget_installations', 'id', $row);
+    $store->pushAdminNotification(
+        'widget_installed',
+        'New Website Widget Installation Verified',
+        "Widget {$asst['name']} verified active on domain: " . ($dom ?: 'external site'),
+        $asst['organization_id'], $asst['id'], 'installations', 'success', ['domain' => $dom]
+    );
     echo json_encode(['ok' => true, 'verified' => true, 'installation' => $row]);
     exit;
 }
@@ -1083,6 +1182,16 @@ if ($action === 'widget_chat') {
     ]);
     $store->recordUsageEvent($org['id'], $asst['id'], 'widget_chat', 1, $tokIn, $tokOut, $latMs);
     $store->updateWhere('conversations', ['id' => $cid], ['updated_at' => date('c'), 'lang' => $lang['code']]);
+    $limitMsgs = max(1, intval($sub['msg_limit'] ?? 50));
+    $usedNow = intval($usage['messages'] ?? 0) + 1;
+    if ($usedNow === intval(ceil($limitMsgs * 0.8)) || $usedNow >= $limitMsgs) {
+        $store->pushAdminNotification(
+            'usage_warning',
+            'Workspace Quota Threshold Alert',
+            "{$org['name']} reached {$usedNow}/{$limitMsgs} monthly messages.",
+            $org['id'], $asst['id'], 'usage-costs', 'warning'
+        );
+    }
 
     echo json_encode([
         'ok' => true,
@@ -1100,27 +1209,491 @@ if ($action === 'widget_chat') {
 }
 
 // =====================================================================
-// 8. SUPER ADMIN COMMERCIAL SAAS PLATFORM CONTROLS
+// 8. SUPER ADMIN COMMERCIAL SAAS PLATFORM CONTROLS & MANAGEMENT WORKSPACE
 // =====================================================================
 if (strpos($action, 'sa_') === 0) {
     $saTok = novaSaasRequireSuperAdmin($dataDir);
-    if ($action === 'sa_overview') {
-        $orgs = $store->findAll('ai_organizations', [], 'created_at DESC', 200);
-        $subs = $store->findAll('subscriptions', [], '', 200);
-        $assts = $store->findAll('ai_assistants', [], 'created_at DESC', 500);
+    $fromDate = trim((string)($_GET['from'] ?? ($body['from'] ?? '')));
+    $toDate = trim((string)($_GET['to'] ?? ($body['to'] ?? '')));
+    $searchQ = strtolower(trim((string)($_GET['q'] ?? ($body['q'] ?? ''))));
+
+    $buildOrgMap = function() use ($store) {
+        $map = [];
+        foreach ($store->findAll('ai_organizations', [], 'created_at DESC', 2000) as $o) $map[$o['id']] = $o;
+        return $map;
+    };
+
+    if ($action === 'sa_overview' || $action === 'sa_commercial_overview') {
+        $orgs = $store->findAll('ai_organizations', [], 'created_at DESC', 500);
+        $subs = $store->findAll('subscriptions', [], 'updated_at DESC', 500);
+        $assts = $store->findAll('ai_assistants', [], 'created_at DESC', 1000);
         $jobs = $store->findAll('crawl_jobs', [], 'started_at DESC', 100);
-        $domains = $store->findAll('verified_domains', [], 'created_at DESC', 200);
-        $events = $store->findAll('usage_events', [], 'created_at DESC', 1000);
-        $totalCost = 0; $totalMsgs = 0;
-        foreach ($events as $e) { $totalCost += floatval($e['cost_usd'] ?? 0); $totalMsgs += intval($e['messages_delta'] ?? 0); }
+        $domains = $store->findAll('verified_domains', [], 'created_at DESC', 500);
+        $cm = $store->computeCommercialMetrics(['from' => $fromDate, 'to' => $toDate]);
         echo json_encode([
-            'ok' => true, 'saasSettings' => $store->loadSaasSettings(),
-            'organizations' => $orgs, 'subscriptions' => $subs, 'assistants' => $assts,
-            'crawlJobs' => $jobs, 'domains' => $domains,
-            'metrics' => ['orgCount' => count($orgs), 'assistantCount' => count($assts), 'totalMessages' => $totalMsgs, 'totalCostUsd' => round($totalCost, 5)]
+            'ok' => true,
+            'saasSettings' => $store->loadSaasSettings(),
+            'releaseStage' => 'controlled_beta',
+            'livePaymentsEnabled' => false,
+            'organizations' => $orgs,
+            'subscriptions' => $subs,
+            'assistants' => $assts,
+            'crawlJobs' => $jobs,
+            'domains' => $domains,
+            'metrics' => [
+                'orgCount' => $cm['totalCustomers'],
+                'assistantCount' => $cm['totalAssistants'],
+                'totalMessages' => $cm['totalMessages'],
+                'totalCostUsd' => $cm['aiProviderCostUsd']
+            ],
+            'commercialMetrics' => $cm
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
+
+    if ($action === 'sa_customers_list') {
+        $orgs = $store->findAll('ai_organizations', [], 'created_at DESC', 1000);
+        $users = $store->findAll('ai_users', [], '', 1500);
+        $subs = $store->findAll('subscriptions', [], '', 1000);
+        $assts = $store->findAll('ai_assistants', [], '', 1500);
+        $invs = $store->findAll('billing_invoices', [], '', 2000);
+        $ownerByOrg = [];
+        foreach ($users as $u) { if (($u['role'] ?? '') === 'owner' || !isset($ownerByOrg[$u['organization_id']])) $ownerByOrg[$u['organization_id']] = $u; }
+        $subByOrg = [];
+        foreach ($subs as $s) $subByOrg[$s['organization_id']] = $s;
+        $botCountByOrg = [];
+        foreach ($assts as $a) $botCountByOrg[$a['organization_id']] = ($botCountByOrg[$a['organization_id']] ?? 0) + 1;
+        $paidByOrg = [];
+        foreach ($invs as $inv) {
+            if (strtolower((string)($inv['status'] ?? '')) === 'paid' && strtolower((string)($inv['mode'] ?? 'sandbox')) !== 'sandbox') {
+                $paidByOrg[$inv['organization_id']] = ($paidByOrg[$inv['organization_id']] ?? 0) + floatval($inv['amount_usd'] ?? 0);
+            }
+        }
+        $rows = [];
+        foreach ($orgs as $o) {
+            $owner = $ownerByOrg[$o['id']] ?? null;
+            $sub = $subByOrg[$o['id']] ?? null;
+            $row = array_merge($o, [
+                'ownerEmail' => $owner['email'] ?? '',
+                'ownerName' => $owner['name'] ?? '',
+                'subscriptionStatus' => $sub['status'] ?? 'trialing',
+                'subscriptionMode' => $sub['mode'] ?? 'sandbox',
+                'periodEnd' => $sub['current_period_end'] ?? '',
+                'assistantsCount' => $botCountByOrg[$o['id']] ?? 0,
+                'verifiedPaidUsd' => round($paidByOrg[$o['id']] ?? 0, 2)
+            ]);
+            if ($searchQ !== '' && stripos(json_encode($row), $searchQ) === false) continue;
+            $rows[] = $row;
+        }
+        echo json_encode(['ok' => true, 'customers' => $rows], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_customer_detail') {
+        $orgId = trim((string)($_GET['organizationId'] ?? ($body['organizationId'] ?? '')));
+        $org = $store->findOne('ai_organizations', ['id' => $orgId]);
+        if (!$org) novaSaasJsonErr('Customer organization not found.', 404);
+        echo json_encode([
+            'ok' => true,
+            'organization' => $org,
+            'users' => $store->findAll('ai_users', ['organization_id' => $orgId]),
+            'subscription' => $store->findOne('subscriptions', ['organization_id' => $orgId]),
+            'assistants' => $store->findAll('ai_assistants', ['organization_id' => $orgId]),
+            'domains' => $store->findAll('verified_domains', ['organization_id' => $orgId]),
+            'invoices' => $store->findAll('billing_invoices', ['organization_id' => $orgId], 'created_at DESC', 100),
+            'transactions' => $store->findAll('financial_transactions', ['organization_id' => $orgId], 'created_at DESC', 100),
+            'manualClaims' => $store->findAll('manual_payment_claims', ['organization_id' => $orgId], 'created_at DESC', 100),
+            'usageMonth' => $store->getOrgUsageMonth($orgId),
+            'auditLogs' => $store->findAll('action_audit_logs', ['organization_id' => $orgId], 'created_at DESC', 100)
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_subscriptions_list') {
+        $orgMap = $buildOrgMap();
+        $subs = $store->findAll('subscriptions', [], 'updated_at DESC', 1000);
+        $plans = $store->loadSaasSettings()['plans'];
+        $rows = [];
+        foreach ($subs as $s) {
+            $org = $orgMap[$s['organization_id']] ?? ['name' => $s['organization_id'], 'primary_domain' => ''];
+            $row = array_merge($s, [
+                'organizationName' => $org['name'] ?? '',
+                'primaryDomain' => $org['primary_domain'] ?? '',
+                'planName' => $plans[$s['plan_id']]['name'] ?? ucfirst((string)$s['plan_id'])
+            ]);
+            if ($searchQ !== '' && stripos(json_encode($row), $searchQ) === false) continue;
+            $rows[] = $row;
+        }
+        echo json_encode(['ok' => true, 'subscriptions' => $rows], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_subscription_update') {
+        $orgId = trim((string)($body['organizationId'] ?? ''));
+        $newStatus = trim((string)($body['status'] ?? ''));
+        $newPlan = trim((string)($body['planId'] ?? ''));
+        $sub = $store->findOne('subscriptions', ['organization_id' => $orgId]);
+        if (!$sub) novaSaasJsonErr('Subscription not found.', 404);
+        $upd = ['updated_at' => date('c')];
+        if (in_array($newStatus, ['active', 'trialing', 'expired', 'canceled', 'past_due'], true)) $upd['status'] = $newStatus;
+        if ($newPlan !== '') {
+            $plans = $store->loadSaasSettings()['plans'];
+            if (!empty($plans[$newPlan])) {
+                $pl = $plans[$newPlan];
+                $upd['plan_id'] = $newPlan;
+                $upd['msg_limit'] = intval($pl['monthlyMessages']);
+                $upd['bot_limit'] = intval($pl['maxAssistants']);
+                $upd['page_limit'] = intval($pl['maxCrawlPages']);
+                $upd['kb_mb_limit'] = intval($pl['kbLimitMb']);
+                $store->updateWhere('ai_organizations', ['id' => $orgId], ['plan_id' => $newPlan, 'updated_at' => date('c')]);
+            }
+        }
+        if (!empty($body['extendDays'])) {
+            $days = max(1, min(365, intval($body['extendDays'])));
+            $baseTs = max(time(), strtotime((string)($sub['current_period_end'] ?? 'now')) ?: time());
+            $upd['current_period_end'] = date('c', $baseTs + ($days * 86400));
+        }
+        $store->updateWhere('subscriptions', ['organization_id' => $orgId], $upd);
+        $store->logAudit($orgId, '', $saTok['uid'] ?? 'super_admin', 'sa.subscription_update', $orgId, 'ok', $upd);
+        echo json_encode(['ok' => true, 'subscription' => $store->findOne('subscriptions', ['organization_id' => $orgId])]);
+        exit;
+    }
+
+    if ($action === 'sa_purchases_list' || $action === 'sa_invoices_list') {
+        $orgMap = $buildOrgMap();
+        $invs = $store->findAll('billing_invoices', [], 'created_at DESC', 2000);
+        $rows = [];
+        foreach ($invs as $inv) {
+            if ($fromDate !== '' && substr((string)$inv['created_at'], 0, 10) < $fromDate) continue;
+            if ($toDate !== '' && substr((string)$inv['created_at'], 0, 10) > $toDate) continue;
+            $org = $orgMap[$inv['organization_id']] ?? ['name' => $inv['organization_id']];
+            $row = array_merge($inv, ['organizationName' => $org['name'] ?? '']);
+            if ($searchQ !== '' && stripos(json_encode($row), $searchQ) === false) continue;
+            $rows[] = $row;
+        }
+        echo json_encode(['ok' => true, 'invoices' => $rows, 'purchases' => $rows], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_invoice_refund') {
+        $invId = trim((string)($body['invoiceId'] ?? ''));
+        $inv = $store->findOne('billing_invoices', ['id' => $invId]);
+        if (!$inv) novaSaasJsonErr('Invoice not found.', 404);
+        if (strtolower((string)$inv['status']) === 'refunded') novaSaasJsonErr('Invoice already refunded.', 400);
+        $store->updateWhere('billing_invoices', ['id' => $invId], ['status' => 'refunded']);
+        $store->insert('financial_transactions', [
+            'id' => 'txn_' . bin2hex(random_bytes(5)), 'organization_id' => $inv['organization_id'],
+            'subscription_id' => $inv['subscription_id'] ?? '', 'invoice_id' => $invId,
+            'type' => 'refund', 'payment_method' => 'refund', 'amount_usd' => floatval($inv['amount_usd']),
+            'currency' => $inv['currency'] ?? 'USD', 'status' => 'refunded', 'mode' => $inv['mode'] ?? 'sandbox',
+            'reference' => 'REFUND-' . $invId, 'created_at' => date('c')
+        ]);
+        $store->logAudit($inv['organization_id'], '', $saTok['uid'] ?? 'super_admin', 'sa.invoice_refund', $invId, 'refunded', ['amountUsd' => $inv['amount_usd']]);
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+
+    if ($action === 'sa_transactions_list') {
+        $orgMap = $buildOrgMap();
+        $txns = $store->findAll('financial_transactions', [], 'created_at DESC', 2000);
+        $rows = [];
+        foreach ($txns as $tx) {
+            if ($fromDate !== '' && substr((string)$tx['created_at'], 0, 10) < $fromDate) continue;
+            if ($toDate !== '' && substr((string)$tx['created_at'], 0, 10) > $toDate) continue;
+            $org = $orgMap[$tx['organization_id']] ?? ['name' => $tx['organization_id']];
+            $row = array_merge($tx, ['organizationName' => $org['name'] ?? '']);
+            if ($searchQ !== '' && stripos(json_encode($row), $searchQ) === false) continue;
+            $rows[] = $row;
+        }
+        echo json_encode(['ok' => true, 'transactions' => $rows], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_revenue_report') {
+        $cm = $store->computeCommercialMetrics(['from' => $fromDate, 'to' => $toDate]);
+        echo json_encode([
+            'ok' => true,
+            'report' => [
+                'collectedRevenueUsd' => $cm['collectedRevenueUsd'],
+                'sandboxVolumeUsd' => $cm['sandboxVolumeUsd'],
+                'mrrUsd' => $cm['mrrUsd'],
+                'arrUsd' => $cm['arrUsd'],
+                'refundsUsd' => $cm['refundsUsd'],
+                'pendingPaymentsUsd' => $cm['pendingPaymentsUsd'],
+                'aiProviderCostUsd' => $cm['aiProviderCostUsd'],
+                'recordedOperatingExpensesUsd' => $cm['recordedOperatingExpensesUsd'],
+                'grossContributionUsd' => $cm['grossContributionUsd'],
+                'todaysPurchases' => $cm['todaysPurchases'],
+                'monthlyPurchases' => $cm['monthlyPurchases'],
+                'chartSeries' => $cm['chartSeries']
+            ]
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_assistants_list') {
+        $orgMap = $buildOrgMap();
+        $assts = $store->findAll('ai_assistants', [], 'created_at DESC', 1000);
+        $jobs = $store->findAll('crawl_jobs', [], 'started_at DESC', 500);
+        $lastJobByBot = [];
+        foreach ($jobs as $j) { if (!isset($lastJobByBot[$j['assistant_id']])) $lastJobByBot[$j['assistant_id']] = $j; }
+        $rows = [];
+        foreach ($assts as $a) {
+            $org = $orgMap[$a['organization_id']] ?? ['name' => $a['organization_id']];
+            $row = array_merge($a, [
+                'organizationName' => $org['name'] ?? '',
+                'lastCrawlStatus' => $lastJobByBot[$a['id']]['status'] ?? 'none',
+                'pagesIndexed' => $lastJobByBot[$a['id']]['pages_indexed'] ?? 0
+            ]);
+            if ($searchQ !== '' && stripos(json_encode($row), $searchQ) === false) continue;
+            $rows[] = $row;
+        }
+        echo json_encode(['ok' => true, 'assistants' => $rows, 'crawlJobs' => $jobs], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_installations_list') {
+        $orgMap = $buildOrgMap();
+        $assts = $store->findAll('ai_assistants', [], '', 1000);
+        $asstMap = [];
+        foreach ($assts as $a) $asstMap[$a['id']] = $a;
+        $installs = $store->findAll('widget_installations', [], 'last_ping_at DESC', 1000);
+        $domains = $store->findAll('verified_domains', [], 'created_at DESC', 1000);
+        $rows = [];
+        foreach ($installs as $ins) {
+            $a = $asstMap[$ins['assistant_id']] ?? null;
+            $orgName = $a ? (($orgMap[$a['organization_id']]['name'] ?? '') ?: $a['organization_id']) : '';
+            $row = array_merge($ins, [
+                'assistantName' => $a['name'] ?? $ins['assistant_id'],
+                'widgetId' => $a['widget_id'] ?? '',
+                'organizationName' => $orgName,
+                'domainVerified' => intval($a['domain_verified'] ?? 0)
+            ]);
+            if ($searchQ !== '' && stripos(json_encode($row), $searchQ) === false) continue;
+            $rows[] = $row;
+        }
+        echo json_encode(['ok' => true, 'installations' => $rows, 'verifiedDomains' => $domains], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_usage_costs') {
+        $orgMap = $buildOrgMap();
+        $events = $store->findAll('usage_events', [], 'created_at DESC', 2000);
+        $expenses = $store->findAll('operating_expenses', [], 'created_at DESC', 500);
+        $cm = $store->computeCommercialMetrics(['from' => $fromDate, 'to' => $toDate]);
+        $byOrg = [];
+        foreach ($events as $e) {
+            if ($fromDate !== '' && substr((string)$e['created_at'], 0, 10) < $fromDate) continue;
+            if ($toDate !== '' && substr((string)$e['created_at'], 0, 10) > $toDate) continue;
+            $oid = $e['organization_id'];
+            if (!isset($byOrg[$oid])) {
+                $byOrg[$oid] = [
+                    'organizationId' => $oid,
+                    'organizationName' => $orgMap[$oid]['name'] ?? $oid,
+                    'messages' => 0, 'tokensIn' => 0, 'tokensOut' => 0, 'costUsd' => 0.0
+                ];
+            }
+            $byOrg[$oid]['messages'] += intval($e['messages_delta'] ?? 0);
+            $byOrg[$oid]['tokensIn'] += intval($e['tokens_in'] ?? 0);
+            $byOrg[$oid]['tokensOut'] += intval($e['tokens_out'] ?? 0);
+            $byOrg[$oid]['costUsd'] += floatval($e['cost_usd'] ?? 0);
+        }
+        echo json_encode([
+            'ok' => true,
+            'usageByOrg' => array_values($byOrg),
+            'operatingExpenses' => $expenses,
+            'summary' => [
+                'aiProviderCostUsd' => $cm['aiProviderCostUsd'],
+                'recordedOperatingExpensesUsd' => $cm['recordedOperatingExpensesUsd'],
+                'collectedRevenueUsd' => $cm['collectedRevenueUsd'],
+                'grossContributionUsd' => $cm['grossContributionUsd'],
+                'totalMessages' => $cm['totalMessages']
+            ]
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_expense_add') {
+        $title = trim((string)($body['title'] ?? ''));
+        $cat = trim((string)($body['category'] ?? 'infrastructure'));
+        $amt = floatval($body['amountUsd'] ?? 0);
+        $notes = trim((string)($body['notes'] ?? ''));
+        if ($title === '' || $amt <= 0) novaSaasJsonErr('Expense title and positive USD amount are required.');
+        $row = [
+            'id' => 'exp_' . bin2hex(random_bytes(5)),
+            'title' => substr($title, 0, 120),
+            'category' => substr($cat, 0, 40),
+            'amount_usd' => round($amt, 2),
+            'month_key' => date('Y-m'),
+            'notes' => substr($notes, 0, 240),
+            'created_by' => $saTok['uid'] ?? 'super_admin',
+            'created_at' => date('c')
+        ];
+        $store->insert('operating_expenses', $row);
+        $store->logAudit('GLOBAL', '', $saTok['uid'] ?? 'super_admin', 'sa.expense_add', $row['id'], 'ok', ['amountUsd' => $row['amount_usd'], 'title' => $row['title']]);
+        echo json_encode(['ok' => true, 'expense' => $row]);
+        exit;
+    }
+
+    if ($action === 'sa_expense_delete') {
+        $expId = trim((string)($body['expenseId'] ?? ''));
+        if ($expId === '') novaSaasJsonErr('Expense ID required.');
+        $store->deleteWhere('operating_expenses', ['id' => $expId]);
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+
+    if ($action === 'sa_manual_payments_list') {
+        $orgMap = $buildOrgMap();
+        $claims = $store->findAll('manual_payment_claims', [], 'created_at DESC', 500);
+        $rows = [];
+        foreach ($claims as $cl) {
+            $org = $orgMap[$cl['organization_id']] ?? ['name' => $cl['organization_id']];
+            $rows[] = array_merge($cl, ['organizationName' => $org['name'] ?? '']);
+        }
+        echo json_encode(['ok' => true, 'claims' => $rows], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_manual_payment_verify') {
+        $claimId = trim((string)($body['claimId'] ?? ''));
+        $decision = ($body['decision'] ?? '') === 'rejected' ? 'rejected' : 'verified';
+        $note = trim((string)($body['note'] ?? ''));
+        $claim = $store->findOne('manual_payment_claims', ['id' => $claimId]);
+        if (!$claim) novaSaasJsonErr('Manual payment claim not found.', 404);
+        if (($claim['status'] ?? '') !== 'pending') novaSaasJsonErr('This payment claim was already reviewed.', 409);
+
+        $now = date('c');
+        $store->updateWhere('manual_payment_claims', ['id' => $claimId], [
+            'status' => $decision,
+            'reviewed_by' => $saTok['uid'] ?? 'super_admin',
+            'review_note' => substr($note, 0, 240),
+            'reviewed_at' => $now
+        ]);
+
+        if ($decision === 'verified') {
+            $plans = $store->loadSaasSettings()['plans'];
+            $plan = $plans[$claim['plan_id']] ?? $plans['starter'];
+            $cycle = ($claim['billing_cycle'] ?? 'monthly') === 'annual' ? 'annual' : 'monthly';
+            $sub = $store->findOne('subscriptions', ['organization_id' => $claim['organization_id']]);
+            $store->updateWhere('subscriptions', ['organization_id' => $claim['organization_id']], [
+                'plan_id' => $claim['plan_id'],
+                'billing_cycle' => $cycle,
+                'status' => 'active',
+                'mode' => 'manual_verified',
+                'current_period_start' => $now,
+                'current_period_end' => date('c', strtotime($cycle === 'annual' ? '+365 days' : '+30 days')),
+                'msg_limit' => intval($plan['monthlyMessages']),
+                'bot_limit' => intval($plan['maxAssistants']),
+                'page_limit' => intval($plan['maxCrawlPages']),
+                'kb_mb_limit' => intval($plan['kbLimitMb']),
+                'updated_at' => $now
+            ]);
+            $store->updateWhere('ai_organizations', ['id' => $claim['organization_id']], [
+                'plan_id' => $claim['plan_id'], 'updated_at' => $now
+            ]);
+            $invId = 'inv_' . bin2hex(random_bytes(5));
+            $store->insert('billing_invoices', [
+                'id' => $invId, 'organization_id' => $claim['organization_id'],
+                'subscription_id' => $sub['id'] ?? '', 'plan_id' => $claim['plan_id'],
+                'amount_usd' => floatval($claim['amount_usd']), 'currency' => 'USD',
+                'status' => 'paid', 'mode' => 'manual_verified',
+                'stripe_event_id' => 'manual_' . $claim['reference_id'], 'created_at' => $now
+            ]);
+            $store->insert('financial_transactions', [
+                'id' => 'txn_' . bin2hex(random_bytes(5)), 'organization_id' => $claim['organization_id'],
+                'subscription_id' => $sub['id'] ?? '', 'invoice_id' => $invId,
+                'type' => 'manual_payment', 'payment_method' => $claim['payment_method'],
+                'amount_usd' => floatval($claim['amount_usd']), 'currency' => 'USD',
+                'status' => 'paid', 'mode' => 'manual_verified',
+                'reference' => $claim['reference_id'], 'created_at' => $now
+            ]);
+            $store->pushAdminNotification(
+                'verified_purchase',
+                'Manual Payment Verified',
+                "Verified {$claim['payment_method']} ref #{$claim['reference_id']} (\${$claim['amount_usd']}) for org {$claim['organization_id']}.",
+                $claim['organization_id'], '', 'invoices', 'success'
+            );
+        }
+        $store->logAudit($claim['organization_id'], '', $saTok['uid'] ?? 'super_admin', 'sa.manual_payment_' . $decision, $claimId, $decision, ['reference' => $claim['reference_id'], 'amountUsd' => $claim['amount_usd']]);
+        echo json_encode(['ok' => true, 'decision' => $decision]);
+        exit;
+    }
+
+    if ($action === 'sa_notifications_list') {
+        $notifs = $store->findAll('admin_notifications', [], 'created_at DESC', 200);
+        $unread = 0;
+        foreach ($notifs as $n) { if (intval($n['is_read'] ?? 0) === 0) $unread++; }
+        echo json_encode(['ok' => true, 'notifications' => $notifs, 'unreadCount' => $unread], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_notifications_read') {
+        if (!empty($body['all'])) {
+            $store->updateWhere('admin_notifications', ['is_read' => 0], ['is_read' => 1]);
+        } elseif (!empty($body['notificationId'])) {
+            $store->updateWhere('admin_notifications', ['id' => trim((string)$body['notificationId'])], ['is_read' => 1]);
+        }
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+
+    if ($action === 'sa_support_list') {
+        $orgMap = $buildOrgMap();
+        $tickets = $store->findAll('support_tickets', [], 'created_at DESC', 300);
+        $rows = [];
+        foreach ($tickets as $t) {
+            $org = $orgMap[$t['organization_id']] ?? ['name' => $t['organization_id']];
+            $rows[] = array_merge($t, ['organizationName' => $org['name'] ?? '']);
+        }
+        echo json_encode(['ok' => true, 'tickets' => $rows], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_support_update') {
+        $tid = trim((string)($body['ticketId'] ?? ''));
+        $status = in_array($body['status'] ?? '', ['open', 'in_progress', 'resolved'], true) ? $body['status'] : 'resolved';
+        $reply = substr(trim((string)($body['adminReply'] ?? '')), 0, 1000);
+        $store->updateWhere('support_tickets', ['id' => $tid], ['status' => $status, 'admin_reply' => $reply, 'updated_at' => date('c')]);
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+
+    if ($action === 'sa_audit_logs') {
+        $logs = $store->findAll('action_audit_logs', [], 'created_at DESC', 500);
+        if ($searchQ !== '') {
+            $logs = array_values(array_filter($logs, fn($r) => stripos(json_encode($r), $searchQ) !== false));
+        }
+        echo json_encode(['ok' => true, 'logs' => $logs], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sa_export_csv') {
+        $type = trim((string)($_GET['type'] ?? 'invoices'));
+        $tableMap = [
+            'customers' => 'ai_organizations',
+            'subscriptions' => 'subscriptions',
+            'transactions' => 'financial_transactions',
+            'purchases' => 'billing_invoices',
+            'invoices' => 'billing_invoices',
+            'expenses' => 'operating_expenses',
+            'assistants' => 'ai_assistants'
+        ];
+        $tbl = $tableMap[$type] ?? 'billing_invoices';
+        $rows = $store->findAll($tbl, [], 'created_at DESC', 5000);
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="nova_saas_' . $type . '_' . date('Ymd') . '.csv"');
+        $out = fopen('php://output', 'w');
+        if (!empty($rows)) {
+            fputcsv($out, array_keys($rows[0]));
+            foreach ($rows as $r) fputcsv($out, array_values($r));
+        } else {
+            fputcsv($out, ['empty']);
+        }
+        fclose($out);
+        exit;
+    }
+
     if ($action === 'sa_plans_save') {
         $plans = is_array($body['plans'] ?? null) ? $body['plans'] : [];
         $cur = $store->loadSaasSettings();

@@ -363,6 +363,50 @@ export const NOVA_ACTION_REGISTRY = Object.freeze({
     auditType: 'ACTION_READ_INVENTORY',
     idempotent: true
   },
+  'nav.open_saas_management': {
+    id: 'nav.open_saas_management',
+    title: 'Open AI SaaS Management Console Module',
+    category: 'navigation',
+    semanticPurpose: 'Open Commercial AI SaaS Super Admin workspace (/super-admin/nova-saas/{module}) for executive overview, customers, subscriptions, purchases, transactions, invoices, revenue reports, AI assistants, website installations, AI usage & costs, plan pricing, manual payment verification, notifications, support, or security audit logs.',
+    description: 'Open AI SaaS Management Super Admin module (overview, customers, subscriptions, purchases, transactions, invoices, revenue, assistants, installations, usage-costs, plans, manual-payments, notifications, support, security).',
+    supportedVerticals: ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
+    supportedModules: ['ANY_PORTAL'],
+    requiredPermissions: ['SUPER_ADMIN'],
+    requiredSubscriptionFeatures: [],
+    parametersSchema: { module: 'string', filter: 'string' },
+    requiredState: 'Authenticated SUPER_ADMIN session',
+    expectedResult: 'Super Admin opens AI SaaS Management workspace on requested module and verifies #dn-nova-saas-superadmin-mount',
+    dependencies: [],
+    riskLevel: 'low',
+    confirmationRequired: false,
+    requiresServerAuth: true,
+    verificationMethod: 'state_route_match',
+    failureRecovery: 'Confirm SUPER_ADMIN session and switch to NOVA_SAAS tab',
+    auditType: 'ACTION_NAVIGATE_SAAS_ADMIN',
+    idempotent: true
+  },
+  'sa_saas.query_commercial_metrics': {
+    id: 'sa_saas.query_commercial_metrics',
+    title: 'Retrieve Verified Commercial AI SaaS Metrics',
+    category: 'data_retrieval',
+    semanticPurpose: 'Fetch live SQLite/DB metrics for NOVA AI for Business: total customers, today registrations, active paid vs trial vs expired vs canceled subscriptions, today & monthly purchases, collected revenue, MRR, ARR, verified website installations, AI provider cost, operating expenses, and gross contribution (excluding sandbox transactions).',
+    description: 'Retrieve verified NOVA AI for Business SaaS commercial metrics (customers, purchases, MRR, expired subscriptions, website installations, AI costs).',
+    supportedVerticals: ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
+    supportedModules: ['ANY_PORTAL'],
+    requiredPermissions: ['SUPER_ADMIN'],
+    requiredSubscriptionFeatures: [],
+    parametersSchema: { metricFocus: 'string' },
+    requiredState: 'Authenticated SUPER_ADMIN session',
+    expectedResult: 'Actual authorized database metrics returned without fabricated numbers',
+    dependencies: [],
+    riskLevel: 'low',
+    confirmationRequired: false,
+    requiresServerAuth: true,
+    verificationMethod: 'tool_data_returned',
+    failureRecovery: 'Verify SUPER_ADMIN role before exposing commercial data',
+    auditType: 'ACTION_READ_SAAS_METRICS',
+    idempotent: true
+  },
   'public.navigate_page': {
     id: 'public.navigate_page',
     title: 'Open DigitalsNova Website Page',
@@ -1110,7 +1154,9 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
   const steps = [];
   if (!isPortal) {
     if (/\b(open|go|take|visit|show|khol(?:o|do)?|chalo|jao|le\s*jao|dikhao)\b/i.test(low)) {
-      if (/\b(pricing|packages?|rates?|plans?|calculator|cost\s*estimator)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/pricing' } });
+      if (/\b(nova\s*ai|ai\s*chatbot|chatbot\s*saas)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/nova-ai' } });
+      else if (/\b(ai\s*automation|ai\s*tools)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/service-ai-automation' } });
+      else if (/\b(pricing|packages?|rates?|plans?|calculator|cost\s*estimator)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/pricing' } });
       else if (/\b(quote|quotation|estimate)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/quote' } });
       else if (/\b(portfolio|work|projects?)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/portfolio' } });
       else if (/\b(contact|call|whatsapp)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/contact' } });
@@ -1123,9 +1169,35 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
       else if (/\b(services?)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/services' } });
     }
   } else {
+    const effAuthUpper = String(session?.role || portalCtx?.authenticatedRole || '').toUpperCase();
+    const isRealSuperAdmin = effAuthUpper === 'SUPER_ADMIN' && !portalCtx?.simulatedBySuperAdmin;
+    if (isRealSuperAdmin || /\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i.test(low)) {
+      if (/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me)\b/i.test(low)) {
+        if (/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month'?s?\s+subscription\s+revenue)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'revenue' } });
+        } else if (/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'subscriptions', filter: 'expired' } });
+        } else if (/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+management|ai\s+saas\s+(?:dashboard|management|console))\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'overview' } });
+        } else if (/\b(manual\s+payment|payment\s+verification|pending\s+claims)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'manual-payments' } });
+        } else if (/\b(website\s+installations?|installed\s+websites?)\b/i.test(low) && !/\bhow\s+many\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'installations' } });
+        }
+      }
+      if (!steps.length && /\b(how\s+many|kitne|kitni|what\s+is|show|batao|report)\b/i.test(low) && /\b(nova\s*ai|saas|provider\s+cost|new\s+registrations?|purchased\s+nova|installed\s+nova|expired\s+subscriptions?)\b/i.test(low)) {
+        const rbacSaas = validateRegistryAction('sa_saas.query_commercial_metrics', {}, portalCtx, session, runtimeDir);
+        if (!rbacSaas.allowed) {
+          return { intentMode: 'retrieve_data', semanticGoal: 'retrieve_commercial_saas_metrics', steps: [], actionRequest: null, actionDenied: { actionId: 'sa_saas.query_commercial_metrics', code: rbacSaas.code, reason: rbacSaas.reason }, clarification: null };
+        }
+        return { intentMode: 'retrieve_data', semanticGoal: 'retrieve_commercial_saas_metrics', steps: [], actionRequest: null, actionDenied: null, clarification: null };
+      }
+    }
+
     // Check explicit data-lookup without report-UI opening ("aaj ki sales dikhao" / "today kitni sale hui?")
     const asksSalesData = /\b(aaj|kal|today|yesterday|this\s+month|mahin[ae]|total|daily)\b.*\b(sales?|revenue|business|kamai|income|kaam)\b|\bkitni\s+sale\b|\bkitne\s+rupees\b|\bshow\s+(daily\s+|today\'?s\s+)?(revenue|sales\s+figure)\b/i.test(low)
-      && !/\b(report\s*(screen|khol|open)|export|csv|filter)\b/i.test(low);
+      && !/\b(report\s*(screen|khol|open)|open\s+.*\breport|export|csv|filter)\b/i.test(low)
+      && !steps.length;
     if (asksSalesData) {
       const rbacSales = validateRegistryAction('workspace.get_live_sales_data', { timeframe: /\b(month|mahin)\b/i.test(low) ? 'month' : 'today' }, portalCtx, session, runtimeDir);
       if (!rbacSales.allowed) {
@@ -1154,7 +1226,7 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
       steps.push({ actionId: 'pos.cart.update_item_qty', params: { query: 'current', multiplier: 2, lastTargetName: am.lastTargetName || am.lastTargetItem || '' } });
     }
 
-    if (String(session?.role || portalCtx?.authenticatedRole || '').toUpperCase() === 'SUPER_ADMIN') {
+    if (effAuthUpper === 'SUPER_ADMIN') {
       if (/\b(stores?|tenants?)\b/i.test(low) && /\b(open|khol(?:o|do)?|dikhao|show)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'STORES' } });
       else if (/\b(license\s+keys?|keys?\s+screen)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'KEYS' } });
       else if (/\b(nova\s+(control|ai)|control\s+panel)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'NOVA_AI' } });
@@ -1171,7 +1243,7 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
       }
     }
 
-    if (!isCsvExport) {
+    if (!isCsvExport && !steps.length) {
       if (/\b(sales\s+reports?|financial\s+reports?|closing\s+reports?|approvals?\s+(&|and)?\s*reports?|aaj\s+ki\s+sales\s+reports?|monthly\s+reports?|kamai\s+aur\s+munafa)\b/i.test(low)) {
         if (/\bfilter\b/i.test(low)) {
           let datePreset = 'TODAY';

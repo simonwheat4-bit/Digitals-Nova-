@@ -2664,11 +2664,38 @@ app.get('/api/export/:type', (req, res) => {
 // Mount Centralized NOVA AI Multi-Tenant Assistant API Routes
 registerNovaRoutes(app);
 
+// Serve Clean Public Marketing HTML & NOVA AI SaaS Routes cleanly on Node dev/preview server
+app.get('/nova-ai', (req, res) => {
+  const f = path.join(distPath, 'nova-ai.html');
+  const rootF = path.resolve(__dirname, '../nova-ai.html');
+  return res.sendFile(fs.existsSync(f) ? f : rootF);
+});
+app.get('/nova-ai/studio*', (req, res) => {
+  const f = path.join(distPath, 'nova-ai/studio/index.html');
+  const rootF = path.resolve(__dirname, '../nova-ai/studio/index.html');
+  return res.sendFile(fs.existsSync(f) ? f : rootF);
+});
+app.get(['/admin', '/admin/*', '/super-admin', '/super-admin/*', '/portal', '/portal/*'], (req, res, next) => {
+  if (req.path.startsWith('/portal/assets') || req.path.startsWith('/portal/api')) return next();
+  const pf = path.join(distPath, 'portal/index.html');
+  const rootPf = path.resolve(__dirname, '../portal/index.html');
+  return res.sendFile(fs.existsSync(pf) ? pf : rootPf);
+});
+
 // Serve Frontend Single Page Application on port 4000
 app.get('*', (req, res) => {
   // If it's an API route that wasn't matched, return 404 JSON
   if (req.path.startsWith('/api')) {
     return res.status(404).json({ error: `API endpoint ${req.method} ${req.path} not found.` });
+  }
+
+  // Clean URL lookup against root/dist .html marketing pages (e.g. /service-ai-automation)
+  const cleanRel = String(req.path || '').replace(/^\/+|\/+$/g, '');
+  if (cleanRel && !cleanRel.includes('..') && !cleanRel.includes('.')) {
+    const htmlDist = path.join(distPath, `${cleanRel}.html`);
+    const htmlRoot = path.resolve(__dirname, `../${cleanRel}.html`);
+    if (fs.existsSync(htmlDist)) return res.sendFile(htmlDist);
+    if (fs.existsSync(htmlRoot)) return res.sendFile(htmlRoot);
   }
 
   // If dist/index.html exists, serve the built production React SPA directly

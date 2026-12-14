@@ -665,7 +665,7 @@
     // Public Website Navigation
     if (actionId === 'public.navigate_page') {
       var targetPath = String(params.path || '/services');
-      var whitelist = ['/', '/services', '/pricing', '/portfolio', '/quote', '/contact', '/cloud-pos-saas', '/restaurants', '/clinics', '/pharmacy', '/retail', '/service-seo', '/service-web-development', '/service-ecommerce', '/service-google-ads', '/service-meta-ads'];
+      var whitelist = ['/', '/services', '/pricing', '/portfolio', '/quote', '/contact', '/cloud-pos-saas', '/restaurants', '/clinics', '/pharmacy', '/retail', '/service-seo', '/service-web-development', '/service-ecommerce', '/service-google-ads', '/service-meta-ads', '/service-ai-automation', '/nova-ai', '/nova-ai/studio/'];
       if (whitelist.indexOf(targetPath) === -1) {
         return { ok: false, code: 'INVALID_ROUTE', error: 'Requested route is not in verified public whitelist.' };
       }
@@ -754,6 +754,25 @@
         actualState: v3.activeRole + ' / ' + ((admMounted && admMounted.section) || v3.clinicSection || 'UNKNOWN'),
         error: okAdm ? null : 'Admin Panel destination could not be verified (currently on ' + v3.activeRole + ').',
         summary: okAdm ? ('Opened Admin Panel (' + secTarget + ')') : 'Failed to verify Admin Panel open'
+      };
+    }
+    if (actionId === 'nav.open_saas_management') {
+      var saasMod = String(params.module || 'overview').toLowerCase();
+      var validMods = ['overview', 'customers', 'subscriptions', 'purchases', 'transactions', 'invoices', 'revenue', 'assistants', 'installations', 'usage-costs', 'plans', 'manual-payments', 'notifications', 'support', 'security'];
+      if (validMods.indexOf(saasMod) === -1) saasMod = 'overview';
+      var rSaasNav = nav.navigate({ role: 'SUPER_ADMIN', superAdminTab: 'NOVA_SAAS' });
+      if (!rSaasNav.ok) return rSaasNav;
+      await waitTick(90);
+      try { global.dispatchEvent(new CustomEvent('dn-saas-navigate', { detail: { subpage: saasMod, filter: params.filter || '' } })); } catch (_) {}
+      await waitTick(110);
+      var saasMounted = Boolean(doc.getElementById('dn-nova-saas-superadmin-mount'));
+      var okSaas = nav.getState().activeRole === 'SUPER_ADMIN' && saasMounted;
+      return {
+        ok: okSaas,
+        verified: okSaas,
+        expectedState: 'SUPER_ADMIN / nova-saas / ' + saasMod,
+        actualState: nav.getState().activeRole + (saasMounted ? ' / mounted' : ' / unmounted'),
+        summary: okSaas ? ('Opened AI SaaS Management (' + saasMod + ')') : 'Could not verify AI SaaS Management mount'
       };
     }
     if (actionId === 'nav.open_super_admin_section') {

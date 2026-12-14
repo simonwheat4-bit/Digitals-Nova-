@@ -398,6 +398,48 @@ function novaGetActionRegistry() {
             'auditType' => 'ACTION_NAVIGATE',
             'idempotent' => true
         ],
+        'nav.open_saas_management' => [
+            'id' => 'nav.open_saas_management',
+            'title' => 'Open AI SaaS Management Console Module',
+            'category' => 'navigation',
+            'semanticPurpose' => 'Open Commercial AI SaaS Super Admin workspace (/super-admin/nova-saas/{module}) for executive overview, customers, subscriptions, purchases, transactions, invoices, revenue reports, AI assistants, website installations, AI usage & costs, plan pricing, manual payment verification, notifications, support, or security audit logs.',
+            'description' => 'Open AI SaaS Management Super Admin module (overview, customers, subscriptions, purchases, transactions, invoices, revenue, assistants, installations, usage-costs, plans, manual-payments, notifications, support, security).',
+            'supportedVerticals' => ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['module' => 'string', 'filter' => 'string'],
+            'requiredState' => 'Authenticated SUPER_ADMIN session',
+            'expectedResult' => 'Super Admin opens AI SaaS Management workspace on requested module and verifies #dn-nova-saas-superadmin-mount',
+            'dependencies' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_NAVIGATE_SAAS_ADMIN',
+            'idempotent' => true
+        ],
+        'sa_saas.query_commercial_metrics' => [
+            'id' => 'sa_saas.query_commercial_metrics',
+            'title' => 'Retrieve Verified Commercial AI SaaS Metrics',
+            'category' => 'data_retrieval',
+            'semanticPurpose' => 'Fetch live SQLite/DB metrics for NOVA AI for Business: total customers, today registrations, active paid vs trial vs expired vs canceled subscriptions, today & monthly purchases, collected revenue, MRR, ARR, verified website installations, AI provider cost, operating expenses, and gross contribution (excluding sandbox transactions).',
+            'description' => 'Retrieve verified NOVA AI for Business SaaS commercial metrics (customers, purchases, MRR, expired subscriptions, website installations, AI costs).',
+            'supportedVerticals' => ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['metricFocus' => 'string'],
+            'requiredState' => 'Authenticated SUPER_ADMIN session',
+            'expectedResult' => 'Actual authorized database metrics returned without fabricated numbers',
+            'dependencies' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'tool_data_returned',
+            'auditType' => 'ACTION_READ_SAAS_METRICS',
+            'idempotent' => true
+        ],
         'nav.open_super_admin_section' => [
             'id' => 'nav.open_super_admin_section',
             'title' => 'Open Super Admin Section',
@@ -945,7 +987,9 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
     $steps = [];
     if (!$isPortal) {
         if (preg_match('/\b(open|go|take|visit|show|khol|chalo|jao|le\s*jao|dikhao)\b/i', $low)) {
-            if (preg_match('/\b(pricing|packages?|rates?|plans?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pricing']];
+            if (preg_match('/\b(nova\s*ai|ai\s*chatbot|chatbot\s*saas)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/nova-ai']];
+            elseif (preg_match('/\b(ai\s*automation|ai\s*tools)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-ai-automation']];
+            elseif (preg_match('/\b(pricing|packages?|rates?|plans?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pricing']];
             elseif (preg_match('/\b(quote|quotation|estimate)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/quote']];
             elseif (preg_match('/\b(portfolio|work|projects?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/portfolio']];
             elseif (preg_match('/\b(contact|call|whatsapp)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/contact']];
@@ -958,7 +1002,31 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
             elseif (preg_match('/\b(services?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services']];
         }
     } else {
-        if (preg_match('/\b(aaj|today|this\s+month|total)\b.*\b(sales?|revenue|business|kamai|kitni\s+sale)\b/i', $low) && !preg_match('/\b(report\s*(screen|khol|open)|export|csv)\b/i', $low)) {
+        $effAuthUpper = strtoupper((string)($sess['role'] ?? ($portalCtx['authenticatedRole'] ?? '')));
+        $isRealSuperAdmin = ($effAuthUpper === 'SUPER_ADMIN') && empty($portalCtx['simulatedBySuperAdmin']);
+        if ($isRealSuperAdmin || preg_match('/\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i', $low)) {
+            if (preg_match('/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me)\b/i', $low)) {
+                if (preg_match('/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month\'?s?\s+subscription\s+revenue)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'revenue']];
+                } elseif (preg_match('/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'subscriptions', 'filter' => 'expired']];
+                } elseif (preg_match('/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+management|ai\s+saas\s+(?:dashboard|management|console))\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'overview']];
+                } elseif (preg_match('/\b(manual\s+payment|payment\s+verification|pending\s+claims)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'manual-payments']];
+                } elseif (preg_match('/\b(website\s+installations?|installed\s+websites?)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'installations']];
+                }
+            }
+            if (empty($steps) && preg_match('/\b(how\s+many|kitne|kitni|what\s+is|show|batao|report)\b/i', $low) && preg_match('/\b(nova\s*ai|saas|provider\s+cost|new\s+registrations?|purchased\s+nova|installed\s+nova|expired\s+subscriptions?)\b/i', $low)) {
+                $rbacSaas = novaValidateRegistryAction('sa_saas.query_commercial_metrics', [], $portalCtx, $sess, $novaDir);
+                if (empty($rbacSaas['allowed'])) {
+                    return ['intentMode' => 'retrieve_data', 'semanticGoal' => 'retrieve_commercial_saas_metrics', 'steps' => [], 'actionRequest' => null, 'actionDenied' => ['actionId' => 'sa_saas.query_commercial_metrics', 'code' => $rbacSaas['code'] ?? 'ROLE_FORBIDDEN', 'reason' => $rbacSaas['reason'] ?? 'Restricted'], 'clarification' => null];
+                }
+                return ['intentMode' => 'retrieve_data', 'semanticGoal' => 'retrieve_commercial_saas_metrics', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null, 'clarification' => null];
+            }
+        }
+        if (empty($steps) && preg_match('/\b(aaj|today|this\s+month|total)\b.*\b(sales?|revenue|business|kamai|kitni\s+sale)\b/i', $low) && !preg_match('/\b(report\s*(screen|khol|open)|open\s+.*\breport|export|csv)\b/i', $low)) {
             return ['intentMode' => 'retrieve_data', 'semanticGoal' => 'retrieve_sales_summary', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null, 'clarification' => null];
         }
         if (preg_match('/\bexport\b|\bcsv\b|\bdownload\s+sheet\b/i', $low)) {
@@ -980,21 +1048,23 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
         if (preg_match('/\b(pos|cashier|counter|billing\s+screen)\b/i', $low) && preg_match('/\b(open|khol|jana|chalo|jao|le\s*jao|switch|go\s+to|dikhao|kr|karo|kro)\b/i', $low) && !preg_match('/\b(report|closing|z-report|recent|completed|hold|park)\b/i', $low)) {
             $steps[] = ['actionId' => 'nav.open_pos_counter', 'params' => []];
         }
-        if (preg_match('/\b(sales\s+report|financial\s+report|closing\s+report|approvals?\s+(&|and)?\s*reports?|aaj\s+ki\s+sales\s+report|monthly\s+report)\b/i', $low)) {
-            $preset = 'TODAY';
-            if (preg_match('/\b(this\s+month|is\s+mahin|monthly|mahine)\b/i', $low)) $preset = 'THIS_MONTH';
-            elseif (preg_match('/\b(all\s+time|sab|complete|overall)\b/i', $low)) $preset = 'ALL';
-            $steps[] = ['actionId' => 'admin.filter_sales_report', 'params' => ['datePreset' => $preset]];
-        } elseif (preg_match('/\b(inventory|stock\s+control|food\s+menu|medicine\s+stock)\b/i', $low) && !preg_match('/\b(add|new|naya|create)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_inventory_control', 'params' => []];
-        } elseif (preg_match('/\b(staff\s+management|cashier\s+management|waiter\s+management)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_staff_management', 'params' => []];
-        } elseif (preg_match('/\b(subscription|billing\s+plan|license\s+key)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_subscription_billing', 'params' => []];
-        } elseif (preg_match('/\b(audit\s+log|sms\s+log|security\s+log)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_audit_logs', 'params' => []];
-        } elseif (preg_match('/\b(patient\s+(ledger|sessions?)|sessions?\s+ledger)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_patients_ledger', 'params' => []];
+        if (empty($steps)) {
+            if (preg_match('/\b(sales\s+report|financial\s+report|closing\s+report|approvals?\s+(&|and)?\s*reports?|aaj\s+ki\s+sales\s+report|monthly\s+report)\b/i', $low)) {
+                $preset = 'TODAY';
+                if (preg_match('/\b(this\s+month|is\s+mahin|monthly|mahine)\b/i', $low)) $preset = 'THIS_MONTH';
+                elseif (preg_match('/\b(all\s+time|sab|complete|overall)\b/i', $low)) $preset = 'ALL';
+                $steps[] = ['actionId' => 'admin.filter_sales_report', 'params' => ['datePreset' => $preset]];
+            } elseif (preg_match('/\b(inventory|stock\s+control|food\s+menu|medicine\s+stock)\b/i', $low) && !preg_match('/\b(add|new|naya|create)\b/i', $low)) {
+                $steps[] = ['actionId' => 'nav.open_inventory_control', 'params' => []];
+            } elseif (preg_match('/\b(staff\s+management|cashier\s+management|waiter\s+management)\b/i', $low)) {
+                $steps[] = ['actionId' => 'nav.open_staff_management', 'params' => []];
+            } elseif (preg_match('/\b(subscription|billing\s+plan|license\s+key)\b/i', $low)) {
+                $steps[] = ['actionId' => 'nav.open_subscription_billing', 'params' => []];
+            } elseif (preg_match('/\b(audit\s+log|sms\s+log|security\s+log)\b/i', $low)) {
+                $steps[] = ['actionId' => 'nav.open_audit_logs', 'params' => []];
+            } elseif (preg_match('/\b(patient\s+(ledger|sessions?)|sessions?\s+ledger)\b/i', $low)) {
+                $steps[] = ['actionId' => 'nav.open_patients_ledger', 'params' => []];
+            }
         }
         if (preg_match('/\b(?:table|tbl|t)\s*[-#]?\s*([1-9]|1[0-2])\b/i', $low, $tm)) {
             $steps[] = ['actionId' => 'pos.restaurant.select_table_or_mode', 'params' => ['table' => 'T' . $tm[1]]];
@@ -3380,6 +3450,13 @@ function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memo
     $isGreeting = novaIsPureGreeting($msg);
     $isPortalSurface = !empty($portalCtx['isPortal']) || (!empty($sess['authenticated']) && ($sess['vertical'] ?? 'PUBLIC_WEB') !== 'PUBLIC_WEB');
 
+    if ($toolResult && ($toolResult['tool'] ?? '') === 'get_commercial_saas_metrics') {
+        $m = $toolResult['summary'] ?? [];
+        if ($lc === 'roman_ur') {
+            return "NOVA AI SaaS live verified metrics: Total Customers **" . intval($m['totalCustomers'] ?? 0) . "** (Aaj new: **" . intval($m['newCustomersToday'] ?? 0) . "**), Aaj ki paid purchases: **" . intval($m['todaysPurchases'] ?? 0) . "** (Sandbox: " . intval($m['todaysSandboxPurchases'] ?? 0) . "), Active Paid: **" . intval($m['activePaidCustomers'] ?? 0) . "**, Free Trial: **" . intval($m['freeTrialCustomers'] ?? 0) . "**, Expired: **" . intval($m['expiredSubscriptions'] ?? 0) . "**, Verified Websites Installed: **" . intval($m['verifiedInstallations'] ?? 0) . "**, Collected Revenue: **$" . number_format(floatval($m['collectedRevenueUsd'] ?? 0), 2) . "** (MRR: $" . number_format(floatval($m['mrrUsd'] ?? 0), 2) . "), AI Provider Cost: **$" . number_format(floatval($m['aiProviderCostUsd'] ?? 0), 5) . "**.";
+        }
+        return "**NOVA AI for Business — Verified Commercial Metrics (Sandbox Excluded):**\n- **Registered Customers:** " . intval($m['totalCustomers'] ?? 0) . " (" . intval($m['newCustomersToday'] ?? 0) . " new today)\n- **Purchases Today:** " . intval($m['todaysPurchases'] ?? 0) . " verified paid (" . intval($m['monthlyPurchases'] ?? 0) . " this month; " . intval($m['todaysSandboxPurchases'] ?? 0) . " sandbox simulated excluded)\n- **Subscriptions:** " . intval($m['activePaidCustomers'] ?? 0) . " active paid, " . intval($m['freeTrialCustomers'] ?? 0) . " free trial, " . intval($m['expiredSubscriptions'] ?? 0) . " expired, " . intval($m['cancelledSubscriptions'] ?? 0) . " canceled\n- **Verified Website Installations:** " . intval($m['verifiedInstallations'] ?? 0) . " (" . intval($m['verifiedDomainsCount'] ?? 0) . " unique domains)\n- **Collected Revenue:** $" . number_format(floatval($m['collectedRevenueUsd'] ?? 0), 2) . " (MRR: $" . number_format(floatval($m['mrrUsd'] ?? 0), 2) . " | ARR: $" . number_format(floatval($m['arrUsd'] ?? 0), 2) . ")\n- **AI Provider Cost:** $" . number_format(floatval($m['aiProviderCostUsd'] ?? 0), 5) . " across " . intval($m['totalMessages'] ?? 0) . " messages | **Gross Contribution:** $" . number_format(floatval($m['grossContributionUsd'] ?? 0), 2);
+    }
     if ($toolResult && ($toolResult['tool'] ?? '') === 'get_sales_and_revenue_summary') {
         $s = $toolResult['summary'];
         if ($lc === 'roman_ur') return "Aaj ki verified sales summary (**{$sess['tenantName']}**) — revenue **Rs. " . number_format($s['todayRevenue']) . "** aur total **{$s['todayOrders']} orders** record hue hain (overall {$s['totalRecordedOrders']} orders system mein hain). Agar aap item-wise breakdown chahte hain to bata dein!";
@@ -3631,7 +3708,17 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     }
 
     $toolResult = null;
-    if (!empty($portalCtx['toolsAllowed']) && $sess['authenticated'] && !empty($sess['subdomain'])) {
+    if (!empty($portalCtx['toolsAllowed']) && !empty($sess['authenticated']) && strtoupper((string)($sess['role'] ?? '')) === 'SUPER_ADMIN' && preg_match('/\b(nova\s*ai|saas|commercial\s+saas|provider\s+cost|registrations?|installed|expired\s+subscriptions?|purchased\s+nova|subscription\s+revenue)\b/i', $msg)) {
+        try {
+            require_once __DIR__ . '/nova-saas-db.php';
+            $saasStore = new NovaSaasStore($dataDir);
+            $cm = $saasStore->computeCommercialMetrics();
+            $toolResult = ['authorized' => true, 'tool' => 'get_commercial_saas_metrics', 'isActualVerifiedData' => true, 'summary' => $cm];
+        } catch (\Throwable $ex) {
+            $toolResult = null;
+        }
+    }
+    if ($toolResult === null && !empty($portalCtx['toolsAllowed']) && $sess['authenticated'] && !empty($sess['subdomain'])) {
         $ws = dnLoadWorkspace($dataDir, $sess['subdomain']);
         if (preg_match('/sales|revenue|aaj|month|report|z-report/i', $msg) && $sess['role'] !== 'STAFF') {
             $sales = $ws['sales'] ?? []; $today = date('Y-m-d'); $todayRev = 0; $todayCnt = 0;

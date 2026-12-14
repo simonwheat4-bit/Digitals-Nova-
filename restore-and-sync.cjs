@@ -147,6 +147,9 @@ const redirectRules = `/admin              /portal/index.html?view=super-admin 2
 /portal/admin       /portal/index.html?view=super-admin 200
 /nova-ai/studio     /nova-ai/studio/index.html 200
 /nova-ai/studio/*   /nova-ai/studio/index.html 200
+/nova-ai            /nova-ai.html          200
+/super-admin/nova-saas   /portal/index.html?view=super-admin 200
+/super-admin/nova-saas/* /portal/index.html?view=super-admin 200
 /pricing            /pricing.html           200
 /cloud-pos-saas     /cloud-pos-saas.html    200
 /clinics            /clinics.html           200
@@ -258,6 +261,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^portal/super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^portal/admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^nova-ai/studio/?$ nova-ai/studio/index.html [L,QSA]
+  RewriteRule ^nova-ai/?$ nova-ai.html [L,QSA]
 
   # Automated Stripe & Card Payment Gateway Endpoints
   RewriteRule ^api/subscription/card-checkout/?$ api/stripe-checkout.php [L,QSA]

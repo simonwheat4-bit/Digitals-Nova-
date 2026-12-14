@@ -601,6 +601,10 @@
       var globalKilled = Boolean(ss.globalKillSwitch);
       return (
         '<div style="display:grid;gap:14px;">' +
+          '<div style="background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border:1px solid #C7D2FE;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">' +
+            '<div><h4 style="margin:0;font-size:15px;font-weight:900;color:#312E81;">Full Commercial SaaS Super Admin Workspace</h4><div style="font-size:12px;color:#4338CA;margin-top:2px;">Inspect all 15 commercial modules: Customers, Subscriptions, Purchases, Manual Payment Verification, Revenue Reports &amp; Notifications.</div></div>' +
+            '<button type="button" id="novaOpenFullSaasWorkspaceBtn" style="padding:9px 16px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12.5px;font-weight:800;cursor:pointer;">Open AI SaaS Management &rarr;</button>' +
+          '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">' +
             kpiBox('SaaS Organizations', m.orgCount || orgs.length || 0, 'External commercial accounts', '#4F46E5') +
             kpiBox('Client Assistants', m.assistantCount || (sd.assistants || []).length || 0, 'Isolated multi-tenant bots', '#0EA5E9') +
@@ -1103,6 +1107,12 @@
       };
     }
 
+    var openFullSaasBtn = doc.getElementById('novaOpenFullSaasWorkspaceBtn');
+    if (openFullSaasBtn) {
+      openFullSaasBtn.onclick = function () {
+        global.dispatchEvent(new CustomEvent('dn-saas-navigate', { detail: { subpage: 'overview' } }));
+      };
+    }
     var saasKillBtn = doc.getElementById('novaSaasGlobalKillBtn');
     if (saasKillBtn) {
       saasKillBtn.onclick = async function () {

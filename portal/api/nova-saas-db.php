@@ -79,7 +79,9 @@ class NovaSaasStore {
         'verified_domains', 'website_sources', 'crawl_jobs', 'knowledge_documents',
         'knowledge_chunks', 'widget_installations', 'conversations', 'messages',
         'leads', 'subscriptions', 'usage_events', 'integration_connections',
-        'action_audit_logs', 'team_members', 'billing_invoices'
+        'action_audit_logs', 'team_members', 'billing_invoices',
+        'manual_payment_claims', 'financial_transactions', 'operating_expenses',
+        'admin_notifications', 'support_tickets'
     ];
 
     public function __construct($dataDir) {
@@ -232,6 +234,48 @@ SQL;
         if (empty($applied['v002_integrations_usage_audit'])) {
             $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
             $stmt->execute(['v002_integrations_usage_audit', date('c')]);
+        }
+        if (empty($applied['v003_commercial_admin'])) {
+            $sql3 = <<<'SQL'
+CREATE TABLE IF NOT EXISTS manual_payment_claims (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, user_id TEXT DEFAULT '',
+    plan_id TEXT NOT NULL, billing_cycle TEXT DEFAULT 'monthly',
+    amount_usd REAL NOT NULL DEFAULT 0, amount_pkr REAL DEFAULT 0,
+    payment_method TEXT NOT NULL, reference_id TEXT NOT NULL, proof_note TEXT DEFAULT '',
+    status TEXT DEFAULT 'pending', reviewed_by TEXT DEFAULT '', review_note TEXT DEFAULT '',
+    reviewed_at TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mpc_org ON manual_payment_claims(organization_id);
+CREATE TABLE IF NOT EXISTS financial_transactions (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, subscription_id TEXT DEFAULT '',
+    invoice_id TEXT DEFAULT '', type TEXT NOT NULL, payment_method TEXT DEFAULT 'card',
+    amount_usd REAL NOT NULL DEFAULT 0, currency TEXT DEFAULT 'USD',
+    status TEXT NOT NULL, mode TEXT DEFAULT 'sandbox', reference TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ft_org ON financial_transactions(organization_id);
+CREATE TABLE IF NOT EXISTS operating_expenses (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL,
+    amount_usd REAL NOT NULL DEFAULT 0, month_key TEXT NOT NULL, notes TEXT DEFAULT '',
+    created_by TEXT DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS admin_notifications (
+    id TEXT PRIMARY KEY, event_type TEXT NOT NULL, severity TEXT DEFAULT 'info',
+    title TEXT NOT NULL, message TEXT NOT NULL, organization_id TEXT DEFAULT '',
+    assistant_id TEXT DEFAULT '', target_module TEXT DEFAULT 'overview',
+    is_read INTEGER DEFAULT 0, meta_json TEXT DEFAULT '{}', created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_an_read ON admin_notifications(is_read);
+CREATE TABLE IF NOT EXISTS support_tickets (
+    id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, user_email TEXT DEFAULT '',
+    subject TEXT NOT NULL, message TEXT NOT NULL, priority TEXT DEFAULT 'normal',
+    status TEXT DEFAULT 'open', admin_reply TEXT DEFAULT '',
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+SQL;
+            $this->pdo->exec($sql3);
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v003_commercial_admin', date('c')]);
         }
     }
 
@@ -491,10 +535,226 @@ SQL;
             $this->deleteWhere('widget_installations', ['assistant_id' => $aid]);
             $this->deleteWhere('messages', ['assistant_id' => $aid]);
         }
-        foreach (['verified_domains', 'conversations', 'leads', 'usage_events', 'integration_connections', 'billing_invoices', 'team_members', 'subscriptions', 'ai_assistants', 'ai_users', 'ai_organizations'] as $tbl) {
+        foreach (['verified_domains', 'conversations', 'leads', 'usage_events', 'integration_connections', 'billing_invoices', 'manual_payment_claims', 'financial_transactions', 'support_tickets', 'admin_notifications', 'team_members', 'subscriptions', 'ai_assistants', 'ai_users', 'ai_organizations'] as $tbl) {
             $col = ($tbl === 'ai_organizations') ? 'id' : 'organization_id';
             $this->deleteWhere($tbl, [$col => $orgId]);
         }
         return true;
+    }
+
+    public function pushAdminNotification($eventType, $title, $message, $orgId = '', $assistantId = '', $targetModule = 'overview', $severity = 'info', $meta = []) {
+        return $this->insert('admin_notifications', [
+            'id' => 'notif_' . bin2hex(random_bytes(6)),
+            'event_type' => substr((string)$eventType, 0, 60),
+            'severity' => substr((string)$severity, 0, 20),
+            'title' => substr((string)$title, 0, 140),
+            'message' => substr((string)$message, 0, 500),
+            'organization_id' => (string)$orgId,
+            'assistant_id' => (string)$assistantId,
+            'target_module' => substr((string)$targetModule, 0, 40),
+            'is_read' => 0,
+            'meta_json' => json_encode($meta, JSON_UNESCAPED_UNICODE),
+            'created_at' => date('c')
+        ]);
+    }
+
+    public function computeCommercialMetrics($filters = []) {
+        $from = trim((string)($filters['from'] ?? ''));
+        $to = trim((string)($filters['to'] ?? ''));
+        $inRange = function($iso) use ($from, $to) {
+            $d = substr((string)$iso, 0, 10);
+            if ($from !== '' && $d !== '' && $d < $from) return false;
+            if ($to !== '' && $d !== '' && $d > $to) return false;
+            return true;
+        };
+
+        $orgs = $this->findAll('ai_organizations', [], 'created_at DESC', 2000);
+        $subs = $this->findAll('subscriptions', [], 'updated_at DESC', 2000);
+        $assts = $this->findAll('ai_assistants', [], 'created_at DESC', 3000);
+        $installs = $this->findAll('widget_installations', [], 'last_ping_at DESC', 3000);
+        $invoices = $this->findAll('billing_invoices', [], 'created_at DESC', 3000);
+        $claims = $this->findAll('manual_payment_claims', [], 'created_at DESC', 2000);
+        $txns = $this->findAll('financial_transactions', [], 'created_at DESC', 3000);
+        $events = $this->findAll('usage_events', [], 'created_at DESC', 5000);
+        $expenses = $this->findAll('operating_expenses', [], 'created_at DESC', 1000);
+        $notifs = $this->findAll('admin_notifications', [], 'created_at DESC', 500);
+        $plans = $this->loadSaasSettings()['plans'];
+
+        $today = date('Y-m-d');
+        $monthPrefix = date('Y-m');
+        $nowIso = date('c');
+
+        $newCustomersToday = 0;
+        $orgsInRange = 0;
+        foreach ($orgs as $o) {
+            if (substr((string)($o['created_at'] ?? ''), 0, 10) === $today) $newCustomersToday++;
+            if ($inRange($o['created_at'] ?? '')) $orgsInRange++;
+        }
+
+        $activePaid = 0;
+        $activeSandboxPaid = 0;
+        $freeTrials = 0;
+        $expiredSubs = 0;
+        $cancelledSubs = 0;
+        $mrrUsd = 0.0;
+
+        foreach ($subs as $s) {
+            $st = strtolower((string)($s['status'] ?? 'trialing'));
+            $pid = strtolower((string)($s['plan_id'] ?? 'trial'));
+            $mode = strtolower((string)($s['mode'] ?? 'sandbox'));
+            $end = (string)($s['current_period_end'] ?? '');
+            $isExpiredByDate = ($end !== '' && $end < $nowIso && $st !== 'canceled');
+            if ($st === 'canceled' || $st === 'cancelled') {
+                $cancelledSubs++;
+            } elseif ($st === 'expired' || $isExpiredByDate) {
+                $expiredSubs++;
+            } elseif ($pid === 'trial' || $st === 'trialing') {
+                $freeTrials++;
+            } elseif ($st === 'active') {
+                if ($mode === 'sandbox') {
+                    $activeSandboxPaid++;
+                } else {
+                    $activePaid++;
+                    $pl = $plans[$pid] ?? null;
+                    if ($pl) {
+                        $cyc = strtolower((string)($s['billing_cycle'] ?? 'monthly'));
+                        $mrrUsd += ($cyc === 'annual')
+                            ? (floatval($pl['annualPriceUsd'] ?? ($pl['priceUsd'] * 12)) / 12.0)
+                            : floatval($pl['priceUsd'] ?? 0);
+                    }
+                }
+            }
+        }
+
+        $activeAssistants = 0;
+        foreach ($assts as $a) {
+            if (strtolower((string)($a['status'] ?? 'sandbox')) === 'active') $activeAssistants++;
+        }
+        $verifiedInstalls = 0;
+        $installedDomainSet = [];
+        foreach ($installs as $i) {
+            if (strtolower((string)($i['ping_status'] ?? '')) === 'verified') {
+                $verifiedInstalls++;
+                $dom = strtolower(trim((string)($i['installed_domain'] ?? '')));
+                if ($dom !== '') $installedDomainSet[$dom] = true;
+            }
+        }
+
+        $todaysPurchases = 0;
+        $monthlyPurchases = 0;
+        $todaysSandboxPurchases = 0;
+        $collectedRev = 0.0;
+        $sandboxVol = 0.0;
+        $refundsUsd = 0.0;
+        $refundsCount = 0;
+        $dailyMap = [];
+
+        foreach ($invoices as $inv) {
+            if (!$inRange($inv['created_at'] ?? '')) continue;
+            $st = strtolower((string)($inv['status'] ?? ''));
+            $mode = strtolower((string)($inv['mode'] ?? 'sandbox'));
+            $amt = floatval($inv['amount_usd'] ?? 0);
+            $day = substr((string)($inv['created_at'] ?? ''), 0, 10);
+            if ($day !== '' && !isset($dailyMap[$day])) {
+                $dailyMap[$day] = ['date' => $day, 'revenueUsd' => 0.0, 'sandboxUsd' => 0.0, 'costUsd' => 0.0];
+            }
+            if ($st === 'refunded') {
+                $refundsCount++;
+                if ($mode !== 'sandbox') $refundsUsd += $amt;
+                continue;
+            }
+            if ($st !== 'paid') continue;
+            if ($mode === 'sandbox') {
+                $sandboxVol += $amt;
+                if ($day === $today) $todaysSandboxPurchases++;
+                if ($day !== '') $dailyMap[$day]['sandboxUsd'] += $amt;
+            } else {
+                // Strictly real collected revenue (live gateway or admin-verified manual payment)
+                $collectedRev += $amt;
+                if ($day === $today) $todaysPurchases++;
+                if (substr($day, 0, 7) === $monthPrefix) $monthlyPurchases++;
+                if ($day !== '') $dailyMap[$day]['revenueUsd'] += $amt;
+            }
+        }
+
+        // Also include explicit refunded rows in financial_transactions not duplicated on invoices
+        foreach ($txns as $tx) {
+            if (!$inRange($tx['created_at'] ?? '')) continue;
+            if (strtolower((string)($tx['type'] ?? '')) === 'refund' && strtolower((string)($tx['mode'] ?? '')) !== 'sandbox' && empty($tx['invoice_id'])) {
+                $refundsCount++;
+                $refundsUsd += floatval($tx['amount_usd'] ?? 0);
+            }
+        }
+
+        $pendingUsd = 0.0;
+        $pendingCount = 0;
+        foreach ($claims as $cl) {
+            if (strtolower((string)($cl['status'] ?? 'pending')) === 'pending') {
+                $pendingCount++;
+                $pendingUsd += floatval($cl['amount_usd'] ?? 0);
+            }
+        }
+
+        $aiCostUsd = 0.0;
+        $totalMessages = 0;
+        foreach ($events as $e) {
+            if (!$inRange($e['created_at'] ?? '')) continue;
+            $c = floatval($e['cost_usd'] ?? 0);
+            $aiCostUsd += $c;
+            $totalMessages += intval($e['messages_delta'] ?? 0);
+            $day = substr((string)($e['created_at'] ?? ''), 0, 10);
+            if ($day !== '') {
+                if (!isset($dailyMap[$day])) $dailyMap[$day] = ['date' => $day, 'revenueUsd' => 0.0, 'sandboxUsd' => 0.0, 'costUsd' => 0.0];
+                $dailyMap[$day]['costUsd'] += $c;
+            }
+        }
+
+        $opExpUsd = 0.0;
+        foreach ($expenses as $ex) {
+            if ($from !== '' && substr((string)($ex['created_at'] ?? ''), 0, 10) < $from) continue;
+            if ($to !== '' && substr((string)($ex['created_at'] ?? ''), 0, 10) > $to) continue;
+            $opExpUsd += floatval($ex['amount_usd'] ?? 0);
+        }
+
+        ksort($dailyMap);
+        $unreadNotifs = 0;
+        foreach ($notifs as $nf) {
+            if (intval($nf['is_read'] ?? 0) === 0) $unreadNotifs++;
+        }
+
+        $mrrRounded = round($mrrUsd, 2);
+        $grossContribution = round($collectedRev - $refundsUsd - $aiCostUsd - $opExpUsd, 2);
+
+        return [
+            'totalCustomers' => count($orgs),
+            'filteredCustomers' => $orgsInRange,
+            'newCustomersToday' => $newCustomersToday,
+            'activePaidCustomers' => $activePaid,
+            'activeSandboxPaidCustomers' => $activeSandboxPaid,
+            'freeTrialCustomers' => $freeTrials,
+            'expiredSubscriptions' => $expiredSubs,
+            'cancelledSubscriptions' => $cancelledSubs,
+            'activeAssistants' => $activeAssistants,
+            'totalAssistants' => count($assts),
+            'verifiedInstallations' => $verifiedInstalls,
+            'verifiedDomainsCount' => count($installedDomainSet) ?: $verifiedInstalls,
+            'todaysPurchases' => $todaysPurchases,
+            'todaysSandboxPurchases' => $todaysSandboxPurchases,
+            'monthlyPurchases' => $monthlyPurchases,
+            'collectedRevenueUsd' => round($collectedRev, 2),
+            'sandboxVolumeUsd' => round($sandboxVol, 2),
+            'mrrUsd' => $mrrRounded,
+            'arrUsd' => round($mrrRounded * 12, 2),
+            'pendingPaymentsCount' => $pendingCount,
+            'pendingPaymentsUsd' => round($pendingUsd, 2),
+            'refundsCount' => $refundsCount,
+            'refundsUsd' => round($refundsUsd, 2),
+            'aiProviderCostUsd' => round($aiCostUsd, 5),
+            'totalMessages' => $totalMessages,
+            'recordedOperatingExpensesUsd' => round($opExpUsd, 2),
+            'grossContributionUsd' => $grossContribution,
+            'unreadNotifications' => $unreadNotifs,
+            'chartSeries' => array_slice(array_values($dailyMap), -30)
+        ];
     }
 }
