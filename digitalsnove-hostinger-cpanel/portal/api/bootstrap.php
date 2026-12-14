@@ -930,11 +930,15 @@ function dnBase64UrlDecode($str) {
     return base64_decode(strtr($str, '-_', '+/'));
 }
 
-function dnIssueNovaAuthToken($user, $dataDir, $ttlSeconds = 43200) {
+function dnIssueNovaAuthToken($user, $dataDir, $ttlSeconds = 0) {
     $now = time();
+    $roleUpper = strtoupper((string)($user['role'] ?? 'STAFF'));
+    if ($ttlSeconds <= 0) {
+        $ttlSeconds = ($roleUpper === 'SUPER_ADMIN') ? 43200 : 604800;
+    }
     $payload = [
         'uid' => (string)($user['id'] ?? ''),
-        'role' => strtoupper((string)($user['role'] ?? 'STAFF')),
+        'role' => $roleUpper,
         'tenantId' => (string)($user['tenantId'] ?? ''),
         'subdomain' => dnSanitizeSubdomain((string)($user['subdomain'] ?? '')),
         'vertical' => strtoupper((string)($user['vertical'] ?? '')),
@@ -966,7 +970,7 @@ function dnVerifyNovaAuthToken($token, $dataDir) {
     return $decoded;
 }
 
-function dnSetNovaAuthCookie($token, $ttlSeconds = 43200) {
+function dnSetNovaAuthCookie($token, $ttlSeconds = 604800) {
     if (php_sapi_name() === 'cli' || headers_sent()) return;
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443);
     @setcookie('dn_nova_token', $token, [

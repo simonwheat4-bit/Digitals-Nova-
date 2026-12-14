@@ -11,6 +11,7 @@
   var activeSubpage = 'overview';
   var onSubpageCallback = null;
   var dashboardData = null;
+  var registryData = null;
   var pgConvId = 'pg_' + Date.now();
   var pgHistory = [];
   var pgLastMeta = null;
@@ -124,6 +125,10 @@
     }
     if (!r.ok) throw new Error('Unable to load NOVA AI dashboard.');
     dashboardData = await r.json();
+    try {
+      var rr = await fetch(API + '?action=admin_registry', { headers: authHeaders(), cache: 'no-store' });
+      if (rr.ok) registryData = await rr.json();
+    } catch (_) {}
     return dashboardData;
   }
 
@@ -456,7 +461,7 @@
               '<div><label style="font-weight:700;color:#475569;display:block;margin-bottom:2px;">Active Module / Screen</label><input id="pgSimSubMod" value="' + esc(pgSimState.subModule || '') + '" placeholder="e.g. 1. Dine-In Tables & POS" style="width:100%;padding:5px 7px;border:1px solid #CBD5E1;border-radius:7px;font-size:11.5px;"></div>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-              ['YAH KASA WORK KRTA HAI?', 'AB KIA KRU?', 'ISKA KIA FAIDA HAI?', 'SHORT MAI BATAO', 'YAH ERROR KYU ARHA HAI?', 'Tumhari company meri kya help kar sakti hai?'].map(function (smp) {
+              ['Admin kholo', 'Mujhe wapis admin panel par le jao', 'Restaurant POS kholo, table 5 select karo', 'Aaj ki sales dikhao', 'POS kaise open karun?', 'YAH KASA WORK KRTA HAI?', 'Tumhari company meri kya help kar sakti hai?'].map(function (smp) {
                 return '<button type="button" class="ds-pg-sample" style="padding:4px 9px;border-radius:999px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;font-size:11px;font-weight:700;cursor:pointer;">' + esc(smp) + '</button>';
               }).join('') +
             '</div>' +
@@ -482,16 +487,19 @@
                 '</div>' +
                 (pgLastMeta.contextDebug ? (
                   '<div style="padding:10px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;display:grid;gap:4px;font-size:11.5px;">' +
-                    '<div style="font-weight:800;color:#4F46E5;text-transform:uppercase;font-size:10px;letter-spacing:0.05em;">Autonomous Context &amp; Intent Debugger</div>' +
-                    '<div><strong>Detected Platform:</strong> ' + esc(pgLastMeta.contextDebug.detectedPlatform) + ' | <strong>Confidence:</strong> ' + esc((pgLastMeta.contextDebug.contextConfidence?.level || '—') + ' (' + (pgLastMeta.contextDebug.contextConfidence?.score ?? '—') + ')') + '</div>' +
-                    '<div><strong>Verified Tenant:</strong> ' + esc(pgLastMeta.contextDebug.verifiedTenant) + ' | <strong>Role:</strong> ' + esc(pgLastMeta.contextDebug.userRole) + '</div>' +
-                    '<div><strong>Software Vertical:</strong> ' + esc(pgLastMeta.contextDebug.softwareVertical + ' · ' + (pgLastMeta.contextDebug.softwareProduct || '')) + '</div>' +
-                    '<div><strong>Route &amp; Screen:</strong> ' + esc(pgLastMeta.contextDebug.currentRoute) + ' &bull; ' + esc(pgLastMeta.contextDebug.activeModule + (pgLastMeta.contextDebug.activeSubModule ? ' -> ' + pgLastMeta.contextDebug.activeSubModule : '')) + '</div>' +
-                    '<div><strong>Detected Intent:</strong> ' + esc(pgLastMeta.contextDebug.detectedUserIntent) + ' | <strong>Mode:</strong> ' + esc(pgLastMeta.contextDebug.intentMode || '—') + ' | <strong>Preference:</strong> ' + esc(pgLastMeta.contextDebug.responsePreference) + '</div>' +
-                    '<div><strong>Action Engine:</strong> ' + esc(pgLastMeta.contextDebug.selectedActionId || 'NONE') + ' (Risk: ' + esc(pgLastMeta.contextDebug.actionRiskLevel || 'none') + (pgLastMeta.contextDebug.requiresConfirmation ? ', Confirm Required' : '') + ')' + (pgLastMeta.contextDebug.actionDeniedReason ? ' <span style="color:#B91C1C;font-weight:700;">Denied: ' + esc(pgLastMeta.contextDebug.actionDeniedReason) + '</span>' : '') + '</div>' +
+                    '<div style="font-weight:800;color:#4F46E5;text-transform:uppercase;font-size:10px;letter-spacing:0.05em;">Universal Command &amp; Action Debugger</div>' +
+                    '<div><strong>Original Instruction:</strong> ' + esc(pgLastMeta.contextDebug.originalInstruction || '—') + '</div>' +
+                    '<div><strong>Semantic Goal:</strong> ' + esc(pgLastMeta.contextDebug.semanticGoal || pgLastMeta.contextDebug.detectedUserIntent || '—') + ' | <strong>Intent Mode:</strong> ' + esc(pgLastMeta.contextDebug.intentMode || '—') + '</div>' +
+                    '<div><strong>Selected Capability:</strong> ' + esc(pgLastMeta.contextDebug.selectedActionId || 'NONE') + ' | <strong>Risk:</strong> ' + esc(pgLastMeta.contextDebug.actionRiskLevel || 'none') + '</div>' +
+                    '<div><strong>Execution Plan:</strong> ' + esc(Array.isArray(pgLastMeta.contextDebug.executionPlan) && pgLastMeta.contextDebug.executionPlan.length ? pgLastMeta.contextDebug.executionPlan.map(function (s, idx) { return (idx + 1) + '. ' + s.actionId + (s.params && Object.keys(s.params).length ? ' ' + JSON.stringify(s.params) : ''); }).join(' -> ') : 'None (Guidance/Q&A)') + '</div>' +
+                    '<div><strong>Missing Params:</strong> ' + esc(Array.isArray(pgLastMeta.contextDebug.missingParams) && pgLastMeta.contextDebug.missingParams.length ? pgLastMeta.contextDebug.missingParams.join(', ') : 'None') + ' | <strong>Confirmation Status:</strong> ' + (pgLastMeta.contextDebug.requiresConfirmation ? '<span style="color:#B45309;font-weight:700;">Required Before Execute</span>' : 'Direct / Not Required') + '</div>' +
+                    '<div><strong>Authenticated Role:</strong> ' + esc(pgLastMeta.contextDebug.authenticatedRole || pgLastMeta.contextDebug.userRole || 'PUBLIC') + ' | <strong>Interface Role:</strong> ' + esc(pgLastMeta.contextDebug.interfaceRole || pgLastMeta.contextDebug.userRole || 'Same') + ' | <strong>Tenant:</strong> ' + esc(pgLastMeta.contextDebug.verifiedTenant) + '</div>' +
+                    '<div><strong>Permission Validation:</strong> <span style="font-weight:700;color:' + (String(pgLastMeta.contextDebug.permissionValidation || '').indexOf('DENIED') === 0 ? '#B91C1C' : '#047857') + ';">' + esc(pgLastMeta.contextDebug.permissionValidation || 'NO_ACTION') + '</span>' + (pgLastMeta.contextDebug.actionDeniedReason ? ' — ' + esc(pgLastMeta.contextDebug.actionDeniedReason) : '') + '</div>' +
+                    '<div><strong>Expected vs Actual State:</strong> Expected: ' + esc(pgLastMeta.actionRequest && pgLastMeta.actionRequest.expectedState ? JSON.stringify(pgLastMeta.actionRequest.expectedState) : 'Screen/Context Unchanged') + ' | Current: ' + esc(pgLastMeta.contextDebug.activeModule + (pgLastMeta.contextDebug.activeSubModule ? ' -> ' + pgLastMeta.contextDebug.activeSubModule : '')) + '</div>' +
+                    '<div><strong>Failure Reason:</strong> ' + esc(pgLastMeta.contextDebug.actionDeniedReason || pgLastMeta.sanitizedError || 'None') + ' | <strong>Execution Latency:</strong> ' + esc((pgLastMeta.latencyMs || 0) + ' ms') + '</div>' +
+                    '<div><strong>Platform &amp; Vertical:</strong> ' + esc(pgLastMeta.contextDebug.detectedPlatform + ' · ' + pgLastMeta.contextDebug.softwareVertical + ' · ' + (pgLastMeta.contextDebug.softwareProduct || '')) + '</div>' +
                     '<div><strong>Referenced Feature:</strong> ' + esc(pgLastMeta.contextDebug.referencedFeature + ' [' + (pgLastMeta.contextDebug.referenceSource || 'none') + ']') + (pgLastMeta.contextDebug.referenceAmbiguous ? ' <span style="color:#B45309;font-weight:700;">(Ambiguous)</span>' : '') + '</div>' +
-                    '<div><strong>Retrieved Namespaces:</strong> ' + esc((pgLastMeta.contextDebug.retrievedNamespaces || []).join(', ') || 'none') + '</div>' +
-                    '<div><strong>Available Tools:</strong> ' + esc((pgLastMeta.contextDebug.availableAuthorizedTools || []).join(', ')) + '</div>' +
+                    '<div><strong>Retrieved Namespaces:</strong> ' + esc((pgLastMeta.contextDebug.retrievedNamespaces || []).join(', ') || 'none') + ' | <strong>Tools:</strong> ' + esc((pgLastMeta.contextDebug.availableAuthorizedTools || []).join(', ')) + '</div>' +
                   '</div>'
                 ) : '') +
                 '<div><strong>Conversation Language:</strong> ' + esc(pgLastMeta.language?.label + ' (' + pgLastMeta.language?.code + ')') + ' | <strong>RTL:</strong> ' + (pgLastMeta.rtl ? 'Yes' : 'No') + '</div>' +
@@ -576,21 +584,57 @@
       );
     }
 
-    // 8. SECURITY & AUDIT LOGS
+    // 8. SECURITY & AUDIT LOGS + CONTROLLED ACTION REGISTRY
+    var regItems = (registryData && Array.isArray(registryData.registry)) ? registryData.registry : [];
+    var regPolicies = (registryData && registryData.policies) ? registryData.policies : {};
+    var unsupList = (registryData && Array.isArray(registryData.unsupportedRequests)) ? registryData.unsupportedRequests : [];
     return (
-      '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
-        '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-          '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Security Firewall &amp; Immutable Audit Trail</h4><div style="font-size:11.5px;color:#64748B;">AES-256-GCM secrets, zero-trust auth, prompt injection firewall &amp; strict tenant isolation active</div></div>' +
-          '<span style="padding:4px 10px;border-radius:999px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:800;">Isolation Enforced</span>' +
+      '<div style="display:grid;gap:14px;">' +
+        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+          '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Dynamic Universal Action Registry (Controlled Policy Editor)</h4><div style="font-size:11.5px;color:#64748B;">Inspect registered app capabilities. Non-security availability toggles are editable; RBAC &amp; confirmation locks remain enforced by the server.</div></div>' +
+            '<button type="button" id="novaSaveRegistryBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">Save Registry Policies</button>' +
+          '</div>' +
+          '<div style="max-height:280px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+            (regItems.length ? regItems.map(function (act) {
+              var pol = regPolicies[act.actionId] || {};
+              var isEn = pol.enabled !== false && act.enabled !== false;
+              return '<label style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:11.5px;cursor:pointer;">' +
+                '<div style="min-width:0;">' +
+                  '<div><strong style="color:#0F172A;font-size:12.5px;">' + esc(act.title) + '</strong> <code style="background:#F1F5F9;padding:1px 6px;border-radius:5px;color:#475569;">' + esc(act.actionId) + '</code> <span style="padding:1px 7px;border-radius:999px;background:' + (act.riskLevel === 'high' ? '#FEF2F2;color:#B91C1C' : (act.riskLevel === 'medium' ? '#FFFBEB;color:#B45309' : '#ECFDF5;color:#047857')) + ';font-weight:700;font-size:10px;">' + esc(act.riskLevel) + (act.requiresConfirmation ? ' • Confirm Locked' : '') + '</span></div>' +
+                  '<div style="color:#475569;margin-top:2px;">' + esc(act.semanticPurpose || act.description || '') + '</div>' +
+                  '<div style="color:#64748B;margin-top:2px;font-size:10.5px;">Roles Locked: ' + esc((act.rolesAllowed || []).join(', ') || 'ALL') + ' &bull; Modules: ' + esc((act.requiredModules || []).join(', ') || 'ANY') + '</div>' +
+                '</div>' +
+                '<input type="checkbox" class="ds-reg-policy-toggle" data-action-id="' + esc(act.actionId) + '"' + (isEn ? ' checked' : '') + ' style="width:17px;height:17px;accent-color:#4F46E5;flex-shrink:0;margin-top:2px;">' +
+              '</label>';
+            }).join('') : '<div style="padding:18px;text-align:center;color:#64748B;">Registry metadata loads after first Super Admin sync.</div>') +
+          '</div>' +
         '</div>' +
-        '<div style="max-height:430px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
-          (logs.length ? logs.map(function (l) {
-            var c = l.severity === 'critical' ? '#DC2626' : (l.severity === 'warning' ? '#D97706' : '#4F46E5');
-            return '<div style="padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:12px;">' +
-              '<div style="display:flex;justify-content:space-between;"><strong style="color:' + c + ';">' + esc(l.eventType) + ' (' + esc(l.severity) + ')</strong><span style="color:#64748B;">' + esc(String(l.createdAt || '').slice(0, 19)) + '</span></div>' +
-              '<div style="color:#334155;margin-top:3px;">Role: ' + esc(l.role) + ' &bull; Page: ' + esc(l.sourcePage || '/') + ' &bull; ' + esc(l.detail) + '</div>' +
-            '</div>';
-          }).join('') : '<div style="padding:24px;text-align:center;color:#64748B;">No security events recorded yet.</div>') +
+        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+          '<h4 style="margin:0 0 8px;font-size:15px;font-weight:800;color:#0F172A;">Unsupported &amp; Out-of-Scope Requests</h4>' +
+          '<div style="max-height:200px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+            (unsupList.length ? unsupList.slice(0, 20).map(function (u) {
+              return '<div style="padding:8px 12px;border-bottom:1px solid #F1F5F9;font-size:11.5px;">' +
+                '<div style="display:flex;justify-content:space-between;"><strong style="color:#B45309;">' + esc(u.instruction || u.message || '') + '</strong><span style="color:#64748B;">' + esc(String(u.createdAt || '').slice(0, 19)) + '</span></div>' +
+                '<div style="color:#475569;margin-top:2px;">Vertical: ' + esc(u.vertical || '—') + ' &bull; Role: ' + esc(u.role || '—') + ' &bull; Reason: ' + esc(u.reason || 'Unsupported feature') + '</div>' +
+              '</div>';
+            }).join('') : '<div style="padding:16px;text-align:center;color:#64748B;font-size:12px;">No unsupported or blocked capability requests logged yet.</div>') +
+          '</div>' +
+        '</div>' +
+        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
+          '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Security Firewall &amp; Immutable Audit Trail</h4><div style="font-size:11.5px;color:#64748B;">AES-256-GCM secrets, zero-trust auth, prompt injection firewall &amp; strict tenant isolation active</div></div>' +
+            '<span style="padding:4px 10px;border-radius:999px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:800;">Isolation Enforced</span>' +
+          '</div>' +
+          '<div style="max-height:360px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+            (logs.length ? logs.map(function (l) {
+              var c = l.severity === 'critical' ? '#DC2626' : (l.severity === 'warning' ? '#D97706' : '#4F46E5');
+              return '<div style="padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:12px;">' +
+                '<div style="display:flex;justify-content:space-between;"><strong style="color:' + c + ';">' + esc(l.eventType) + ' (' + esc(l.severity) + ')</strong><span style="color:#64748B;">' + esc(String(l.createdAt || '').slice(0, 19)) + '</span></div>' +
+                '<div style="color:#334155;margin-top:3px;">Role: ' + esc(l.role) + ' &bull; Page: ' + esc(l.sourcePage || '/') + ' &bull; ' + esc(l.detail) + '</div>' +
+              '</div>';
+            }).join('') : '<div style="padding:24px;text-align:center;color:#64748B;">No security events recorded yet.</div>') +
+          '</div>' +
         '</div>' +
       '</div>'
     );
@@ -973,6 +1017,28 @@
         setBanner(true, 'Portal AI toggles saved cleanly.');
         await loadDashboard();
         renderHost();
+      };
+    }
+
+    var saveRegBtn = doc.getElementById('novaSaveRegistryBtn');
+    if (saveRegBtn) {
+      saveRegBtn.onclick = async function () {
+        saveRegBtn.disabled = true;
+        saveRegBtn.textContent = 'Saving...';
+        try {
+          var nextPol = {};
+          hostEl.querySelectorAll('.ds-reg-policy-toggle').forEach(function (cb) {
+            var aid = cb.getAttribute('data-action-id');
+            if (aid) nextPol[aid] = { enabled: cb.checked };
+          });
+          await apiPost('admin_registry_save', { policies: nextPol });
+          setBanner(true, 'Controlled Action Registry policies saved cleanly (RBAC & confirmation locks preserved).');
+          await loadDashboard();
+        } catch (err) {
+          setBanner(false, err.message || 'Failed to save registry policies.');
+        } finally {
+          renderHost();
+        }
       };
     }
   }

@@ -268,8 +268,10 @@
     try { hasToken = Boolean(localStorage.getItem('dn_nova_auth_token')); } catch (_) {}
 
     var resolvedVert = vertical || (pLow.indexOf('super-admin') >= 0 ? 'SUPER_ADMIN' : '');
-    var resolvedTenant = (authUser && (authUser.tenantName || authUser.clinicName)) || (headerTitleEl ? headerTitleEl.textContent.trim() : null);
-    var resolvedBranch = branchLabel || branchId || null;
+    var resolvedTenant = (bNav && bNav.tenantName) || (authUser && (authUser.tenantName || authUser.clinicName)) || (headerTitleEl ? headerTitleEl.textContent.trim() : null);
+    var resolvedBranch = (bNav && bNav.branchId) || branchLabel || branchId || null;
+    var resolvedAuthRole = (bNav && bNav.authenticatedRole) || (authUser && authUser.role ? String(authUser.role).toUpperCase() : '') || '';
+    var resolvedIfaceRole = (bNav && bNav.interfaceRole) || (uiModule === 'POS Counter' ? 'STAFF' : (uiModule === 'Super Admin Control Center' ? 'SUPER_ADMIN' : resolvedAuthRole));
 
     return {
       isPortal: true,
@@ -279,12 +281,14 @@
       route: fullRoute || '/portal/',
       currentPage: pathStr || '/portal/',
       subdomainHint: subHint || null,
-      storeSubdomain: subHint || null,
+      storeSubdomain: (bNav && bNav.subdomain) || subHint || null,
       tenantNameHint: resolvedTenant,
       tenantName: resolvedTenant,
       verticalHint: resolvedVert,
       sector: resolvedVert,
-      uiRoleHint: (authUser && authUser.role) || (uiModule === 'POS Counter' ? 'STAFF' : ''),
+      authenticatedRole: resolvedAuthRole || null,
+      interfaceRole: resolvedIfaceRole || null,
+      uiRoleHint: resolvedAuthRole || resolvedIfaceRole || '',
       currentModule: uiModule,
       module: uiModule,
       currentSubModule: uiSubModule || null,
@@ -292,20 +296,65 @@
       selectedTab: selectedTab || null,
       branchHint: resolvedBranch,
       branch: resolvedBranch,
+      availableBranches: (bNav && bNav.branches) || [],
+      availableWaiters: (bNav && bNav.availableWaiters) || [],
+      catalogPreview: (bNav && bNav.catalogPreview) || [],
       subscriptionBadge: subBadgeEl ? subBadgeEl.textContent.trim().slice(0, 32) : null,
       activeWorkflow: activeWorkflow,
       workflowState: {
         selectedTable: selectedTable || null,
         assignedWaiter: assignedWaiter || null,
         cartItemCount: cartItemCount,
+        cartItems: (bPos && Array.isArray(bPos.cartItems)) ? bPos.cartItems : [],
         shiftOpen: shiftOpen,
         openModalTitle: openModalTitle || null
       },
+      actionMemory: getActionMemorySnapshot(subHint, authUser && authUser.id),
       availableFeatures: collectVisibleCapabilities(12),
       recentActions: recentUiActions.slice(-5),
       hasAuthUserStorage: Boolean(authUser),
       hasNovaToken: hasToken
     };
+  }
+
+  function getActionMemoryKey(sub, uid) {
+    return 'dn_nova_action_mem_' + String(sub || 'pub').toLowerCase() + '_' + String(uid || 'guest').toLowerCase();
+  }
+
+  function getActionMemorySnapshot(sub, uid) {
+    try {
+      var auth = JSON.parse(localStorage.getItem('digitalsnova_auth_user') || 'null');
+      var k = getActionMemoryKey(sub || (auth && auth.subdomain) || 'pub', uid || (auth && auth.id) || 'guest');
+      return JSON.parse(localStorage.getItem(k) || 'null') || {};
+    } catch (_) { return {}; }
+  }
+
+  function recordActionMemoryOutcome(actionReq, outcome) {
+    try {
+      var auth = JSON.parse(localStorage.getItem('digitalsnova_auth_user') || 'null');
+      var br = global.__dnPortalBridge && global.__dnPortalBridge.nav ? global.__dnPortalBridge.nav.getState() : null;
+      var k = getActionMemoryKey((br && br.subdomain) || (auth && auth.subdomain) || 'pub', (auth && auth.id) || 'guest');
+      var cur = JSON.parse(localStorage.getItem(k) || 'null') || {};
+      var rec = {
+        actionId: actionReq && actionReq.actionId,
+        params: (actionReq && actionReq.params) || null,
+        steps: (actionReq && actionReq.steps) || null,
+        status: outcome && outcome.ok ? 'executed' : (outcome && outcome.needsClarification ? 'clarify' : 'failed'),
+        error: (outcome && outcome.error) || null,
+        summary: (outcome && outcome.summary) || '',
+        timestamp: new Date().toISOString()
+      };
+      cur.lastAction = rec;
+      if (outcome && !outcome.ok && !outcome.needsConfirmation && !outcome.needsUnsavedCartConfirm) cur.lastFailedAction = rec;
+      else if (outcome && outcome.ok) cur.lastFailedAction = null;
+      if (actionReq && actionReq.params && actionReq.params.query && actionReq.params.query !== 'current') {
+        cur.lastTargetItem = actionReq.params.query;
+      } else if (outcome && outcome.lastTargetItem) {
+        cur.lastTargetItem = outcome.lastTargetItem;
+      }
+      cur.recent = [rec].concat(Array.isArray(cur.recent) ? cur.recent : []).slice(0, 6);
+      localStorage.setItem(k, JSON.stringify(cur));
+    } catch (_) {}
   }
 
   global.dsGetNovaPortalContext = getLivePortalContext;
@@ -648,22 +697,31 @@
     if (actionId === 'nav.open_pos_counter') {
       var r1 = nav.navigate({ role: 'STAFF', posSubTab: 'POS' });
       if (!r1.ok) return r1;
-      await waitForBridgePart('pos', 1200);
-      await waitTick(60);
+      await waitForBridgePart('pos', 1400);
+      await waitTick(70);
       var v1 = nav.getState();
-      return { ok: v1.activeRole === 'STAFF' && v1.posSubTab === 'POS', verified: v1.activeRole === 'STAFF', summary: 'Opened POS Counter' };
+      if (v1.activeRole !== 'STAFF' || v1.posSubTab !== 'POS') {
+        nav.navigate({ role: 'STAFF', posSubTab: 'POS' });
+        await waitTick(90);
+        v1 = nav.getState();
+      }
+      var okPos = v1.activeRole === 'STAFF' && v1.posSubTab === 'POS';
+      return { ok: okPos, verified: okPos, expectedState: 'STAFF / POS', actualState: v1.activeRole + ' / ' + v1.posSubTab, error: okPos ? null : 'POS Counter did not mount as active screen.', summary: okPos ? 'Opened POS Counter' : 'Could not verify POS Counter open' };
     }
     if (actionId === 'nav.open_recent_sales' || actionId === 'nav.open_stock_entry' || actionId === 'nav.open_patients_ledger') {
       var subMap = { 'nav.open_recent_sales': 'RECENT_SALES', 'nav.open_stock_entry': 'STOCK_ENTRY', 'nav.open_patients_ledger': 'PATIENTS_LEDGER' };
-      var r2 = nav.navigate({ role: 'STAFF', posSubTab: subMap[actionId] });
+      var expTab = subMap[actionId];
+      var r2 = nav.navigate({ role: 'STAFF', posSubTab: expTab });
       if (!r2.ok) return r2;
-      await waitForBridgePart('pos', 1200);
-      await waitTick(60);
+      await waitForBridgePart('pos', 1400);
+      await waitTick(70);
       var v2 = nav.getState();
-      return { ok: v2.activeRole === 'STAFF' && v2.posSubTab === subMap[actionId], verified: true, summary: 'Opened ' + subMap[actionId] };
+      var okSub = v2.activeRole === 'STAFF' && v2.posSubTab === expTab;
+      return { ok: okSub, verified: okSub, expectedState: 'STAFF / ' + expTab, actualState: v2.activeRole + ' / ' + v2.posSubTab, summary: 'Opened ' + expTab };
     }
-    if (actionId === 'nav.open_admin_reports' || actionId === 'nav.open_inventory_control' || actionId === 'nav.open_treatment_catalog' || actionId === 'nav.open_staff_management' || actionId === 'nav.open_subscription_billing' || actionId === 'nav.open_audit_logs') {
+    if (actionId === 'nav.open_admin_panel' || actionId === 'nav.open_admin_reports' || actionId === 'nav.open_inventory_control' || actionId === 'nav.open_treatment_catalog' || actionId === 'nav.open_staff_management' || actionId === 'nav.open_subscription_billing' || actionId === 'nav.open_audit_logs') {
       var secMap = {
+        'nav.open_admin_panel': String(params.section || 'APPROVALS_AND_REPORTS').toUpperCase(),
         'nav.open_admin_reports': 'APPROVALS_AND_REPORTS',
         'nav.open_inventory_control': 'INVENTORY',
         'nav.open_treatment_catalog': 'TREATMENT_CATALOG',
@@ -671,29 +729,55 @@
         'nav.open_subscription_billing': 'SUBSCRIPTION',
         'nav.open_audit_logs': 'AUDIT_SMS'
       };
-      var secTarget = secMap[actionId];
+      var secTarget = secMap[actionId] || 'APPROVALS_AND_REPORTS';
       var r3 = nav.navigate({ role: 'CLINIC_ADMIN', clinicSection: secTarget });
       if (!r3.ok) return r3;
-      await waitForBridgePart('admin', 1200);
-      await waitTick(60);
+      await waitForBridgePart('admin', 1400);
+      await waitTick(80);
       var v3 = nav.getState();
-      return { ok: v3.activeRole === 'CLINIC_ADMIN' && v3.clinicSection === secTarget, verified: true, summary: 'Opened ' + secTarget };
+      // Safe recovery retry if Admin role transition lagged on mount
+      if (v3.activeRole !== 'CLINIC_ADMIN' || v3.clinicSection !== secTarget) {
+        nav.navigate({ role: 'CLINIC_ADMIN', clinicSection: secTarget });
+        await waitForBridgePart('admin', 1000);
+        await waitTick(90);
+        v3 = nav.getState();
+      }
+      var admMounted = bridge.admin && bridge.admin.getState ? bridge.admin.getState() : null;
+      var okAdm = Boolean(v3.activeRole === 'CLINIC_ADMIN' && admMounted && admMounted.section === secTarget);
+      return {
+        ok: okAdm,
+        verified: okAdm,
+        expectedState: 'CLINIC_ADMIN / ' + secTarget,
+        actualState: v3.activeRole + ' / ' + ((admMounted && admMounted.section) || v3.clinicSection || 'UNKNOWN'),
+        error: okAdm ? null : 'Admin Panel destination could not be verified (currently on ' + v3.activeRole + ').',
+        summary: okAdm ? ('Opened Admin Panel (' + secTarget + ')') : 'Failed to verify Admin Panel open'
+      };
     }
     if (actionId === 'nav.open_super_admin_section') {
       var sVal = String(params.section || 'overview').toLowerCase();
       var novaList = ['overview', 'configuration', 'knowledge', 'conversations', 'playground', 'analytics', 'portals', 'security'];
       var isNova = novaList.indexOf(sVal) >= 0;
-      var saTab = sVal === 'stores' ? 'STORES' : (sVal === 'licenses' ? 'KEYS' : (sVal === 'cron' ? 'CRON' : 'ALL'));
+      var saTab = sVal === 'stores' ? 'STORES' : (sVal === 'pricing' ? 'PRICING' : (sVal === 'gateway' ? 'GATEWAY' : (sVal === 'licenses' ? 'KEYS' : (sVal === 'cron' ? 'CRON' : 'ALL'))));
       var rSa = nav.navigate(isNova ? { role: 'SUPER_ADMIN', novaSubpage: sVal } : { role: 'SUPER_ADMIN', superAdminTab: saTab });
       if (!rSa.ok) return rSa;
-      await waitTick(60);
-      return { ok: nav.getState().activeRole === 'SUPER_ADMIN', verified: true, summary: 'Opened Super Admin: ' + sVal };
+      await waitTick(70);
+      var okSa = nav.getState().activeRole === 'SUPER_ADMIN';
+      return { ok: okSa, verified: okSa, expectedState: 'SUPER_ADMIN / ' + sVal, actualState: nav.getState().activeRole, summary: 'Opened Super Admin: ' + sVal };
     }
     if (actionId === 'workspace.switch_branch') {
       var rBr = nav.navigate({ branchId: params.branchQuery || 'ALL' });
       if (!rBr.ok) return rBr;
       await waitTick(60);
       return { ok: true, verified: true, summary: 'Switched branch filter' };
+    }
+    if (actionId === 'workspace.export_csv') {
+      var rExNav = nav.navigate({ role: 'CLINIC_ADMIN', clinicSection: 'APPROVALS_AND_REPORTS' });
+      if (!rExNav.ok) return rExNav;
+      var admExp = await waitForBridgePart('admin', 1400);
+      if (!admExp || !admExp.exportCsv) return { ok: false, error: 'Admin CSV export handler unavailable.' };
+      var exRes = admExp.exportCsv(params);
+      await waitTick(60);
+      return { ok: Boolean(exRes.ok), verified: Boolean(exRes.ok), error: exRes.error, summary: 'Exported ' + (exRes.exportType || 'sales') + ' CSV report' };
     }
 
     // Admin Report Filters & Product Modal / Create
@@ -757,14 +841,17 @@
     if (actionId === 'pos.cart.add_item') {
       var beforeCnt = pos.getState().cartCount;
       var ra = pos.addItemToCart(params);
+      if (ra && ra.needsClarification) return ra;
       await waitTick(70);
       var after = pos.getState();
-      return { ok: Boolean(ra.ok), verified: Boolean(ra.ok && (after.cartCount > beforeCnt || after.cartItems.some(function (x) { return x.qty >= ra.newQty; }))), error: ra.error, summary: ra.ok ? ('Added ' + ra.qtyAdded + 'x ' + ra.item.name + ' (Rs. ' + ra.item.unitPrice + ')') : ra.error, cartSummary: { count: after.cartCount, total: after.cartTotal } };
+      return { ok: Boolean(ra.ok), verified: Boolean(ra.ok && (after.cartCount > beforeCnt || after.cartItems.some(function (x) { return x.qty >= ra.newQty; }))), error: ra.error, lastTargetItem: ra.item && ra.item.name, summary: ra.ok ? ('Added ' + ra.qtyAdded + 'x ' + ra.item.name + ' (Rs. ' + ra.item.unitPrice + ')') : ra.error, cartSummary: { count: after.cartCount, total: after.cartTotal } };
     }
     if (actionId === 'pos.cart.update_item_qty') {
-      var ru = pos.updateCartItemQty(params);
+      var am = getActionMemorySnapshot();
+      var ru = pos.updateCartItemQty(Object.assign({ lastTargetName: am.lastTargetItem || '' }, params));
+      if (ru && ru.needsClarification) return ru;
       await waitTick(60);
-      return { ok: Boolean(ru.ok), verified: Boolean(ru.ok), error: ru.error, summary: ru.ok ? ('Updated ' + ru.item + ' qty -> ' + ru.newQty) : ru.error };
+      return { ok: Boolean(ru.ok), verified: Boolean(ru.ok), error: ru.error, lastTargetItem: ru.item, summary: ru.ok ? ('Updated ' + ru.item + ' qty -> ' + ru.newQty) : ru.error };
     }
     if (actionId === 'pos.cart.remove_item') {
       var rr = pos.removeCartItem(params);
@@ -832,6 +919,7 @@
     }
 
     try {
+      var execT0 = Date.now();
       var steps = actionReq.actionId === 'composite.workflow' && Array.isArray(actionReq.steps)
         ? actionReq.steps
         : [{ actionId: actionReq.actionId, params: actionReq.params || {} }];
@@ -840,24 +928,33 @@
       for (var i = 0; i < steps.length; i++) {
         var res = await executeSingleRegistryAction(steps[i], opts);
         if (!res.ok) {
-          logActionAuditToBackend(actionReq, res.needsUnsavedCartConfirm ? 'awaiting_unsaved_confirm' : 'failed', res);
+          res.executionLatencyMs = Date.now() - execT0;
+          recordActionMemoryOutcome(actionReq, res);
+          logActionAuditToBackend(actionReq, res.needsUnsavedCartConfirm ? 'awaiting_unsaved_confirm' : (res.needsClarification ? 'clarify_halt' : 'failed'), res);
           return res;
         }
         stepResults.push(res);
       }
 
       if (idem) executedIdempotencyKeys[idem] = true;
+      var lastStep = stepResults[stepResults.length - 1] || {};
       var combined = {
         ok: true,
         verified: stepResults.every(function (x) { return x.verified !== false; }),
         summary: stepResults.map(function (x) { return x.summary; }).filter(Boolean).join(' • '),
+        expectedState: lastStep.expectedState || null,
+        actualState: lastStep.actualState || null,
+        lastTargetItem: lastStep.lastTargetItem || null,
+        executionLatencyMs: Date.now() - execT0,
         steps: stepResults
       };
+      recordActionMemoryOutcome(actionReq, combined);
       logActionAuditToBackend(actionReq, 'executed', combined);
       setTimeout(function () { checkAndBroadcastContextChange(true); }, 90);
       return combined;
     } catch (err) {
       var failRes = { ok: false, error: (err && err.message) || 'Action execution failed.' };
+      recordActionMemoryOutcome(actionReq, failRes);
       logActionAuditToBackend(actionReq, 'failed', failRes);
       return failRes;
     }

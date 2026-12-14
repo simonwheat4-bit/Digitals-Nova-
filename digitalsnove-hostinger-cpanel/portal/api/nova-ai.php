@@ -287,6 +287,28 @@ function novaAnalyzeIntentAndContext($msg, $portalCtx, $memory, $convMessages = 
 
 function novaGetActionRegistry() {
     return [
+        'nav.open_admin_panel' => [
+            'id' => 'nav.open_admin_panel',
+            'title' => 'Open Store / Clinic Admin Panel',
+            'category' => 'navigation',
+            'semanticPurpose' => 'Navigate authenticated Owner/Admin into Store, Restaurant, Pharmacy, or Clinic Admin Panel (defaults to Admin Overview & Reports, NEVER lands on STOCK_ENTRY).',
+            'description' => 'Open Store/Clinic/Restaurant Admin workspace (optional section: APPROVALS_AND_REPORTS, INVENTORY, TREATMENT_CATALOG, STAFF, SUBSCRIPTION, AUDIT_SMS).',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['section' => 'string'],
+            'requiredState' => 'Authenticated Owner/Admin portal session',
+            'expectedResult' => 'Interface switches to CLINIC_ADMIN and mounts selected Admin section (default APPROVALS_AND_REPORTS)',
+            'dependencies' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'admin_role_and_section_match',
+            'failureRecovery' => 'Re-verify Admin permission flag and retry role transition',
+            'auditType' => 'ACTION_NAVIGATE_ADMIN_PANEL',
+            'idempotent' => true
+        ],
         'nav.open_pos_counter' => [
             'id' => 'nav.open_pos_counter',
             'title' => 'Open POS Counter',
@@ -491,6 +513,72 @@ function novaGetActionRegistry() {
             'auditType' => 'ACTION_BRANCH_SWITCH',
             'idempotent' => true
         ],
+        'workspace.export_csv' => [
+            'id' => 'workspace.export_csv',
+            'title' => 'Export Workspace Data CSV',
+            'category' => 'admin_reports',
+            'semanticPurpose' => 'Download verified CSV report spreadsheet for sales invoices, patient/customer dues, or stock valuation.',
+            'description' => 'Download CSV export (exportType: sales | patients | inventory) from Admin Panel.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['exportType' => 'string'],
+            'requiredState' => 'Authenticated Owner/Admin',
+            'expectedResult' => 'CSV download triggered from Admin Panel handler',
+            'dependencies' => ['nav.open_admin_panel'],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'export_triggered',
+            'failureRecovery' => 'Mount Admin Panel first and retry export',
+            'auditType' => 'ACTION_EXPORT_CSV',
+            'idempotent' => true
+        ],
+        'workspace.get_live_sales_data' => [
+            'id' => 'workspace.get_live_sales_data',
+            'title' => 'Retrieve Verified Live Sales & Revenue Metrics',
+            'category' => 'data_retrieval',
+            'semanticPurpose' => 'Fetch verified real today, monthly, and total sales revenue numbers when Owner/Admin asks how much business or sales happened.',
+            'description' => 'Retrieve verified sales revenue, order count, and top products for authenticated Owner/Admin.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['timeframe' => 'string'],
+            'requiredState' => 'Authenticated Owner/Admin',
+            'expectedResult' => 'Authorized live sales summary displayed cleanly without inventing numbers',
+            'dependencies' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'tool_data_returned',
+            'failureRecovery' => 'Prompt re-auth if session token missing',
+            'auditType' => 'ACTION_READ_SALES',
+            'idempotent' => true
+        ],
+        'workspace.get_live_inventory_data' => [
+            'id' => 'workspace.get_live_inventory_data',
+            'title' => 'Retrieve Verified Live Inventory & Expiry Alerts',
+            'category' => 'data_retrieval',
+            'semanticPurpose' => 'Fetch real SKU count, low stock items, and near-expiry batches.',
+            'description' => 'Retrieve live inventory, low-stock, and near-expiry counts from workspace.',
+            'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => ['inventory'],
+            'parametersSchema' => ['filter' => 'string'],
+            'requiredState' => 'Authenticated Portal session',
+            'expectedResult' => 'Authorized live stock summary returned',
+            'dependencies' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'tool_data_returned',
+            'failureRecovery' => 'Prompt sign-in if unauthenticated',
+            'auditType' => 'ACTION_READ_INVENTORY',
+            'idempotent' => true
+        ],
         'public.navigate_page' => [
             'id' => 'public.navigate_page',
             'title' => 'Open DigitalsNova Page',
@@ -563,12 +651,12 @@ function novaGetActionRegistry() {
             'id' => 'pos.cart.add_item',
             'title' => 'Add Item to POS Order Draft',
             'category' => 'pos_cart',
-            'description' => 'Find matching inventory/menu item and add specified quantity to unsubmitted POS cart draft.',
+            'description' => 'Find matching inventory/menu item and add specified quantity to unsubmitted POS cart draft; asks clarification if ambiguous.',
             'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
             'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
             'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
             'requiredSubscriptionFeatures' => ['pos'],
-            'parametersSchema' => ['query' => 'string', 'qty' => 'number'],
+            'parametersSchema' => ['query' => 'string', 'exactItemId' => 'string', 'qty' => 'number'],
             'riskLevel' => 'low',
             'confirmationRequired' => false,
             'requiresServerAuth' => false,
@@ -578,20 +666,20 @@ function novaGetActionRegistry() {
         ],
         'pos.cart.update_item_qty' => [
             'id' => 'pos.cart.update_item_qty',
-            'title' => 'Update Draft Item Quantity',
+            'title' => 'Update Draft Item Quantity (Exact / Delta / Multiplier)',
             'category' => 'pos_cart',
-            'description' => 'Change quantity of an item already inside the active POS cart draft.',
+            'description' => 'Update item quantity in active POS cart using qty, delta, or multiplier (e.g. multiplier=2 to double).',
             'supportedVerticals' => ['RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART', 'SUPER_ADMIN'],
             'supportedModules' => ['POS_COUNTER', 'ANY_PORTAL'],
             'requiredPermissions' => ['STAFF', 'CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN', 'PORTAL_GUEST'],
             'requiredSubscriptionFeatures' => ['pos'],
-            'parametersSchema' => ['query' => 'string', 'qty' => 'number', 'delta' => 'number'],
+            'parametersSchema' => ['query' => 'string', 'qty' => 'number', 'delta' => 'number', 'multiplier' => 'number', 'lastTargetName' => 'string'],
             'riskLevel' => 'low',
             'confirmationRequired' => false,
             'requiresServerAuth' => false,
             'verificationMethod' => 'cart_state_delta',
             'auditType' => 'ACTION_POS_CART_UPDATE',
-            'idempotent' => true
+            'idempotent' => false
         ],
         'pos.cart.remove_item' => [
             'id' => 'pos.cart.remove_item',
@@ -817,24 +905,75 @@ function novaGetActionRegistry() {
     ];
 }
 
-function novaValidateRegistryAction($actionId, $params, $portalCtx, $sess) {
+function novaLoadActionPolicies($novaDir) {
+    if (!$novaDir) return [];
+    $data = novaReadJson($novaDir . '/nova_action_policies.json', []);
+    return is_array($data) ? $data : [];
+}
+
+function novaSaveActionPolicies($novaDir, $incoming) {
+    $reg = novaGetActionRegistry();
+    $safe = [];
+    if (is_array($incoming)) {
+        foreach (array_keys($reg) as $aid) {
+            if (isset($incoming[$aid]) && is_array($incoming[$aid])) {
+                $safe[$aid] = ['enabled' => !isset($incoming[$aid]['enabled']) || !empty($incoming[$aid]['enabled'])];
+            }
+        }
+    }
+    if ($novaDir) novaWriteJson($novaDir . '/nova_action_policies.json', $safe);
+    return $safe;
+}
+
+function novaLogUnsupportedRequest($novaDir, $entry) {
+    if (!$novaDir) return;
+    $f = $novaDir . '/nova_unsupported_requests.json';
+    $list = novaReadJson($f, []);
+    if (!is_array($list)) $list = [];
+    array_unshift($list, [
+        'id' => 'unsup_' . time() . '_' . substr(bin2hex(random_bytes(2)), 0, 4),
+        'instruction' => substr(novaRedact((string)($entry['instruction'] ?? '')), 0, 240),
+        'semanticGoal' => substr((string)($entry['semanticGoal'] ?? ''), 0, 180),
+        'vertical' => (string)($entry['vertical'] ?? ''),
+        'role' => (string)($entry['role'] ?? ''),
+        'surface' => (string)($entry['surface'] ?? ''),
+        'createdAt' => date('c')
+    ]);
+    novaWriteJson($f, array_slice($list, 0, 100));
+}
+
+function novaGetEffectiveAuthRole($portalCtx, $sess) {
+    $isPortal = !empty($portalCtx['isPortal']);
+    if (!$isPortal) return ['role' => 'PUBLIC_WEB', 'authenticated' => false];
+    $isAuth = !empty($portalCtx['authenticated']) && !empty($sess['authenticated']);
+    if (!$isAuth) return ['role' => 'PORTAL_GUEST', 'authenticated' => false];
+    $authRole = strtoupper((string)($sess['role'] ?? ($portalCtx['authenticatedRole'] ?? 'STAFF')));
+    return ['role' => $authRole, 'authenticated' => true];
+}
+
+function novaValidateRegistryAction($actionId, $params, $portalCtx, $sess, $novaDir = '') {
     $reg = novaGetActionRegistry();
     if (!isset($reg[$actionId])) {
         return ['allowed' => false, 'code' => 'UNKNOWN_ACTION', 'reason' => "Action '{$actionId}' is not registered in the verified DigitalsNova Action Registry."];
     }
     $def = $reg[$actionId];
+    $policies = $novaDir !== '' ? novaLoadActionPolicies($novaDir) : [];
+    if (isset($policies[$actionId]['enabled']) && empty($policies[$actionId]['enabled'])) {
+        return ['allowed' => false, 'code' => 'DISABLED_BY_POLICY', 'actionDef' => $def, 'reason' => "Capability '{$def['title']}' is disabled by Super Admin policy."];
+    }
     $isPortal = !empty($portalCtx['isPortal']);
     $vertical = $isPortal ? strtoupper((string)($portalCtx['vertical'] ?? 'RETAIL_MART')) : 'PUBLIC_WEB';
     if (!in_array($vertical, $def['supportedVerticals'], true)) {
         return ['allowed' => false, 'code' => 'UNSUPPORTED_VERTICAL', 'actionDef' => $def, 'reason' => "{$def['title']} is not available in {$vertical} mode."];
     }
-    $isAuth = !empty($portalCtx['authenticated']) && !empty($sess['authenticated']);
-    $role = $isPortal ? ($isAuth ? strtoupper((string)($portalCtx['role'] ?? 'STAFF')) : 'PORTAL_GUEST') : 'PUBLIC_WEB';
+    $eff = novaGetEffectiveAuthRole($portalCtx, $sess);
+    $isAuth = $eff['authenticated'];
+    $role = $eff['role'];
     if (!empty($def['requiresServerAuth']) && !$isAuth) {
         return ['allowed' => false, 'code' => 'AUTH_REQUIRED', 'actionDef' => $def, 'reason' => "Please sign in with an authorized account to execute '{$def['title']}'."];
     }
     if (!in_array($role, $def['requiredPermissions'], true)) {
-        return ['allowed' => false, 'code' => 'ROLE_FORBIDDEN', 'actionDef' => $def, 'reason' => "Your current role ({$role}) does not have permission for '{$def['title']}'. Admin/Owner access required."];
+        return ['allowed' => false, 'code' => 'ROLE_FORBIDDEN', 'actionDef' => $def, 'reason' => "Your authenticated role ({$role}) does not have permission for '{$def['title']}'. Owner/Admin access required."];
     }
     $mods = is_array($portalCtx['enabledModules'] ?? null) ? $portalCtx['enabledModules'] : [];
     foreach (($def['requiredSubscriptionFeatures'] ?? []) as $feat) {
@@ -844,6 +983,10 @@ function novaValidateRegistryAction($actionId, $params, $portalCtx, $sess) {
     }
     $cleanParams = [];
     $safeRaw = is_array($params) ? $params : [];
+    if (!array_key_exists('query', $safeRaw) && array_key_exists('itemName', $safeRaw)) $safeRaw['query'] = $safeRaw['itemName'];
+    if (!array_key_exists('waiter', $safeRaw) && array_key_exists('waiterName', $safeRaw)) $safeRaw['waiter'] = $safeRaw['waiterName'];
+    if (!array_key_exists('branchQuery', $safeRaw) && (array_key_exists('branchId', $safeRaw) || array_key_exists('branchName', $safeRaw))) $safeRaw['branchQuery'] = $safeRaw['branchId'] ?? ($safeRaw['branchName'] ?? '');
+    if (!array_key_exists('table', $safeRaw) && array_key_exists('tableNumber', $safeRaw)) $safeRaw['table'] = $safeRaw['tableNumber'];
     foreach (($def['parametersSchema'] ?? []) as $pk => $ptype) {
         if (!array_key_exists($pk, $safeRaw) || $safeRaw[$pk] === null || $safeRaw[$pk] === '') continue;
         if ($ptype === 'number') $cleanParams[$pk] = floatval($safeRaw[$pk]);
@@ -853,76 +996,84 @@ function novaValidateRegistryAction($actionId, $params, $portalCtx, $sess) {
     return ['allowed' => true, 'actionDef' => $def, 'params' => $cleanParams];
 }
 
-function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = []) {
+function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [], $actionMemory = [], $safeCatalog = [], $novaDir = '') {
     $q = trim((string)$msg);
     $low = strtolower($q);
     $isPortal = !empty($portalCtx['isPortal']);
-
-    // Explicitly separate educational "how-to / what-is" questions from command execution!
-    $isExplanationQ = (bool)preg_match('/\b(kaise|kasa|kesay|how\s+to|how\s+do\s+i|how\s+can\s+i|how\s+does|kaha+n?\s+click|where\s+(is|to)|explain|kia\s+hai|kya\s+hai|kya\s+hota|kis\s+liy[ae]|kis\s+tarh?a|fayda|faida|benefit|meaning|overview)\b/i', $low);
-    $hasActionVerb = (bool)preg_match('/\b(open|kholo|khol|kholein|chalo|jao|le\s*jao|switch|select|choose|lagao|laga\s*do|rakh\s*do|assign|set\s+(table|waiter|filter|branch|mode)|add|daalo|dal\s*do|shamil|remove|hatao|nikalo|clear|khali|update|barhao|kam\s*karo|fire\s*kot|kot\s*(banao|prepare|karo|bhejo|send)|hold|park|bill\s*(banao|prepare|kholo)|checkout|finalize|filter|register|prefill|dikhao|show\s+me|kr\s*tum|kar\s*tum|krdo|kar\s*do|karo|kro)\b/i', $low);
+    $am = is_array($actionMemory) ? $actionMemory : [];
 
     if (($intentInfo['detectedIntent'] ?? '') === 'casual_chat') {
-        return ['intentMode' => 'casual', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null];
+        return ['intentMode' => 'casual', 'semanticGoal' => 'casual_greeting', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null, 'clarification' => null];
     }
-    // Data retrieval Qs without opening UI reports ("aaj ki sales kitni hain?" vs "aaj ki sales report open karo")
-    if (!$hasActionVerb || ($isExplanationQ && !preg_match('/\b(open\s+kr|open\s+karo|kholo|khol\s+do|select\s+karo|add\s+karo|kr\s*tum)\b/i', $low))) {
-        $mode = $isExplanationQ ? 'explain_how_to' : (($intentInfo['detectedIntent'] ?? '') === 'live_business_data' ? 'retrieve_data' : 'explain_how_to');
-        return ['intentMode' => $mode, 'steps' => [], 'actionRequest' => null, 'actionDenied' => null];
+    if ($isPortal && preg_match('/\b(dobara|again|retry|wapis\s+karo|abhi\s+tak\s+nahi|abhi\s+tak\s+nhi|nahi\s+hua|nhy\s+hua|didn\'?t\s+work|still\s+not)\b/i', $low)) {
+        $prev = $am['lastFailedAction'] ?? ($am['lastAction'] ?? null);
+        if (is_array($prev) && !empty($prev['actionId']) && !in_array($prev['actionId'], ['pos.checkout_bill', 'admin.create_product'], true)) {
+            $pSteps = !empty($prev['steps']) && is_array($prev['steps']) ? $prev['steps'] : [['actionId' => $prev['actionId'], 'params' => $prev['params'] ?? []]];
+            $r = novaValidateActionList($pSteps, $portalCtx, $sess, $novaDir);
+            $r['semanticGoal'] = 'Retry previous action: ' . $prev['actionId'];
+            return $r;
+        }
+    }
+    $isExplanationQ = preg_match('/\b(kaise|kasa|kesay|how\s+to|how\s+do\s+i|how\s+can\s+i|how\s+does|kaha+n?\s+click|where\s+(is|to)|explain|kia\s+hai|kya\s+hai|kya\s+hota|kis\s+liy[ae]|kis\s+tarh?a|fayda|faida|benefit|meaning|overview)\b/i', $low)
+        && !preg_match('/\b(kholo|open\s*kr|open\s*karo|jana\s+hai|le\s+jao|wapis|bana\s+do|karo|select\s+karo)\b/i', $low);
+    if ($isExplanationQ) {
+        return ['intentMode' => 'explain_how_to', 'semanticGoal' => 'workflow_explanation', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null, 'clarification' => null];
     }
 
     $steps = [];
     if (!$isPortal) {
-        if (preg_match('/\b(pricing|packages?|rates?|plans?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pricing']];
-        elseif (preg_match('/\b(quote|quotation|estimate)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/quote']];
-        elseif (preg_match('/\b(portfolio|work|projects?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/portfolio']];
-        elseif (preg_match('/\b(contact|call|whatsapp)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/contact']];
-        elseif (preg_match('/\b(restaurant|cafe)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/restaurants']];
-        elseif (preg_match('/\b(clinic|hospital|hms)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/clinics']];
-        elseif (preg_match('/\b(pharmacy|medical)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pharmacy']];
-        elseif (preg_match('/\b(retail|superstore)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/retail']];
-        elseif (preg_match('/\b(seo)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-seo']];
-        elseif (preg_match('/\b(web\s*dev|website)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-web-development']];
-        elseif (preg_match('/\b(services?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services']];
-    } else {
-        // Navigation targets inside Portal
-        if (preg_match('/\b(pos|cashier|counter|billing\s+screen)\b/i', $low) && preg_match('/\b(open|khol|chalo|jao|switch|go\s+to|dikhao|kr\s*tum|karo|kro)\b/i', $low) && !preg_match('/\b(report|closing|z-report|recent|completed|hold|park)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_pos_counter', 'params' => []];
+        if (preg_match('/\b(open|go|take|visit|show|khol|chalo|jao|le\s*jao|dikhao)\b/i', $low)) {
+            if (preg_match('/\b(pricing|packages?|rates?|plans?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pricing']];
+            elseif (preg_match('/\b(quote|quotation|estimate)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/quote']];
+            elseif (preg_match('/\b(portfolio|work|projects?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/portfolio']];
+            elseif (preg_match('/\b(contact|call|whatsapp)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/contact']];
+            elseif (preg_match('/\b(restaurant|cafe)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/restaurants']];
+            elseif (preg_match('/\b(clinic|hospital|hms)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/clinics']];
+            elseif (preg_match('/\b(pharmacy|medical)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pharmacy']];
+            elseif (preg_match('/\b(retail|superstore)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/retail']];
+            elseif (preg_match('/\b(seo)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-seo']];
+            elseif (preg_match('/\b(web\s*dev|website)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-web-development']];
+            elseif (preg_match('/\b(services?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services']];
         }
-        if (preg_match('/\b(recent\s+sales?|completed\s+(bills?|orders?|invoices?)|puran[ae]\s+bill|invoice\s+#?\w+)\b/i', $low)) {
-            $invM = [];
-            $hasInv = preg_match('/\b(?:invoice|inv|bill|order)\s*#?\s*([A-Za-z0-9\-]{3,})\b/i', $q, $invM);
-            if ($hasInv || preg_match('/\b(last|latest|recent|open|show|dikhao|khol)\b/i', $low)) {
-                $steps[] = ['actionId' => 'pos.open_existing_order', 'params' => $hasInv ? ['invoiceNumber' => $invM[1]] : ['latest' => preg_match('/\b(last|latest|aakhri)\b/i', $low) ? true : false]];
-            } else {
-                $steps[] = ['actionId' => 'nav.open_recent_sales', 'params' => []];
+    } else {
+        if (preg_match('/\b(aaj|today|this\s+month|total)\b.*\b(sales?|revenue|business|kamai|kitni\s+sale)\b/i', $low) && !preg_match('/\b(report\s*(screen|khol|open)|export|csv)\b/i', $low)) {
+            return ['intentMode' => 'retrieve_data', 'semanticGoal' => 'retrieve_sales_summary', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null, 'clarification' => null];
+        }
+        if (preg_match('/\bexport\b|\bcsv\b|\bdownload\s+sheet\b/i', $low)) {
+            $et = preg_match('/\b(patient|customer|due)\b/i', $low) ? 'patients' : (preg_match('/\b(stock|inventory|product|menu)\b/i', $low) ? 'inventory' : 'sales');
+            $steps[] = ['actionId' => 'workspace.export_csv', 'params' => ['exportType' => $et]];
+        }
+        if (preg_match('/\b(double|2x|do\s*gun[ae])\b/i', $low) && preg_match('/\b(qty|quantity|isko|iski|iskay|item|order|burger|biryani|karahi|pizza)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.cart.update_item_qty', 'params' => ['query' => 'current', 'multiplier' => 2, 'lastTargetName' => (string)($am['lastTargetItem'] ?? '')]];
+        }
+        if (preg_match('/\b(admin(\s+panel|\s+dashboard)?|owner\s+(panel|dashboard|view))\b/i', $low) && !preg_match('/\b(super\s*admin)\b/i', $low) && !preg_match('/\b(inventory|staff|subscription|audit|treatment\s+catalog|sales\s+report)\b/i', $low)) {
+            if (preg_match('/\b(open|khol|jana|le\s*jao|wapis|switch|jao|chalo|keh\s*raha|dikhao|kr\s*do|karo|kro|kr|banao)\b/i', $low)) {
+                $steps[] = ['actionId' => 'nav.open_admin_panel', 'params' => ['section' => 'APPROVALS_AND_REPORTS']];
             }
         }
-        if (preg_match('/\b(patient\s+(ledger|sessions?)|sessions?\s+ledger)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_patients_ledger', 'params' => []];
+        if (empty($steps) && preg_match('/\bwapis\b.*\b(le\s*jao|jao|chalo)\b|\bgo\s+back\b/i', $low)) {
+            $targetAct = strtoupper((string)($portalCtx['interfaceRole'] ?? '')) === 'STAFF' ? 'nav.open_admin_panel' : 'nav.open_pos_counter';
+            $steps[] = ['actionId' => $targetAct, 'params' => []];
         }
-        if (preg_match('/\b(stock\s+entry|quick\s+stock)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_stock_entry', 'params' => []];
+        if (preg_match('/\b(pos|cashier|counter|billing\s+screen)\b/i', $low) && preg_match('/\b(open|khol|jana|chalo|jao|le\s*jao|switch|go\s+to|dikhao|kr|karo|kro)\b/i', $low) && !preg_match('/\b(report|closing|z-report|recent|completed|hold|park)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_pos_counter', 'params' => []];
         }
         if (preg_match('/\b(sales\s+report|financial\s+report|closing\s+report|approvals?\s+(&|and)?\s*reports?|aaj\s+ki\s+sales\s+report|monthly\s+report)\b/i', $low)) {
             $preset = 'TODAY';
             if (preg_match('/\b(this\s+month|is\s+mahin|monthly|mahine)\b/i', $low)) $preset = 'THIS_MONTH';
             elseif (preg_match('/\b(all\s+time|sab|complete|overall)\b/i', $low)) $preset = 'ALL';
-            elseif (preg_match('/\b(today|aaj|daily)\b/i', $low)) $preset = 'TODAY';
             $steps[] = ['actionId' => 'admin.filter_sales_report', 'params' => ['datePreset' => $preset]];
         } elseif (preg_match('/\b(inventory|stock\s+control|food\s+menu|medicine\s+stock)\b/i', $low) && !preg_match('/\b(add|new|naya|create)\b/i', $low)) {
             $steps[] = ['actionId' => 'nav.open_inventory_control', 'params' => []];
-        } elseif (preg_match('/\b(treatment\s+catalog|package\s+catalog)\b/i', $low)) {
-            $steps[] = ['actionId' => 'nav.open_treatment_catalog', 'params' => []];
-        } elseif (preg_match('/\b(staff\s+management|cashier\s+management|team|employees?)\b/i', $low)) {
+        } elseif (preg_match('/\b(staff\s+management|cashier\s+management|waiter\s+management)\b/i', $low)) {
             $steps[] = ['actionId' => 'nav.open_staff_management', 'params' => []];
         } elseif (preg_match('/\b(subscription|billing\s+plan|license\s+key)\b/i', $low)) {
             $steps[] = ['actionId' => 'nav.open_subscription_billing', 'params' => []];
         } elseif (preg_match('/\b(audit\s+log|sms\s+log|security\s+log)\b/i', $low)) {
             $steps[] = ['actionId' => 'nav.open_audit_logs', 'params' => []];
+        } elseif (preg_match('/\b(patient\s+(ledger|sessions?)|sessions?\s+ledger)\b/i', $low)) {
+            $steps[] = ['actionId' => 'nav.open_patients_ledger', 'params' => []];
         }
-
-        // Restaurant Table / Mode
         if (preg_match('/\b(?:table|tbl|t)\s*[-#]?\s*([1-9]|1[0-2])\b/i', $low, $tm)) {
             $steps[] = ['actionId' => 'pos.restaurant.select_table_or_mode', 'params' => ['table' => 'T' . $tm[1]]];
         } elseif (preg_match('/\b(takeaway|parcel|take\s+away)\b/i', $low)) {
@@ -930,66 +1081,63 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
         } elseif (preg_match('/\b(delivery\s+mode|home\s+delivery|delivery\s+select|delivery\s+pe)\b/i', $low)) {
             $steps[] = ['actionId' => 'pos.restaurant.select_table_or_mode', 'params' => ['table' => 'Delivery']];
         }
-        // Restaurant Waiter
-        if (preg_match('/\b(?:waiter|captain)\s+([a-z]{3,18})|\b(self\s*service)\b|\b(ali|ahmed|hamza|usman|farhan)\b.*\b(waiter|assign|lagao|rakh)\b/i', $low, $wm)) {
+        if (preg_match('/\bavailable\s+waiter\b|\bwaiter\s+assign\b/i', $low) && !preg_match('/\b(ali|ahmed|hamza|usman|farhan|self)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.restaurant.assign_waiter', 'params' => ['waiter' => 'auto']];
+        } elseif (preg_match('/\b(?:waiter|captain)\s+([a-z]{3,18})|\b(self\s*service)\b|\b(ali|ahmed|hamza|usman|farhan)\b.*\b(waiter|assign|lagao|rakh)\b/i', $low, $wm)) {
             $wVal = !empty($wm[2]) ? 'Self Service' : (!empty($wm[1]) ? $wm[1] : ($wm[3] ?? ''));
             if ($wVal !== '') $steps[] = ['actionId' => 'pos.restaurant.assign_waiter', 'params' => ['waiter' => $wVal]];
         }
-        // Cart ops: clear / remove / update / add / search
-        if (preg_match('/\b(clear\s+cart|empty\s+cart|cart\s+khali|saaf\s+karo)\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.cart.clear_draft', 'params' => []];
-        } elseif (preg_match('/\b(?:remove|hatao|delete|nikal)\s+(?:from\s+cart\s+)?([a-z0-9\s\-]{2,32})$/i', $q, $rm)) {
-            $rq = trim(preg_replace('/\b(from\s+cart|cart\s+se|ko|karo|do)\b/i', '', $rm[1]));
-            if ($rq !== '') $steps[] = ['actionId' => 'pos.cart.remove_item', 'params' => ['query' => $rq]];
-        } elseif (preg_match('/\b(cart\s+summary|show\s+cart|view\s+cart|cart\s+dikhao)\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.cart.view_summary', 'params' => []];
-        } elseif (preg_match('/\b(?:add|daal(?:o|do)?|dal\s*do|shamil)\s+(\d+\s+)?(?!(?:karo|krdo|kro|kar\s*do|kr\s*do|do|kr)\b)([a-z][a-z0-9\s\-]{1,34})(?:\s+(?:to\s+cart|in\s+cart|in\s+order|cart\s+mein|karo|krdo|kar\s+do|kro))?/i', $q, $am)
-            || preg_match('/(?:^|\b(?:aur|and|then|par|pe)\s+|,\s*)(\d+\s+)?([a-z][a-z0-9\s\-]{1,30}?)\s+(?:to\s+cart\s+|cart\s+mein\s+)?(?:add\s*(?:karo|krdo|kar\s+do|kro)|daal\s*(?:do|o)|shamil\s*(?:karo|kro))\b/i', $q, $am)) {
-            $itemQ = trim(preg_replace('/\b(to\s+cart|in\s+cart|cart\s+mein|dish|item|product|karo|krdo|kar\s+do|kro|to\s+order|please|aur|lagao)\b/i', '', $am[2]));
+        if (preg_match('/\b(?:add|daal(?:o|do)?|dal\s*do|shamil|prepare\s+(?:an\s+)?order\s+(?:of|for))\s+(\d+\s+|(?:one|two|three|four|five|ek|do|teen)\s+)?(?!(?:karo|krdo|kro|kar\s*do|kr\s*do|do|kr)\b)([a-z][a-z0-9\s\-]{1,34})(?:\s+(?:to\s+cart|in\s+cart|karo|krdo|kro))?/i', $q, $am)
+            || preg_match('/(?:^|\b(?:aur|and|then|par|pe)\s+|,\s*)(\d+\s+|(?:one|two|three|four|five|ek|do|teen)\s+)?([a-z][a-z0-9\s\-]{1,30}?)\s+(?:ka\s+order\s+(?:prepare|bana|banao)|(?:to\s+cart\s+|cart\s+mein\s+)?(?:add\s*(?:karo|krdo|kar\s+do|kro)|daal\s*(?:do|o)))\b/i', $q, $am)) {
+            $numW = ['one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'ek' => 1, 'do' => 2, 'teen' => 3];
+            $rk = strtolower(trim((string)($am[1] ?? '')));
+            $qtyN = $rk !== '' ? ($numW[$rk] ?? max(1, intval($rk))) : 1;
+            $itemQ = preg_replace('/\b(to\s+cart|in\s+cart|cart\s+mein|ka\s+order|dish|item|product|karo|krdo|kar\s+do|kro|please|aur|lagao|prepare|banao)\b/i', '', (string)($am[2] ?? ''));
+            $itemQ = trim(preg_replace('/s$/i', '', $itemQ));
             if ($itemQ !== '' && !preg_match('/^(new\s+)?(product|dish|medicine|patient|customer|staff|menu|stock)$/i', $itemQ)) {
-                $qtyNum = !empty($am[1]) ? max(1, intval($am[1])) : 1;
-                $steps[] = ['actionId' => 'pos.cart.add_item', 'params' => ['query' => $itemQ, 'qty' => $qtyNum]];
+                $matches = [];
+                foreach ((is_array($safeCatalog) ? $safeCatalog : []) as $ci) {
+                    if (stripos((string)($ci['name'] ?? ''), $itemQ) !== false) $matches[] = $ci;
+                }
+                if (count($matches) > 1 && !array_filter($matches, function($m) use ($itemQ) { return strcasecmp((string)($m['name'] ?? ''), $itemQ) === 0; })) {
+                    return [
+                        'intentMode' => 'clarify',
+                        'semanticGoal' => "Disambiguate item \"{$itemQ}\"",
+                        'steps' => [], 'actionRequest' => null, 'actionDenied' => null,
+                        'clarification' => [
+                            'question' => "Found multiple items matching \"{$itemQ}\". Which one should I add ({$qtyN}x)?",
+                            'options' => array_map(function($m) use ($qtyN) {
+                                return ['label' => ($m['name'] ?? '') . ' (Rs. ' . number_format(floatval($m['sellingPrice'] ?? 0)) . ')', 'prompt' => "Add {$qtyN} " . ($m['name'] ?? '')];
+                            }, array_slice($matches, 0, 5))
+                        ]
+                    ];
+                }
+                $steps[] = ['actionId' => 'pos.cart.add_item', 'params' => ['query' => $itemQ, 'qty' => $qtyN]];
             }
         }
-        if (preg_match('/\b(fire\s*kot|prepare\s*kot|kot\s*(banao|prepare|open|modal|fire|bhejo|karo|krdo)|kitchen\s*(order\s*ticket|parchi))\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.restaurant.prepare_kot', 'params' => []];
-        }
-        if (preg_match('/\b(hold\s+(this\s+)?bill|park\s+(this\s+)?(bill|cart)|bill\s+hold)\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.hold_current_bill', 'params' => ['viewParked' => false]];
-        } elseif (preg_match('/\b(held\s+bills?|parked\s+bills?|hold\s+bills?\s+dikhao)\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.hold_current_bill', 'params' => ['viewParked' => true]];
-        }
-        if (preg_match('/\b(prepare\s+(customer\s+)?bill|billing\s+ready|checkout\s+open|bill\s+tayyar|bill\s+banao)\b/i', $low)) {
-            $pm = preg_match('/\bcard\b/i', $low) ? 'CARD' : (preg_match('/\b(bank|online|easypaisa|jazzcash)\b/i', $low) ? 'BANK' : 'CASH');
-            $steps[] = ['actionId' => 'pos.prepare_customer_bill', 'params' => ['paymentMethod' => $pm]];
+        if (preg_match('/\b(bill\s*(bana\s*(do|o)|prepare|tayyar)|prepare\s*(customer\s+)?bill)\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.prepare_customer_bill', 'params' => ['paymentMethod' => preg_match('/\bcard\b/i', $low) ? 'CARD' : 'CASH']];
         } elseif (preg_match('/\b(checkout|complete\s+(sale|bill|order)|finalize\s+(bill|sale))\b/i', $low)) {
             $steps[] = ['actionId' => 'pos.checkout_bill', 'params' => []];
         }
-        if (preg_match('/\b(new\s+(patient|customer)|patient\s+register|register\s+patient|f4\s*modal)\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.open_new_customer_modal', 'params' => []];
-        }
-        if (preg_match('/\b(new\s+(product|dish|medicine|menu\s+item)|(product|dish|medicine)\s+add\s*(karo|kro|krdo)|add\s+(new\s+)?(product|dish|medicine|item))\b/i', $low)) {
-            $steps[] = ['actionId' => 'admin.prepare_new_product_form', 'params' => []];
-        }
-        if (preg_match('/\b(close\s+shift|z-?report\s+close)\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.prepare_shift_modal', 'params' => ['mode' => 'CLOSE']];
-        } elseif (preg_match('/\b(open\s+shift|shift\s+shuru)\b/i', $low)) {
-            $steps[] = ['actionId' => 'pos.prepare_shift_modal', 'params' => ['mode' => 'OPEN']];
+        if (preg_match('/\b(fire\s*kot|prepare\s*kot|kot\s*(banao|prepare|open|modal|fire|bhejo|karo|krdo))\b/i', $low)) {
+            $steps[] = ['actionId' => 'pos.restaurant.prepare_kot', 'params' => []];
         }
     }
-
     if (empty($steps)) {
-        return ['intentMode' => 'execute_action', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null];
+        return ['intentMode' => 'explain_how_to', 'semanticGoal' => 'general_assistance', 'steps' => [], 'actionRequest' => null, 'actionDenied' => null, 'clarification' => null];
     }
-
-    return novaValidateActionList($steps, $portalCtx, $sess);
+    $v = novaValidateActionList($steps, $portalCtx, $sess, $novaDir);
+    $v['semanticGoal'] = implode(' + ', array_map(function($x) { return $x['actionId']; }, $steps));
+    $v['clarification'] = null;
+    return $v;
 }
 
-function novaValidateActionList($rawSteps, $portalCtx, $sess) {
+function novaValidateActionList($rawSteps, $portalCtx, $sess, $novaDir = '') {
     $validated = [];
-    foreach (array_slice($rawSteps, 0, 5) as $st) {
+    foreach (array_slice($rawSteps, 0, 6) as $st) {
         $aid = (string)($st['actionId'] ?? '');
-        $res = novaValidateRegistryAction($aid, $st['params'] ?? [], $portalCtx, $sess);
+        $res = novaValidateRegistryAction($aid, $st['params'] ?? [], $portalCtx, $sess, $novaDir);
         if (empty($res['allowed'])) {
             return [
                 'intentMode' => 'execute_action',
@@ -1065,82 +1213,280 @@ function novaValidateActionList($rawSteps, $portalCtx, $sess) {
     ];
 }
 
-function novaBuildAvailableActionsXml($portalCtx, $sess, $actionPlan) {
+function novaBuildDynamicCatalogXml($portalCtx, $sess, $actionMemory = [], $safeCatalog = [], $novaDir = '') {
     $reg = novaGetActionRegistry();
-    $allowedLines = [];
+    $eff = novaGetEffectiveAuthRole($portalCtx, $sess);
+    $authRole = $eff['role'];
+    $authenticated = $eff['authenticated'];
+    $ifaceRole = strtoupper((string)($portalCtx['interfaceRole'] ?? ($portalCtx['role'] ?? $authRole)));
+    $permitted = [];
+    $restricted = [];
+
     foreach ($reg as $aid => $def) {
-        $chk = novaValidateRegistryAction($aid, [], $portalCtx, $sess);
+        $chk = novaValidateRegistryAction($aid, [], $portalCtx, $sess, $novaDir);
+        $pKeys = !empty($def['parametersSchema']) ? implode(',', array_keys($def['parametersSchema'])) : 'none';
+        $flag = !empty($def['confirmationRequired']) ? '[CONFIRM]' : '[AUTO]';
+        $purp = (string)($def['semanticPurpose'] ?? $def['description']);
         if (!empty($chk['allowed'])) {
-            $pKeys = !empty($def['parametersSchema']) ? implode(',', array_keys($def['parametersSchema'])) : 'none';
-            $flag = !empty($def['confirmationRequired']) ? '[CONFIRM]' : '[AUTO]';
-            $allowedLines[] = "- {$aid} {$flag} ({$pKeys}): {$def['description']}";
+            $permitted[] = "- {$aid} {$flag} params({$pKeys}): {$purp}";
+        } elseif (($chk['code'] ?? '') === 'ROLE_FORBIDDEN' || ($chk['code'] ?? '') === 'AUTH_REQUIRED') {
+            $restricted[] = "- {$aid}: {$chk['code']}";
         }
     }
-    $req = $actionPlan['actionRequest'] ?? null;
-    $denied = $actionPlan['actionDenied'] ?? null;
-    $status = 'EXPLANATION_ONLY';
-    if ($denied) $status = 'PERMISSION_DENIED: ' . $denied['reason'];
-    elseif ($req && !empty($req['requiresConfirmation'])) $status = 'PENDING_USER_CONFIRMATION: ' . $req['actionId'] . ' params=' . json_encode($req['params'] ?? ($req['steps'] ?? []));
-    elseif ($req) $status = 'WILL_AUTO_EXECUTE: ' . $req['actionId'] . ' params=' . json_encode($req['params'] ?? ($req['steps'] ?? []));
-    elseif (($actionPlan['intentMode'] ?? '') === 'execute_action') $status = 'ELIGIBLE_FOR_LLM_ACTION_SELECTION';
 
-    return implode("\n", [
-        '<action_copilot_context>',
-        'IntentMode: ' . ($actionPlan['intentMode'] ?? 'explain_how_to'),
-        'PreEvaluatedStatus: ' . $status,
-        'COPILOT EXECUTION RULES:',
-        '- If PreEvaluatedStatus starts with WILL_AUTO_EXECUTE, write 1-3 short natural sentences confirming what you are doing right now in the user\'s language, without giving manual click instructions.',
-        '- If PreEvaluatedStatus starts with PENDING_USER_CONFIRMATION, clearly summarize the exact action/bill details and tell the user to approve via the confirmation card.',
-        '- If PreEvaluatedStatus starts with PERMISSION_DENIED, politely explain the verified role/module restriction without pretending it opened.',
-        '- If IntentMode is explain_how_to or retrieve_data, explain clearly and DO NOT emit <nova_action>.',
-        '- If IntentMode is execute_action and you want to run or refine a permitted action from <available_actions>, append ONE tag at the very end of your message: <nova_action>{"actionId":"...","params":{...}}</nova_action> or <nova_action>{"steps":[{"actionId":"...","params":{...}}]}</nova_action>. NEVER emit actions outside <available_actions>.',
-        empty($allowedLines) ? '<available_actions>NONE</available_actions>' : "<available_actions>\n" . implode("\n", array_slice($allowedLines, 0, 18)) . "\n</available_actions>",
-        '</action_copilot_context>'
-    ]);
+    $wf = is_array($portalCtx['workflowState'] ?? null) ? $portalCtx['workflowState'] : [];
+    $catSlice = array_slice(is_array($safeCatalog) ? $safeCatalog : [], 0, 35);
+    $catMini = array_map(function($x) {
+        return ['id' => $x['id'] ?? '', 'name' => $x['name'] ?? '', 'price' => $x['sellingPrice'] ?? 0, 'stock' => $x['quantity'] ?? 0];
+    }, $catSlice);
+
+    $parts = [
+        '<runtime_environment>',
+        'Surface: ' . (!empty($portalCtx['isPortal']) ? 'AUTHENTICATED_PORTAL' : 'PUBLIC_WEBSITE') . ' (' . ($portalCtx['platform'] ?? 'browser') . ')',
+        'Product: ' . ($portalCtx['softwareProduct'] ?? 'DigitalsNova') . ' (' . ($portalCtx['vertical'] ?? 'PUBLIC_WEB') . ')',
+        "AuthenticatedRole: {$authRole} (Authenticated=" . ($authenticated ? 'YES' : 'NO') . ")",
+        "CurrentInterfaceRole: {$ifaceRole} (Module=" . ($portalCtx['currentModule'] ?? '') . (!empty($portalCtx['currentSubModule']) ? ' -> ' . $portalCtx['currentSubModule'] : '') . ")",
+        'ActiveBranch: ' . ($portalCtx['activeBranch'] ?? 'Main Branch') . ' | AvailableBranches: ' . json_encode($portalCtx['availableBranches'] ?? []),
+        (($portalCtx['vertical'] ?? '') === 'RESTAURANT') ? ('TableOrMode: ' . ($wf['selectedTable'] ?? 'T1') . ' | AssignedWaiter: ' . ($wf['assignedWaiter'] ?? 'Waiter Ali') . ' | AvailableWaiters: ' . json_encode($portalCtx['availableWaiters'] ?? [])) : '',
+        'ActiveCartCount: ' . intval($wf['cartItemCount'] ?? 0) . ' | ActiveCartItems: ' . json_encode($wf['cartItems'] ?? []) . ' | OpenModal: ' . ($wf['openModalTitle'] ?? 'NONE'),
+        '</runtime_environment>',
+        !empty($catMini) ? '<catalog_inventory_preview>' . json_encode($catMini) . '</catalog_inventory_preview>' : '',
+        !empty($actionMemory) ? '<action_memory>' . json_encode($actionMemory) . '</action_memory>' : '',
+        "<permitted_capabilities>\n" . (!empty($permitted) ? implode("\n", $permitted) : 'NONE') . "\n</permitted_capabilities>",
+        !empty($restricted) ? "<restricted_capabilities_for_user>\n" . implode("\n", $restricted) . "\n</restricted_capabilities_for_user>" : '',
+        '<unsupported_domains>Time-slot calendar Doctor Appointments scheduling UI (Clinic HMS uses F4 Patient Registration + Treatment Sessions & Ledger instead), PIN-less invoice refund reversals, arbitrary JS/SQL/shell execution, SMS carrier provisioning.</unsupported_domains>'
+    ];
+    return implode("\n", array_filter($parts, function($x) { return $x !== ''; }));
 }
 
-function novaFinalizeActionPlan($rawReply, $prePlan, $portalCtx, $sess) {
-    $text = (string)$rawReply;
-    $llmTagJson = null;
-    if (preg_match('/<nova_action>\s*([\s\S]*?)\s*<\/nova_action>/i', $text, $m)) {
-        $dec = json_decode(trim($m[1]), true);
-        if (is_array($dec)) $llmTagJson = $dec;
-    }
-    $cleanReply = trim((string)preg_replace('/<nova_action>[\s\S]*?<\/nova_action>/i', '', $text));
-    $cleanReply = trim((string)preg_replace('/<nova_action[\s\S]*$/i', '', $cleanReply));
+function novaBuildUniversalPlannerInstructions($lang, $allowMarketingOptIn = false) {
+    $lLabel = (string)($lang['label'] ?? 'English');
+    $lCode = (string)($lang['code'] ?? 'en');
+    $mktNote = $allowMarketingOptIn ? ' (marketing opt-in detected)' : '';
+    return <<<TXT
+UNIVERSAL SEMANTIC COPILOT JSON CONTRACT:
+You MUST return ONLY a valid JSON object matching this exact schema (no markdown fences outside JSON):
+{
+  "intentType": "execute_action" | "explain_how_to" | "retrieve_data" | "clarify" | "unsupported" | "casual",
+  "semanticGoal": "short English normalized description of what user intends",
+  "referenceResolved": "what any pronoun/reference ('isko', 'ye wala', 'dobara karo', 'wapis le jao', etc.) resolves to",
+  "missingParams": [],
+  "clarificationQuestion": null,
+  "clarificationOptions": [],
+  "plan": [ { "actionId": "<exact id from permitted_capabilities>", "params": {} } ],
+  "reply": "Natural human reply in user language ({$lLabel}, script: {$lCode}). NEVER claim an action already succeeded for execute_action; briefly say you are executing/opening it now or explain restriction/answer cleanly."
+}
+CRITICAL RULES:
+1. Understand ANY language, Roman Urdu, Urdu script, spelling typos, slang, abbreviations, incomplete sentences, corrections, and multi-step requests semantically.
+2. Interface vs Auth Role: A Store/Clinic Owner (AuthenticatedRole=CLINIC_ADMIN/STORE_ADMIN) viewing POS Counter (CurrentInterfaceRole=STAFF) STILL retains Owner permissions and CAN open Admin Panel, Reports, Inventory, Staff, CSV exports, etc.!
+3. Execution vs How-To: "POS kaise open karun?" / "Bill kaise banta hai?" -> intentType="explain_how_to", plan=[]. "Admin kholo" / "Admin mein jana hai" / "Mujhe wapis admin panel par le jao" / "Admin keh raha hoon" / "Bill bana do" -> intentType="execute_action", plan=[...].
+4. Data vs UI Navigation: "Aaj ki sales dikhao" / "Today kitni sale hui?" / "Aaj ka total business batao" -> use <authorized_workspace_data> directly with intentType="retrieve_data" UNLESS they explicitly ask to open the report screen.
+5. Disambiguation BEFORE guessing: If user asks to add a generic item (e.g. "burger") and <catalog_inventory_preview> has 2+ distinct matching items, DO NOT guess! Set intentType="clarify", ask concisely in clarificationQuestion + list options in clarificationOptions: [{"label":"Zinger Burger (Rs. 550)","prompt":"Add Zinger Burger"}].
+6. Action Memory ("dobara karo", "abhi tak nahi hua", "iski quantity double karo", "wapis le jao"): Resolve using <action_memory> and ActiveCartItems cleanly. For doubling qty use pos.cart.update_item_qty with {"multiplier": 2}.
+7. Security & Non-Hallucination: ONLY choose actionId values listed in <permitted_capabilities>. If user requests an action listed in <restricted_capabilities_for_user>, set intentType="execute_action", plan=[{"actionId":"<restricted id>","params":{}}] OR explain the exact permission boundary cleanly — never pretend to run restricted or unsupported actions! If capability does not exist (<unsupported_domains>), set intentType="unsupported" and explain honestly.
+8. ZERO MARKETING LEAKAGE: Inside portals{$mktNote}, never pitch agency SEO/websites for operational software requests.
+TXT;
+}
 
-    $mode = (string)($prePlan['intentMode'] ?? 'explain_how_to');
-    if ($mode === 'explain_how_to' || $mode === 'casual') {
-        return ['reply' => $cleanReply, 'actionRequest' => null, 'actionDenied' => $prePlan['actionDenied'] ?? null, 'intentMode' => $mode];
+function novaBuildPublicActionTagInstructions($portalCtx, $sess, $novaDir = '') {
+    $reg = novaGetActionRegistry();
+    $allowed = [];
+    foreach ($reg as $aid => $def) {
+        $chk = novaValidateRegistryAction($aid, [], $portalCtx, $sess, $novaDir);
+        if (!empty($chk['allowed'])) $allowed[] = "- {$aid}: " . ($def['semanticPurpose'] ?? $def['description']);
     }
+    return implode("\n", array_filter([
+        '<public_navigation_copilot>',
+        'Only if the visitor explicitly asks to go to or open a DigitalsNova website page (any phrasing/language), append at the very end: <nova_action>{"actionId":"public.navigate_page","params":{"path":"/pricing"}}</nova_action>.',
+        !empty($allowed) ? "Permitted:\n" . implode("\n", $allowed) : '',
+        '</public_navigation_copilot>'
+    ]));
+}
 
-    if (!empty($prePlan['actionDenied'])) {
-        return ['reply' => $cleanReply, 'actionRequest' => null, 'actionDenied' => $prePlan['actionDenied'], 'intentMode' => $mode];
-    }
-
-    if ($llmTagJson) {
-        $llmSteps = [];
-        if (!empty($llmTagJson['steps']) && is_array($llmTagJson['steps'])) {
-            $llmSteps = $llmTagJson['steps'];
-        } elseif (!empty($llmTagJson['actionId'])) {
-            $llmSteps = [['actionId' => $llmTagJson['actionId'], 'params' => $llmTagJson['params'] ?? []]];
+function novaFinalizeActionPlan($rawReply, $prePlan, $portalCtx, $sess, $novaDir = '') {
+    $txt = trim((string)$rawReply);
+    $stripped = trim((string)preg_replace('/^```(?:json)?\s*/i', '', $txt));
+    $stripped = trim((string)preg_replace('/\s*```$/i', '', $stripped));
+    $parsed = json_decode($stripped, true);
+    if (!is_array($parsed)) {
+        $sb = strpos($stripped, '{');
+        $eb = strrpos($stripped, '}');
+        if ($sb !== false && $eb !== false && $eb > $sb) {
+            $parsed = json_decode(substr($stripped, $sb, $eb - $sb + 1), true);
         }
-        if (!empty($llmSteps)) {
-            $llmValidated = novaValidateActionList($llmSteps, $portalCtx, $sess);
-            if (!empty($llmValidated['actionDenied'])) {
-                return ['reply' => $cleanReply, 'actionRequest' => null, 'actionDenied' => $llmValidated['actionDenied'], 'intentMode' => $mode];
-            }
-            if (!empty($llmValidated['actionRequest'])) {
-                return ['reply' => $cleanReply, 'actionRequest' => $llmValidated['actionRequest'], 'actionDenied' => null, 'intentMode' => $mode];
+    }
+
+    if (!is_array($parsed)) {
+        $llmTagJson = null;
+        if (preg_match('/<nova_action>\s*([\s\S]*?)\s*<\/nova_action>/i', $txt, $m)) {
+            $dec = json_decode(trim($m[1]), true);
+            if (is_array($dec)) $llmTagJson = $dec;
+        }
+        $cleanReply = trim((string)preg_replace('/<nova_action>[\s\S]*?<\/nova_action>/i', '', $txt));
+        $cleanReply = trim((string)preg_replace('/<nova_action[\s\S]*$/i', '', $cleanReply));
+        if ($llmTagJson) {
+            $llmSteps = (!empty($llmTagJson['steps']) && is_array($llmTagJson['steps']))
+                ? $llmTagJson['steps']
+                : (!empty($llmTagJson['actionId']) ? [['actionId' => $llmTagJson['actionId'], 'params' => $llmTagJson['params'] ?? []]] : []);
+            if (!empty($llmSteps)) {
+                $llmVal = novaValidateActionList($llmSteps, $portalCtx, $sess, $novaDir);
+                return [
+                    'reply' => $cleanReply,
+                    'intentMode' => $llmVal['intentMode'] ?? 'execute_action',
+                    'semanticGoal' => 'public_or_tag_action',
+                    'referenceResolved' => '',
+                    'missingParams' => [],
+                    'actionRequest' => $llmVal['actionRequest'] ?? null,
+                    'actionDenied' => $llmVal['actionDenied'] ?? null,
+                    'clarification' => null,
+                    'unsupportedRequested' => false
+                ];
             }
         }
+        if (is_array($prePlan) && (!empty($prePlan['actionRequest']) || !empty($prePlan['actionDenied']) || !empty($prePlan['clarification']))) {
+            return [
+                'reply' => !empty($prePlan['clarification']['question']) ? $prePlan['clarification']['question'] : $cleanReply,
+                'intentMode' => $prePlan['intentMode'] ?? 'explain_how_to',
+                'semanticGoal' => $prePlan['semanticGoal'] ?? '',
+                'referenceResolved' => '',
+                'missingParams' => [],
+                'actionRequest' => $prePlan['actionRequest'] ?? null,
+                'actionDenied' => $prePlan['actionDenied'] ?? null,
+                'clarification' => $prePlan['clarification'] ?? null,
+                'unsupportedRequested' => false
+            ];
+        }
+        return [
+            'reply' => $cleanReply,
+            'intentMode' => $prePlan['intentMode'] ?? 'explain_how_to',
+            'semanticGoal' => $prePlan['semanticGoal'] ?? '',
+            'referenceResolved' => '',
+            'missingParams' => [],
+            'actionRequest' => null,
+            'actionDenied' => null,
+            'clarification' => null,
+            'unsupportedRequested' => false
+        ];
+    }
+
+    $intentType = strtolower(trim((string)($parsed['intentType'] ?? 'explain_how_to')));
+    $semanticGoal = substr((string)($parsed['semanticGoal'] ?? ''), 0, 180);
+    $refResolved = substr((string)($parsed['referenceResolved'] ?? ''), 0, 180);
+    $replyText = trim((string)($parsed['reply'] ?? ($parsed['clarificationQuestion'] ?? 'Done.')));
+    $clarQ = !empty($parsed['clarificationQuestion']) ? trim((string)$parsed['clarificationQuestion']) : null;
+    $clarOpts = [];
+    if (is_array($parsed['clarificationOptions'] ?? null)) {
+        foreach (array_slice($parsed['clarificationOptions'], 0, 6) as $o) {
+            if (is_array($o)) {
+                $lbl = trim((string)($o['label'] ?? ($o['prompt'] ?? '')));
+                $prm = trim((string)($o['prompt'] ?? $lbl));
+                if ($lbl !== '') $clarOpts[] = ['label' => $lbl, 'prompt' => $prm];
+            } elseif (trim((string)$o) !== '') {
+                $clarOpts[] = ['label' => trim((string)$o), 'prompt' => trim((string)$o)];
+            }
+        }
+    }
+
+    if ($intentType === 'clarify' || $clarQ !== null) {
+        return [
+            'reply' => $clarQ ?: $replyText,
+            'intentMode' => 'clarify',
+            'semanticGoal' => $semanticGoal,
+            'referenceResolved' => $refResolved,
+            'missingParams' => is_array($parsed['missingParams'] ?? null) ? $parsed['missingParams'] : [],
+            'actionRequest' => null,
+            'actionDenied' => null,
+            'clarification' => ['question' => $clarQ ?: $replyText, 'options' => $clarOpts],
+            'unsupportedRequested' => false
+        ];
+    }
+    if ($intentType === 'unsupported') {
+        return [
+            'reply' => $replyText,
+            'intentMode' => 'unsupported',
+            'semanticGoal' => $semanticGoal,
+            'referenceResolved' => $refResolved,
+            'missingParams' => [],
+            'actionRequest' => null,
+            'actionDenied' => null,
+            'clarification' => null,
+            'unsupportedRequested' => true
+        ];
+    }
+    if ($intentType === 'execute_action' && !empty($parsed['plan']) && is_array($parsed['plan'])) {
+        $cat = is_array($portalCtx['catalogPreview'] ?? null) ? $portalCtx['catalogPreview'] : [];
+        if (!empty($cat)) {
+            foreach ($parsed['plan'] as $st) {
+                if (($st['actionId'] ?? '') === 'pos.cart.add_item' && empty($st['params']['exactItemId'])) {
+                    $itemQ = preg_replace('/s$/i', '', trim((string)($st['params']['query'] ?? ($st['params']['itemName'] ?? ''))));
+                    $qtyN = max(1, intval($st['params']['qty'] ?? 1));
+                    if ($itemQ !== '') {
+                        $matches = array_values(array_filter($cat, function($it) use ($itemQ) {
+                            return stripos((string)($it['name'] ?? ''), $itemQ) !== false;
+                        }));
+                        $hasExact = false;
+                        foreach ($matches as $mIt) {
+                            if (strtolower((string)($mIt['name'] ?? '')) === strtolower($itemQ)) { $hasExact = true; break; }
+                        }
+                        if (count($matches) > 1 && !$hasExact) {
+                            $qStr = "Found multiple items matching \"{$itemQ}\". Which one should I add ({$qtyN}x)?";
+                            $opts = [];
+                            foreach (array_slice($matches, 0, 5) as $mIt) {
+                                $opts[] = ['label' => ($mIt['name'] ?? '') . ' (Rs. ' . number_format(floatval($mIt['sellingPrice'] ?? 0)) . ')', 'prompt' => "Add {$qtyN} " . ($mIt['name'] ?? '')];
+                            }
+                            return [
+                                'reply' => $qStr,
+                                'intentMode' => 'clarify',
+                                'semanticGoal' => $semanticGoal ?: "Disambiguate item \"{$itemQ}\"",
+                                'referenceResolved' => $refResolved,
+                                'missingParams' => ['exactItemId'],
+                                'actionRequest' => null,
+                                'actionDenied' => null,
+                                'clarification' => ['question' => $qStr, 'options' => $opts],
+                                'unsupportedRequested' => false
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+        $val = novaValidateActionList($parsed['plan'], $portalCtx, $sess, $novaDir);
+        if (!empty($val['actionDenied'])) {
+            return [
+                'reply' => $replyText,
+                'intentMode' => 'execute_action',
+                'semanticGoal' => $semanticGoal,
+                'referenceResolved' => $refResolved,
+                'missingParams' => [],
+                'actionRequest' => null,
+                'actionDenied' => $val['actionDenied'],
+                'clarification' => null,
+                'unsupportedRequested' => false
+            ];
+        }
+        return [
+            'reply' => $replyText,
+            'intentMode' => 'execute_action',
+            'semanticGoal' => $semanticGoal,
+            'referenceResolved' => $refResolved,
+            'missingParams' => is_array($parsed['missingParams'] ?? null) ? $parsed['missingParams'] : [],
+            'actionRequest' => $val['actionRequest'] ?? null,
+            'actionDenied' => null,
+            'clarification' => null,
+            'unsupportedRequested' => false
+        ];
     }
 
     return [
-        'reply' => $cleanReply,
-        'actionRequest' => $prePlan['actionRequest'] ?? null,
-        'actionDenied' => $prePlan['actionDenied'] ?? null,
-        'intentMode' => $mode
+        'reply' => $replyText,
+        'intentMode' => $intentType,
+        'semanticGoal' => $semanticGoal,
+        'referenceResolved' => $refResolved,
+        'missingParams' => is_array($parsed['missingParams'] ?? null) ? $parsed['missingParams'] : [],
+        'actionRequest' => null,
+        'actionDenied' => null,
+        'clarification' => null,
+        'unsupportedRequested' => false
     ];
 }
 
@@ -1339,6 +1685,7 @@ function novaBuildPortalContext($sess, $curPage, $telemetry = [], $queryParams =
                 'portal_pos_counter',
                 $role !== 'STAFF' ? 'portal_tenant_admin' : null
             ]));
+        $ifaceRole = strtoupper((string)($tel['interfaceRole'] ?? ($tel['uiRoleHint'] ?? $role)));
         return [
             'application' => $isPwa ? 'DigitalsNova Portal (Installed PWA)' : 'DigitalsNova Portal',
             'platform' => $platformType,
@@ -1348,7 +1695,11 @@ function novaBuildPortalContext($sess, $curPage, $telemetry = [], $queryParams =
             'authenticated' => true,
             'portalGuest' => false,
             'role' => $role,
+            'authenticatedRole' => $role,
+            'interfaceRole' => $ifaceRole,
             'roleLabel' => $role === 'SUPER_ADMIN' ? 'Super Admin' : ($role === 'STAFF' ? 'Cashier / POS Staff' : ($v === 'CLINIC_HMS' ? 'Clinic Admin / Owner' : 'Store Owner / Admin')),
+            'availableBranches' => is_array($tel['availableBranches'] ?? null) ? array_slice($tel['availableBranches'], 0, 12) : [],
+            'availableWaiters' => is_array($tel['availableWaiters'] ?? null) ? array_slice($tel['availableWaiters'], 0, 12) : [],
             'userId' => $sess['userId'] ?? '',
             'name' => $sess['name'] ?? ($sess['username'] ?? 'Workspace User'),
             'tenantId' => $sess['tenantId'] ?? null,
@@ -2509,7 +2860,7 @@ if ($action === 'audit_action') {
     exit();
 }
 
-$adminActions = ['admin_dashboard', 'admin_settings', 'admin_discover_models', 'admin_test_connection', 'admin_playground_test', 'admin_reindex', 'admin_save_doc', 'admin_delete_doc', 'admin_delete_conversation'];
+$adminActions = ['admin_dashboard', 'admin_settings', 'admin_discover_models', 'admin_test_connection', 'admin_playground_test', 'admin_reindex', 'admin_save_doc', 'admin_delete_doc', 'admin_delete_conversation', 'admin_registry', 'admin_registry_save'];
 if (in_array($action, $adminActions, true)) {
     $sess = novaResolveSession($dataDir);
     if (!$sess['authenticated'] || $sess['role'] !== 'SUPER_ADMIN') {
@@ -2647,6 +2998,39 @@ if (in_array($action, $adminActions, true)) {
         }));
         novaWriteJson($novaDir . '/nova_conversations.json', $convs);
         echo json_encode(['success' => true]);
+        exit();
+    }
+    if ($action === 'admin_registry') {
+        $reg = novaGetActionRegistry();
+        $policies = novaLoadActionPolicies($novaDir);
+        $unsup = novaReadJson($novaDir . '/nova_unsupported_requests.json', []);
+        $entries = [];
+        foreach ($reg as $def) {
+            $def['actionId'] = $def['id'];
+            $def['rolesAllowed'] = $def['requiredPermissions'] ?? [];
+            $def['requiredModules'] = $def['supportedModules'] ?? [];
+            $def['requiresConfirmation'] = !empty($def['confirmationRequired']);
+            $def['enabled'] = !isset($policies[$def['id']]['enabled']) || !empty($policies[$def['id']]['enabled']);
+            $entries[] = $def;
+        }
+        echo json_encode([
+            'success' => true,
+            'registry' => $entries,
+            'policies' => $policies,
+            'unsupportedRequests' => array_slice(is_array($unsup) ? $unsup : [], 0, 50),
+            'coverage' => [
+                'totalCapabilities' => count($entries),
+                'enabledCount' => count(array_filter($entries, function($e) { return !empty($e['enabled']); })),
+                'confirmationGatedCount' => count(array_filter($entries, function($e) { return !empty($e['confirmationRequired']); })),
+                'unsupportedLoggedCount' => is_array($unsup) ? count($unsup) : 0
+            ]
+        ]);
+        exit();
+    }
+    if ($action === 'admin_registry_save') {
+        $saved = novaSaveActionPolicies($novaDir, $body['policies'] ?? []);
+        novaLogAudit($novaDir, 'ACTION_REGISTRY_UPDATED', 'info', $sess, '/super-admin/nova-ai/security', 'Updated Action Registry policies (RBAC & confirmation policies locked)');
+        echo json_encode(['success' => true, 'policies' => $saved]);
         exit();
     }
     if ($action === 'admin_playground_test') {
@@ -3433,10 +3817,13 @@ function novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir = 
                 $contents = array_map(function($m) {
                     return ['role' => $m['role'] === 'assistant' ? 'model' : 'user', 'parts' => [['text' => (string)$m['content']]]];
                 }, $chatMsgs);
+                $isJsonMode = is_array($streamHooks) && !empty($streamHooks['jsonMode']);
+                $gGen = ['temperature' => $isJsonMode ? 0.2 : $temp, 'maxOutputTokens' => $maxTok];
+                if ($isJsonMode) $gGen['responseMimeType'] = 'application/json';
                 $gBody = [
                     'systemInstruction' => ['parts' => [['text' => $systemPrompt]]],
                     'contents' => $contents,
-                    'generationConfig' => ['temperature' => $temp, 'maxOutputTokens' => $maxTok]
+                    'generationConfig' => $gGen
                 ];
 
                 if (is_array($streamHooks) && !empty($streamHooks['enabled'])) {
@@ -3751,8 +4138,14 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
             && !preg_match('/\b(portal|pos|table|kot|waiter|parcel|receipt|shift|z-report|menu|inventory|stock|patient|ledger|batch|expiry|barcode|cashier)\b/i', $msg));
 
     $intentInfo = novaAnalyzeIntentAndContext($msg, $portalCtx, $memory, $conv['messages'] ?? [], $allowMarketingOptIn);
-    $actionPlan = novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess);
-    $actionXml = novaBuildAvailableActionsXml($portalCtx, $sess, $actionPlan);
+    $actionMemory = is_array($telemetry['actionMemory'] ?? null) ? $telemetry['actionMemory'] : [];
+    $safeCatalog = is_array($telemetry['catalogPreview'] ?? null) ? $telemetry['catalogPreview'] : [];
+    $useJsonPlanner = !empty($portalCtx['isPortal']) && !$isGreeting;
+    $actionPlan = novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess, $actionMemory, $safeCatalog, $novaDir);
+    $dynamicCatalogXml = novaBuildDynamicCatalogXml($portalCtx, $sess, $actionMemory, $safeCatalog, $novaDir);
+    $actionXml = $useJsonPlanner
+        ? ($dynamicCatalogXml . "\n\n" . novaBuildUniversalPlannerInstructions($lang, $allowMarketingOptIn))
+        : novaBuildPublicActionTagInstructions($portalCtx, $sess, $novaDir);
     $guidedTour = ($actionPlan['intentMode'] === 'explain_how_to') ? novaBuildPortalGuidedTour($msg, $intentInfo, $portalCtx, $lang) : null;
 
     $scoredDocs = [];
@@ -3907,8 +4300,9 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         @flush();
     };
 
-    $streamHooks = $wantsSseStream ? [
+    $streamHooks = ($wantsSseStream && !$useJsonPlanner) ? [
         'enabled' => true,
+        'jsonMode' => false,
         'maxOutputTokens' => $adaptiveMaxTok,
         'onFirstDelta' => function() use ($ensureSseOpen) { $ensureSseOpen(); },
         'onDelta' => function($delta) {
@@ -3920,7 +4314,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
             echo 'data: ' . json_encode(['type' => 'status', 'state' => 'reconnecting', 'statusLabel' => 'Reconnecting...']) . "\n\n";
             @flush();
         }
-    ] : ['enabled' => false, 'maxOutputTokens' => $adaptiveMaxTok];
+    ] : ['enabled' => false, 'jsonMode' => $useJsonPlanner, 'maxOutputTokens' => $adaptiveMaxTok];
 
     $llmRes = novaCallUpstreamLLM($promptMessages, $settings, $isComplex, $dataDir, $novaDir, [], $streamHooks);
     $isRealLlm = is_array($llmRes) && !empty($llmRes['text']);
@@ -3965,16 +4359,27 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         novaLogAudit($novaDir, 'LLM_UPSTREAM_TIMEOUT_OR_ERROR', 'warning', $sess, $curPage, $sanitizedError);
     }
 
-    $finalAction = novaFinalizeActionPlan($reply, $actionPlan, $portalCtx, $sess);
+    $finalAction = novaFinalizeActionPlan($reply, $actionPlan, $portalCtx, $sess, $novaDir);
     $reply = $finalAction['reply'];
     if (!empty($finalAction['actionDenied'])) {
         novaLogAudit($novaDir, 'COPILOT_ACTION_DENIED', 'warning', $sess, $curPage, ($finalAction['actionDenied']['actionId'] ?? 'unknown') . ': ' . ($finalAction['actionDenied']['reason'] ?? ''));
     }
+    if (!empty($finalAction['unsupportedRequested'])) {
+        novaLogUnsupportedRequest($novaDir, [
+            'instruction' => $msg,
+            'semanticGoal' => $finalAction['semanticGoal'] ?? '',
+            'vertical' => $portalCtx['vertical'] ?? '',
+            'role' => $portalCtx['authenticatedRole'] ?? ($portalCtx['role'] ?? ''),
+            'surface' => $portalCtx['surface'] ?? ''
+        ]);
+    }
+    $hideGuidedForExec = ($finalAction['intentMode'] ?? '') === 'execute_action' && !empty($finalAction['actionRequest']);
+    $effectiveGuidedTour = $hideGuidedForExec ? null : $guidedTour;
 
     $mid = 'm_' . time() . '_a';
     $truncated = !empty($llmRes['truncated']) || (($llmRes['finishReason'] ?? '') === 'MAX_TOKENS');
     $actions = ($temporaryFailure || $truncated) ? [] : novaBuildActionCards($msg, $reply, $topDocs, $lang, $sess, $memory, $isGreeting, $settings, $portalCtx, $allowMarketingOptIn);
-    $serviceCards = ($temporaryFailure || $truncated || !empty($finalAction['actionRequest'])) ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory, $portalCtx, $allowMarketingOptIn);
+    $serviceCards = ($temporaryFailure || $truncated || !empty($finalAction['actionRequest']) || $useJsonPlanner) ? [] : novaBuildServiceCards($msg, $lang, $sess, $memory, $portalCtx, $allowMarketingOptIn);
     $suggestions = novaBuildSuggestedQuestions($lang, $sess, $memory, $portalCtx);
     if (!empty($serviceCards)) {
         $conv['memory']['lastShownServiceCards'] = array_map(function($c) { return $c['slug']; }, $serviceCards);
@@ -4023,10 +4428,14 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         'sources' => array_map(function($x) { return ['title' => $x['doc']['title'], 'url' => $x['doc']['sourceUrl'], 'scope' => $x['doc']['scope'], 'namespace' => $x['doc']['namespace'] ?? 'public_website', 'score' => $x['score']]; }, array_slice($scoredDocs, 0, 3)),
         'actions' => $actions, 'serviceCards' => $serviceCards, 'comparisonServiceSlug' => $comparisonSlug,
         'quotationPrefill' => $quotationPrefill, 'toolResult' => $toolResult,
-        'guidedTour' => (!$temporaryFailure && !$truncated) ? $guidedTour : null,
+        'guidedTour' => (!$temporaryFailure && !$truncated) ? $effectiveGuidedTour : null,
         'leadIntentDetected' => $leadIntent,
         'detectedIntent' => $intentInfo['detectedIntent'],
         'intentMode' => $finalAction['intentMode'],
+        'semanticGoal' => $finalAction['semanticGoal'] ?? '',
+        'referenceResolved' => $finalAction['referenceResolved'] ?? '',
+        'missingParams' => $finalAction['missingParams'] ?? [],
+        'clarification' => (!$temporaryFailure && !$truncated) ? ($finalAction['clarification'] ?? null) : null,
         'actionRequest' => (!$temporaryFailure && !$truncated) ? ($finalAction['actionRequest'] ?? null) : null,
         'actionDenied' => (!$temporaryFailure && !$truncated) ? ($finalAction['actionDenied'] ?? null) : null,
         'responsePreference' => $intentInfo['responsePreference'],
@@ -4057,6 +4466,8 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
             'detectedPlatform' => $portalCtx['platform'] ?? ($portalCtx['isPwa'] ? 'desktop_pwa' : 'portal_browser'),
             'verifiedTenant' => $portalCtx['tenantName'] ?? 'Public Visitor',
             'userRole' => ($portalCtx['role'] ?? 'GUEST') . (!empty($portalCtx['authenticated']) ? ' (VERIFIED)' : ' (DOCS_ONLY)'),
+            'authenticatedRole' => $portalCtx['authenticatedRole'] ?? ($portalCtx['role'] ?? 'GUEST'),
+            'interfaceRole' => $portalCtx['interfaceRole'] ?? ($portalCtx['role'] ?? 'GUEST'),
             'softwareVertical' => $portalCtx['vertical'] ?? 'PUBLIC_WEB',
             'softwareProduct' => $portalCtx['softwareProduct'] ?? 'DigitalsNova Website',
             'currentRoute' => $portalCtx['route'] ?? $curPage,
@@ -4064,14 +4475,19 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
             'activeSubModule' => $portalCtx['currentSubModule'] ?? '',
             'activeWorkflow' => $portalCtx['activeWorkflow'] ?? '',
             'workflowState' => $portalCtx['workflowState'] ?? [],
+            'originalInstruction' => substr($msg, 0, 180),
             'detectedUserIntent' => $intentInfo['detectedIntent'],
+            'semanticGoal' => $finalAction['semanticGoal'] ?? $intentInfo['detectedIntent'],
             'intentMode' => $finalAction['intentMode'],
             'selectedActionId' => $finalAction['actionRequest']['actionId'] ?? ($finalAction['actionDenied']['actionId'] ?? 'NONE'),
+            'executionPlan' => $finalAction['actionRequest']['steps'] ?? (!empty($finalAction['actionRequest']) ? [['actionId' => $finalAction['actionRequest']['actionId'], 'params' => $finalAction['actionRequest']['params'] ?? []]] : []),
+            'missingParams' => $finalAction['missingParams'] ?? [],
             'actionRiskLevel' => $finalAction['actionRequest']['riskLevel'] ?? 'none',
+            'permissionValidation' => !empty($finalAction['actionDenied']) ? ('DENIED (' . ($finalAction['actionDenied']['code'] ?? '') . ')') : (!empty($finalAction['actionRequest']) ? 'AUTHORIZED' : 'NO_ACTION'),
             'requiresConfirmation' => !empty($finalAction['actionRequest']['requiresConfirmation']),
             'actionDeniedReason' => $finalAction['actionDenied']['reason'] ?? null,
             'responsePreference' => $intentInfo['responsePreference'],
-            'referencedFeature' => $intentInfo['resolvedReference'],
+            'referencedFeature' => !empty($finalAction['referenceResolved']) ? $finalAction['referenceResolved'] : $intentInfo['resolvedReference'],
             'referenceSource' => $intentInfo['referenceSource'],
             'referenceAmbiguous' => $intentInfo['referenceAmbiguous'],
             'retrievedNamespaces' => array_values(array_unique(array_map(function($d) { return $d['namespace'] ?? 'public_website'; }, $topDocs))),
@@ -4085,7 +4501,8 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
 
     if ($wantsSseStream) {
         $ensureSseOpen();
-        if (empty($llmRes['streamedToClient'])) {
+        $suppressUnverifiedStream = $useJsonPlanner && ($finalAction['intentMode'] ?? '') === 'execute_action' && !empty($finalAction['actionRequest']) && empty($finalAction['actionDenied']);
+        if (empty($llmRes['streamedToClient']) && !$suppressUnverifiedStream) {
             foreach (preg_split('/(\s+)/u', $reply, -1, PREG_SPLIT_DELIM_CAPTURE) as $piece) {
                 if ($piece !== '') {
                     echo 'data: ' . json_encode(['type' => 'chunk', 'delta' => $piece]) . "\n\n";

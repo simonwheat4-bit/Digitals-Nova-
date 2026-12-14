@@ -450,13 +450,24 @@
           html += '<div class="nova-copilot-badge is-denied"><span>&#128274;</span><div><strong>Permission / Action Check:</strong> ' + esc(m.actionDenied.reason || 'Action not permitted.') + '</div></div>';
         }
 
+        if (!isUser && m.clarification && Array.isArray(m.clarification.options) && m.clarification.options.length) {
+          html += '<div class="nova-clarify-box"><strong>&#128269; Select exact option:</strong><div class="nova-clarify-opts">' +
+            m.clarification.options.map(function (opt) {
+              var lbl = typeof opt === 'string' ? opt : (opt.label || opt.name || opt.prompt || '');
+              var val = typeof opt === 'string' ? opt : (opt.prompt || opt.label || opt.name || '');
+              return '<button type="button" class="nova-clarify-btn ds-nova-clarify-opt" data-clarify="' + esc(val) + '">' + esc(lbl) + '</button>';
+            }).join('') +
+          '</div></div>';
+        }
+
         if (!isUser && m.copilotAction) {
           var ca = m.copilotAction;
           var caReq = ca.request || {};
           if (ca.status === 'executed') {
-            html += '<div class="nova-copilot-badge is-ok"><span>&#10003;</span><div><strong>' + (ca.verified !== false ? 'Executed &amp; Verified' : 'Executed') + ':</strong> ' + esc(ca.summary || caReq.title || 'Done') + '</div></div>';
+            var latStr = ca.executionLatencyMs != null ? (' <span style="opacity:.75;font-weight:600;">(' + esc(ca.executionLatencyMs) + 'ms)</span>') : '';
+            html += '<div class="nova-copilot-badge is-ok"><span>&#10003;</span><div><strong>' + (ca.verified !== false ? 'Executed &amp; Verified' : 'Executed') + ':</strong> ' + esc(ca.summary || caReq.title || 'Done') + latStr + '</div></div>';
           } else if (ca.status === 'running') {
-            html += '<div class="nova-copilot-badge is-pending"><div>&#9881; Executing: ' + esc(caReq.title || caReq.actionId) + '...</div></div>';
+            html += '<div class="nova-copilot-badge is-pending"><div>&#9881; Executing &amp; Verifying: ' + esc(caReq.title || caReq.actionId) + '...</div></div>';
           } else if (ca.status === 'pending_confirm' || ca.status === 'unsaved_confirm') {
             var pDesc = ca.status === 'unsaved_confirm'
               ? (ca.message || ('You have ' + (ca.cartCount || 1) + ' item(s) in your active POS cart. Proceed anyway?'))
@@ -471,7 +482,12 @@
           } else if (ca.status === 'cancelled') {
             html += '<div class="nova-copilot-badge is-denied"><span>&times;</span><div>Action cancelled by user.</div></div>';
           } else if (ca.status === 'failed') {
-            html += '<div class="nova-copilot-badge is-denied"><span>&#9888;</span><div><strong>Action Not Completed:</strong> ' + esc(ca.error || 'Could not verify execution.') + '</div></div>';
+            var actualNote = (ca.actualState && (ca.actualState.subModule || ca.actualState.module))
+              ? (' <span style="opacity:.8;">[Current Screen: ' + esc(ca.actualState.subModule || ca.actualState.module) + ']</span>')
+              : '';
+            html += '<div class="nova-copilot-badge is-denied"><span>&#9888;</span><div><strong>Action Not Completed:</strong> ' + esc(ca.error || 'Could not verify execution.') + actualNote +
+              (ca.request ? '<div class="nova-copilot-confirm-row"><button type="button" class="nova-copilot-confirm-btn ds-nova-copilot-retry" data-mid="' + esc(m.id) + '">Retry Action &#8635;</button></div>' : '') +
+            '</div></div>';
           }
         }
 
@@ -607,26 +623,115 @@
           if (p && !state.sending) sendMessage(p, { retryLast: true, replaceId: mid });
         });
       });
+      function handleActionExecutionResult(msgObj, req, res) {
+        var lang = msgObj.language || 'en';
+        if (res && res.needsClarification) {
+          var cands = Array.isArray(res.candidates) ? res.candidates : [];
+          var qText = res.error || (lang === 'roman_ur'
+            ? 'Ek se zyada matching options mile hain. Aap kis ko select karna chahte hain?'
+            : (lang === 'ur' ? 'ایک سے زیادہ ملتے جلتے آپشن ملے ہیں۔ آپ کس کو منتخب کرنا چاہتے ہیں؟' : 'Multiple matching options were found. Which specific one would you like?'));
+          msgObj.content = qText;
+          msgObj.clarification = {
+            question: qText,
+            options: cands.map(function (c) {
+              var nm = typeof c === 'string' ? c : (c.name || String(c));
+              var pr = (c && c.sellingPrice != null) ? (' (Rs ' + c.sellingPrice + ')') : '';
+              return { label: nm + pr, prompt: nm };
+            })
+          };
+          msgObj.copilotAction = null;
+          setBotMood('idle', 1600);
+          return;
+        }
+        if (res && res.needsUnsavedCartConfirm) {
+          msgObj.copilotAction = { status: 'unsaved_confirm', request: req, cartCount: res.cartCount, message: res.error };
+          return;
+        }
+        if (res && res.ok && res.verified !== false) {
+          var sum = res.summary || req.title || 'Completed';
+          if (lang === 'roman_ur') {
+            msgObj.content = 'Ji, **' + sum + '** verify aur execute ho gaya hai.';
+          } else if (lang === 'ur') {
+            msgObj.content = 'جی، **' + sum + '** مکمل اور تصدیق ہو گیا ہے۔';
+          } else {
+            msgObj.content = 'Done — **' + sum + '** is completed and verified.';
+          }
+          msgObj.clarification = null;
+          msgObj.copilotAction = {
+            status: 'executed',
+            request: req,
+            summary: res.summary,
+            verified: res.verified,
+            expectedState: res.expectedState || null,
+            actualState: res.actualState || null,
+            executionLatencyMs: res.executionLatencyMs
+          };
+          setBotMood('happy', 2400);
+          setTimeout(function () {
+            if (!state.sending) {
+              updateContextLabel();
+              renderSuggestions();
+            }
+          }, 120);
+          return;
+        }
+        var errMsg = (res && res.error) || 'Execution could not be verified on the current screen.';
+        if (lang === 'roman_ur') {
+          msgObj.content = 'Maaf kijiye, yeh action verify ya complete nahi ho saka: ' + errMsg;
+        } else if (lang === 'ur') {
+          msgObj.content = 'معذرت، یہ عمل مکمل یا تصدیق نہیں ہو سکا: ' + errMsg;
+        } else {
+          msgObj.content = 'I could not complete or verify that action: ' + errMsg;
+        }
+        msgObj.copilotAction = {
+          status: 'failed',
+          request: req,
+          error: errMsg,
+          expectedState: res && res.expectedState ? res.expectedState : null,
+          actualState: res && res.actualState ? res.actualState : null
+        };
+        setBotMood('error', 1800);
+      }
+
+      listEl.querySelectorAll('.ds-nova-clarify-opt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var val = b.getAttribute('data-clarify');
+          if (val && !state.sending) sendMessage(val);
+        });
+      });
       listEl.querySelectorAll('.ds-nova-copilot-approve').forEach(function (b) {
         b.addEventListener('click', function () {
           var mid = b.getAttribute('data-mid');
           var found = state.messages.find(function (x) { return x.id === mid; });
           if (!found || !found.copilotAction || !global.dsExecuteNovaAction) return;
+          var reqCopy = found.copilotAction.request;
           var wasUnsaved = found.copilotAction.status === 'unsaved_confirm';
-          found.copilotAction = { status: 'running', request: found.copilotAction.request };
+          found.copilotAction = { status: 'running', request: reqCopy };
+          found.content = found.language === 'roman_ur' ? 'Execute aur verify kiya ja raha hai...' : 'Executing and verifying...';
           renderMessages();
-          global.dsExecuteNovaAction(found.copilotAction.request, {
+          global.dsExecuteNovaAction(reqCopy, {
             userConfirmed: true,
             ignoreUnsavedCart: wasUnsaved
           }).then(function (res) {
-            if (res && res.needsUnsavedCartConfirm) {
-              found.copilotAction = { status: 'unsaved_confirm', request: found.copilotAction.request, cartCount: res.cartCount, message: res.error };
-            } else if (res && res.ok) {
-              found.copilotAction = { status: 'executed', request: found.copilotAction.request, summary: res.summary, verified: res.verified };
-              setBotMood('happy', 2200);
-            } else {
-              found.copilotAction = { status: 'failed', request: found.copilotAction.request, error: (res && res.error) || 'Execution failed' };
-            }
+            handleActionExecutionResult(found, reqCopy, res);
+            renderMessages();
+          });
+        });
+      });
+      listEl.querySelectorAll('.ds-nova-copilot-retry').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var mid = b.getAttribute('data-mid');
+          var found = state.messages.find(function (x) { return x.id === mid; });
+          if (!found || !found.copilotAction || !found.copilotAction.request || !global.dsExecuteNovaAction) return;
+          var reqCopy = found.copilotAction.request;
+          found.copilotAction = { status: 'running', request: reqCopy };
+          found.content = found.language === 'roman_ur' ? 'Dobara koshish aur verify ki ja rahi hai...' : 'Retrying execution and verification...';
+          renderMessages();
+          global.dsExecuteNovaAction(reqCopy, {
+            userConfirmed: Boolean(reqCopy.requiresConfirmation),
+            isRetry: true
+          }).then(function (res) {
+            handleActionExecutionResult(found, reqCopy, res);
             renderMessages();
           });
         });
@@ -646,6 +751,9 @@
     function applyCopilotActionOutcome(msgObj, evObj) {
       msgObj.content = stripNovaActionMarkup(msgObj.content);
       msgObj.actionDenied = evObj.actionDenied || null;
+      if (evObj.clarification && Array.isArray(evObj.clarification.options) && evObj.clarification.options.length) {
+        msgObj.clarification = evObj.clarification;
+      }
       var req = evObj.actionRequest || null;
       if (!req || evObj.temporaryFailure || evObj.truncated) return;
       if (req.requiresConfirmation) {
@@ -656,15 +764,76 @@
         msgObj.copilotAction = { status: 'failed', request: req, error: 'Client action dispatcher unavailable.' };
         return;
       }
+      msgObj.content = msgObj.language === 'roman_ur'
+        ? 'Execute aur verify kiya ja raha hai...'
+        : (msgObj.language === 'ur' ? 'تصدیق اور عمل کیا جا رہا ہے...' : 'Executing and verifying on screen...');
       msgObj.copilotAction = { status: 'running', request: req };
       global.dsExecuteNovaAction(req, {}).then(function (res) {
-        if (res && res.needsUnsavedCartConfirm) {
+        if (!res || !res.ok || res.needsClarification || res.needsUnsavedCartConfirm) {
+          if (!res) res = { ok: false, error: 'No response from client action dispatcher.' };
+        }
+        var lang = msgObj.language || 'en';
+        if (res.needsClarification) {
+          var cands = Array.isArray(res.candidates) ? res.candidates : [];
+          var qText = res.error || (lang === 'roman_ur'
+            ? 'Ek se zyada matching options mile hain. Aap kis ko select karna chahte hain?'
+            : 'Multiple matching options were found. Which specific one would you like?');
+          msgObj.content = qText;
+          msgObj.clarification = {
+            question: qText,
+            options: cands.map(function (c) {
+              var nm = typeof c === 'string' ? c : (c.name || String(c));
+              var pr = (c && c.sellingPrice != null) ? (' (Rs ' + c.sellingPrice + ')') : '';
+              return { label: nm + pr, prompt: nm };
+            })
+          };
+          msgObj.copilotAction = null;
+          setBotMood('idle', 1600);
+        } else if (res.needsUnsavedCartConfirm) {
           msgObj.copilotAction = { status: 'unsaved_confirm', request: req, cartCount: res.cartCount, message: res.error };
-        } else if (res && res.ok) {
-          msgObj.copilotAction = { status: 'executed', request: req, summary: res.summary, verified: res.verified };
+        } else if (res.ok && res.verified !== false) {
+          var sum = res.summary || req.title || 'Completed';
+          if (lang === 'roman_ur') {
+            msgObj.content = 'Ji, **' + sum + '** verify aur execute ho gaya hai.';
+          } else if (lang === 'ur') {
+            msgObj.content = 'جی، **' + sum + '** مکمل اور تصدیق ہو گیا ہے۔';
+          } else {
+            msgObj.content = 'Done — **' + sum + '** is completed and verified.';
+          }
+          msgObj.clarification = null;
+          msgObj.copilotAction = {
+            status: 'executed',
+            request: req,
+            summary: res.summary,
+            verified: res.verified,
+            expectedState: res.expectedState || null,
+            actualState: res.actualState || null,
+            executionLatencyMs: res.executionLatencyMs
+          };
           setBotMood('happy', 2400);
+          setTimeout(function () {
+            if (!state.sending) {
+              updateContextLabel();
+              renderSuggestions();
+            }
+          }, 120);
         } else {
-          msgObj.copilotAction = { status: 'failed', request: req, error: (res && res.error) || 'Action could not be completed.' };
+          var errMsg = res.error || 'Action could not be completed or verified.';
+          if (lang === 'roman_ur') {
+            msgObj.content = 'Maaf kijiye, yeh action verify ya complete nahi ho saka: ' + errMsg;
+          } else if (lang === 'ur') {
+            msgObj.content = 'معذرت، یہ عمل مکمل یا تصدیق نہیں ہو سکا: ' + errMsg;
+          } else {
+            msgObj.content = 'I could not complete or verify that action: ' + errMsg;
+          }
+          msgObj.copilotAction = {
+            status: 'failed',
+            request: req,
+            error: errMsg,
+            expectedState: res.expectedState || null,
+            actualState: res.actualState || null
+          };
+          setBotMood('error', 1800);
         }
         renderMessages();
       });
@@ -990,6 +1159,9 @@
                 }
                 assistantPlaceholder.toolResult = ev.toolResult || null;
                 assistantPlaceholder.guidedTour = ev.guidedTour || null;
+                if (ev.reply && !assistantPlaceholder.content) {
+                  assistantPlaceholder.content = ev.reply;
+                }
                 applyCopilotActionOutcome(assistantPlaceholder, ev);
                 if (ev.quotationPrefill) state.quotationPrefill = ev.quotationPrefill;
                 if (ev.assistantMode) updateContextLabel(ev.assistantMode, ev.statusLabel);

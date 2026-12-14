@@ -11,7 +11,19 @@ import path from 'path';
 import crypto from 'crypto';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
-import { analyzeActionIntent, buildAvailableActionsXml, finalizeActionPlan } from './nova-ai-actions.js';
+import {
+  NOVA_ACTION_REGISTRY,
+  analyzeActionIntentFallback,
+  buildDynamicCatalogPromptBlock,
+  buildUniversalPlannerInstructions,
+  buildPublicActionTagInstructions,
+  processSemanticPlannerResponse,
+  loadActionPolicies,
+  saveActionPolicies,
+  logUnsupportedRequest,
+  loadUnsupportedRequests,
+  getEffectiveAuthRole
+} from './nova-ai-actions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -364,6 +376,7 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
     const allowedNamespaces = role === 'SUPER_ADMIN'
       ? ['portal_restaurant', 'portal_clinic', 'portal_pharmacy', 'portal_retail', 'portal_pos_counter', 'portal_tenant_admin', 'portal_super_admin']
       : [nsPrimary, 'portal_pos_counter', ...(role !== 'STAFF' ? ['portal_tenant_admin'] : [])];
+    const interfaceRole = String(tel.interfaceRole || tel.uiRoleHint || role).toUpperCase();
     return {
       application: isPwa ? 'DigitalsNova Portal (Installed PWA)' : 'DigitalsNova Portal',
       platform: platformType,
@@ -373,7 +386,11 @@ export function buildPortalContext(session, currentPage, telemetry = {}, queryPa
       authenticated: true,
       portalGuest: false,
       role,
+      authenticatedRole: role,
+      interfaceRole,
       roleLabel: role === 'SUPER_ADMIN' ? 'Super Admin' : (role === 'STAFF' ? 'Cashier / POS Staff' : (v === 'CLINIC_HMS' ? 'Clinic Admin / Owner' : 'Store Owner / Admin')),
+      availableBranches: Array.isArray(tel.availableBranches) ? tel.availableBranches.slice(0, 12) : [],
+      availableWaiters: Array.isArray(tel.availableWaiters) ? tel.availableWaiters.slice(0, 12) : [],
       userId: session.userId || '',
       name: session.name || session.username || 'Workspace User',
       tenantId: session.tenantId || null,
@@ -2307,7 +2324,7 @@ function buildTemporaryOutageMessage(lang, diag = {}) {
   return "I'm taking a little longer to respond right now. Your conversation is saved, so click **Retry** below without repeating anything.";
 }
 
-async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta, overrideKeys = {} }) {
+async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta, overrideKeys = {}, jsonMode = false }) {
   const provider = String(settings.provider || 'gemini').toLowerCase();
   let model = String(isComplex ? (settings.complexModel || '') : (settings.routineModel || '')).trim();
   if (provider === 'gemini' && !model) {
@@ -2378,7 +2395,11 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
           systemInstruction: { parts: [{ text: sysMsg }] },
           contents,
           tools,
-          generationConfig: { maxOutputTokens: settings.maxTokensPerResponse || 1200, temperature: temp }
+          generationConfig: {
+            maxOutputTokens: settings.maxTokensPerResponse || 1200,
+            temperature: jsonMode ? 0.2 : temp,
+            ...(jsonMode ? { responseMimeType: 'application/json' } : {})
+          }
         })
       });
       if (!checkRes.ok) {
@@ -3095,8 +3116,20 @@ export function registerNovaRoutes(app) {
 
     const allowMarketingOptIn = portalCtx.isPortal ? isMarketingOptInMessage(cleanUserMsg) : true;
     const intentInfo = analyzeIntentAndContext(cleanUserMsg, portalCtx, memory, conv.messages, allowMarketingOptIn);
-    const actionPlan = analyzeActionIntent(cleanUserMsg, portalCtx, intentInfo, lang, session);
-    const actionXml = buildAvailableActionsXml(portalCtx, session, actionPlan);
+    const rawBodyPortal = (req.body?.portalContext && typeof req.body.portalContext === 'object') ? req.body.portalContext : {};
+    const actionMemory = (portalCtx?.actionMemory && typeof portalCtx.actionMemory === 'object')
+      ? portalCtx.actionMemory
+      : ((rawBodyPortal.actionMemory && typeof rawBodyPortal.actionMemory === 'object') ? rawBodyPortal.actionMemory : null);
+    const safeCatalog = Array.isArray(portalCtx?.catalogPreview)
+      ? portalCtx.catalogPreview
+      : (Array.isArray(rawBodyPortal.catalogPreview) ? rawBodyPortal.catalogPreview : []);
+    const runtimeDir = getRuntimeDir();
+    const useJsonPlanner = Boolean(portalCtx.isPortal && !/^casual$/i.test(memory?.buyingStage || ''));
+    const fallbackPlan = analyzeActionIntentFallback(cleanUserMsg, portalCtx, intentInfo, lang, session, actionMemory, safeCatalog, runtimeDir);
+    const dynamicCatalogXml = buildDynamicCatalogPromptBlock(portalCtx, session, actionMemory, safeCatalog, runtimeDir);
+    const actionXml = useJsonPlanner
+      ? `${dynamicCatalogXml}\n\n${buildUniversalPlannerInstructions(lang, allowMarketingOptIn)}`
+      : buildPublicActionTagInstructions(portalCtx, session, runtimeDir);
     const wfBoost = String(portalCtx.activeWorkflow || '').replace(/_/g, ' ');
     const resolvedQuery = (portalCtx.isPortal && !allowMarketingOptIn)
       ? `${cleanUserMsg} ${portalCtx.softwareProduct} ${portalCtx.currentModule} ${portalCtx.currentSubModule} ${wfBoost} ${intentInfo.resolvedReference} ${attachmentSummary}`.trim()
@@ -3104,7 +3137,7 @@ export function registerNovaRoutes(app) {
     const { hits: ragHits, validRoutes } = retrieveRagDocuments(resolvedQuery, session, currentPage, 4, portalCtx, allowMarketingOptIn, intentInfo);
 
     // 3. Guided Portal Tour & Authorized Read-Only Workspace Tools
-    const guidedTour = portalCtx.isPortal && actionPlan.intentMode === 'explain_how_to' && (
+    const guidedTour = portalCtx.isPortal && fallbackPlan.intentMode === 'explain_how_to' && (
       ['step_by_step_guidance', 'current_screen_explanation', 'troubleshooting'].includes(intentInfo.detectedIntent) ||
       /\b(how|kaise|kasa|kahan|register|add|create|guide|step|where|highlight)\b/i.test(message)
     )
@@ -3180,7 +3213,8 @@ export function registerNovaRoutes(app) {
       settings,
       session,
       isComplex,
-      onDelta: wantsStream
+      jsonMode: useJsonPlanner,
+      onDelta: (wantsStream && !useJsonPlanner)
         ? (delta) => {
             streamedLive = true;
             res.write(`data: ${JSON.stringify({ type: 'chunk', delta })}\n\n`);
@@ -3230,13 +3264,24 @@ export function registerNovaRoutes(app) {
     }
 
     const truncated = Boolean(llmResult?.truncated || llmResult?.finishReason === 'MAX_TOKENS');
-    const finalAction = finalizeActionPlan(replyText, actionPlan, portalCtx, session);
+    const finalAction = processSemanticPlannerResponse(replyText, fallbackPlan, portalCtx, session, runtimeDir, safeCatalog);
     replyText = finalAction.reply;
     if (finalAction.actionDenied) {
       logAuditEvent('COPILOT_ACTION_DENIED', 'warning', session, ip, currentPage, `${finalAction.actionDenied.actionId || 'unknown'}: ${finalAction.actionDenied.reason}`);
     }
+    if (finalAction.unsupportedRequested) {
+      logUnsupportedRequest(runtimeDir, {
+        instruction: cleanUserMsg,
+        semanticGoal: finalAction.semanticGoal,
+        vertical: portalCtx.vertical,
+        role: portalCtx.authenticatedRole || portalCtx.role,
+        surface: portalCtx.surface
+      });
+    }
+    const hideGuidedForExec = finalAction.intentMode === 'execute_action' && Boolean(finalAction.actionRequest);
+    const effectiveGuidedTour = hideGuidedForExec ? null : guidedTour;
     const actionCards = (temporaryFailure || truncated) ? [] : buildActionCards(resolvedQuery, session, currentPage, validRoutes, memory, settings, cleanUserMsg, portalCtx, allowMarketingOptIn);
-    const serviceCards = (temporaryFailure || truncated || finalAction.actionRequest) ? [] : buildServiceCards(resolvedQuery, session, memory, cleanUserMsg, portalCtx, allowMarketingOptIn);
+    const serviceCards = (temporaryFailure || truncated || finalAction.actionRequest || useJsonPlanner) ? [] : buildServiceCards(resolvedQuery, session, memory, cleanUserMsg, portalCtx, allowMarketingOptIn);
     if (serviceCards.length > 0) {
       memory.lastShownServiceCards = serviceCards.map((c) => c.slug);
       memory.lastCardTurn = Number(memory.turnCount || 1);
@@ -3332,8 +3377,13 @@ export function registerNovaRoutes(app) {
       leadIntentDetected: !temporaryFailure && !truncated && !portalCtx.isPortal && !session.authenticated && ['high_purchase_intent', 'package_comparison', 'quotation_request'].includes(stage),
       detectedIntent: intentInfo.detectedIntent,
       intentMode: finalAction.intentMode,
+      semanticGoal: finalAction.semanticGoal || '',
+      referenceResolved: finalAction.referenceResolved || intentInfo.resolvedReference || '',
+      missingParams: finalAction.missingParams || [],
+      clarification: finalAction.clarification || null,
       actionRequest: (!temporaryFailure && !truncated) ? (finalAction.actionRequest || null) : null,
       actionDenied: (!temporaryFailure && !truncated) ? (finalAction.actionDenied || null) : null,
+      guidedTour: effectiveGuidedTour,
       responsePreference: intentInfo.responsePreference,
       contextConfidence: intentInfo.contextConfidence,
       memorySnapshot: {
@@ -3363,6 +3413,8 @@ export function registerNovaRoutes(app) {
         detectedPlatform: portalCtx.platform || (portalCtx.isPwa ? 'desktop_pwa' : 'portal_browser'),
         verifiedTenant: portalCtx.tenantName || 'Public Visitor',
         userRole: `${portalCtx.role || 'GUEST'} (${portalCtx.authenticated ? 'VERIFIED' : 'DOCS_ONLY'})`,
+        authenticatedRole: portalCtx.authenticatedRole || portalCtx.role || 'GUEST',
+        interfaceRole: portalCtx.interfaceRole || portalCtx.role || 'GUEST',
         softwareVertical: portalCtx.vertical || 'PUBLIC_WEB',
         softwareProduct: portalCtx.softwareProduct || 'DigitalsNova Website',
         currentRoute: portalCtx.route || currentPage,
@@ -3370,14 +3422,19 @@ export function registerNovaRoutes(app) {
         activeSubModule: portalCtx.currentSubModule || '',
         activeWorkflow: portalCtx.activeWorkflow || '',
         workflowState: portalCtx.workflowState || {},
+        originalInstruction: cleanUserMsg.slice(0, 180),
         detectedUserIntent: intentInfo.detectedIntent,
+        semanticGoal: finalAction.semanticGoal || intentInfo.detectedIntent,
         intentMode: finalAction.intentMode,
         selectedActionId: finalAction.actionRequest?.actionId || finalAction.actionDenied?.actionId || 'NONE',
+        executionPlan: finalAction.actionRequest?.steps || (finalAction.actionRequest ? [{ actionId: finalAction.actionRequest.actionId, params: finalAction.actionRequest.params }] : []),
+        missingParams: finalAction.missingParams || [],
         actionRiskLevel: finalAction.actionRequest?.riskLevel || 'none',
+        permissionValidation: finalAction.actionDenied ? `DENIED (${finalAction.actionDenied.code})` : (finalAction.actionRequest ? 'AUTHORIZED' : 'NO_ACTION'),
         requiresConfirmation: Boolean(finalAction.actionRequest?.requiresConfirmation),
         actionDeniedReason: finalAction.actionDenied?.reason || null,
         responsePreference: intentInfo.responsePreference,
-        referencedFeature: intentInfo.resolvedReference,
+        referencedFeature: finalAction.referenceResolved || intentInfo.resolvedReference,
         referenceSource: intentInfo.referenceSource,
         referenceAmbiguous: intentInfo.referenceAmbiguous,
         retrievedNamespaces: Array.from(new Set(sources.map((s) => s.namespace || 'public_website'))),
@@ -3390,7 +3447,13 @@ export function registerNovaRoutes(app) {
     }
 
     if (wantsStream) {
-      if (!streamedLive) {
+      const suppressUnverifiedStream = Boolean(
+        useJsonPlanner
+        && finalAction.intentMode === 'execute_action'
+        && finalAction.actionRequest
+        && !finalAction.actionDenied
+      );
+      if (!streamedLive && !suppressUnverifiedStream) {
         const words = replyText.split(/(\s+)/);
         const step = 4;
         for (let i = 0; i < words.length; i += step) {
@@ -3512,25 +3575,6 @@ export function registerNovaRoutes(app) {
     res.json({ success: true });
   });
 
-  app.post('/api/nova/action-log', (req, res) => {
-    const session = resolveVerifiedSession(req);
-    const b = req.body || {};
-    const aid = String(b.actionId || 'unknown').slice(0, 80);
-    const status = String(b.status || 'executed').slice(0, 32).replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
-    const risk = String(b.riskLevel || 'low').slice(0, 16);
-    const idem = String(b.idempotencyKey || '').slice(0, 64);
-    const ver = b.verification ? JSON.stringify(b.verification).slice(0, 240) : '';
-    logAuditEvent(
-      `COPILOT_ACTION_${status}`,
-      status === 'DENIED' || status === 'FAILED' ? 'warning' : 'info',
-      session,
-      req.socket?.remoteAddress,
-      b.currentPage || '/portal/',
-      `Action=${aid} Risk=${risk} Idem=${idem} Verification=${ver}`
-    );
-    res.json({ success: true });
-  });
-
   app.post('/api/nova/feedback', (req, res) => {
     const { conversationId, messageId, feedback } = req.body || {};
     if (!['up', 'down'].includes(feedback)) return res.status(400).json({ success: false });
@@ -3551,7 +3595,7 @@ export function registerNovaRoutes(app) {
     const status = String(b.status || 'executed').slice(0, 32).replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
     const risk = String(b.riskLevel || 'low').slice(0, 16);
     const idem = String(b.idempotencyKey || '').slice(0, 64);
-    const ver = b.verification ? JSON.stringify(b.verification).slice(0, 240) : '';
+    const ver = b.verification ? JSON.stringify(b.verification).slice(0, 320) : '';
     logAuditEvent(
       `COPILOT_ACTION_${status}`,
       status === 'DENIED' || status === 'FAILED' ? 'warning' : 'info',
@@ -3561,6 +3605,42 @@ export function registerNovaRoutes(app) {
       `Action=${aid} Risk=${risk} Idem=${idem} Verification=${ver}`
     );
     res.json({ success: true });
+  });
+
+  app.get('/api/nova/admin/registry', (req, res) => {
+    if (!requireSuperAdmin(req, res)) return;
+    const rt = getRuntimeDir();
+    const policies = loadActionPolicies(rt);
+    const unsupported = loadUnsupportedRequests(rt);
+    const entries = Object.values(NOVA_ACTION_REGISTRY).map((def) => ({
+      ...def,
+      actionId: def.id,
+      rolesAllowed: def.requiredPermissions || [],
+      requiredModules: def.supportedModules || [],
+      requiresConfirmation: Boolean(def.confirmationRequired),
+      enabled: policies[def.id] ? policies[def.id].enabled !== false : true
+    }));
+    res.json({
+      success: true,
+      registry: entries,
+      policies,
+      unsupportedRequests: unsupported.slice(0, 50),
+      coverage: {
+        totalCapabilities: entries.length,
+        enabledCount: entries.filter((e) => e.enabled).length,
+        confirmationGatedCount: entries.filter((e) => e.confirmationRequired).length,
+        unsupportedLoggedCount: unsupported.length
+      }
+    });
+  });
+
+  app.post('/api/nova/admin/registry', (req, res) => {
+    const admin = requireSuperAdmin(req, res);
+    if (!admin) return;
+    const rt = getRuntimeDir();
+    const saved = saveActionPolicies(rt, req.body?.policies || {});
+    logAuditEvent('ACTION_REGISTRY_UPDATED', 'info', admin, req.socket?.remoteAddress, '/super-admin/nova-ai/security', 'Updated Action Registry policy overrides (RBAC & confirmation policies remain locked)');
+    res.json({ success: true, policies: saved });
   });
 
   // ============================================================================
@@ -3826,7 +3906,9 @@ export function registerNovaRoutes(app) {
     admin_delete_conversation: { method: 'post', url: '/api/nova/admin/conversation/delete' },
     admin_playground_test: { method: 'post', url: '/api/nova/chat' },
     admin_reindex: { method: 'post', url: '/api/nova/admin/knowledge/reindex' },
-    admin_save_doc: { method: 'post', url: '/api/nova/admin/knowledge/doc' }
+    admin_save_doc: { method: 'post', url: '/api/nova/admin/knowledge/doc' },
+    admin_registry: { method: 'get', url: '/api/nova/admin/registry' },
+    admin_registry_save: { method: 'post', url: '/api/nova/admin/registry' }
   };
   app.all('/api/nova-ai.php', (req, res, next) => {
     const act = String(req.query.action || req.body?.action || 'chat');

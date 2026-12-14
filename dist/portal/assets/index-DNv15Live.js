@@ -746,8 +746,15 @@ w.useEffect(()=>{
     assignWaiter:(waiterInput)=>{
       const st=dnPosBridgeRef.current;
       if(!st.me) return {ok:false,error:'Waiter assignment only applies to Restaurant & Cafe POS.'};
-      const wNorm=normWaiter(waiterInput);
-      if(!wNorm) return {ok:false,error:'Waiter not found in roster (Available: Waiter Ali, Waiter Ahmed, Waiter Hamza, Waiter Usman, Captain Farhan, Self Service).'};
+      const waiters=['Waiter Ali','Waiter Ahmed','Waiter Hamza','Waiter Usman','Captain Farhan','Self Service'];
+      const rawV=norm(waiterInput);
+      let wNorm='';
+      if(!rawV||rawV==='auto'||rawV==='available'||rawV==='any'){
+        wNorm=(st.dnWaiter&&waiters.includes(st.dnWaiter))?st.dnWaiter:waiters[0];
+      }else{
+        wNorm=normWaiter(waiterInput);
+      }
+      if(!wNorm) return {ok:false,error:'Waiter "'+waiterInput+'" not found in roster (Available: '+waiters.join(', ')+').'};
       if(st.$!=='POS') st.et('POS');
       window._currentWaiter=wNorm;
       st.setDnWaiter(wNorm);
@@ -770,14 +777,27 @@ w.useEffect(()=>{
       const st=dnPosBridgeRef.current;
       if(!st.fe) return {ok:false,error:'POS module disabled.'};
       if(st.$!=='POS') st.et('POS');
-      const q=String(opts.query||opts.itemName||'').trim(),id=String(opts.itemId||'').trim(),qty=Math.max(1,Math.min(25,parseInt(opts.qty||1,10)||1));
+      const q=String(opts.query||opts.itemName||'').trim(),id=String(opts.itemId||opts.exactItemId||'').trim(),qty=Math.max(1,Math.min(25,parseInt(opts.qty||1,10)||1));
       const inv=st.l||[];
       let item=id?inv.find(x=>String(x.id)===id||String(x.barcode)===id):null;
       if(!item&&q){
         const ql=norm(q);
-        item=inv.find(x=>norm(x.name)===ql||norm(x.barcode)===ql)
-          || inv.find(x=>norm(x.name).startsWith(ql))
-          || inv.find(x=>norm(x.name).includes(ql));
+        item=inv.find(x=>norm(x.name)===ql||norm(x.barcode)===ql);
+        if(!item){
+          const matches=inv.filter(x=>norm(x.name).includes(ql)||norm(x.category).includes(ql));
+          if(matches.length===1) item=matches[0];
+          else if(matches.length>1){
+            return {
+              ok:false,
+              needsClarification:true,
+              code:'AMBIGUOUS_ITEM',
+              query:q,
+              qty:qty,
+              candidates:matches.slice(0,6).map(m=>({id:m.id,name:m.name,unitPrice:Number(m.sellingPrice||0),stock:Number(m.quantity||0)})),
+              error:'Multiple items match "'+q+'": '+matches.slice(0,4).map(m=>m.name).join(', ')+'. Please specify which one.'
+            };
+          }
+        }
       }
       if(!item) return {ok:false,error:'No matching menu/inventory item found for "'+(q||id)+'".'};
       const avail=Number(item.quantity||0);
@@ -791,18 +811,27 @@ w.useEffect(()=>{
     },
     updateCartItemQty:(opts={})=>{
       const st=dnPosBridgeRef.current;
-      const q=norm(opts.query||opts.itemName||''),id=String(opts.itemId||'').trim();
-      const found=(st.F||[]).find(c=>(id&&String(c.id)===id)||(q&&norm(c.name).includes(q)));
+      const rawQ=norm(opts.query||opts.itemName||''),id=String(opts.itemId||'').trim();
+      const isCtxRef=!rawQ||rawQ==='current'||rawQ==='last'||rawQ==='this'||rawQ==='it';
+      const cartArr=st.F||[];
+      let found=null;
+      if(id) found=cartArr.find(c=>String(c.id)===id);
+      else if(!isCtxRef) found=cartArr.find(c=>norm(c.name).includes(rawQ));
+      else if(cartArr.length===1) found=cartArr[0];
+      else if(cartArr.length>1&&opts.lastTargetName) found=cartArr.find(c=>norm(c.name)===norm(opts.lastTargetName))||cartArr[cartArr.length-1];
+      else if(cartArr.length>1) return {ok:false,needsClarification:true,code:'AMBIGUOUS_CART_ITEM',candidates:cartArr.map(c=>({id:c.id,name:c.name,qty:c.qty})),error:'Cart has '+cartArr.length+' items. Which item quantity should I update?'};
       if(!found) return {ok:false,error:'Item not currently in cart.'};
       let delta=0;
-      if(opts.qty!=null) delta=Number(opts.qty)-Number(found.qty||0);
+      const curQ=Number(found.qty||0);
+      if(opts.multiplier!=null&&Number(opts.multiplier)>0) delta=Math.round(curQ*Number(opts.multiplier))-curQ;
+      else if(opts.qty!=null) delta=Number(opts.qty)-curQ;
       else if(opts.delta!=null) delta=Number(opts.delta);
-      if(found.type!=='SESSION'&&(Number(found.qty||0)+delta)>Number(found.maxStock||0)){
+      if(found.type!=='SESSION'&&(curQ+delta)>Number(found.maxStock||0)){
         return {ok:false,error:'Max available stock for "'+found.name+'" is '+found.maxStock+'.'};
       }
       st.Xi(found.id,delta);
       setTimeout(notify,30);
-      return {ok:true,item:found.name,previousQty:found.qty,newQty:Math.max(0,Number(found.qty||0)+delta)};
+      return {ok:true,item:found.name,previousQty:curQ,newQty:Math.max(0,curQ+delta)};
     },
     removeCartItem:(opts={})=>{
       const st=dnPosBridgeRef.current;
@@ -1098,7 +1127,7 @@ const dnDeleteBranch=async(bId)=>{
 };
 const D=Js(e),dt=e&&e.enabledModules&&typeof e.enabledModules.patientsLedger=="boolean"?e.enabledModules.patientsLedger:D,[dnKeyInp,setDnKeyInp]=w.useState(""),[dnKeyBusy,setDnKeyBusy]=w.useState(!1),[dnEditCat,setDnEditCat]=w.useState(null),[dnSavingCat,setDnSavingCat]=w.useState(!1),[dnCatSel,setDnCatSel]=w.useState([]),[$,et]=w.useState("APPROVALS_AND_REPORTS"),bt=Re||$,Ne=bt==="WHITE_LABEL"||!dt&&(bt==="TREATMENT_CATALOG"||bt==="PATIENTS_LEDGER")?"APPROVALS_AND_REPORTS":bt,Mt=x=>{et(x),ke&&ke(x)},[dnAdmPatQuery,setDnAdmPatQuery]=w.useState(""),[dnAdmPatFilter,setDnAdmPatFilter]=w.useState("ALL"),[dnAdmMonthFilter,setDnAdmMonthFilter]=w.useState("ALL"),[dnAdmCustomMonth,setDnAdmCustomMonth]=w.useState(""),[dnAdmCustomDate,setDnAdmCustomDate]=w.useState(""),[dnAuditFilter,setDnAuditFilter]=w.useState("ALL"),[dnAuditDateFilter,setDnAuditDateFilter]=w.useState("ALL"),[dnAuditCustomDate,setDnAuditCustomDate]=w.useState(""),[dnAuditQuery,setDnAuditQuery]=w.useState(""),[dnSmsDateFilter,setDnSmsDateFilter]=w.useState("ALL"),[dnSmsCustomDate,setDnSmsCustomDate]=w.useState(""),[dnSmsQuery,setDnSmsQuery]=w.useState(""),[dnLocalAudits,setDnLocalAudits]=w.useState(o||[]),[dnLocalSms,setDnLocalSms]=w.useState(u||[]),[dnAdmPayModal,setDnAdmPayModal]=w.useState(null),[dnAdmPayAmt,setDnAdmPayAmt]=w.useState(""),[dnAdmPayNote,setDnAdmPayNote]=w.useState(""),[dnAdmPayDate,setDnAdmPayDate]=w.useState(""),[dnAdmPaying,setDnAdmPaying]=w.useState(!1),[dnAdmEditModal,setDnAdmEditModal]=w.useState(null),[dnAdmEditForm,setDnAdmEditForm]=w.useState({patientName:"",patientPhone:"",title:"",totalCost:"0",totalSessions:"1",reason:""}),[dnAdmEditSaving,setDnAdmEditSaving]=w.useState(!1),[dnAdmNewPatModal,setDnAdmNewPatModal]=w.useState(!1),[dnAdmNewPatForm,setDnAdmNewPatForm]=w.useState({name:"",phone:"",gender:"Female",age:"28",address:"",medicalHistory:""}),[dnAdmNewPatSaving,setDnAdmNewPatSaving]=w.useState(!1),dnIsTrtAct=d=>(Number(d.remainingBalance||0)>0)||((Number(d.totalSessions||1)-(d.sessions||[]).length)>0),dnTotLedgers=n.length,dnActList=n.filter(dnIsTrtAct),dnEditedCount=n.filter(d=>Boolean(d.isEdited)).length,dnActCount=dnActList.length,dnCompCount=dnTotLedgers-dnActCount,dnTotPendingDues=dnActList.reduce((acc,d)=>acc+Number(d.remainingBalance||0),0),dnFilteredTrts=dnDedupeTrts(n).filter(d=>{const act=dnIsTrtAct(d);if(dnAdmPatFilter==="ACTIVE"&&!act)return!1;if(dnAdmPatFilter==="COMPLETED"&&act)return!1;if(dnAdmPatFilter==="EDITED"&&!d.isEdited)return!1;if(dnAdmMonthFilter==="CUSTOM_DATE"&&dnAdmCustomDate){const dPref=dnAdmCustomDate,m1=(d.startedAt||d.createdAt||"").startsWith(dPref),m2=(d.sessions||[]).some(s=>(s.date||"").startsWith(dPref)),m3=(d.editedAt||"").startsWith(dPref);if(!m1&&!m2&&!m3)return!1}else if(dnAdmMonthFilter==="CUSTOM_MONTH"&&dnAdmCustomMonth){const cPref=dnAdmCustomMonth,m1=(d.startedAt||d.createdAt||"").startsWith(cPref),m2=(d.sessions||[]).some(s=>(s.date||"").startsWith(cPref)),m3=(d.editedAt||"").startsWith(cPref);if(!m1&&!m2&&!m3)return!1}else if(dnAdmMonthFilter==="TODAY"){const tStr=new Date().toISOString().slice(0,10),m1=(d.startedAt||d.createdAt||"").startsWith(tStr),m2=(d.sessions||[]).some(s=>(s.date||"").startsWith(tStr)),m3=(d.editedAt||"").startsWith(tStr);if(!m1&&!m2&&!m3)return!1}else if(dnAdmMonthFilter==="YESTERDAY"){const yd=new Date();yd.setDate(yd.getDate()-1);const yStr=yd.toISOString().slice(0,10),m1=(d.startedAt||d.createdAt||"").startsWith(yStr),m2=(d.sessions||[]).some(s=>(s.date||"").startsWith(yStr)),m3=(d.editedAt||"").startsWith(yStr);if(!m1&&!m2&&!m3)return!1}else if(dnAdmMonthFilter==="THIS_WEEK"){const now=new Date(),day=now.getDay()||7,mon=new Date(now);mon.setDate(now.getDate()-(day-1));mon.setHours(0,0,0,0);const monTime=mon.getTime(),m1=(new Date(d.startedAt||d.createdAt||0)).getTime()>=monTime,m2=(d.sessions||[]).some(s=>(new Date(s.date||0)).getTime()>=monTime);if(!m1&&!m2)return!1}else if(dnAdmMonthFilter==="THIS_MONTH"){const curMo=new Date().toISOString().slice(0,7),m1=(d.startedAt||d.createdAt||"").startsWith(curMo),m2=(d.sessions||[]).some(s=>(s.date||"").startsWith(curMo)),m3=(d.editedAt||"").startsWith(curMo);if(!m1&&!m2&&!m3)return!1}else if(dnAdmMonthFilter==="LAST_MONTH"){const prev=new Date();prev.setMonth(prev.getMonth()-1);const prevMo=prev.toISOString().slice(0,7),m1=(d.startedAt||d.createdAt||"").startsWith(prevMo),m2=(d.sessions||[]).some(s=>(s.date||"").startsWith(prevMo)),m3=(d.editedAt||"").startsWith(prevMo);if(!m1&&!m2&&!m3)return!1}const q=dnAdmPatQuery.toLowerCase().trim();if(!q)return!0;return (d.patientName||"").toLowerCase().includes(q)||(d.patientPhone||"").toLowerCase().includes(q)||(d.patientCode||"").toLowerCase().includes(q)||(d.title||"").toLowerCase().includes(q);}),[Gs,es]=w.useState(""),[$t,$e]=w.useState(!1),[Ft,mt]=w.useState(""),[Bt,yt]=w.useState(""),[tt,Ct]=w.useState(null),[Ye,rt]=w.useState({cardName:"",cardNumber:"",cardExp:"",cardCvc:""}),[ds,Ss]=w.useState(!1),[us,F]=w.useState(null),[J,ae]=w.useState(""),[dnPayTab,setDnPayTab]=w.useState("CARD"),[dnBankTid,setDnBankTid]=w.useState(""),[Fe,p]=w.useState(!1),[I,ie]=w.useState(null),[je,ge]=w.useState("ALL"),[ze,Ie]=w.useState("ALL"),[Ce,ce]=w.useState(null),[dnStaffDateFilter,setDnStaffDateFilter]=w.useState("TODAY"),[dnStaffCustomDate,setDnStaffCustomDate]=w.useState(""),[ut,Ut]=w.useState(!1),[Pt,m]=w.useState(!1),[j,N]=w.useState(""),[L,Q]=w.useState(""),[Y,we]=w.useState(new Date().toISOString().slice(0,10)),[xe,be]=w.useState(new Date().toISOString().slice(0,7)),[oe,re]=w.useState(null),[te,se]=w.useState(null),[Pe,Je]=w.useState(!1),[xt,Kt]=w.useState(""),[ks,qe]=w.useState("ALL"),[ts,Cs]=w.useState(!1),[ye,He]=w.useState(null),[nn,Hn]=w.useState(!1),[dnSelInv,setDnSelInv]=w.useState([]),[dnInvDetailTab,setDnInvDetailTab]=w.useState(null),[dnCatMgrOpen,setDnCatMgrOpen]=w.useState(!1),[dnNewCatInp,setDnNewCatInp]=w.useState(""),[vt,Gn]=w.useState(()=>localStorage.getItem("digitalsnova_hide_financials")!=="false"),bn=()=>{Gn(x=>{const O=!x;return localStorage.setItem("digitalsnova_hide_financials",String(O)),O})},[Xr,Kn]=w.useState({name:(e==null?void 0:e.name)||"",logoUrl:(e==null?void 0:e.logoUrl)||"",address:(e==null?void 0:e.address)||"",phone:(e==null?void 0:e.phone)||"",receiptHeader:(e==null?void 0:e.receiptHeader)||"",receiptFooter:(e==null?void 0:e.receiptFooter)||"",smsApiUrl:(e==null?void 0:e.smsApiUrl)||"",smsApiKey:(e==null?void 0:e.smsApiKey)||"",smsEnabled:(e==null?void 0:e.smsEnabled)??!0,adminPin:(e==null?void 0:e.adminPin)||"1234"}),[xs,zt]=w.useState({name:"",username:"",password:"123",role:"STAFF"}),[qt,ne]=w.useState({name:"",category:"Dermatology & Laser",defaultCost:15e3,defaultSessions:5}),[Be,he]=w.useState(null),[at,Nt]=w.useState({});c.filter(x=>x.status==="PENDING"),w.useEffect(()=>{e&&Kn({name:e.name||"",logoUrl:e.logoUrl||"",address:e.address||"",phone:e.phone||"",receiptHeader:e.receiptHeader||"",receiptFooter:e.receiptFooter||"",smsApiUrl:e.smsApiUrl||"",smsApiKey:e.smsApiKey||"",smsEnabled:e.smsEnabled??!0,adminPin:e.adminPin||"1234"})},[e]);w.useEffect(()=>{setDnLocalAudits(o||[])},[o]);w.useEffect(()=>{setDnLocalSms(u||[])},[u]);const Wt=x=>{if(!x||je==="ALL")return!0;const O=new Date(x),Ve=O.toISOString().slice(0,10),Se=O.toISOString().slice(0,7),_e=new Date().toISOString().slice(0,10),Ue=new Date().toISOString().slice(0,7);return je==="TODAY"?Ve===_e:je==="THIS_MONTH"?Se===Ue:je==="CUSTOM_DATE"?Ve===Y:je==="CUSTOM_MONTH"?Se===xe:!0},ps=l.filter(x=>x.status==="COMPLETED"&&Wt(x.createdAt)),Zr=n.filter(x=>Wt(x.createdAt)),Wn=ps.reduce((x,O)=>x+Number(O.amountPaidToday||0),0),ol=ps.reduce((x,O)=>x+Number(O.netTotal||0),0),cl=ps.reduce((x,O)=>{const Ve=(O.items||[]).reduce((Se,_e)=>Se+Number(_e.costPrice||0)*Number(_e.qty||1),0);return x+Ve},0),Qe=ol-cl,ss=Zr.filter(x=>x.status==="IN_PROGRESS"),hs=ss.reduce((x,O)=>x+Number(O.remainingBalance||0),0),yn=a.reduce((x,O)=>x+Number(O.purchasePrice||0)*Number(O.quantity||0),0),fr=a.reduce((x,O)=>x+Number(O.sellingPrice||0)*Number(O.quantity||0),0),Ps=i.filter(x=>x.status==="PENDING");
 const dnAdminBridgeRef=w.useRef({});
-dnAdminBridgeRef.current={e,Ne,Mt,je,ge,Y,we,xe,be,ze,Ie,dnStaffDateFilter,setDnStaffDateFilter,dnAdmMonthFilter,setDnAdmMonthFilter,dnAdminActiveBranch,ye,He,ue,D,dt};
+dnAdminBridgeRef.current={e,Ne,Mt,je,ge,Y,we,xe,be,ze,Ie,dnStaffDateFilter,setDnStaffDateFilter,dnAdmMonthFilter,setDnAdmMonthFilter,dnAdminActiveBranch,ye,He,ue,D,dt,T};
 w.useEffect(()=>{
   const b=(window.__dnPortalBridge=window.__dnPortalBridge||{});
   const notify=()=>window.dispatchEvent(new CustomEvent('dn-nova-bridge-updated'));
@@ -1169,6 +1198,14 @@ w.useEffect(()=>{
       st.He(null);
       setTimeout(notify,60);
       return {ok:true,created:payload};
+    },
+    exportCsv:(opts={})=>{
+      const st=dnAdminBridgeRef.current;
+      if(!st.T) return {ok:false,error:'CSV export handler unavailable.'};
+      const kind=['sales','patients','inventory'].includes(String(opts.exportType||'sales'))?String(opts.exportType||'sales'):'sales';
+      st.T(kind);
+      setTimeout(notify,40);
+      return {ok:true,exportType:kind};
     }
   };
   notify();
@@ -2279,19 +2316,29 @@ w.useEffect(()=>{
   b.nav={
     getState:()=>{
       const st=dnBridgeRef.current,curT=(st.u&&st.u.currentTenant)||null,sub=(curT&&curT.subdomain)||st.r||'default';
+      const curBr=dnGetActiveBranch(sub,st.l);
+      const rawInv=(st.u&&Array.isArray(st.u.inventory))?st.u.inventory:[];
+      const scopedInv=(curBr&&curBr!=='ALL')?rawInv.filter(it=>(it.branchId||'branch_main')===curBr):rawInv;
+      const authR=(st.l&&st.l.role)?String(st.l.role).toUpperCase():null;
       return {
         activeRole:st.c,
+        interfaceRole:st.c,
+        authenticatedRole:authR,
+        userRole:authR,
         clinicSection:st.X,
         posSubTab:st.ue,
-        branchId:dnGetActiveBranch(sub,st.l),
+        branchId:curBr,
         subdomain:sub,
         tenantId:(curT&&curT.id)||null,
+        tenantName:(curT&&curT.name)||null,
         vertical:(curT&&(curT.vertical||curT.sector||curT.businessType))||null,
-        userRole:(st.l&&st.l.role)||null,
         canViewClinicAdmin:Boolean(st.J),
+        canNavigateAdmin:Boolean(st.J),
         canViewSuperAdmin:Boolean(st.ae),
         enabledModules:(curT&&curT.enabledModules)||{pos:true,inventory:true,patientsLedger:true},
-        branches:dnGetTenantBranches(curT).map(br=>({id:br.id,name:br.name,isDefault:Boolean(br.isDefault)}))
+        branches:dnGetTenantBranches(curT).map(br=>({id:br.id,name:br.name,isDefault:Boolean(br.isDefault)})),
+        availableWaiters:['Waiter Ali','Waiter Ahmed','Waiter Hamza','Waiter Usman','Captain Farhan','Self Service'],
+        catalogPreview:scopedInv.slice(0,45).map(it=>({id:it.id,name:it.name,category:it.category||'',sellingPrice:Number(it.sellingPrice||0),quantity:Number(it.quantity||0)}))
       };
     },
     navigate:(opts={})=>{
