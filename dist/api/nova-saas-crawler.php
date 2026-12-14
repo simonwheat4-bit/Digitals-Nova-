@@ -40,7 +40,7 @@ if (!function_exists('novaSaasIsPrivateIp')) {
 if (!function_exists('novaSaasIsBlockedPath')) {
     function novaSaasIsBlockedPath($path) {
         $low = strtolower((string)$path);
-        return (bool)preg_match('#/(wp-admin|wp-login\.php|admin|administrator|checkout|cart|my-account|account|login|signin|billing|payment|stripe|paypal|api/internal|portal/#)#i', $low);
+        return (bool)preg_match('~/(wp-admin|wp-login\.php|admin|administrator|checkout|cart|my-account|account|login|signin|billing|payment|stripe|paypal|api/internal|portal/)~i', $low);
     }
 }
 
