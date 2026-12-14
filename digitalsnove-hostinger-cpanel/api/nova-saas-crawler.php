@@ -281,7 +281,10 @@ if (!function_exists('novaSaasExtractHtml')) {
                 if ($href === '' || preg_match('/^(mailto:|tel:|javascript:|data:)/i', $href)) continue;
                 if (strpos($href, '//') === 0) $href = ($baseP['scheme'] ?? 'https') . ':' . $href;
                 elseif (strpos($href, '/') === 0) $href = $baseOrigin . $href;
-                elseif (strpos($href, '://') === false) continue;
+                elseif (strpos($href, '://') === false) {
+                    $baseDir = rtrim(dirname($baseP['path'] ?? '/'), '/\\');
+                    $href = $baseOrigin . ($baseDir === '' ? '' : $baseDir) . '/' . ltrim(preg_replace('/^\.\//', '', $href), '/');
+                }
                 $lp = @parse_url($href);
                 if (!$lp || novaSaasNormalizeHost($lp['host'] ?? '') !== $baseHost) continue;
                 if (novaSaasIsBlockedPath($lp['path'] ?? '/')) continue;
@@ -511,7 +514,7 @@ if (!function_exists('novaSaasAnalyzeBusinessProfile')) {
             if (preg_match_all('/(?:\+?\d[\d\s\-()]{7,16}\d)/', $txt, $pm)) {
                 foreach (array_slice($pm[0], 0, 5) as $ph) $phones[trim($ph)] = true;
             }
-            if (preg_match_all('/(?:\$|USD|EUR|GBP|PKR|Rs\.?)\s*\d[\d,]*(?:\.\d{2})?(?:\s*\/\s*(?:mo|month|yr|year))?/i', $txt, $prm)) {
+            if (preg_match_all('/(?:\$|USD|\bEUR|\bGBP|\bPKR|\bRs\.?)[ \t]*\d[\d,]*(?:\.\d{2})?(?:[ \t]*\/[ \t]*(?:mo|month|yr|year))?/i', $txt, $prm)) {
                 foreach (array_slice($prm[0], 0, 8) as $pr) $prices[trim($pr)] = true;
             }
             if (preg_match_all('/^([^\n?]{10,120}\?)\s*\n([^\n]{15,300})/m', $txt, $fm, PREG_SET_ORDER)) {
