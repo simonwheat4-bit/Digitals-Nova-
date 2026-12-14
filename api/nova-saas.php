@@ -25,11 +25,12 @@ $publicWidgetActions = ['widget_config', 'widget_chat', 'widget_verify_install',
 
 if (in_array($action, $publicWidgetActions, true)) {
     // Public embeddable widget endpoints support cross-origin customer domains while visitor identity stays scoped by HMAC token
-    $origin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? '*'));
-    header('Access-Control-Allow-Origin: ' . ($origin !== '' ? $origin : '*'));
+    header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Credentials: false');
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Nova-Visitor-Token, Stripe-Signature');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
     header('Content-Type: application/json; charset=utf-8');
     dnHandleCorsPreflight();
 } else {

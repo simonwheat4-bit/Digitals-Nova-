@@ -117,17 +117,20 @@
             btn.innerHTML = createRobotSvg(primary, secondary);
         }
 
+        let frameLoaded = false;
         function sendPageContext() {
-            if (!iframe.contentWindow) return;
-            iframe.contentWindow.postMessage({
-                type: 'nova_page_context',
-                payload: {
-                    url: location.href,
-                    title: document.title || '',
-                    domain: location.hostname,
-                    platform: overridePlatform
-                }
-            }, originBase);
+            if (!frameLoaded || !iframe.contentWindow) return;
+            try {
+                iframe.contentWindow.postMessage({
+                    type: 'nova_page_context',
+                    payload: {
+                        url: location.href,
+                        title: document.title || '',
+                        domain: location.hostname,
+                        platform: overridePlatform
+                    }
+                }, originBase);
+            } catch {}
         }
 
         function toggleChat(forceState) {
@@ -140,7 +143,7 @@
 
         btn.addEventListener('click', () => toggleChat());
         pill.addEventListener('click', () => toggleChat(true));
-        iframe.addEventListener('load', sendPageContext);
+        iframe.addEventListener('load', () => { frameLoaded = true; sendPageContext(); });
 
         window.addEventListener('message', (ev) => {
             if (ev.origin !== originBase) return;
