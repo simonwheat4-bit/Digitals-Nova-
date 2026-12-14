@@ -846,6 +846,9 @@ export function getEffectiveAuthRole(portalCtx, session) {
   if (!isPortal) return { role: 'PUBLIC_WEB', authenticated: false };
   const isAuth = Boolean(session?.authenticated);
   if (!isAuth) return { role: 'PORTAL_GUEST', authenticated: false };
+  if (portalCtx?.simulatedBySuperAdmin && String(session?.role || '').toUpperCase() === 'SUPER_ADMIN') {
+    return { role: String(portalCtx.authenticatedRole || portalCtx.role || 'STAFF').toUpperCase(), authenticated: true };
+  }
   const authRole = String(session?.role || portalCtx?.authenticatedRole || 'STAFF').toUpperCase();
   return { role: authRole, authenticated: true };
 }

@@ -720,8 +720,11 @@
       return { ok: okSub, verified: okSub, expectedState: 'STAFF / ' + expTab, actualState: v2.activeRole + ' / ' + v2.posSubTab, summary: 'Opened ' + expTab };
     }
     if (actionId === 'nav.open_admin_panel' || actionId === 'nav.open_admin_reports' || actionId === 'nav.open_inventory_control' || actionId === 'nav.open_treatment_catalog' || actionId === 'nav.open_staff_management' || actionId === 'nav.open_subscription_billing' || actionId === 'nav.open_audit_logs') {
+      var rawSec = String(params.section || 'APPROVALS_AND_REPORTS').toUpperCase();
+      var secAlias = { OVERVIEW: 'APPROVALS_AND_REPORTS', REPORTS: 'APPROVALS_AND_REPORTS', APPROVALS: 'APPROVALS_AND_REPORTS', STOCK: 'INVENTORY', MENU: 'INVENTORY', AUDIT: 'AUDIT_SMS', LOGS: 'AUDIT_SMS', BILLING: 'SUBSCRIPTION' };
+      var normSec = secAlias[rawSec] || rawSec;
       var secMap = {
-        'nav.open_admin_panel': String(params.section || 'APPROVALS_AND_REPORTS').toUpperCase(),
+        'nav.open_admin_panel': normSec,
         'nav.open_admin_reports': 'APPROVALS_AND_REPORTS',
         'nav.open_inventory_control': 'INVENTORY',
         'nav.open_treatment_catalog': 'TREATMENT_CATALOG',

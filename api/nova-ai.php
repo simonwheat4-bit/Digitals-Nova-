@@ -947,6 +947,9 @@ function novaGetEffectiveAuthRole($portalCtx, $sess) {
     if (!$isPortal) return ['role' => 'PUBLIC_WEB', 'authenticated' => false];
     $isAuth = !empty($portalCtx['authenticated']) && !empty($sess['authenticated']);
     if (!$isAuth) return ['role' => 'PORTAL_GUEST', 'authenticated' => false];
+    if (!empty($portalCtx['simulatedBySuperAdmin']) && strtoupper((string)($sess['role'] ?? '')) === 'SUPER_ADMIN') {
+        return ['role' => strtoupper((string)($portalCtx['authenticatedRole'] ?? ($portalCtx['role'] ?? 'STAFF'))), 'authenticated' => true];
+    }
     $authRole = strtoupper((string)($sess['role'] ?? ($portalCtx['authenticatedRole'] ?? 'STAFF')));
     return ['role' => $authRole, 'authenticated' => true];
 }
@@ -1580,6 +1583,8 @@ function novaBuildPortalContext($sess, $curPage, $telemetry = [], $queryParams =
             'portalGuest' => false,
             'simulatedBySuperAdmin' => true,
             'role' => $simRole,
+            'authenticatedRole' => $simRole,
+            'interfaceRole' => strtoupper((string)($tel['interfaceRole'] ?? $simRole)),
             'roleLabel' => $simRole,
             'userId' => $sess['userId'] ?? 'u_ubaid',
             'name' => $sess['name'] ?? 'Super Admin',
@@ -1595,6 +1600,9 @@ function novaBuildPortalContext($sess, $curPage, $telemetry = [], $queryParams =
             'activeBranch' => (string)($tel['branch'] ?? 'Main Branch'),
             'activeWorkflow' => (string)($tel['activeWorkflow'] ?? 'workspace_overview'),
             'workflowState' => is_array($tel['workflowState'] ?? null) ? $tel['workflowState'] : [],
+            'availableWaiters' => is_array($tel['availableWaiters'] ?? null) ? array_slice($tel['availableWaiters'], 0, 12) : [],
+            'catalogPreview' => is_array($tel['catalogPreview'] ?? null) ? array_slice($tel['catalogPreview'], 0, 45) : [],
+            'actionMemory' => is_array($tel['actionMemory'] ?? null) ? $tel['actionMemory'] : [],
             'availableFeatures' => is_array($tel['availableFeatures'] ?? null) ? array_slice($tel['availableFeatures'], 0, 12) : [],
             'recentActions' => [],
             'permissions' => $simRole === 'STAFF' ? ['POS_OPERATE', 'INVENTORY_READ', 'GUIDED_TOUR'] : ['TENANT_ADMIN', 'POS_OPERATE', 'INVENTORY_READ', 'ANALYTICS_FULL', 'GUIDED_TOUR'],
