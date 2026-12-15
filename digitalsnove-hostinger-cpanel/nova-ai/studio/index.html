@@ -34,9 +34,15 @@
             </form>
 
             <form id="auth-login-form" class="st-form" hidden>
-                <label>Work Email<input type="email" id="login-email" required></label>
+                <label>Work Email or Username<input type="text" id="login-email" placeholder="you@company.com or username" required></label>
                 <label>Password<input type="password" id="login-password" required></label>
                 <button type="submit" class="st-btn st-btn-primary st-btn-full">Sign In to Studio &rarr;</button>
+            </form>
+            <form id="auth-invite-form" class="st-form" hidden>
+                <div id="invite-summary" class="st-card" style="background:#EEF2FF;border-color:#C7D2FE;padding:12px;font-size:12.5px;"></div>
+                <label>Your Full Name<input type="text" id="inv-name" required></label>
+                <label>Create Your Password (8+ chars)<input type="password" id="inv-password" minlength="8" placeholder="Create strong password" required></label>
+                <button type="submit" class="st-btn st-btn-primary st-btn-full">Accept Invitation &amp; Open Studio &rarr;</button>
             </form>
             <div id="auth-error" class="st-alert st-alert-err" hidden></div>
             <p class="st-auth-foot"><a href="../../service-ai-automation.html">&larr; Back to NOVA AI for Business</a></p>
@@ -102,6 +108,18 @@
 
             <main class="st-content" id="st-content">
                 <div id="studio-toast" class="st-toast" hidden></div>
+                <div id="studio-support-banner" class="st-card" style="background:#FFFBEB;border-color:#F59E0B;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;" hidden>
+                    <div><strong>Platform Owner Support Mode Active</strong> — <span id="support-banner-detail">Read-only workspace inspection</span></div>
+                    <button type="button" id="btn-exit-support" class="st-btn st-btn-ghost st-btn-sm">Exit Support Mode</button>
+                </div>
+                <div id="studio-force-pw-box" class="st-card" style="background:#FEF2F2;border-color:#FCA5A5;margin-bottom:14px;" hidden>
+                    <h3 style="color:#991B1B;">Password Change Required on First Login</h3>
+                    <p class="st-muted">You signed in with a one-time temporary password. Set a private password (8+ chars) to secure your account.</p>
+                    <form id="force-pw-form" class="st-row">
+                        <input type="password" id="force-new-pw" class="st-input" minlength="8" placeholder="New password (8+ chars)" required>
+                        <button type="submit" class="st-btn st-btn-primary">Update Password</button>
+                    </form>
+                </div>
 
                 <!-- 1. Overview -->
                 <section class="st-panel active" data-panel="overview">
@@ -268,13 +286,25 @@
                             <div class="st-grid-2">
                                 <label>Primary Color<input type="color" id="app-primary" value="#5B46F6"></label>
                                 <label>Secondary Gradient<input type="color" id="app-secondary" value="#14B8A6"></label>
+                                <label>Robot Body Color<input type="color" id="app-robot-body" value="#FFFFFF"></label>
+                                <label>Robot Visor Color<input type="color" id="app-robot-visor" value="#0B1328"></label>
+                                <label>Robot Eye &amp; Glow Color<input type="color" id="app-robot-eye" value="#60A5FA"></label>
+                                <label>Accent Glow Rim<input type="color" id="app-robot-glow" value="#5B46F6"></label>
+                            </div>
+                            <div class="st-grid-2">
+                                <label>Header Theme
+                                    <select id="app-header-theme"><option value="gradient">Gradient Accent</option><option value="solid">Solid Primary</option><option value="dark">Deep Slate Dark</option></select>
+                                </label>
+                                <label>Font Family
+                                    <select id="app-font"><option value="Plus Jakarta Sans">Plus Jakarta Sans</option><option value="Inter">Inter</option><option value="system-ui">System Sans</option></select>
+                                </label>
                             </div>
                             <label>Surface Theme
                                 <select id="app-surface"><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select>
                             </label>
                             <label>Avatar Style
                                 <select id="app-avatar">
-                                    <option value="nova_robot">NOVA Metallic Robot</option>
+                                    <option value="nova_robot">NOVA Animated Robot</option>
                                     <option value="geometric">Minimal Chat Icon</option>
                                     <option value="custom_logo">Custom Business Logo URL</option>
                                 </select>
@@ -285,6 +315,7 @@
                                 <label>Widget Size<select id="app-size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></label>
                             </div>
                             <label>Launcher Greeting Pill<input type="text" id="app-greeting" value="Hi! Questions? Ask our AI assistant."></label>
+                            <label class="st-check"><input type="checkbox" id="app-animations" checked> Enable smooth animated NOVA robot levitation &amp; blink</label>
                             <label class="st-check"><input type="checkbox" id="app-branding" checked> Show "Powered by NOVA AI" footer (Professional+ plans can hide)</label>
                             <div id="contrast-badge" class="st-badge">Contrast Check: AAA Ready</div>
                             <button type="submit" class="st-btn st-btn-primary">Save Visual Theme</button>
@@ -430,8 +461,17 @@
                 <!-- 16. Billing -->
                 <section class="st-panel" data-panel="billing">
                     <div class="st-panel-head">
-                        <div><h1>Subscription Plans &amp; Billing (Controlled Beta)</h1><p>Real card collection is disabled while merchant onboarding is finalizing (Pakistan entities require PayFast/Safepay/2Checkout or Paddle/MoR rather than domestic Stripe). Use Sandbox Plan Evaluation below.</p></div>
-                        <span class="st-badge st-badge-warn">Sandbox Only — No Live Charges</span>
+                        <div><h1>Subscription Plans &amp; Activation Codes</h1><p>Redeem a complimentary license key or promotional voucher, or evaluate plans in Controlled Beta Sandbox.</p></div>
+                        <span class="st-badge st-badge-warn" id="billing-mode-badge">Sandbox / Voucher Enabled</span>
+                    </div>
+                    <div class="st-card">
+                        <h3>Redeem Activation Code, Complimentary License or Voucher</h3>
+                        <p class="st-muted">Enter a license key (<code>DNVA-...</code>) or promo/partner voucher code issued by DigitalsNova.</p>
+                        <form id="redeem-code-form" class="st-row">
+                            <input type="text" id="redeem-code-input" class="st-input" placeholder="e.g. DNVA-XXXX-XXXX-XXXX-XXXX or NOVA-BIZ-..." required style="min-width:260px;text-transform:uppercase;">
+                            <button type="submit" id="btn-redeem-code" class="st-btn st-btn-primary">Redeem Code</button>
+                        </form>
+                        <div id="redeem-code-result" class="st-muted" style="margin-top:8px;"></div>
                     </div>
                     <div id="billing-plans-grid" class="st-plans-grid"></div>
                     <div class="st-card"><h3>Billing Invoices</h3><div id="invoices-wrap" class="st-table-wrap"></div></div>

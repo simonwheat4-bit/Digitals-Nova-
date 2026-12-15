@@ -99,12 +99,48 @@
         $('auth-error').hidden = true;
         const r = await api('login', {
             method: 'POST', noLogout: true,
-            body: { email: $('login-email').value.trim(), password: $('login-password').value }
+            body: { identifier: $('login-email').value.trim(), password: $('login-password').value }
         });
         if (!r.ok) { $('auth-error').textContent = r.error || 'Login failed'; $('auth-error').hidden = false; return; }
         state.token = r.token;
         localStorage.setItem(STORAGE_TOKEN_KEY, r.token);
         await bootstrapStudio();
+    });
+
+    const inviteTokParam = qs.get('invite') || '';
+    const supportTokParam = qs.get('supportToken') || '';
+    if (supportTokParam) {
+        state.token = supportTokParam;
+    }
+
+    $('auth-invite-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('auth-error').hidden = true;
+        const r = await api('account_invite_accept', {
+            method: 'POST', noLogout: true,
+            body: { token: inviteTokParam, name: $('inv-name').value.trim(), password: $('inv-password').value }
+        });
+        if (!r.ok) { $('auth-error').textContent = r.error || 'Could not claim invitation'; $('auth-error').hidden = false; return; }
+        state.token = r.token;
+        localStorage.setItem(STORAGE_TOKEN_KEY, r.token);
+        history.replaceState({}, '', location.pathname);
+        await bootstrapStudio();
+    });
+
+    $('force-pw-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const r = await api('account_change_password', { method: 'POST', body: { newPassword: $('force-new-pw').value } });
+        if (!r.ok) return toast(r.error || 'Could not update password');
+        state.token = r.token;
+        localStorage.setItem(STORAGE_TOKEN_KEY, r.token);
+        $('studio-force-pw-box').hidden = true;
+        toast('Password updated cleanly!');
+    });
+
+    $('btn-exit-support')?.addEventListener('click', () => {
+        state.token = localStorage.getItem(STORAGE_TOKEN_KEY) || '';
+        history.replaceState({}, '', '/super-admin/platform/support-access');
+        location.href = '/portal/';
     });
 
     $('st-logout-btn').addEventListener('click', () => {
@@ -192,6 +228,13 @@
         const beh = JSON.parse(cfg.behavior_json || '{}');
         $('app-primary').value = theme.primaryColor || '#5B46F6';
         $('app-secondary').value = theme.secondaryColor || '#14B8A6';
+        if ($('app-robot-body')) $('app-robot-body').value = theme.robotBodyColor || '#FFFFFF';
+        if ($('app-robot-visor')) $('app-robot-visor').value = theme.visorColor || '#0B1328';
+        if ($('app-robot-eye')) $('app-robot-eye').value = theme.eyeGlowColor || '#60A5FA';
+        if ($('app-robot-glow')) $('app-robot-glow').value = theme.accentGlowColor || theme.primaryColor || '#5B46F6';
+        if ($('app-header-theme')) $('app-header-theme').value = theme.headerTheme || 'gradient';
+        if ($('app-font')) $('app-font').value = theme.fontFamily || 'Plus Jakarta Sans';
+        if ($('app-animations')) $('app-animations').checked = theme.animationEnabled !== false;
         $('app-surface').value = theme.surfaceTheme || 'light';
         $('app-avatar').value = theme.avatarMode || 'nova_robot';
         $('app-logo-url').value = theme.customLogoUrl || '';
@@ -250,6 +293,15 @@
         const me = await api('me');
         if (!me.ok) return;
         state.me = me;
+        if ($('studio-force-pw-box')) $('studio-force-pw-box').hidden = !me.user?.mustChangePassword;
+        if ($('studio-support-banner')) {
+            if (me.supportMode?.active) {
+                $('studio-support-banner').hidden = false;
+                $('support-banner-detail').textContent = `Admin: ${me.supportMode.adminName} · Org: ${me.organization?.name || ''} · ${me.supportMode.readOnly ? 'Read-Only' : 'Confirmed Write'} (expires ${(me.supportMode.expiresAt || '').slice(11, 19)} UTC)`;
+            } else {
+                $('studio-support-banner').hidden = true;
+            }
+        }
         const listRes = await api('assistants_list');
         state.assistants = listRes.assistants || me.assistants || [];
         if (state.assistants.length) {
@@ -436,6 +488,13 @@
                 theme: {
                     primaryColor: $('app-primary').value,
                     secondaryColor: $('app-secondary').value,
+                    robotBodyColor: $('app-robot-body')?.value || '#FFFFFF',
+                    visorColor: $('app-robot-visor')?.value || '#0B1328',
+                    eyeGlowColor: $('app-robot-eye')?.value || '#60A5FA',
+                    accentGlowColor: $('app-robot-glow')?.value || $('app-primary').value,
+                    headerTheme: $('app-header-theme')?.value || 'gradient',
+                    fontFamily: $('app-font')?.value || 'Plus Jakarta Sans',
+                    animationEnabled: $('app-animations') ? $('app-animations').checked : true,
                     surfaceTheme: $('app-surface').value,
                     avatarMode: $('app-avatar').value,
                     customLogoUrl: $('app-logo-url').value.trim(),
@@ -603,6 +662,37 @@
         showAuth();
     });
 
-    if (state.token) bootstrapStudio();
+    $('redeem-code-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = ($('redeem-code-input')?.value || '').trim().toUpperCase();
+        if (!code) return;
+        const r = await api('billing_redeem_code', { method: 'POST', body: { code } });
+        const out = $('redeem-code-result');
+        if (!r.ok) {
+            if (out) out.innerHTML = `<span style="color:#B91C1C;font-weight:700;">${r.error || 'Could not redeem code'}</span>`;
+            return toast(r.error || 'Redemption failed');
+        }
+        if (out) out.innerHTML = `<span style="color:#047857;font-weight:700;">Activated ${r.redeemedType} (${(r.planId || '').toUpperCase()}) successfully!</span>`;
+        $('redeem-code-input').value = '';
+        toast('Activation code redeemed!');
+        await bootstrapStudio();
+        loadBillingAndUsage();
+    });
+
+    if (inviteTokParam) {
+        api('account_invite_preview', { noLogout: true, qs: `token=${encodeURIComponent(inviteTokParam)}` }).then(inv => {
+            showAuth();
+            if (inv.ok) {
+                $('auth-register-form').hidden = true;
+                $('auth-login-form').hidden = true;
+                if ($('auth-invite-form')) $('auth-invite-form').hidden = false;
+                if ($('invite-summary')) $('invite-summary').innerHTML = `<strong>Accept Invitation:</strong> ${inv.businessName} (<code>${inv.email}</code> · Username: <code>${inv.username}</code>)`;
+                if ($('inv-name')) $('inv-name').value = inv.name || '';
+            } else {
+                $('auth-error').textContent = inv.error || 'Invitation expired';
+                $('auth-error').hidden = false;
+            }
+        });
+    } else if (state.token) bootstrapStudio();
     else showAuth();
 })();

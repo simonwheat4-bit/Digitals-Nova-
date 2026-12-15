@@ -81,20 +81,51 @@
         return el;
     }
 
+    function safeHex(v, fb) {
+        return /^#[0-9a-fA-F]{3,8}$/.test(String(v || '').trim()) ? String(v).trim() : fb;
+    }
+
+    function robotAvatarSvg(theme) {
+        const body = safeHex(theme.robotBodyColor, '#FFFFFF');
+        const visor = safeHex(theme.visorColor, '#0B1328');
+        const eye = safeHex(theme.eyeGlowColor, '#60A5FA');
+        const glow = safeHex(theme.accentGlowColor, safeHex(theme.primaryColor, '#5B46F6'));
+        return `<svg viewBox="0 0 120 124" width="32" height="32" fill="none" aria-hidden="true">
+            <rect x="57.5" y="6" width="5" height="11" rx="2.5" fill="${glow}"/>
+            <circle cx="60" cy="6" r="4.5" fill="${eye}"/>
+            <rect x="22" y="18" width="76" height="54" rx="25" fill="${body}" stroke="${glow}" stroke-width="3"/>
+            <rect x="30" y="26" width="60" height="38" rx="17" fill="${visor}"/>
+            <rect x="40" y="38" width="11" height="14" rx="5.5" fill="${eye}"/>
+            <rect x="69" y="38" width="11" height="14" rx="5.5" fill="${eye}"/>
+        </svg>`;
+    }
+
     function applyTheme(cfg) {
         const theme = cfg.theme || {};
         const beh = cfg.behavior || {};
         const root = document.documentElement;
         if (theme.primaryColor) root.style.setProperty('--nv-primary', theme.primaryColor);
         if (theme.secondaryColor) root.style.setProperty('--nv-secondary', theme.secondaryColor);
+        if (theme.fontFamily) root.style.fontFamily = `'${theme.fontFamily.replace(/['"]/g, '')}', system-ui, sans-serif`;
         const appEl = $('nova-frame-app') || $('nv-frame-app');
-        if (appEl) appEl.classList.toggle('dark', theme.surfaceTheme === 'dark');
+        if (appEl) {
+            appEl.classList.toggle('dark', theme.surfaceTheme === 'dark');
+            if (theme.fontFamily) appEl.style.fontFamily = `'${theme.fontFamily.replace(/['"]/g, '')}', system-ui, sans-serif`;
+        }
+        const hdrEl = $('nv-header');
+        if (hdrEl && theme.headerTheme === 'solid') {
+            hdrEl.style.background = safeHex(theme.primaryColor, '#5B46F6');
+        } else if (hdrEl && theme.headerTheme === 'dark') {
+            hdrEl.style.background = '#0F172A';
+        }
         if ($('nv-title')) $('nv-title').textContent = cfg.assistantName || 'AI Assistant';
         const avatarEl = $('nv-avatar');
         if (theme.avatarMode === 'custom_logo' && theme.customLogoUrl) {
             avatarEl.innerHTML = `<img src="${escHtml(theme.customLogoUrl)}" alt="">`;
-        } else {
+        } else if (theme.avatarMode === 'geometric') {
             avatarEl.textContent = (cfg.assistantName || 'N').charAt(0).toUpperCase();
+        } else {
+            avatarEl.innerHTML = robotAvatarSvg(theme);
         }
         if (theme.showBrandingBadge === false) $('nv-powered').style.display = 'none';
         if (beh.enableVoiceInput === false) $('nv-voice-btn').style.display = 'none';

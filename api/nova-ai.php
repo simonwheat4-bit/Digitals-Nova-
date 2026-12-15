@@ -423,8 +423,8 @@ function novaGetActionRegistry() {
             'id' => 'sa_saas.query_commercial_metrics',
             'title' => 'Retrieve Verified Commercial AI SaaS Metrics',
             'category' => 'data_retrieval',
-            'semanticPurpose' => 'Fetch live SQLite/DB metrics for NOVA AI for Business: total customers, today registrations, active paid vs trial vs expired vs canceled subscriptions, today & monthly purchases, collected revenue, MRR, ARR, verified website installations, AI provider cost, operating expenses, and gross contribution (excluding sandbox transactions).',
-            'description' => 'Retrieve verified NOVA AI for Business SaaS commercial metrics (customers, purchases, MRR, expired subscriptions, website installations, AI costs).',
+            'semanticPurpose' => 'Fetch live SQLite/DB metrics for NOVA AI for Business: total customers, today registrations, active paid vs complimentary vs trial vs expired vs canceled subscriptions, complimentary AI usage & cost ($0 revenue contribution), active/expired licenses, vouchers, collected revenue, MRR, ARR, verified website installations, AI provider cost, operating expenses, and gross contribution.',
+            'description' => 'Retrieve verified NOVA AI for Business SaaS commercial metrics (customers, complimentary accounts & AI costs, licenses, purchases, MRR, expired subscriptions, website installations).',
             'supportedVerticals' => ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
             'supportedModules' => ['ANY_PORTAL'],
             'requiredPermissions' => ['SUPER_ADMIN'],
@@ -438,6 +438,111 @@ function novaGetActionRegistry() {
             'requiresServerAuth' => true,
             'verificationMethod' => 'tool_data_returned',
             'auditType' => 'ACTION_READ_SAAS_METRICS',
+            'idempotent' => true
+        ],
+        'sa_saas.create_customer' => [
+            'id' => 'sa_saas.create_customer',
+            'title' => 'Create Manual SaaS Customer Account',
+            'category' => 'saas_platform_owner',
+            'semanticPurpose' => 'Create a commercial NOVA AI customer organization & login manually from Super Admin with optional complimentary or paid subscription without exposing stored credentials.',
+            'description' => 'Prepare or execute manual customer account creation inside Super Admin Customer Management.',
+            'supportedVerticals' => ['SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['name' => 'string', 'businessName' => 'string', 'email' => 'string', 'planId' => 'string', 'accessType' => 'string'],
+            'requiredState' => 'Authenticated SUPER_ADMIN session + explicit confirmation',
+            'expectedResult' => 'Navigates to Create Customer workspace or creates account after confirmation',
+            'dependencies' => [],
+            'riskLevel' => 'high',
+            'confirmationRequired' => true,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_SAAS_CREATE_CUSTOMER',
+            'idempotent' => false
+        ],
+        'sa_saas.grant_complimentary_access' => [
+            'id' => 'sa_saas.grant_complimentary_access',
+            'title' => 'Grant Complimentary or Custom Subscription',
+            'category' => 'saas_platform_owner',
+            'semanticPurpose' => 'Assign free trial, complimentary monthly/yearly/lifetime, partner, or demo access with bounded message/token/spend caps ($0 revenue contribution).',
+            'description' => 'Open Complimentary Access & grant bounded free/custom subscription with confirmation.',
+            'supportedVerticals' => ['SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['organizationId' => 'string', 'planId' => 'string', 'accessType' => 'string', 'durationDays' => 'number'],
+            'requiredState' => 'Authenticated SUPER_ADMIN session + explicit confirmation',
+            'expectedResult' => 'Subscription access granted with quota caps and $0 revenue separation',
+            'dependencies' => [],
+            'riskLevel' => 'high',
+            'confirmationRequired' => true,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_SAAS_COMPLIMENTARY',
+            'idempotent' => false
+        ],
+        'sa_saas.generate_license_or_voucher' => [
+            'id' => 'sa_saas.generate_license_or_voucher',
+            'title' => 'Generate Cryptographic License Key or Voucher',
+            'category' => 'saas_platform_owner',
+            'semanticPurpose' => 'Generate cryptographic complimentary/lifetime license or promotional activation voucher inside Super Admin.',
+            'description' => 'Open License & Access Generator or Discount Coupons to issue activation codes with confirmation.',
+            'supportedVerticals' => ['SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['kind' => 'string', 'planId' => 'string', 'durationDays' => 'number'],
+            'requiredState' => 'Authenticated SUPER_ADMIN session + explicit confirmation',
+            'expectedResult' => 'Cryptographic license or voucher prepared/generated',
+            'dependencies' => [],
+            'riskLevel' => 'medium',
+            'confirmationRequired' => true,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_SAAS_LICENSE_GEN',
+            'idempotent' => false
+        ],
+        'sa_saas.start_website_research' => [
+            'id' => 'sa_saas.start_website_research',
+            'title' => 'Run Autonomous Website Research & Indexing',
+            'category' => 'saas_platform_owner',
+            'semanticPurpose' => 'Open AI Assistants & Research Studio to crawl permitted website pages, extract structured products/services, and build isolated tenant knowledge.',
+            'description' => 'Open AI Assistants & Research Studio to start autonomous website training and product extraction.',
+            'supportedVerticals' => ['SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['assistantId' => 'string', 'url' => 'string'],
+            'requiredState' => 'Authenticated SUPER_ADMIN session',
+            'expectedResult' => 'Super Admin opens Research & Robot Studio workspace',
+            'dependencies' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_SAAS_RESEARCH',
+            'idempotent' => true
+        ],
+        'sa_saas.generate_install_code' => [
+            'id' => 'sa_saas.generate_install_code',
+            'title' => 'Generate Customer Widget Installation Code',
+            'category' => 'saas_platform_owner',
+            'semanticPurpose' => 'Open Website Installations & Widget Code Generator to inspect/copy public embed script, WordPress shortcode, and platform guides.',
+            'description' => 'Open Website Installations & Widget Code Generator in Super Admin.',
+            'supportedVerticals' => ['SUPER_ADMIN'],
+            'supportedModules' => ['ANY_PORTAL'],
+            'requiredPermissions' => ['SUPER_ADMIN'],
+            'requiredSubscriptionFeatures' => [],
+            'parametersSchema' => ['assistantId' => 'string'],
+            'requiredState' => 'Authenticated SUPER_ADMIN session',
+            'expectedResult' => 'Super Admin opens Website Installations & Code Generator',
+            'dependencies' => [],
+            'riskLevel' => 'low',
+            'confirmationRequired' => false,
+            'requiresServerAuth' => true,
+            'verificationMethod' => 'state_route_match',
+            'auditType' => 'ACTION_SAAS_WIDGET_CODE',
             'idempotent' => true
         ],
         'nav.open_super_admin_section' => [
@@ -1005,10 +1110,28 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
     } else {
         $effAuthUpper = strtoupper((string)($sess['role'] ?? ($portalCtx['authenticatedRole'] ?? '')));
         $isRealSuperAdmin = ($effAuthUpper === 'SUPER_ADMIN') && empty($portalCtx['simulatedBySuperAdmin']);
-        if ($isRealSuperAdmin || preg_match('/\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|paid\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i', $low)) {
-            if (preg_match('/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me|view|navigate)\b/i', $low)) {
+        if ($isRealSuperAdmin || preg_match('/\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|paid\s+subscriptions?|complimentary|free\s+accounts?|activation\s+codes?|vouchers?|saas\s+(?:revenue|dashboard|customers|assistants|notifications|licenses?))\b/i', $low)) {
+            if (preg_match('/\b(create|add|new|prepare)\b.*\b(customer(?:\s+account)?)\b/i', $low)) {
+                $steps[] = ['actionId' => 'sa_saas.create_customer', 'params' => ['module' => 'create-customer']];
+            } elseif (preg_match('/\b(prepare|grant|assign|give)\b.*\b(free|complimentary|lifetime|1-?year|one-?year)\b.*\b(subscription|access|plan|license)\b/i', $low)) {
+                $steps[] = ['actionId' => 'sa_saas.grant_complimentary_access', 'params' => ['module' => 'complimentary', 'durationDays' => preg_match('/year|365/i', $low) ? 365 : 30]];
+            } elseif (preg_match('/\b(generate|create|issue)\b.*\b(activation\s+code|voucher|coupon|license(?:\s+key)?)\b/i', $low)) {
+                $steps[] = ['actionId' => 'sa_saas.generate_license_or_voucher', 'params' => ['module' => preg_match('/voucher|coupon/i', $low) ? 'coupons' : 'licenses']];
+            } elseif (preg_match('/\b(start|run)\b.*\b(website\s+training|website\s+research|crawl)\b/i', $low)) {
+                $steps[] = ['actionId' => 'sa_saas.start_website_research', 'params' => ['module' => 'assistants']];
+            } elseif (preg_match('/\b(generate|show|get|open)\b.*\b(installation\s+code|embed\s+code|widget\s+code|shortcode)\b/i', $low)) {
+                $steps[] = ['actionId' => 'sa_saas.generate_install_code', 'params' => ['module' => 'installations']];
+            } elseif (preg_match('/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me|view|navigate)\b/i', $low)) {
                 if (preg_match('/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month\'?s?\s+(?:subscription\s+)?revenue(?:\s+report)?|revenue\s+report)\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'revenue']];
+                } elseif (preg_match('/\b(expired\s+licenses?|license\s+generator|all\s+licenses?)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'licenses', 'filter' => preg_match('/expired/i', $low) ? 'expired' : '']];
+                } elseif (preg_match('/\b(coupons?|vouchers?|activation\s+codes?)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'coupons']];
+                } elseif (preg_match('/\b(complimentary\s+(?:access|customers|usage)|free\s+accounts?\s+(?:page|management))\b/i', $low) && !preg_match('/\b(cost|how\s+much|usage)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'complimentary']];
+                } elseif (preg_match('/\b(support\s+access|workspace\s+support)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'support-access']];
                 } elseif (preg_match('/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired|paid\s+subscriptions?\s+(?:list|table|page))\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'subscriptions', 'filter' => 'expired']];
                 } elseif (preg_match('/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+(?:management|dashboard)|ai\s+saas\s+(?:dashboard|management|console))\b/i', $low)) {
@@ -1027,15 +1150,15 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
                     $steps[] = ['actionId' => 'nav.open_super_admin_section', 'params' => ['section' => 'registry']];
                 } elseif (preg_match('/\b(system\s+settings|platform\s+settings)\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_super_admin_section', 'params' => ['section' => 'settings']];
-                } elseif (preg_match('/\b(customers?\s+(?:list|management|directory|panel)|saas\s+customers?)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
-                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'customers']];
+                } elseif (preg_match('/\b(customers?\s+(?:list|management|directory|panel)|saas\s+customers?|registered\s+customers?|complimentary\s+customers?|customer\'?s?\s+assistant)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => preg_match('/assistant/i', $low) ? 'assistants' : 'customers']];
                 } elseif (preg_match('/\b(saas\s+purchases?|purchase\s+history|all\s+purchases)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'purchases']];
                 } elseif (preg_match('/\b(saas\s+notifications?|admin\s+alerts|unread\s+alerts)\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'notifications']];
                 }
             }
-            if (empty($steps) && preg_match('/\b(how\s+many|kitne|kitni|what\s+is|what\'?s|show|tell\s+me|batao|report|count|total|summary)\b/i', $low) && preg_match('/\b(nova\s*ai|saas|provider\s+cost|ai\s+cost|new\s+registrations?|registered\s+customers?|customer\s+counts?|purchased\s+nova|paid\s+subscriptions?|active\s+paid|free\s+trial|installed\s+nova|website\s+installations?|expired\s+subscriptions?|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses)\b/i', $low)) {
+            if (empty($steps) && preg_match('/\b(how\s+many|kitne|kitni|what\s+is|what\'?s|show|tell\s+me|batao|report|count|total|summary)\b/i', $low) && preg_match('/\b(nova\s*ai|saas|provider\s+cost|ai\s+cost|monthly\s+cost|new\s+registrations?|registered\s+customers?|customer\s+counts?|purchased\s+nova|paid\s+subscriptions?|active\s+paid|free\s+trial|complimentary|free\s+accounts?|licenses?|vouchers?|installed\s+nova|website\s+installations?|expired\s+subscriptions?|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses)\b/i', $low)) {
                 $rbacSaas = novaValidateRegistryAction('sa_saas.query_commercial_metrics', [], $portalCtx, $sess, $novaDir);
                 if (empty($rbacSaas['allowed'])) {
                     return ['intentMode' => 'retrieve_data', 'semanticGoal' => 'retrieve_commercial_saas_metrics', 'steps' => [], 'actionRequest' => null, 'actionDenied' => ['actionId' => 'sa_saas.query_commercial_metrics', 'code' => $rbacSaas['code'] ?? 'ROLE_FORBIDDEN', 'reason' => $rbacSaas['reason'] ?? 'Restricted'], 'clarification' => null];
@@ -3474,10 +3597,12 @@ function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memo
 
     if ($toolResult && ($toolResult['tool'] ?? '') === 'get_commercial_saas_metrics') {
         $m = $toolResult['summary'] ?? [];
+        $cu = $m['complimentaryUsage'] ?? [];
+        $compCostVal = floatval($cu['aiCostUsd'] ?? ($cu['costUsd'] ?? 0));
         if ($lc === 'roman_ur') {
-            return "NOVA AI SaaS live verified metrics: Total Customers **" . intval($m['totalCustomers'] ?? 0) . "** (Aaj new: **" . intval($m['newCustomersToday'] ?? 0) . "**), Aaj ki paid purchases: **" . intval($m['todaysPurchases'] ?? 0) . "** (Sandbox: " . intval($m['todaysSandboxPurchases'] ?? 0) . "), Active Paid: **" . intval($m['activePaidCustomers'] ?? 0) . "**, Free Trial: **" . intval($m['freeTrialCustomers'] ?? 0) . "**, Expired: **" . intval($m['expiredSubscriptions'] ?? 0) . "**, Verified Websites Installed: **" . intval($m['verifiedInstallations'] ?? 0) . "**, Collected Revenue: **$" . number_format(floatval($m['collectedRevenueUsd'] ?? 0), 2) . "** (MRR: $" . number_format(floatval($m['mrrUsd'] ?? 0), 2) . "), AI Provider Cost: **$" . number_format(floatval($m['aiProviderCostUsd'] ?? 0), 5) . "**.";
+            return "NOVA AI SaaS live verified metrics: Total Customers **" . intval($m['totalCustomers'] ?? 0) . "** (Aaj new: **" . intval($m['newCustomersToday'] ?? 0) . "**), Active Paid: **" . intval($m['activePaidCustomers'] ?? 0) . "**, Complimentary/Free: **" . intval($m['complimentaryCustomers'] ?? 0) . "** (Lifetime: " . intval($m['complimentaryLifetimeCustomers'] ?? 0) . ", Paid Revenue: **$0.00**, AI Cost: **$" . number_format($compCostVal, 5) . "** across " . intval($cu['messages'] ?? 0) . " msgs), Free Trial: **" . intval($m['freeTrialCustomers'] ?? 0) . "**, Expired Subs: **" . intval($m['expiredSubscriptions'] ?? 0) . "**, Active/Expired Licenses: **" . intval($m['activeLicensesCount'] ?? 0) . "/" . intval($m['expiredLicensesCount'] ?? 0) . "**, Verified Websites Installed: **" . intval($m['verifiedInstallations'] ?? 0) . "**, Collected Revenue: **$" . number_format(floatval($m['collectedRevenueUsd'] ?? 0), 2) . "** (MRR: $" . number_format(floatval($m['mrrUsd'] ?? 0), 2) . "), Total AI Provider Cost: **$" . number_format(floatval($m['aiProviderCostUsd'] ?? 0), 5) . "**.";
         }
-        return "**NOVA AI for Business — Verified Commercial Metrics (Sandbox Excluded):**\n- **Registered Customers:** " . intval($m['totalCustomers'] ?? 0) . " (" . intval($m['newCustomersToday'] ?? 0) . " new today)\n- **Purchases Today:** " . intval($m['todaysPurchases'] ?? 0) . " verified paid (" . intval($m['monthlyPurchases'] ?? 0) . " this month; " . intval($m['todaysSandboxPurchases'] ?? 0) . " sandbox simulated excluded)\n- **Subscriptions:** " . intval($m['activePaidCustomers'] ?? 0) . " active paid, " . intval($m['freeTrialCustomers'] ?? 0) . " free trial, " . intval($m['expiredSubscriptions'] ?? 0) . " expired, " . intval($m['cancelledSubscriptions'] ?? 0) . " canceled\n- **Verified Website Installations:** " . intval($m['verifiedInstallations'] ?? 0) . " (" . intval($m['verifiedDomainsCount'] ?? 0) . " unique domains)\n- **Collected Revenue:** $" . number_format(floatval($m['collectedRevenueUsd'] ?? 0), 2) . " (MRR: $" . number_format(floatval($m['mrrUsd'] ?? 0), 2) . " | ARR: $" . number_format(floatval($m['arrUsd'] ?? 0), 2) . ")\n- **AI Provider Cost:** $" . number_format(floatval($m['aiProviderCostUsd'] ?? 0), 5) . " across " . intval($m['totalMessages'] ?? 0) . " messages | **Gross Contribution:** $" . number_format(floatval($m['grossContributionUsd'] ?? 0), 2);
+        return "**NOVA AI for Business — Verified Commercial Metrics (Sandbox & Complimentary Excluded From Paid Revenue):**\n- **Registered Customers:** " . intval($m['totalCustomers'] ?? 0) . " (" . intval($m['newCustomersToday'] ?? 0) . " new today; " . intval($m['manualCreatedCustomers'] ?? 0) . " manual)\n- **Paid Subscriptions:** " . intval($m['activePaidCustomers'] ?? 0) . " active paid, " . intval($m['freeTrialCustomers'] ?? 0) . " free trial, " . intval($m['expiredSubscriptions'] ?? 0) . " expired, " . intval($m['cancelledSubscriptions'] ?? 0) . " canceled\n- **Complimentary & Lifetime Access ($0 Paid Revenue):** " . intval($m['complimentaryCustomers'] ?? 0) . " complimentary (" . intval($m['complimentaryLifetimeCustomers'] ?? 0) . " lifetime) · **Free Account Consumption:** " . intval($cu['messages'] ?? 0) . " msgs, $" . number_format($compCostVal, 5) . " actual AI cost\n- **Licenses & Vouchers:** " . intval($m['activeLicensesCount'] ?? 0) . " active / " . intval($m['expiredLicensesCount'] ?? 0) . " expired licenses, " . intval($m['activeVouchersCount'] ?? 0) . " active vouchers\n- **Purchases Today:** " . intval($m['todaysPurchases'] ?? 0) . " verified paid (" . intval($m['monthlyPurchases'] ?? 0) . " this month; " . intval($m['todaysSandboxPurchases'] ?? 0) . " sandbox excluded)\n- **Verified Website Installations:** " . intval($m['verifiedInstallations'] ?? 0) . " (" . intval($m['verifiedDomainsCount'] ?? 0) . " unique domains)\n- **Collected Revenue:** $" . number_format(floatval($m['collectedRevenueUsd'] ?? 0), 2) . " (MRR: $" . number_format(floatval($m['mrrUsd'] ?? 0), 2) . " | ARR: $" . number_format(floatval($m['arrUsd'] ?? 0), 2) . ")\n- **Total AI Provider Cost:** $" . number_format(floatval($m['aiProviderCostUsd'] ?? 0), 5) . " across " . intval($m['totalMessages'] ?? 0) . " messages | **Gross Contribution:** $" . number_format(floatval($m['grossContributionUsd'] ?? 0), 2);
     }
     if ($toolResult && ($toolResult['tool'] ?? '') === 'get_sales_and_revenue_summary') {
         $s = $toolResult['summary'];
@@ -3731,7 +3856,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
 
     $toolResult = null;
     $isRealSuperAdminTool = !empty($sess['authenticated']) && strtoupper((string)($sess['role'] ?? '')) === 'SUPER_ADMIN' && empty($portalCtx['simulatedBySuperAdmin']);
-    if (!empty($portalCtx['toolsAllowed']) && $isRealSuperAdminTool && preg_match('/\b(nova\s*ai|saas|commercial|provider\s+cost|ai\s+cost|registrations?|registered\s+customers?|customer\s+counts?|installed|installations?|expired\s+subscriptions?|paid\s+subscriptions?|active\s+paid|free\s+trial|purchased\s+nova|subscription\s+revenue|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses|manual\s+payment)\b/i', $msg)) {
+    if (!empty($portalCtx['toolsAllowed']) && $isRealSuperAdminTool && preg_match('/\b(nova\s*ai|saas|commercial|provider\s+cost|ai\s+cost|monthly\s+cost|registrations?|registered\s+customers?|customer\s+counts?|installed|installations?|expired\s+subscriptions?|paid\s+subscriptions?|active\s+paid|free\s+trial|complimentary|free\s+accounts?|licenses?|vouchers?|purchased\s+nova|subscription\s+revenue|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses|manual\s+payment)\b/i', $msg)) {
         try {
             require_once __DIR__ . '/nova-saas-db.php';
             $saasStore = new NovaSaasStore($dataDir);

@@ -81,7 +81,9 @@ class NovaSaasStore {
         'leads', 'subscriptions', 'usage_events', 'integration_connections',
         'action_audit_logs', 'team_members', 'billing_invoices',
         'manual_payment_claims', 'financial_transactions', 'operating_expenses',
-        'admin_notifications', 'support_tickets'
+        'admin_notifications', 'support_tickets',
+        'saas_licenses', 'saas_vouchers', 'voucher_redemptions',
+        'account_invitations', 'sa_support_sessions', 'structured_products'
     ];
 
     public function __construct($dataDir) {
@@ -277,6 +279,146 @@ SQL;
             $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
             $stmt->execute(['v003_commercial_admin', date('c')]);
         }
+        if (empty($applied['v004_platform_owner_control'])) {
+            $ensureCol = function($tbl, $col, $defSql) {
+                $exists = false;
+                foreach ($this->pdo->query("PRAGMA table_info(\"{$tbl}\")") as $ci) {
+                    if (strcasecmp((string)($ci['name'] ?? ''), $col) === 0) { $exists = true; break; }
+                }
+                if (!$exists) {
+                    $this->pdo->exec("ALTER TABLE \"{$tbl}\" ADD COLUMN \"{$col}\" {$defSql}");
+                }
+            };
+            $ensureCol('ai_organizations', 'phone', "TEXT DEFAULT ''");
+            $ensureCol('ai_organizations', 'country', "TEXT DEFAULT ''");
+            $ensureCol('ai_organizations', 'detected_industry', "TEXT DEFAULT ''");
+            $ensureCol('ai_organizations', 'registration_source', "TEXT DEFAULT 'self_registered'");
+            $ensureCol('ai_organizations', 'account_type', "TEXT DEFAULT 'trial'");
+            $ensureCol('ai_organizations', 'daily_request_cap', "INTEGER DEFAULT 500");
+            $ensureCol('ai_organizations', 'monthly_usd_cap', "REAL DEFAULT 25.0");
+
+            $ensureCol('ai_users', 'username', "TEXT DEFAULT ''");
+            $ensureCol('ai_users', 'email_verified', "INTEGER DEFAULT 0");
+            $ensureCol('ai_users', 'must_change_password', "INTEGER DEFAULT 0");
+            $ensureCol('ai_users', 'locked', "INTEGER DEFAULT 0");
+            $ensureCol('ai_users', 'last_login_at', "TEXT DEFAULT ''");
+            $ensureCol('ai_users', 'token_version', "INTEGER DEFAULT 1");
+
+            $ensureCol('subscriptions', 'access_type', "TEXT DEFAULT 'free_trial'");
+            $ensureCol('subscriptions', 'is_lifetime', "INTEGER DEFAULT 0");
+            $ensureCol('subscriptions', 'is_complimentary', "INTEGER DEFAULT 0");
+            $ensureCol('subscriptions', 'custom_monthly_price_usd', "REAL DEFAULT 0");
+            $ensureCol('subscriptions', 'custom_annual_price_usd', "REAL DEFAULT 0");
+            $ensureCol('subscriptions', 'currency', "TEXT DEFAULT 'USD'");
+            $ensureCol('subscriptions', 'token_limit', "INTEGER DEFAULT 250000");
+            $ensureCol('subscriptions', 'product_limit', "INTEGER DEFAULT 100");
+            $ensureCol('subscriptions', 'team_limit', "INTEGER DEFAULT 1");
+            $ensureCol('subscriptions', 'integrations_allowed', "INTEGER DEFAULT 0");
+            $ensureCol('subscriptions', 'sync_frequency', "TEXT DEFAULT 'weekly'");
+            $ensureCol('subscriptions', 'spend_cap_usd', "REAL DEFAULT 25.0");
+            $ensureCol('subscriptions', 'daily_limit', "INTEGER DEFAULT 500");
+            $ensureCol('subscriptions', 'allowed_domains_json', "TEXT DEFAULT '[]'");
+
+            $sql4 = <<<'SQL'
+CREATE TABLE IF NOT EXISTS saas_licenses (
+    id TEXT PRIMARY KEY,
+    license_code_hash TEXT UNIQUE NOT NULL,
+    masked_code TEXT NOT NULL,
+    organization_id TEXT DEFAULT '',
+    user_id TEXT DEFAULT '',
+    plan_id TEXT NOT NULL,
+    access_type TEXT DEFAULT 'complimentary_lifetime',
+    status TEXT DEFAULT 'active',
+    is_lifetime INTEGER DEFAULT 0,
+    activation_date TEXT DEFAULT '',
+    expiry_date TEXT DEFAULT '',
+    allowed_domains_json TEXT DEFAULT '[]',
+    max_assistants INTEGER DEFAULT 5,
+    monthly_messages INTEGER DEFAULT 15000,
+    token_limit INTEGER DEFAULT 2000000,
+    max_crawl_pages INTEGER DEFAULT 2000,
+    kb_mb_limit INTEGER DEFAULT 250,
+    spend_cap_usd REAL DEFAULT 25.0,
+    entitlements_json TEXT DEFAULT '{}',
+    assigned_by TEXT DEFAULT '',
+    activated_at TEXT DEFAULT '',
+    history_json TEXT DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_lic_org ON saas_licenses(organization_id);
+CREATE TABLE IF NOT EXISTS saas_vouchers (
+    id TEXT PRIMARY KEY,
+    code TEXT UNIQUE NOT NULL,
+    voucher_type TEXT NOT NULL,
+    plan_id TEXT DEFAULT 'business',
+    access_type TEXT DEFAULT 'complimentary_monthly',
+    duration_days INTEGER DEFAULT 30,
+    is_lifetime INTEGER DEFAULT 0,
+    discount_percent REAL DEFAULT 0,
+    discount_amount_usd REAL DEFAULT 0,
+    max_redemptions INTEGER DEFAULT 1,
+    redemption_count INTEGER DEFAULT 0,
+    target_org_id TEXT DEFAULT '',
+    allowed_domain TEXT DEFAULT '',
+    expires_at TEXT DEFAULT '',
+    entitlements_json TEXT DEFAULT '{}',
+    status TEXT DEFAULT 'active',
+    created_by TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS voucher_redemptions (
+    id TEXT PRIMARY KEY,
+    voucher_id TEXT NOT NULL,
+    organization_id TEXT NOT NULL,
+    user_id TEXT DEFAULT '',
+    code TEXT NOT NULL,
+    redeemed_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_vr_unique ON voucher_redemptions(voucher_id, organization_id);
+CREATE TABLE IF NOT EXISTS account_invitations (
+    id TEXT PRIMARY KEY,
+    organization_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    token_hash TEXT UNIQUE NOT NULL,
+    email TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT '',
+    created_by TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sa_support_sessions (
+    id TEXT PRIMARY KEY,
+    admin_uid TEXT NOT NULL,
+    admin_name TEXT NOT NULL,
+    organization_id TEXT NOT NULL,
+    reason TEXT DEFAULT '',
+    read_only INTEGER DEFAULT 1,
+    token_hash TEXT UNIQUE NOT NULL,
+    expires_at TEXT NOT NULL,
+    ended_at TEXT DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS structured_products (
+    id TEXT PRIMARY KEY,
+    assistant_id TEXT NOT NULL,
+    organization_id TEXT DEFAULT '',
+    name TEXT NOT NULL,
+    category TEXT DEFAULT '',
+    price TEXT DEFAULT '',
+    currency TEXT DEFAULT '',
+    description TEXT DEFAULT '',
+    specs_json TEXT DEFAULT '{}',
+    source_url TEXT DEFAULT '',
+    in_stock INTEGER DEFAULT 1,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sprod_asst ON structured_products(assistant_id);
+SQL;
+            $this->pdo->exec($sql4);
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v004_platform_owner_control', date('c')]);
+        }
     }
 
     private function bootstrapJsonDb() {
@@ -464,6 +606,18 @@ SQL;
         return $next;
     }
 
+    public function getOrgUsageDay($orgId, $dayPrefix = '') {
+        if ($dayPrefix === '') $dayPrefix = date('Y-m-d');
+        $events = $this->findAll('usage_events', ['organization_id' => $orgId], 'created_at DESC', 1500);
+        $msgs = 0;
+        foreach ($events as $e) {
+            if (substr((string)($e['created_at'] ?? ''), 0, 10) === $dayPrefix) {
+                $msgs += intval($e['messages_delta'] ?? 0);
+            }
+        }
+        return $msgs;
+    }
+
     public function getOrgUsageMonth($orgId, $monthKey = '') {
         if ($monthKey === '') $monthKey = date('Y-m');
         $events = $this->findAll('usage_events', ['organization_id' => $orgId, 'month_key' => $monthKey], '', 5000);
@@ -534,8 +688,9 @@ SQL;
             $this->deleteWhere('knowledge_chunks', ['assistant_id' => $aid]);
             $this->deleteWhere('widget_installations', ['assistant_id' => $aid]);
             $this->deleteWhere('messages', ['assistant_id' => $aid]);
+            $this->deleteWhere('structured_products', ['assistant_id' => $aid]);
         }
-        foreach (['verified_domains', 'conversations', 'leads', 'usage_events', 'integration_connections', 'billing_invoices', 'manual_payment_claims', 'financial_transactions', 'support_tickets', 'admin_notifications', 'team_members', 'subscriptions', 'ai_assistants', 'ai_users', 'ai_organizations'] as $tbl) {
+        foreach (['verified_domains', 'conversations', 'leads', 'usage_events', 'integration_connections', 'billing_invoices', 'manual_payment_claims', 'financial_transactions', 'support_tickets', 'admin_notifications', 'team_members', 'saas_licenses', 'voucher_redemptions', 'account_invitations', 'sa_support_sessions', 'structured_products', 'subscriptions', 'ai_assistants', 'ai_users', 'ai_organizations'] as $tbl) {
             $col = ($tbl === 'ai_organizations') ? 'id' : 'organization_id';
             $this->deleteWhere($tbl, [$col => $orgId]);
         }
@@ -578,6 +733,8 @@ SQL;
         $events = $this->findAll('usage_events', [], 'created_at DESC', 5000);
         $expenses = $this->findAll('operating_expenses', [], 'created_at DESC', 1000);
         $notifs = $this->findAll('admin_notifications', [], 'created_at DESC', 500);
+        $licenses = $this->findAll('saas_licenses', [], 'created_at DESC', 2000);
+        $vouchers = $this->findAll('saas_vouchers', [], 'created_at DESC', 1000);
         $plans = $this->loadSaasSettings()['plans'];
 
         $today = date('Y-m-d');
@@ -586,38 +743,63 @@ SQL;
 
         $newCustomersToday = 0;
         $orgsInRange = 0;
+        $manualCreatedCustomers = 0;
         foreach ($orgs as $o) {
             if (substr((string)($o['created_at'] ?? ''), 0, 10) === $today) $newCustomersToday++;
             if ($inRange($o['created_at'] ?? '')) $orgsInRange++;
+            if (($o['registration_source'] ?? '') === 'manual_super_admin') $manualCreatedCustomers++;
         }
 
         $activePaid = 0;
         $activeSandboxPaid = 0;
         $freeTrials = 0;
+        $complimentaryCustomers = 0;
+        $complimentaryLifetimeCustomers = 0;
+        $partnerCustomers = 0;
+        $demoCustomers = 0;
         $expiredSubs = 0;
         $cancelledSubs = 0;
         $mrrUsd = 0.0;
+        $compOrgIds = [];
 
         foreach ($subs as $s) {
             $st = strtolower((string)($s['status'] ?? 'trialing'));
             $pid = strtolower((string)($s['plan_id'] ?? 'trial'));
             $mode = strtolower((string)($s['mode'] ?? 'sandbox'));
+            $accType = strtolower((string)($s['access_type'] ?? ''));
+            $isLifetime = !empty($s['is_lifetime']) || $accType === 'complimentary_lifetime';
+            $isComp = !empty($s['is_complimentary']) || strpos($accType, 'complimentary') !== false || in_array($mode, ['complimentary', 'free', 'demo', 'internal', 'voucher'], true);
             $end = (string)($s['current_period_end'] ?? '');
-            $isExpiredByDate = ($end !== '' && $end < $nowIso && $st !== 'canceled');
+            $isExpiredByDate = (!$isLifetime && $end !== '' && $end < $nowIso && $st !== 'canceled');
             if ($st === 'canceled' || $st === 'cancelled') {
                 $cancelledSubs++;
             } elseif ($st === 'expired' || $isExpiredByDate) {
                 $expiredSubs++;
+            } elseif ($accType === 'partner') {
+                $partnerCustomers++;
+                if ($isComp) $compOrgIds[$s['organization_id']] = true;
+            } elseif ($accType === 'demo') {
+                $demoCustomers++;
+                $compOrgIds[$s['organization_id']] = true;
+            } elseif ($isComp) {
+                $complimentaryCustomers++;
+                if ($isLifetime) $complimentaryLifetimeCustomers++;
+                $compOrgIds[$s['organization_id']] = true;
             } elseif ($pid === 'trial' || $st === 'trialing') {
                 $freeTrials++;
+                $compOrgIds[$s['organization_id']] = true;
             } elseif ($st === 'active') {
                 if ($mode === 'sandbox') {
                     $activeSandboxPaid++;
                 } else {
                     $activePaid++;
                     $pl = $plans[$pid] ?? null;
-                    if ($pl) {
-                        $cyc = strtolower((string)($s['billing_cycle'] ?? 'monthly'));
+                    $cyc = strtolower((string)($s['billing_cycle'] ?? 'monthly'));
+                    $customMonthly = floatval($s['custom_monthly_price_usd'] ?? 0);
+                    $customAnnual = floatval($s['custom_annual_price_usd'] ?? 0);
+                    if ($customMonthly > 0 || $customAnnual > 0) {
+                        $mrrUsd += ($cyc === 'annual' && $customAnnual > 0) ? ($customAnnual / 12.0) : $customMonthly;
+                    } elseif ($pl) {
                         $mrrUsd += ($cyc === 'annual')
                             ? (floatval($pl['annualPriceUsd'] ?? ($pl['priceUsd'] * 12)) / 12.0)
                             : floatval($pl['priceUsd'] ?? 0);
@@ -697,16 +879,45 @@ SQL;
 
         $aiCostUsd = 0.0;
         $totalMessages = 0;
+        $compCostUsd = 0.0;
+        $compMessages = 0;
+        $compTokIn = 0;
+        $compTokOut = 0;
         foreach ($events as $e) {
             if (!$inRange($e['created_at'] ?? '')) continue;
             $c = floatval($e['cost_usd'] ?? 0);
+            $mDelta = intval($e['messages_delta'] ?? 0);
             $aiCostUsd += $c;
-            $totalMessages += intval($e['messages_delta'] ?? 0);
+            $totalMessages += $mDelta;
+            if (!empty($compOrgIds[$e['organization_id'] ?? ''])) {
+                $compCostUsd += $c;
+                $compMessages += $mDelta;
+                $compTokIn += intval($e['tokens_in'] ?? 0);
+                $compTokOut += intval($e['tokens_out'] ?? 0);
+            }
             $day = substr((string)($e['created_at'] ?? ''), 0, 10);
             if ($day !== '') {
                 if (!isset($dailyMap[$day])) $dailyMap[$day] = ['date' => $day, 'revenueUsd' => 0.0, 'sandboxUsd' => 0.0, 'costUsd' => 0.0];
                 $dailyMap[$day]['costUsd'] += $c;
             }
+        }
+
+        $activeLicenses = 0;
+        $expiredLicenses = 0;
+        foreach ($licenses as $lic) {
+            $lst = strtolower((string)($lic['status'] ?? 'active'));
+            $lexp = (string)($lic['expiry_date'] ?? '');
+            if ($lst === 'active' && (empty($lic['is_lifetime']) && $lexp !== '' && $lexp < $nowIso)) {
+                $expiredLicenses++;
+            } elseif ($lst === 'expired') {
+                $expiredLicenses++;
+            } elseif ($lst === 'active') {
+                $activeLicenses++;
+            }
+        }
+        $activeVouchers = 0;
+        foreach ($vouchers as $vc) {
+            if (strtolower((string)($vc['status'] ?? '')) === 'active') $activeVouchers++;
         }
 
         $opExpUsd = 0.0;
@@ -731,9 +942,24 @@ SQL;
             'newCustomersToday' => $newCustomersToday,
             'activePaidCustomers' => $activePaid,
             'activeSandboxPaidCustomers' => $activeSandboxPaid,
+            'complimentaryCustomers' => $complimentaryCustomers,
+            'complimentaryLifetimeCustomers' => $complimentaryLifetimeCustomers,
+            'partnerCustomers' => $partnerCustomers,
+            'demoCustomers' => $demoCustomers,
+            'manualCreatedCustomers' => $manualCreatedCustomers,
             'freeTrialCustomers' => $freeTrials,
             'expiredSubscriptions' => $expiredSubs,
             'cancelledSubscriptions' => $cancelledSubs,
+            'activeLicensesCount' => $activeLicenses,
+            'expiredLicensesCount' => $expiredLicenses,
+            'activeVouchersCount' => $activeVouchers,
+            'complimentaryUsage' => [
+                'orgsCount' => count($compOrgIds),
+                'messages' => $compMessages,
+                'tokensIn' => $compTokIn,
+                'tokensOut' => $compTokOut,
+                'aiCostUsd' => round($compCostUsd, 5)
+            ],
             'activeAssistants' => $activeAssistants,
             'totalAssistants' => count($assts),
             'verifiedInstallations' => $verifiedInstalls,

@@ -310,11 +310,141 @@ if (!function_exists('novaSaasExtractHtml')) {
             'metaDescription' => $metaDesc,
             'canonicalUrl' => $canonical,
             'themeColor' => $themeColor,
+            'platform' => novaSaasDetectPlatform($htmlStr, $pageUrl),
             'structuredData' => $structuredItems,
+            'ogPrice' => preg_match('/<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([^"\']+)["\']/i', $htmlStr, $opm) ? trim($opm[1]) : '',
+            'ogCurrency' => preg_match('/<meta[^>]+property=["\']product:price:currency["\'][^>]+content=["\']([^"\']+)["\']/i', $htmlStr, $ocm) ? trim($ocm[1]) : '',
             'links' => array_keys($links),
             'text' => $text,
             'requiresJsWorker' => $requiresJs
         ];
+    }
+}
+
+if (!function_exists('novaSaasDetectPlatform')) {
+    function novaSaasDetectPlatform($htmlStr, $url = '') {
+        $low = strtolower((string)$htmlStr);
+        if (strpos($low, 'cdn.shopify.com') !== false || strpos($low, 'shopify.theme') !== false) return 'Shopify';
+        if (strpos($low, 'woocommerce') !== false || strpos($low, 'wc-block') !== false) return 'WooCommerce / WordPress';
+        if (strpos($low, 'wp-content/') !== false || strpos($low, 'wp-includes/') !== false) return 'WordPress';
+        if (strpos($low, 'webflow.com') !== false || strpos($low, 'w-webflow-badge') !== false) return 'Webflow';
+        if (strpos($low, 'wixstatic.com') !== false || strpos($low, 'x-wix-') !== false) return 'Wix';
+        if (strpos($low, '__next_data__') !== false || strpos($low, '/_next/static') !== false) return 'Next.js / React';
+        return 'Custom HTML';
+    }
+}
+
+if (!function_exists('novaSaasExtractStructuredProducts')) {
+    function novaSaasExtractStructuredProducts($pages) {
+        $items = [];
+        $seen = [];
+        $pushItem = function($row) use (&$items, &$seen) {
+            $name = trim((string)($row['name'] ?? ''));
+            if ($name === '' || strlen($name) < 2) return;
+            $key = strtolower(preg_replace('/\s+/', ' ', $name));
+            if (isset($seen[$key])) return;
+            $seen[$key] = true;
+            $items[] = [
+                'name' => substr($name, 0, 160),
+                'category' => substr(trim((string)($row['category'] ?? 'Offering')), 0, 80),
+                'price' => substr(trim((string)($row['price'] ?? '')), 0, 40),
+                'currency' => substr(trim((string)($row['currency'] ?? '')), 0, 12),
+                'description' => substr(trim((string)($row['description'] ?? '')), 0, 500),
+                'specs' => is_array($row['specs'] ?? null) ? $row['specs'] : [],
+                'sourceUrl' => substr((string)($row['sourceUrl'] ?? ''), 0, 300),
+                'inStock' => !isset($row['inStock']) || !empty($row['inStock'])
+            ];
+        };
+
+        $inspectLd = function($node, $pageUrl) use (&$inspectLd, $pushItem) {
+            if (!is_array($node)) return;
+            if (isset($node['@graph']) && is_array($node['@graph'])) {
+                foreach ($node['@graph'] as $g) $inspectLd($g, $pageUrl);
+                return;
+            }
+            if (array_is_list($node)) {
+                foreach ($node as $el) $inspectLd($el, $pageUrl);
+                return;
+            }
+            $type = $node['@type'] ?? '';
+            $typeStr = is_array($type) ? implode(',', $type) : (string)$type;
+            if (preg_match('/Product|Service|Offer|MenuItem|SoftwareApplication/i', $typeStr) && !empty($node['name'])) {
+                $offers = is_array($node['offers'] ?? null) ? $node['offers'] : [];
+                if (array_is_list($offers) && !empty($offers[0])) $offers = $offers[0];
+                $price = (string)($offers['price'] ?? ($offers['lowPrice'] ?? ($node['price'] ?? '')));
+                $curr = (string)($offers['priceCurrency'] ?? ($node['priceCurrency'] ?? ''));
+                $avail = (string)($offers['availability'] ?? '');
+                $pushItem([
+                    'name' => (string)$node['name'],
+                    'category' => preg_replace('/[^a-zA-Z0-9\s]/', '', $typeStr) ?: 'Product',
+                    'price' => $price,
+                    'currency' => $curr,
+                    'description' => strip_tags((string)($node['description'] ?? '')),
+                    'specs' => array_filter([
+                        'sku' => (string)($node['sku'] ?? ''),
+                        'brand' => is_array($node['brand'] ?? null) ? ($node['brand']['name'] ?? '') : (string)($node['brand'] ?? '')
+                    ]),
+                    'sourceUrl' => $pageUrl,
+                    'inStock' => stripos($avail, 'OutOfStock') === false
+                ]);
+            }
+        };
+
+        foreach ($pages as $pg) {
+            $pUrl = (string)($pg['url'] ?? '');
+            foreach (($pg['structuredData'] ?? []) as $ld) {
+                $inspectLd($ld, $pUrl);
+            }
+            if (!empty($pg['ogPrice']) && !empty($pg['title'])) {
+                $pushItem([
+                    'name' => trim(preg_split('/\s+[\|\-–—:]\s+/', (string)$pg['title'])[0] ?? (string)$pg['title']),
+                    'category' => 'Product',
+                    'price' => $pg['ogPrice'],
+                    'currency' => $pg['ogCurrency'] ?? '',
+                    'description' => (string)($pg['metaDescription'] ?? ''),
+                    'sourceUrl' => $pUrl
+                ]);
+            }
+            $txt = (string)($pg['text'] ?? '');
+            if (preg_match_all('/^([^\n\$€£Rs]{3,75})\s+((?:\$|USD|EUR|GBP|PKR|Rs\.?)\s*\d[\d,]*(?:\.\d{1,2})?(?:\s*\/[a-z]+)?)/mi', $txt, $pm, PREG_SET_ORDER)) {
+                foreach (array_slice($pm, 0, 12) as $m) {
+                    $label = trim($m[1]);
+                    if (preg_match('/^(total|subtotal|shipping|tax|discount|save)/i', $label)) continue;
+                    $pushItem([
+                        'name' => $label,
+                        'category' => 'Extracted Offering',
+                        'price' => trim($m[2]),
+                        'description' => substr(trim($pg['metaDescription'] ?? ''), 0, 220),
+                        'sourceUrl' => $pUrl
+                    ]);
+                }
+            }
+        }
+        return array_slice($items, 0, 80);
+    }
+}
+
+if (!function_exists('novaSaasSearchCatalog')) {
+    function novaSaasSearchCatalog($store, $assistantId, $query, $limit = 6) {
+        $rows = $store->findAll('structured_products', ['assistant_id' => $assistantId], '', 300);
+        if (empty($rows)) return [];
+        $qToks = novaSaasTokenize($query);
+        $qLow = strtolower((string)$query);
+        $scored = [];
+        foreach ($rows as $r) {
+            $hay = strtolower(($r['name'] ?? '') . ' ' . ($r['category'] ?? '') . ' ' . ($r['description'] ?? ''));
+            $score = 0.0;
+            foreach ($qToks as $qt) {
+                if (stripos((string)($r['name'] ?? ''), $qt) !== false) $score += 4.0;
+                elseif (strpos($hay, $qt) !== false) $score += 1.5;
+            }
+            if (strlen($qLow) >= 4 && strpos($hay, $qLow) !== false) $score += 5.0;
+            if ($score > 0 || empty($qToks) || preg_match('/product|service|price|plan|menu|offer|catalog|cost/i', $qLow)) {
+                $scored[] = ['score' => $score > 0 ? $score : 0.2, 'row' => $r];
+            }
+        }
+        usort($scored, fn($a, $b) => $b['score'] <=> $a['score']);
+        return array_map(fn($x) => $x['row'], array_slice($scored, 0, $limit));
     }
 }
 
@@ -535,21 +665,34 @@ if (!function_exists('novaSaasAnalyzeBusinessProfile')) {
         $host = novaSaasNormalizeHost($startUrl);
         $bizName = $titles[0] ?? ucfirst(explode('.', $host)[0] ?? 'Business');
         $bizName = trim(preg_split('/\s+[\|\-–—:]\s+/', $bizName)[0] ?? $bizName);
+        $platform = 'Custom HTML';
+        foreach ($pages as $pg) {
+            if (!empty($pg['platform']) && $pg['platform'] !== 'Custom HTML') { $platform = $pg['platform']; break; }
+        }
+        $products = novaSaasExtractStructuredProducts($pages);
+        $hasShipping = (bool)preg_match('/shipping\s+policy|delivery\s+time/i', $low);
+        $hasReturn = (bool)preg_match('/return\s+policy|refund\s+policy/i', $low);
+        $hasHours = (bool)preg_match('/\b(mon|tue|wed|thu|fri|sat|sun)\b.*?\d{1,2}\s*(?:am|pm)/i', $low);
+        $coverage = min(100, (count($pages) > 0 ? 25 : 0) + (min(25, count($pages) * 5)) + (!empty($emails) || !empty($phones) ? 15 : 0) + (!empty($products) || !empty($prices) ? 15 : 0) + ($hasShipping || $hasReturn ? 10 : 0) + (!empty($faqs) ? 10 : 0));
 
         return [
             'businessName' => substr($bizName, 0, 80),
             'websiteUrl' => $startUrl,
             'primaryDomain' => $host,
+            'platform' => $platform,
             'industry' => $industry,
             'pagesAnalyzed' => count($pages),
+            'productsCount' => count($products),
+            'catalogPreview' => array_slice($products, 0, 20),
             'detectedThemeColor' => $themeColor ?: '#5B46F6',
             'publicEmails' => array_slice(array_keys($emails), 0, 4),
             'publicPhones' => array_slice(array_keys($phones), 0, 3),
             'pricingSignals' => array_slice(array_keys($prices), 0, 8),
             'detectedFaqs' => array_slice($faqs, 0, 5),
-            'hasShippingPolicy' => (bool)preg_match('/shipping\s+policy|delivery\s+time/i', $low),
-            'hasReturnPolicy' => (bool)preg_match('/return\s+policy|refund\s+policy/i', $low),
-            'hasBusinessHours' => (bool)preg_match('/\b(mon|tue|wed|thu|fri|sat|sun)\b.*?\d{1,2}\s*(?:am|pm)/i', $low),
+            'hasShippingPolicy' => $hasShipping,
+            'hasReturnPolicy' => $hasReturn,
+            'hasBusinessHours' => $hasHours,
+            'coverageScore' => $coverage,
             'reviewRequired' => true,
             'analyzedAt' => date('c')
         ];
@@ -691,10 +834,41 @@ if (!function_exists('novaSaasCrawlSite')) {
         }
 
         $profile = novaSaasAnalyzeBusinessProfile($crawledPages, $normStart);
+        $asstRow = $store->findOne('ai_assistants', ['id' => $assistantId]);
+        $orgId = (string)($asstRow['organization_id'] ?? '');
+        $products = novaSaasExtractStructuredProducts($crawledPages);
+        if (!empty($products)) {
+            $store->deleteWhere('structured_products', ['assistant_id' => $assistantId]);
+            $catalogLines = [];
+            foreach ($products as $pr) {
+                $store->insert('structured_products', [
+                    'id' => 'spr_' . bin2hex(random_bytes(5)),
+                    'assistant_id' => $assistantId,
+                    'organization_id' => $orgId,
+                    'name' => $pr['name'],
+                    'category' => $pr['category'],
+                    'price' => $pr['price'],
+                    'currency' => $pr['currency'],
+                    'description' => $pr['description'],
+                    'specs_json' => json_encode($pr['specs'], JSON_UNESCAPED_UNICODE),
+                    'source_url' => $pr['sourceUrl'],
+                    'in_stock' => !empty($pr['inStock']) ? 1 : 0,
+                    'created_at' => date('c')
+                ]);
+                $catalogLines[] = $pr['name'] . ($pr['price'] !== '' ? ' (' . trim($pr['currency'] . ' ' . $pr['price']) . ')' : '') . ($pr['description'] !== '' ? ': ' . $pr['description'] : '');
+            }
+            novaSaasIndexDocument($store, $assistantId, 'catalog', 'Extracted Products & Services Catalog', implode("\n", $catalogLines), $normStart, ['count' => count($products)]);
+        }
         $store->updateWhere('ai_assistants', ['id' => $assistantId], [
             'business_profile_json' => json_encode($profile, JSON_UNESCAPED_UNICODE),
             'updated_at' => date('c')
         ]);
+        if ($orgId !== '' && !empty($profile['industry'])) {
+            $store->updateWhere('ai_organizations', ['id' => $orgId], [
+                'detected_industry' => $profile['industry'],
+                'updated_at' => date('c')
+            ]);
+        }
 
         $store->updateWhere('crawl_jobs', ['id' => $jobId], [
             'status' => empty($crawledPages) ? 'failed' : 'completed',

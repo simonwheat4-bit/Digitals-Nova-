@@ -389,8 +389,8 @@ export const NOVA_ACTION_REGISTRY = Object.freeze({
     id: 'sa_saas.query_commercial_metrics',
     title: 'Retrieve Verified Commercial AI SaaS Metrics',
     category: 'data_retrieval',
-    semanticPurpose: 'Fetch live SQLite/DB metrics for NOVA AI for Business: total customers, today registrations, active paid vs trial vs expired vs canceled subscriptions, today & monthly purchases, collected revenue, MRR, ARR, verified website installations, AI provider cost, operating expenses, and gross contribution (excluding sandbox transactions).',
-    description: 'Retrieve verified NOVA AI for Business SaaS commercial metrics (customers, purchases, MRR, expired subscriptions, website installations, AI costs).',
+    semanticPurpose: 'Fetch live SQLite/DB metrics for NOVA AI for Business: total customers, today registrations, active paid vs complimentary vs trial vs expired vs canceled subscriptions, complimentary AI usage & cost ($0 revenue contribution), active/expired licenses, vouchers, collected revenue, MRR, ARR, verified website installations, AI provider cost, operating expenses, and gross contribution.',
+    description: 'Retrieve verified NOVA AI for Business SaaS commercial metrics (customers, complimentary accounts & AI costs, licenses, purchases, MRR, expired subscriptions, website installations).',
     supportedVerticals: ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
     supportedModules: ['ANY_PORTAL'],
     requiredPermissions: ['SUPER_ADMIN'],
@@ -405,6 +405,116 @@ export const NOVA_ACTION_REGISTRY = Object.freeze({
     verificationMethod: 'tool_data_returned',
     failureRecovery: 'Verify SUPER_ADMIN role before exposing commercial data',
     auditType: 'ACTION_READ_SAAS_METRICS',
+    idempotent: true
+  },
+  'sa_saas.create_customer': {
+    id: 'sa_saas.create_customer',
+    title: 'Create Manual SaaS Customer Account',
+    category: 'saas_platform_owner',
+    semanticPurpose: 'Create a commercial NOVA AI customer organization & login manually from Super Admin with optional complimentary or paid subscription without exposing stored credentials.',
+    description: 'Open Create Customer form or create manual customer account after explicit confirmation.',
+    supportedVerticals: ['SUPER_ADMIN'],
+    supportedModules: ['ANY_PORTAL'],
+    requiredPermissions: ['SUPER_ADMIN'],
+    requiredSubscriptionFeatures: [],
+    parametersSchema: { name: 'string', businessName: 'string', email: 'string', planId: 'string', accessType: 'string' },
+    requiredState: 'Authenticated SUPER_ADMIN session + explicit confirmation',
+    expectedResult: 'Super Admin opens Create Customer workspace or executes after confirmation',
+    dependencies: [],
+    riskLevel: 'high',
+    confirmationRequired: true,
+    requiresServerAuth: true,
+    verificationMethod: 'state_route_match',
+    failureRecovery: 'Open Create Customer screen cleanly for missing details',
+    auditType: 'ACTION_SAAS_CREATE_CUSTOMER',
+    idempotent: false
+  },
+  'sa_saas.grant_complimentary_access': {
+    id: 'sa_saas.grant_complimentary_access',
+    title: 'Grant Complimentary or Custom Subscription',
+    category: 'saas_platform_owner',
+    semanticPurpose: 'Assign free trial, complimentary monthly/yearly/lifetime, partner, or demo access with bounded message/token/spend caps ($0 revenue contribution).',
+    description: 'Open Complimentary Access & grant bounded free/custom subscription with confirmation.',
+    supportedVerticals: ['SUPER_ADMIN'],
+    supportedModules: ['ANY_PORTAL'],
+    requiredPermissions: ['SUPER_ADMIN'],
+    requiredSubscriptionFeatures: [],
+    parametersSchema: { organizationId: 'string', planId: 'string', accessType: 'string', durationDays: 'number' },
+    requiredState: 'Authenticated SUPER_ADMIN session + explicit confirmation',
+    expectedResult: 'Complimentary access screen opened or subscription granted after confirmation',
+    dependencies: [],
+    riskLevel: 'high',
+    confirmationRequired: true,
+    requiresServerAuth: true,
+    verificationMethod: 'state_route_match',
+    failureRecovery: 'Verify SUPER_ADMIN role and organization target',
+    auditType: 'ACTION_SAAS_COMPLIMENTARY',
+    idempotent: false
+  },
+  'sa_saas.generate_license_or_voucher': {
+    id: 'sa_saas.generate_license_or_voucher',
+    title: 'Generate Cryptographic License Key or Voucher',
+    category: 'saas_platform_owner',
+    semanticPurpose: 'Generate cryptographic complimentary/lifetime license or promotional activation voucher inside Super Admin.',
+    description: 'Open License & Access Generator or Discount Coupons to issue activation codes with confirmation.',
+    supportedVerticals: ['SUPER_ADMIN'],
+    supportedModules: ['ANY_PORTAL'],
+    requiredPermissions: ['SUPER_ADMIN'],
+    requiredSubscriptionFeatures: [],
+    parametersSchema: { kind: 'string', planId: 'string', durationDays: 'number' },
+    requiredState: 'Authenticated SUPER_ADMIN session + explicit confirmation',
+    expectedResult: 'License or voucher generator screen opened or code generated after confirmation',
+    dependencies: [],
+    riskLevel: 'medium',
+    confirmationRequired: true,
+    requiresServerAuth: true,
+    verificationMethod: 'state_route_match',
+    failureRecovery: 'Verify SUPER_ADMIN permissions',
+    auditType: 'ACTION_SAAS_LICENSE_GEN',
+    idempotent: false
+  },
+  'sa_saas.start_website_research': {
+    id: 'sa_saas.start_website_research',
+    title: 'Run Autonomous Website Research & Indexing',
+    category: 'saas_platform_owner',
+    semanticPurpose: 'Open AI Assistants & Research Studio to crawl permitted website pages, extract structured products/services, and build isolated tenant knowledge.',
+    description: 'Open AI Assistants & Research Studio to start autonomous website training and product extraction.',
+    supportedVerticals: ['SUPER_ADMIN'],
+    supportedModules: ['ANY_PORTAL'],
+    requiredPermissions: ['SUPER_ADMIN'],
+    requiredSubscriptionFeatures: [],
+    parametersSchema: { assistantId: 'string', url: 'string' },
+    requiredState: 'Authenticated SUPER_ADMIN session',
+    expectedResult: 'Super Admin opens Research & Robot Studio workspace',
+    dependencies: [],
+    riskLevel: 'low',
+    confirmationRequired: false,
+    requiresServerAuth: true,
+    verificationMethod: 'state_route_match',
+    failureRecovery: 'Verify SUPER_ADMIN session',
+    auditType: 'ACTION_SAAS_RESEARCH',
+    idempotent: true
+  },
+  'sa_saas.generate_install_code': {
+    id: 'sa_saas.generate_install_code',
+    title: 'Generate Customer Widget Installation Code',
+    category: 'saas_platform_owner',
+    semanticPurpose: 'Open Website Installations & Widget Code Generator to inspect/copy public embed script, WordPress shortcode, and platform guides.',
+    description: 'Open Website Installations & Widget Code Generator in Super Admin.',
+    supportedVerticals: ['SUPER_ADMIN'],
+    supportedModules: ['ANY_PORTAL'],
+    requiredPermissions: ['SUPER_ADMIN'],
+    requiredSubscriptionFeatures: [],
+    parametersSchema: { assistantId: 'string' },
+    requiredState: 'Authenticated SUPER_ADMIN session',
+    expectedResult: 'Super Admin opens Website Installations & Code Generator',
+    dependencies: [],
+    riskLevel: 'low',
+    confirmationRequired: false,
+    requiresServerAuth: true,
+    verificationMethod: 'state_route_match',
+    failureRecovery: 'Verify SUPER_ADMIN session',
+    auditType: 'ACTION_SAAS_WIDGET_CODE',
     idempotent: true
   },
   'public.navigate_page': {
@@ -1171,10 +1281,28 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
   } else {
     const effAuthUpper = String(session?.role || portalCtx?.authenticatedRole || '').toUpperCase();
     const isRealSuperAdmin = effAuthUpper === 'SUPER_ADMIN' && !portalCtx?.simulatedBySuperAdmin;
-    if (isRealSuperAdmin || /\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|paid\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i.test(low)) {
-      if (/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me|view|navigate)\b/i.test(low)) {
+    if (isRealSuperAdmin || /\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|paid\s+subscriptions?|complimentary|free\s+accounts?|activation\s+codes?|vouchers?|saas\s+(?:revenue|dashboard|customers|assistants|notifications|licenses?))\b/i.test(low)) {
+      if (/\b(create|add|new|prepare)\b.*\b(customer(?:\s+account)?)\b/i.test(low)) {
+        steps.push({ actionId: 'sa_saas.create_customer', params: { module: 'create-customer' } });
+      } else if (/\b(prepare|grant|assign|give)\b.*\b(free|complimentary|lifetime|1-?year|one-?year)\b.*\b(subscription|access|plan|license)\b/i.test(low)) {
+        steps.push({ actionId: 'sa_saas.grant_complimentary_access', params: { module: 'complimentary', durationDays: /year|365/i.test(low) ? 365 : 30 } });
+      } else if (/\b(generate|create|issue)\b.*\b(activation\s+code|voucher|coupon|license(?:\s+key)?)\b/i.test(low)) {
+        steps.push({ actionId: 'sa_saas.generate_license_or_voucher', params: { module: /voucher|coupon/i.test(low) ? 'coupons' : 'licenses' } });
+      } else if (/\b(start|run)\b.*\b(website\s+training|website\s+research|crawl)\b/i.test(low)) {
+        steps.push({ actionId: 'sa_saas.start_website_research', params: { module: 'assistants' } });
+      } else if (/\b(generate|show|get|open)\b.*\b(installation\s+code|embed\s+code|widget\s+code|shortcode)\b/i.test(low)) {
+        steps.push({ actionId: 'sa_saas.generate_install_code', params: { module: 'installations' } });
+      } else if (/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me|view|navigate)\b/i.test(low)) {
         if (/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month'?s?\s+(?:subscription\s+)?revenue(?:\s+report)?|revenue\s+report)\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'revenue' } });
+        } else if (/\b(expired\s+licenses?|license\s+generator|all\s+licenses?)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'licenses', filter: /expired/i.test(low) ? 'expired' : '' } });
+        } else if (/\b(coupons?|vouchers?|activation\s+codes?)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'coupons' } });
+        } else if (/\b(complimentary\s+(?:access|customers|usage)|free\s+accounts?\s+(?:page|management))\b/i.test(low) && !/\b(cost|how\s+much|usage)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'complimentary' } });
+        } else if (/\b(support\s+access|workspace\s+support)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'support-access' } });
         } else if (/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired|paid\s+subscriptions?\s+(?:list|table|page))\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'subscriptions', filter: 'expired' } });
         } else if (/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+(?:management|dashboard)|ai\s+saas\s+(?:dashboard|management|console))\b/i.test(low)) {
@@ -1185,15 +1313,15 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'installations' } });
         } else if (/\b(ai\s+usage\s+(&|and)?\s*costs?|provider\s+cost\s+(?:page|screen|report)|operating\s+expenses)\b/i.test(low) && !/\bwhat\s+is\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'usage-costs' } });
-        } else if (/\b(customers?\s+(?:list|management|directory|panel)|saas\s+customers?)\b/i.test(low) && !/\bhow\s+many\b/i.test(low)) {
-          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'customers' } });
+        } else if (/\b(customers?\s+(?:list|management|directory|panel)|saas\s+customers?|registered\s+customers?|complimentary\s+customers?|customer\'?s?\s+assistant)\b/i.test(low) && !/\bhow\s+many\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: /assistant/i.test(low) ? 'assistants' : 'customers' } });
         } else if (/\b(saas\s+purchases?|purchase\s+history|all\s+purchases)\b/i.test(low) && !/\bhow\s+many\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'purchases' } });
         } else if (/\b(saas\s+notifications?|admin\s+alerts|unread\s+alerts)\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'notifications' } });
         }
       }
-      if (!steps.length && /\b(how\s+many|kitne|kitni|what\s+is|what\'?s|show|tell\s+me|batao|report|count|total|summary)\b/i.test(low) && /\b(nova\s*ai|saas|provider\s+cost|ai\s+cost|new\s+registrations?|registered\s+customers?|customer\s+counts?|purchased\s+nova|paid\s+subscriptions?|active\s+paid|free\s+trial|installed\s+nova|website\s+installations?|expired\s+subscriptions?|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses)\b/i.test(low)) {
+      if (!steps.length && /\b(how\s+many|kitne|kitni|what\s+is|what\'?s|show|tell\s+me|batao|report|count|total|summary)\b/i.test(low) && /\b(nova\s*ai|saas|provider\s+cost|ai\s+cost|monthly\s+cost|new\s+registrations?|registered\s+customers?|customer\s+counts?|purchased\s+nova|paid\s+subscriptions?|active\s+paid|free\s+trial|complimentary|free\s+accounts?|licenses?|vouchers?|installed\s+nova|website\s+installations?|expired\s+subscriptions?|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses)\b/i.test(low)) {
         const rbacSaas = validateRegistryAction('sa_saas.query_commercial_metrics', {}, portalCtx, session, runtimeDir);
         if (!rbacSaas.allowed) {
           return { intentMode: 'retrieve_data', semanticGoal: 'retrieve_commercial_saas_metrics', steps: [], actionRequest: null, actionDenied: { actionId: 'sa_saas.query_commercial_metrics', code: rbacSaas.code, reason: rbacSaas.reason }, clarification: null };

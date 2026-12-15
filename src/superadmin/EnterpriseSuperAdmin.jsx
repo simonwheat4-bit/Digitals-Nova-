@@ -16,6 +16,29 @@ import {
   SystemSettingsView
 } from './views/FinanceAndPlatformViews.jsx';
 import { PageHeader, StatusBadge } from './components/DesignSystem.jsx';
+import {
+  CustomerManagementView,
+  CreateCustomerView,
+  SupportAccessView
+} from './views/PlatformOwnerCustomersView.jsx';
+import {
+  LicenseGeneratorView,
+  DiscountCouponsView,
+  ComplimentaryAccessView,
+  AssistantsAndResearchView,
+  InstallationsAndCodeGenView
+} from './views/PlatformOwnerLicensingAndAssistantsView.jsx';
+
+const NATIVE_PLATFORM_OWNER_PAGES = [
+  'saas-customers',
+  'saas-create-customer',
+  'saas-licenses',
+  'finance-coupons',
+  'saas-complimentary',
+  'saas-assistants',
+  'saas-installations',
+  'platform-support-access'
+];
 
 const DEFAULT_PRICING = {
   pricingVersion: 2,
@@ -297,9 +320,10 @@ export default function EnterpriseSuperAdmin({
 
   const pageMeta = SUPERADMIN_PAGE_BY_ID[activePage] || SUPERADMIN_PAGE_BY_ID.overview;
 
-  // Mount Commercial AI SaaS console when activePage maps to a saasModule
+  // Mount Commercial AI SaaS console when activePage maps to a saasModule (except native React Platform Owner views)
   const activeSaasModule = useMemo(() => {
     if (activePage === 'platform-security-audit' && securityTab === 'saas') return 'security';
+    if (NATIVE_PLATFORM_OWNER_PAGES.includes(activePage)) return null;
     return pageMeta.saasModule || null;
   }, [activePage, pageMeta, securityTab]);
 
@@ -468,6 +492,49 @@ export default function EnterpriseSuperAdmin({
 
       {activePage === 'saas-nova-business' && (
         <NovaBusinessProductView saasOverview={effectiveSaasOverview} onNavigate={navigate} />
+      )}
+
+      {activePage === 'saas-customers' && (
+        <CustomerManagementView
+          saasOverview={effectiveSaasOverview}
+          onRefreshSaas={handleRefreshAll}
+          onNavigate={navigate}
+        />
+      )}
+
+      {activePage === 'saas-create-customer' && (
+        <CreateCustomerView
+          saasOverview={effectiveSaasOverview}
+          onRefreshSaas={handleRefreshAll}
+          onNavigate={navigate}
+        />
+      )}
+
+      {activePage === 'saas-licenses' && (
+        <LicenseGeneratorView onRefreshSaas={handleRefreshAll} />
+      )}
+
+      {activePage === 'finance-coupons' && (
+        <DiscountCouponsView />
+      )}
+
+      {activePage === 'saas-complimentary' && (
+        <ComplimentaryAccessView onRefreshSaas={handleRefreshAll} />
+      )}
+
+      {activePage === 'saas-assistants' && (
+        <AssistantsAndResearchView
+          saasOverview={effectiveSaasOverview}
+          onRefreshSaas={handleRefreshAll}
+        />
+      )}
+
+      {activePage === 'saas-installations' && (
+        <InstallationsAndCodeGenView />
+      )}
+
+      {activePage === 'platform-support-access' && (
+        <SupportAccessView />
       )}
 
       {activePage === 'finance-expenses' && (

@@ -760,9 +760,16 @@
         summary: okAdm ? ('Opened Admin Panel (' + secTarget + ')') : 'Failed to verify Admin Panel open'
       };
     }
-    if (actionId === 'nav.open_saas_management') {
-      var saasMod = String(params.module || 'overview').toLowerCase();
-      var validMods = ['overview', 'customers', 'subscriptions', 'purchases', 'transactions', 'invoices', 'revenue', 'assistants', 'installations', 'usage-costs', 'plans', 'manual-payments', 'notifications', 'support', 'security', 'expenses'];
+    if (actionId === 'nav.open_saas_management' || actionId.indexOf('sa_saas.') === 0) {
+      var targetFromAction = {
+        'sa_saas.create_customer': 'create-customer',
+        'sa_saas.grant_complimentary_access': 'complimentary',
+        'sa_saas.generate_license_or_voucher': (params.module === 'coupons' ? 'coupons' : 'licenses'),
+        'sa_saas.start_website_research': 'assistants',
+        'sa_saas.generate_install_code': 'installations'
+      }[actionId];
+      var saasMod = String(targetFromAction || params.module || 'overview').toLowerCase();
+      var validMods = ['overview', 'customers', 'create-customer', 'licenses', 'coupons', 'complimentary', 'support-access', 'subscriptions', 'purchases', 'transactions', 'invoices', 'revenue', 'assistants', 'installations', 'usage-costs', 'plans', 'manual-payments', 'notifications', 'support', 'security', 'expenses'];
       if (validMods.indexOf(saasMod) === -1) saasMod = 'overview';
       var rSaasNav = nav.navigate({ role: 'SUPER_ADMIN', superAdminTab: 'NOVA_SAAS', saasModule: saasMod, filter: params.filter || '' });
       if (!rSaasNav.ok) return rSaasNav;
@@ -775,8 +782,8 @@
         ok: okSaas,
         verified: okSaas,
         expectedState: 'SUPER_ADMIN / nova-saas / ' + saasMod,
-        actualState: nav.getState().activeRole + (saasMounted ? ' / mounted' : ' / unmounted'),
-        summary: okSaas ? ('Opened AI SaaS Management (' + saasMod + ')') : 'Could not verify AI SaaS Management mount'
+        actualState: nav.getState().activeRole + (saasMounted ? ' / mounted (' + saasMod + ')' : ' / unmounted'),
+        summary: okSaas ? ('Opened Platform Owner workspace (' + saasMod + ')') : 'Could not verify Platform Owner workspace mount'
       };
     }
     if (actionId === 'nav.open_super_admin_section') {

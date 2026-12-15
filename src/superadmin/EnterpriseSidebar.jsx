@@ -18,6 +18,7 @@ import {
   Gauge,
   Layers,
   Users,
+  UserPlus,
   Repeat,
   TrendingUp,
   ShoppingCart,
@@ -68,6 +69,7 @@ const ICON_MAP = {
   Gauge,
   Layers,
   Users,
+  UserPlus,
   Repeat,
   TrendingUp,
   ShoppingCart,
@@ -84,6 +86,7 @@ const ICON_MAP = {
   PieChart,
   Bell,
   ShieldCheck,
+  Shield,
   Webhook,
   Settings
 };

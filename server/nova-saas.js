@@ -45,6 +45,8 @@ const emptySaasDb = () => ({
     action_audit_logs: [], team_members: [], billing_invoices: [],
     manual_payment_claims: [], financial_transactions: [], operating_expenses: [],
     admin_notifications: [], support_tickets: [],
+    saas_licenses: [], saas_vouchers: [], voucher_redemptions: [],
+    account_invitations: [], sa_support_sessions: [], structured_products: [],
     saasSettings: { plans: structuredClone(DEFAULT_PLANS), globalKillSwitch: false, maxMonthlyPlatformUsdCap: 250 }
 });
 
@@ -64,22 +66,33 @@ export function computeCommercialMetricsFromDb(db, filters = {}) {
 
     const newCustomersToday = db.ai_organizations.filter(o => String(o.created_at || '').slice(0, 10) === today).length;
     const filteredCustomers = db.ai_organizations.filter(o => inRange(o.created_at)).length;
+    const manualCreatedCustomers = db.ai_organizations.filter(o => o.registration_source === 'manual_super_admin').length;
 
-    let activePaidCustomers = 0, activeSandboxPaidCustomers = 0, freeTrialCustomers = 0, expiredSubscriptions = 0, cancelledSubscriptions = 0, mrrUsd = 0;
+    let activePaidCustomers = 0, activeSandboxPaidCustomers = 0, complimentaryCustomers = 0, complimentaryLifetimeCustomers = 0, partnerCustomers = 0, demoCustomers = 0, freeTrialCustomers = 0, expiredSubscriptions = 0, cancelledSubscriptions = 0, mrrUsd = 0;
+    const compOrgIds = new Set();
     for (const s of db.subscriptions) {
         const st = String(s.status || 'trialing').toLowerCase();
         const pid = String(s.plan_id || 'trial').toLowerCase();
         const mode = String(s.mode || 'sandbox').toLowerCase();
-        const isExp = s.current_period_end && s.current_period_end < nowIso && st !== 'canceled';
+        const accType = String(s.access_type || '').toLowerCase();
+        const isLife = Boolean(s.is_lifetime) || accType === 'complimentary_lifetime';
+        const isComp = Boolean(s.is_complimentary) || accType.includes('complimentary') || ['complimentary', 'free', 'demo', 'internal', 'voucher'].includes(mode);
+        const isExp = !isLife && s.current_period_end && s.current_period_end < nowIso && st !== 'canceled';
         if (st === 'canceled' || st === 'cancelled') cancelledSubscriptions++;
         else if (st === 'expired' || isExp) expiredSubscriptions++;
-        else if (pid === 'trial' || st === 'trialing') freeTrialCustomers++;
+        else if (accType === 'partner') { partnerCustomers++; if (isComp) compOrgIds.add(s.organization_id); }
+        else if (accType === 'demo') { demoCustomers++; compOrgIds.add(s.organization_id); }
+        else if (isComp) { complimentaryCustomers++; if (isLife) complimentaryLifetimeCustomers++; compOrgIds.add(s.organization_id); }
+        else if (pid === 'trial' || st === 'trialing') { freeTrialCustomers++; compOrgIds.add(s.organization_id); }
         else if (st === 'active') {
             if (mode === 'sandbox') activeSandboxPaidCustomers++;
             else {
                 activePaidCustomers++;
                 const pl = plans[pid];
-                if (pl) mrrUsd += s.billing_cycle === 'annual' ? ((pl.annualPriceUsd || pl.priceUsd * 12) / 12) : Number(pl.priceUsd || 0);
+                const cmUsd = Number(s.custom_monthly_price_usd || 0);
+                const caUsd = Number(s.custom_annual_price_usd || 0);
+                if (cmUsd > 0 || caUsd > 0) mrrUsd += (s.billing_cycle === 'annual' && caUsd > 0) ? (caUsd / 12) : cmUsd;
+                else if (pl) mrrUsd += s.billing_cycle === 'annual' ? ((pl.annualPriceUsd || pl.priceUsd * 12) / 12) : Number(pl.priceUsd || 0);
             }
         }
     }
@@ -118,18 +131,27 @@ export function computeCommercialMetricsFromDb(db, filters = {}) {
     const pendingClaims = db.manual_payment_claims.filter(c => String(c.status || 'pending').toLowerCase() === 'pending');
     const pendingPaymentsUsd = pendingClaims.reduce((s, c) => s + Number(c.amount_usd || 0), 0);
 
-    let aiProviderCostUsd = 0, totalMessages = 0;
+    let aiProviderCostUsd = 0, totalMessages = 0, compCostUsd = 0, compMessages = 0, compTokIn = 0, compTokOut = 0;
     for (const e of db.usage_events) {
         if (!inRange(e.created_at)) continue;
         const c = Number(e.cost_usd || 0);
+        const md = Number(e.messages_delta || 0);
         aiProviderCostUsd += c;
-        totalMessages += Number(e.messages_delta || 0);
+        totalMessages += md;
+        if (compOrgIds.has(e.organization_id)) {
+            compCostUsd += c; compMessages += md;
+            compTokIn += Number(e.tokens_in || 0); compTokOut += Number(e.tokens_out || 0);
+        }
         const day = String(e.created_at || '').slice(0, 10);
         if (day) {
             if (!dailyMap[day]) dailyMap[day] = { date: day, revenueUsd: 0, sandboxUsd: 0, costUsd: 0 };
             dailyMap[day].costUsd += c;
         }
     }
+
+    const activeLicensesCount = (db.saas_licenses || []).filter(l => l.status === 'active' && (l.is_lifetime || !l.expiry_date || l.expiry_date >= nowIso)).length;
+    const expiredLicensesCount = (db.saas_licenses || []).filter(l => l.status === 'expired' || (l.status === 'active' && !l.is_lifetime && l.expiry_date && l.expiry_date < nowIso)).length;
+    const activeVouchersCount = (db.saas_vouchers || []).filter(v => v.status === 'active').length;
 
     const recordedOperatingExpensesUsd = db.operating_expenses
         .filter(ex => inRange(ex.created_at))
@@ -145,9 +167,24 @@ export function computeCommercialMetricsFromDb(db, filters = {}) {
         newCustomersToday,
         activePaidCustomers,
         activeSandboxPaidCustomers,
+        complimentaryCustomers,
+        complimentaryLifetimeCustomers,
+        partnerCustomers,
+        demoCustomers,
+        manualCreatedCustomers,
         freeTrialCustomers,
         expiredSubscriptions,
         cancelledSubscriptions,
+        activeLicensesCount,
+        expiredLicensesCount,
+        activeVouchersCount,
+        complimentaryUsage: {
+            orgsCount: compOrgIds.size,
+            messages: compMessages,
+            tokensIn: compTokIn,
+            tokensOut: compTokOut,
+            aiCostUsd: Math.round(compCostUsd * 100000) / 100000
+        },
         activeAssistants,
         totalAssistants: db.ai_assistants.length,
         verifiedInstallations: verifiedInstalls.length,
@@ -289,6 +326,43 @@ export function createSaasRouter(dataFilePath) {
         } finally { clearTimeout(timer); }
     }
 
+    function detectPlatform(html) {
+        const l = String(html || '').toLowerCase();
+        if (l.includes('cdn.shopify.com') || l.includes('shopify.theme')) return 'Shopify';
+        if (l.includes('woocommerce') || l.includes('wc-block')) return 'WooCommerce / WordPress';
+        if (l.includes('wp-content/')) return 'WordPress';
+        if (l.includes('webflow.com')) return 'Webflow';
+        if (l.includes('__next_data__')) return 'Next.js / React';
+        return 'Custom HTML';
+    }
+
+    function extractStructuredProducts(html, pageUrl) {
+        const items = [];
+        for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+            try {
+                const parsed = JSON.parse(m[1].trim());
+                const stack = Array.isArray(parsed) ? [...parsed] : (parsed['@graph'] ? [...parsed['@graph']] : [parsed]);
+                for (const node of stack) {
+                    if (!node || typeof node !== 'object') continue;
+                    const t = String(node['@type'] || '');
+                    if (/Product|Service|Offer|MenuItem/i.test(t) && node.name) {
+                        const off = Array.isArray(node.offers) ? node.offers[0] : (node.offers || {});
+                        items.push({
+                            name: String(node.name).slice(0, 160),
+                            category: t || 'Product',
+                            price: String(off?.price ?? node.price ?? ''),
+                            currency: String(off?.priceCurrency ?? node.priceCurrency ?? ''),
+                            description: String(node.description || '').replace(/<[^>]+>/g, '').slice(0, 400),
+                            source_url: pageUrl,
+                            in_stock: 1
+                        });
+                    }
+                }
+            } catch {}
+        }
+        return items;
+    }
+
     function extractHtml(html, pageUrl) {
         const titleM = html.match(/<title[^>]*>(.*?)<\/title>/is);
         const title = titleM ? titleM[1].replace(/<[^>]+>/g, '').trim() : pageUrl;
@@ -313,7 +387,11 @@ export function createSaasRouter(dataFilePath) {
             .replace(/[ \t]+/g, ' ')
             .replace(/\n{3,}/g, '\n\n')
             .trim();
-        return { title, metaDescription, themeColor: themeM ? themeM[1] : '#5B46F6', links: [...new Set(links)], text: cleaned };
+        return {
+            title, metaDescription, themeColor: themeM ? themeM[1] : '#5B46F6',
+            platform: detectPlatform(html), products: extractStructuredProducts(html, pageUrl),
+            links: [...new Set(links)], text: cleaned
+        };
     }
 
     function tokenize(t) {
@@ -402,15 +480,47 @@ export function createSaasRouter(dataFilePath) {
             res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
             res.end(JSON.stringify(obj));
         };
-        const getUser = (db) => {
-            const m = String(req.headers.authorization || '').match(/Bearer\s+(.+)/i);
-            const tok = verifyTok('NOVA_SAAS', m ? m[1] : '');
-            if (!tok) return null;
-            const user = db.ai_users.find(u => u.id === tok.uid);
-            const org = db.ai_organizations.find(o => o.id === tok.orgId);
-            if (!user || !org || org.status === 'suspended') return null;
-            return { user, org, tok };
-        };
+    const hashPassword = (pass) => {
+        const salt = crypto.randomBytes(16).toString('hex');
+        const dk = crypto.scryptSync(String(pass || ''), salt, 32).toString('hex');
+        return `scrypt$${salt}$${dk}`;
+    };
+    const verifyPassword = (pass, stored) => {
+        if (!stored) return false;
+        if (String(stored).startsWith('scrypt$')) {
+            const [, salt, dk] = String(stored).split('$');
+            if (!salt || !dk) return false;
+            const calc = crypto.scryptSync(String(pass || ''), salt, 32).toString('hex');
+            return crypto.timingSafeEqual(Buffer.from(calc), Buffer.from(dk));
+        }
+        const legacy = crypto.createHash('sha256').update(String(pass || '') + getSaasAuthSecret()).digest('hex');
+        return stored === legacy;
+    };
+    const defaultTheme = () => ({
+        primaryColor: '#5B46F6', secondaryColor: '#14B8A6', headerTextColor: '#FFFFFF',
+        robotBodyColor: '#FFFFFF', visorColor: '#0B1328', eyeGlowColor: '#60A5FA', accentGlowColor: '#5B46F6',
+        headerTheme: 'gradient', fontFamily: 'Plus Jakarta Sans', animationEnabled: true,
+        surfaceTheme: 'light', position: 'right', sizePreset: 'medium',
+        avatarMode: 'nova_robot', customLogoUrl: '', launcherGreeting: 'Hi! Need help? Ask our AI.',
+        showBrandingBadge: true, showSourcesFooter: true
+    });
+
+    const getUser = (db) => {
+        const m = String(req.headers.authorization || '').match(/Bearer\s+(.+)/i);
+        const tok = verifyTok('NOVA_SAAS', m ? m[1] : '');
+        if (!tok) return null;
+        const user = db.ai_users.find(u => u.id === tok.uid);
+        const org = db.ai_organizations.find(o => o.id === tok.orgId);
+        if (!user || !org || org.status === 'suspended') return null;
+        if (tok.supId) {
+            const sup = (db.sa_support_sessions || []).find(s => s.id === tok.supId && s.organization_id === org.id);
+            if (!sup || sup.ended_at || sup.expires_at < new Date().toISOString()) return null;
+            return { user, org, tok, isSupportMode: true, supportSession: sup };
+        }
+        if (user.locked) return null;
+        if (tok.tv !== undefined && Number(tok.tv) !== Number(user.token_version || 1)) return null;
+        return { user, org, tok, isSupportMode: false, supportSession: null };
+    };
 
         const db = readDb();
 
@@ -438,36 +548,70 @@ export function createSaasRouter(dataFilePath) {
 
         if (action === 'register') {
             const email = String(body.email || '').trim().toLowerCase();
+            const username = String(body.username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '') || `${email.split('@')[0]}_${crypto.randomBytes(2).toString('hex')}`;
             const pass = String(body.password || '');
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(400, { ok: false, error: 'Valid email required' });
             if (pass.length < 6) return send(400, { ok: false, error: 'Password >= 6 chars required' });
-            if (db.ai_users.find(u => u.email === email)) return send(409, { ok: false, error: 'Email already registered' });
+            if (db.ai_users.find(u => u.email === email || (u.username && u.username === username))) return send(409, { ok: false, error: 'Email or username already registered' });
             const orgId = `org_${crypto.randomBytes(6).toString('hex')}`;
             const userId = `usr_${crypto.randomBytes(6).toString('hex')}`;
             const now = new Date().toISOString();
-            const passHash = crypto.createHash('sha256').update(pass + getSaasAuthSecret()).digest('hex');
-            const org = { id: orgId, name: body.companyName || email.split('@')[0], primary_domain: normalizeHost(body.websiteUrl || ''), status: 'active', plan_id: 'trial', kill_switched: 0, created_at: now, updated_at: now };
-            const user = { id: userId, organization_id: orgId, email, name: body.name || email.split('@')[0], password_hash: passHash, role: 'owner', created_at: now };
+            const passHash = hashPassword(pass);
+            const org = { id: orgId, name: body.companyName || email.split('@')[0], primary_domain: normalizeHost(body.websiteUrl || ''), phone: body.phone || '', country: body.country || '', detected_industry: '', registration_source: 'self_registered', account_type: 'trial', daily_request_cap: 500, monthly_usd_cap: 10.0, status: 'active', plan_id: 'trial', kill_switched: 0, created_at: now, updated_at: now };
+            const user = { id: userId, organization_id: orgId, email, username, name: body.name || email.split('@')[0], password_hash: passHash, role: 'owner', email_verified: 0, must_change_password: 0, locked: 0, last_login_at: now, token_version: 1, created_at: now };
             const trial = db.saasSettings.plans.trial;
             db.ai_organizations.push(org);
             db.ai_users.push(user);
             db.team_members.push({ id: `tm_${crypto.randomBytes(4).toString('hex')}`, organization_id: orgId, user_id: userId, email, name: user.name, role: 'owner', status: 'active', invited_at: now });
-            db.subscriptions.push({ id: `sub_${crypto.randomBytes(5).toString('hex')}`, organization_id: orgId, plan_id: 'trial', billing_cycle: 'monthly', status: 'trialing', mode: 'sandbox', current_period_start: now, current_period_end: new Date(Date.now() + 14 * 86400000).toISOString(), msg_limit: trial.monthlyMessages, bot_limit: trial.maxAssistants, page_limit: trial.maxCrawlPages, kb_mb_limit: trial.kbLimitMb, created_at: now, updated_at: now });
+            db.subscriptions.push({ id: `sub_${crypto.randomBytes(5).toString('hex')}`, organization_id: orgId, plan_id: 'trial', billing_cycle: 'monthly', status: 'trialing', mode: 'sandbox', access_type: 'free_trial', is_lifetime: 0, is_complimentary: 0, spend_cap_usd: 10.0, daily_limit: 200, token_limit: 250000, current_period_start: now, current_period_end: new Date(Date.now() + 14 * 86400000).toISOString(), msg_limit: trial.monthlyMessages, bot_limit: trial.maxAssistants, page_limit: trial.maxCrawlPages, kb_mb_limit: trial.kbLimitMb, created_at: now, updated_at: now });
             pushAdminNotif(db, { eventType: 'new_registration', title: 'New SaaS Registration & Trial', message: `${org.name} (${email}) registered on 14-day Free Trial.`, organizationId: orgId, targetModule: 'customers', severity: 'info' });
             writeDb(db);
-            const token = signTok('NOVA_SAAS', { uid: userId, orgId, role: 'owner', exp: Math.floor(Date.now() / 1000) + 604800 });
-            return send(200, { ok: true, token, user: { id: userId, email, name: user.name, role: 'owner' }, organization: org });
+            const token = signTok('NOVA_SAAS', { uid: userId, orgId, role: 'owner', tv: 1, exp: Math.floor(Date.now() / 1000) + 604800 });
+            return send(200, { ok: true, token, user: { id: userId, email, username, name: user.name, role: 'owner', mustChangePassword: false }, organization: org });
         }
 
         if (action === 'login') {
-            const email = String(body.email || '').trim().toLowerCase();
-            const passHash = crypto.createHash('sha256').update(String(body.password || '') + getSaasAuthSecret()).digest('hex');
-            const user = db.ai_users.find(u => u.email === email && u.password_hash === passHash);
-            if (!user) return send(401, { ok: false, error: 'Invalid credentials' });
+            const ident = String(body.identifier || body.emailOrUsername || body.email || body.username || '').trim().toLowerCase();
+            const user = db.ai_users.find(u => u.email === ident || (u.username && u.username === ident));
+            if (!user || !verifyPassword(body.password || '', user.password_hash)) return send(401, { ok: false, error: 'Invalid credentials' });
+            if (user.locked) return send(403, { ok: false, error: 'Account locked by administrator' });
             const org = db.ai_organizations.find(o => o.id === user.organization_id);
             if (!org || org.status === 'suspended') return send(403, { ok: false, error: 'Workspace suspended' });
-            const token = signTok('NOVA_SAAS', { uid: user.id, orgId: org.id, role: user.role, exp: Math.floor(Date.now() / 1000) + 604800 });
-            return send(200, { ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role }, organization: org });
+            user.last_login_at = new Date().toISOString();
+            writeDb(db);
+            const token = signTok('NOVA_SAAS', { uid: user.id, orgId: org.id, role: user.role, tv: Number(user.token_version || 1), exp: Math.floor(Date.now() / 1000) + 604800 });
+            return send(200, { ok: true, token, user: { id: user.id, email: user.email, username: user.username || '', name: user.name, role: user.role, mustChangePassword: Boolean(user.must_change_password) }, organization: org });
+        }
+
+        if (action === 'account_invite_preview') {
+            const raw = String(urlObj.searchParams.get('token') || body.token || '');
+            const h = crypto.createHash('sha256').update(raw).digest('hex');
+            const inv = (db.account_invitations || []).find(i => i.token_hash === h && !i.used_at && i.expires_at >= new Date().toISOString());
+            if (!inv) return send(410, { ok: false, error: 'Invitation invalid or expired' });
+            const u = db.ai_users.find(x => x.id === inv.user_id);
+            const o = db.ai_organizations.find(x => x.id === inv.organization_id);
+            return send(200, { ok: true, email: inv.email, username: u?.username || '', name: u?.name || '', businessName: o?.name || '', expiresAt: inv.expires_at });
+        }
+
+        if (action === 'account_invite_accept') {
+            const raw = String(body.token || '');
+            const pass = String(body.password || '');
+            if (!raw || pass.length < 8) return send(400, { ok: false, error: 'Valid token and password (8+ chars) required' });
+            const h = crypto.createHash('sha256').update(raw).digest('hex');
+            const inv = (db.account_invitations || []).find(i => i.token_hash === h && !i.used_at && i.expires_at >= new Date().toISOString());
+            if (!inv) return send(410, { ok: false, error: 'Invitation invalid or already claimed' });
+            const now = new Date().toISOString();
+            inv.used_at = now;
+            const u = db.ai_users.find(x => x.id === inv.user_id);
+            const o = db.ai_organizations.find(x => x.id === inv.organization_id);
+            u.password_hash = hashPassword(pass);
+            u.must_change_password = 0; u.email_verified = 1;
+            u.token_version = Number(u.token_version || 1) + 1;
+            u.last_login_at = now;
+            if (body.name) u.name = String(body.name).slice(0, 80);
+            writeDb(db);
+            const token = signTok('NOVA_SAAS', { uid: u.id, orgId: o.id, role: u.role, tv: u.token_version, exp: Math.floor(Date.now() / 1000) + 604800 });
+            return send(200, { ok: true, token, user: { id: u.id, email: u.email, username: u.username || '', name: u.name, role: u.role, mustChangePassword: false }, organization: o });
         }
 
         if (action === 'billing_webhook') {
@@ -505,11 +649,12 @@ export function createSaasRouter(dataFilePath) {
                 return send(503, { ok: false, error: 'Assistant paused by administrator', paused: true });
             }
             const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id) || {};
-            const theme = JSON.parse(cfg.theme_json || '{"primaryColor":"#5B46F6","secondaryColor":"#14B8A6","avatarMode":"nova_robot","position":"right","showBrandingBadge":true,"launcherGreeting":"Hi! Ask our AI assistant."}');
+            const theme = { ...defaultTheme(), ...(JSON.parse(cfg.theme_json || '{}') || {}) };
             const beh = JSON.parse(cfg.behavior_json || `{"assistantName":"${asst.name}","welcomeMessage":"Hi! Ask me anything about ${asst.name}.","suggestedQuestions":["What do you offer?","How does pricing work?"],"enableLeadCapture":true,"enableHumanHandoff":true}`);
+            const cfgVersion = crypto.createHash('sha256').update(String(cfg.updated_at || asst.updated_at || '')).digest('hex').slice(0, 10);
             const convId = `conv_${crypto.randomBytes(6).toString('hex')}`;
             const visitorToken = signTok('NOVA_VISITOR', { wid, cid: convId, exp: Math.floor(Date.now() / 1000) + 86400 });
-            return send(200, { ok: true, widgetId: wid, visitorToken, conversationId: convId, assistantName: beh.assistantName || asst.name, domainVerified: !!asst.domain_verified, theme, behavior: beh });
+            return send(200, { ok: true, widgetId: wid, configVersion: cfgVersion, visitorToken, conversationId: convId, assistantName: beh.assistantName || asst.name, primaryDomain: asst.primary_domain, domainVerified: !!asst.domain_verified, theme, behavior: beh });
         }
 
         if (action === 'widget_verify_install') {
@@ -547,8 +692,16 @@ export function createSaasRouter(dataFilePath) {
                 return send(503, { ok: false, error: 'Assistant disabled' });
             }
             const sub = db.subscriptions.find(s => s.organization_id === org.id);
-            const usedMsgs = db.usage_events.filter(e => e.organization_id === org.id).reduce((s, e) => s + (e.messages_delta || 0), 0);
+            if (sub && ['suspended', 'canceled', 'cancelled', 'expired'].includes(String(sub.status || 'active').toLowerCase())) {
+                return send(403, { ok: false, error: 'Subscription suspended or inactive', subscriptionStatus: sub.status });
+            }
+            const orgEvents = db.usage_events.filter(e => e.organization_id === org.id);
+            const usedMsgs = orgEvents.reduce((s, e) => s + (e.messages_delta || 0), 0);
+            const usedToks = orgEvents.reduce((s, e) => s + (e.tokens_in || 0) + (e.tokens_out || 0), 0);
+            const usedCost = orgEvents.reduce((s, e) => s + Number(e.cost_usd || 0), 0);
             if (usedMsgs >= (sub?.msg_limit || 50)) return send(429, { ok: false, error: 'Monthly quota exceeded', quotaExceeded: true });
+            if (sub?.token_limit && usedToks >= Number(sub.token_limit)) return send(429, { ok: false, error: 'Monthly token allowance exceeded', quotaExceeded: true });
+            if (sub?.spend_cap_usd && usedCost >= Number(sub.spend_cap_usd)) return send(429, { ok: false, error: 'Monthly spend cap exceeded', quotaExceeded: true });
 
             const cid = vDec.cid;
             let conv = db.conversations.find(c => c.id === cid);
@@ -634,7 +787,27 @@ export function createSaasRouter(dataFilePath) {
                     const owner = db.ai_users.find(u => u.organization_id === o.id && u.role === 'owner') || db.ai_users.find(u => u.organization_id === o.id) || {};
                     const sub = db.subscriptions.find(s => s.organization_id === o.id) || {};
                     const paid = db.billing_invoices.filter(i => i.organization_id === o.id && i.status === 'paid' && i.mode !== 'sandbox').reduce((s, i) => s + Number(i.amount_usd || 0), 0);
-                    return { ...o, ownerEmail: owner.email || '', ownerName: owner.name || '', subscriptionStatus: sub.status || 'trialing', subscriptionMode: sub.mode || 'sandbox', periodEnd: sub.current_period_end || '', assistantsCount: db.ai_assistants.filter(a => a.organization_id === o.id).length, verifiedPaidUsd: Math.round(paid * 100) / 100 };
+                    const myAssts = db.ai_assistants.filter(a => a.organization_id === o.id);
+                    const myIds = new Set(myAssts.map(a => a.id));
+                    const instCount = db.widget_installations.filter(i => myIds.has(i.assistant_id) && i.ping_status === 'verified').length;
+                    const uEvs = db.usage_events.filter(e => e.organization_id === o.id);
+                    return {
+                        ...o,
+                        ownerId: owner.id || '', ownerEmail: owner.email || '', username: owner.username || '', ownerName: owner.name || '',
+                        emailVerified: Boolean(owner.email_verified), userLocked: Boolean(owner.locked),
+                        mustChangePassword: Boolean(owner.must_change_password), lastLoginAt: owner.last_login_at || '',
+                        domainVerified: myAssts.some(a => Boolean(a.domain_verified)),
+                        subscriptionStatus: sub.status || 'trialing', subscriptionMode: sub.mode || 'sandbox',
+                        accessType: sub.access_type || o.account_type || 'trial',
+                        isLifetime: Boolean(sub.is_lifetime), isComplimentary: Boolean(sub.is_complimentary),
+                        periodEnd: sub.current_period_end || '',
+                        assistantsCount: myAssts.length, installationsCount: instCount,
+                        monthlyMessages: uEvs.reduce((s, e) => s + Number(e.messages_delta || 0), 0),
+                        monthlyTokens: uEvs.reduce((s, e) => s + Number(e.tokens_in || 0) + Number(e.tokens_out || 0), 0),
+                        monthlyCostUsd: Math.round(uEvs.reduce((s, e) => s + Number(e.cost_usd || 0), 0) * 100000) / 100000,
+                        msgLimit: Number(sub.msg_limit || 50),
+                        verifiedPaidUsd: Math.round(paid * 100) / 100
+                    };
                 }).filter(r => !searchQ || JSON.stringify(r).toLowerCase().includes(searchQ));
                 return send(200, { ok: true, customers: rows });
             }
@@ -642,11 +815,13 @@ export function createSaasRouter(dataFilePath) {
                 const oid = urlObj.searchParams.get('organizationId') || body.organizationId;
                 const org = orgMap[oid];
                 if (!org) return send(404, { ok: false, error: 'Customer not found' });
+                const safeUsers = db.ai_users.filter(u => u.organization_id === oid).map(({ password_hash, ...rest }) => rest);
+                const myAssts = db.ai_assistants.filter(a => a.organization_id === oid).map(a => ({ ...a, config: db.assistant_configurations.find(c => c.assistant_id === a.id), productsCount: (db.structured_products || []).filter(p => p.assistant_id === a.id).length }));
                 return send(200, {
-                    ok: true, organization: org,
-                    users: db.ai_users.filter(u => u.organization_id === oid),
+                    ok: true, organization: org, users: safeUsers,
                     subscription: db.subscriptions.find(s => s.organization_id === oid) || null,
-                    assistants: db.ai_assistants.filter(a => a.organization_id === oid),
+                    assistants: myAssts,
+                    licenses: (db.saas_licenses || []).filter(l => l.organization_id === oid).map(({ license_code_hash, ...rest }) => rest),
                     domains: db.verified_domains.filter(d => d.organization_id === oid),
                     invoices: db.billing_invoices.filter(i => i.organization_id === oid),
                     transactions: db.financial_transactions.filter(t => t.organization_id === oid),
@@ -655,24 +830,301 @@ export function createSaasRouter(dataFilePath) {
                     auditLogs: db.action_audit_logs.filter(l => l.organization_id === oid)
                 });
             }
-            if (action === 'sa_subscriptions_list') {
-                const rows = db.subscriptions.map(s => ({ ...s, organizationName: orgMap[s.organization_id]?.name || s.organization_id, primaryDomain: orgMap[s.organization_id]?.primary_domain || '', planName: db.saasSettings.plans[s.plan_id]?.name || s.plan_id }))
-                    .filter(r => !searchQ || JSON.stringify(r).toLowerCase().includes(searchQ));
-                return send(200, { ok: true, subscriptions: rows });
+            if (action === 'sa_customer_create') {
+                const email = String(body.email || '').trim().toLowerCase();
+                const username = String(body.username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '') || `${email.split('@')[0]}_${crypto.randomBytes(2).toString('hex')}`;
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(400, { ok: false, error: 'Valid email required' });
+                if (db.ai_users.find(u => u.email === email || (u.username && u.username === username))) return send(409, { ok: false, error: 'Duplicate email or username' });
+                const planId = body.planId || 'business';
+                const pl = db.saasSettings.plans[planId] || db.saasSettings.plans.business;
+                const accessType = body.accessType || 'complimentary_monthly';
+                const isLifetime = Boolean(body.isLifetime) || accessType === 'complimentary_lifetime';
+                const isComp = isLifetime || accessType.includes('complimentary') || ['free_trial', 'demo', 'partner', 'internal'].includes(accessType);
+                const durationDays = Math.max(1, Number(body.durationDays || 30));
+                const now = new Date().toISOString();
+                const orgId = `org_${crypto.randomBytes(6).toString('hex')}`;
+                const userId = `usr_${crypto.randomBytes(6).toString('hex')}`;
+                const credMode = body.credentialMode === 'invite' ? 'invite' : 'temp_password';
+                const tempPass = credMode === 'temp_password' ? (body.tempPassword || `Nv!${crypto.randomBytes(5).toString('hex')}`) : '';
+                const domNorm = normalizeHost(body.websiteUrl || '');
+                const org = { id: orgId, name: body.businessName || body.companyName || email.split('@')[0], primary_domain: domNorm, phone: body.phone || '', country: body.country || '', detected_industry: '', registration_source: 'manual_super_admin', account_type: isComp ? 'complimentary' : 'paid', daily_request_cap: Number(body.dailyLimit || 500), monthly_usd_cap: Number(body.spendCapUsd || 25.0), status: body.accountStatus === 'suspended' ? 'suspended' : 'active', plan_id: planId, kill_switched: 0, created_at: now, updated_at: now };
+                const user = { id: userId, organization_id: orgId, email, username, name: body.customerName || body.name || email.split('@')[0], password_hash: hashPassword(tempPass || crypto.randomBytes(16).toString('hex')), role: 'owner', email_verified: credMode === 'invite' ? 0 : 1, must_change_password: credMode === 'temp_password' ? 1 : 0, locked: 0, last_login_at: '', token_version: 1, created_at: now };
+                const periodEnd = isLifetime ? '2099-12-31T23:59:59+00:00' : new Date(Date.now() + durationDays * 86400000).toISOString();
+                const sub = { id: `sub_${crypto.randomBytes(5).toString('hex')}`, organization_id: orgId, plan_id: planId, billing_cycle: durationDays >= 360 ? 'annual' : 'monthly', status: accessType === 'free_trial' ? 'trialing' : 'active', mode: isComp ? 'complimentary' : 'custom', access_type: accessType, is_lifetime: isLifetime ? 1 : 0, is_complimentary: isComp ? 1 : 0, custom_monthly_price_usd: Number(body.customMonthlyPriceUsd || 0), custom_annual_price_usd: Number(body.customAnnualPriceUsd || 0), currency: body.currency || 'USD', msg_limit: Number(body.monthlyMessages || pl.monthlyMessages), bot_limit: Number(body.maxAssistants || pl.maxAssistants), page_limit: Number(body.maxCrawlPages || pl.maxCrawlPages), kb_mb_limit: Number(body.kbLimitMb || pl.kbLimitMb), token_limit: Number(body.tokenLimit || 2000000), spend_cap_usd: Number(body.spendCapUsd || 25.0), daily_limit: Number(body.dailyLimit || 500), allowed_domains_json: JSON.stringify(domNorm ? [domNorm] : []), current_period_start: now, current_period_end: periodEnd, created_at: now, updated_at: now };
+                db.ai_organizations.push(org);
+                db.ai_users.push(user);
+                db.team_members.push({ id: `tm_${crypto.randomBytes(4).toString('hex')}`, organization_id: orgId, user_id: userId, email, name: user.name, role: 'owner', status: 'active', invited_at: now });
+                db.subscriptions.push(sub);
+                let inviteUrl = '';
+                if (credMode === 'invite' || body.generateInviteLink) {
+                    const rawInv = crypto.randomBytes(16).toString('hex');
+                    db.account_invitations.push({ id: `invt_${crypto.randomBytes(4).toString('hex')}`, organization_id: orgId, user_id: userId, token_hash: crypto.createHash('sha256').update(rawInv).digest('hex'), email, expires_at: new Date(Date.now() + 7 * 86400000).toISOString(), used_at: '', created_by: 'super_admin', created_at: now });
+                    inviteUrl = `/nova-ai/studio/?invite=${rawInv}`;
+                }
+                let createdAsst = null;
+                if (body.createInitialAssistant) {
+                    createdAsst = { id: `asst_${crypto.randomBytes(6).toString('hex')}`, organization_id: orgId, widget_id: `pub_nv_${crypto.randomBytes(8).toString('hex')}`, name: body.assistantName || `${org.name} AI Assistant`, website_url: body.websiteUrl || '', primary_domain: domNorm, domain_verified: 0, status: 'sandbox', onboarding_step: 2, business_profile_json: '{}', created_at: now, updated_at: now };
+                    db.ai_assistants.push(createdAsst);
+                    db.assistant_configurations.push({ assistant_id: createdAsst.id, theme_json: JSON.stringify(defaultTheme()), behavior_json: JSON.stringify({ assistantName: createdAsst.name, welcomeMessage: `Hi! Ask me about ${createdAsst.name}.`, suggestedQuestions: ['What services do you offer?', 'How does pricing work?'], enableLeadCapture: true, enableHumanHandoff: true }), system_instructions: '', branding_enabled: 1, updated_at: now });
+                }
+                db.action_audit_logs.unshift({ id: `aud_${crypto.randomBytes(5).toString('hex')}`, organization_id: orgId, actor_id: 'super_admin', event_type: 'sa.customer_create', target: email, status: 'ok', created_at: now });
+                pushAdminNotif(db, { eventType: 'manual_account_created', title: 'Manual Customer Account Created', message: `${org.name} (${email}) created by Super Admin (${accessType}).`, organizationId: orgId, targetModule: 'customers', severity: 'success' });
+                writeDb(db);
+                return send(200, {
+                    ok: true, organization: org,
+                    user: { id: user.id, email: user.email, username: user.username, name: user.name, mustChangePassword: Boolean(user.must_change_password) },
+                    subscription: sub, assistant: createdAsst,
+                    oneTimeTempPassword: credMode === 'temp_password' ? tempPass : null,
+                    inviteUrl,
+                    onboardingSummary: { businessName: org.name, username: user.username, email: user.email, studioLoginUrl: '/nova-ai/studio/', subscriptionPlan: pl.name, accessType, validity: isLifetime ? 'Lifetime' : periodEnd.slice(0, 10), websiteDomain: domNorm || 'Pending', assistantName: createdAsst?.name || `${org.name} AI Assistant` }
+                });
             }
-            if (action === 'sa_subscription_update') {
+            if (action === 'sa_customer_update') {
+                const org = orgMap[body.organizationId];
+                if (!org) return send(404, { ok: false, error: 'Org not found' });
+                if (body.status) org.status = body.status;
+                if (body.phone !== undefined) org.phone = body.phone;
+                if (body.country !== undefined) org.country = body.country;
+                if (body.locked !== undefined || body.emailVerified !== undefined) {
+                    db.ai_users.filter(u => u.organization_id === org.id).forEach(u => {
+                        if (body.locked !== undefined) u.locked = body.locked ? 1 : 0;
+                        if (body.emailVerified !== undefined) u.email_verified = body.emailVerified ? 1 : 0;
+                    });
+                }
+                writeDb(db);
+                return send(200, { ok: true, organization: org });
+            }
+            if (action === 'sa_customer_reset_password') {
+                const u = db.ai_users.find(x => x.organization_id === body.organizationId && x.role === 'owner') || db.ai_users.find(x => x.organization_id === body.organizationId);
+                if (!u) return send(404, { ok: false, error: 'User not found' });
+                const tempPass = `NvR!${crypto.randomBytes(5).toString('hex')}`;
+                u.password_hash = hashPassword(tempPass);
+                u.must_change_password = 1;
+                u.token_version = Number(u.token_version || 1) + 1;
+                db.action_audit_logs.unshift({ id: `aud_${crypto.randomBytes(5).toString('hex')}`, organization_id: u.organization_id, actor_id: 'super_admin', event_type: 'sa.password_reset', target: u.email, status: 'ok', created_at: new Date().toISOString() });
+                pushAdminNotif(db, { eventType: 'password_reset', title: 'Password Reset by Super Admin', message: `Reset password & revoked sessions for ${u.email}.`, organizationId: u.organization_id, targetModule: 'customers', severity: 'warning' });
+                writeDb(db);
+                return send(200, { ok: true, email: u.email, username: u.username || '', oneTimeTempPassword: tempPass, mustChangePassword: true });
+            }
+            if (action === 'sa_customer_revoke_sessions') {
+                const users = db.ai_users.filter(x => x.organization_id === body.organizationId);
+                users.forEach(u => { u.token_version = Number(u.token_version || 1) + 1; });
+                writeDb(db);
+                return send(200, { ok: true, revokedUsers: users.length });
+            }
+            if (action === 'sa_customer_send_invite') {
+                const u = db.ai_users.find(x => x.organization_id === body.organizationId);
+                if (!u) return send(404, { ok: false, error: 'User not found' });
+                const rawInv = crypto.randomBytes(16).toString('hex');
+                const exp = new Date(Date.now() + Math.max(1, Number(body.validDays || 7)) * 86400000).toISOString();
+                db.account_invitations.push({ id: `invt_${crypto.randomBytes(4).toString('hex')}`, organization_id: u.organization_id, user_id: u.id, token_hash: crypto.createHash('sha256').update(rawInv).digest('hex'), email: u.email, expires_at: exp, used_at: '', created_by: 'super_admin', created_at: new Date().toISOString() });
+                writeDb(db);
+                return send(200, { ok: true, inviteUrl: `/nova-ai/studio/?invite=${rawInv}`, expiresAt: exp, email: u.email });
+            }
+            if (action === 'sa_subscription_update' || action === 'sa_complimentary_grant') {
                 const sub = db.subscriptions.find(s => s.organization_id === body.organizationId);
                 if (!sub) return send(404, { ok: false, error: 'Subscription not found' });
+                const now = new Date().toISOString();
                 if (body.status) sub.status = body.status;
+                else if (action === 'sa_complimentary_grant') sub.status = 'active';
                 if (body.planId && db.saasSettings.plans[body.planId]) {
                     const pl = db.saasSettings.plans[body.planId];
                     Object.assign(sub, { plan_id: body.planId, msg_limit: pl.monthlyMessages, bot_limit: pl.maxAssistants, page_limit: pl.maxCrawlPages, kb_mb_limit: pl.kbLimitMb });
                     if (orgMap[body.organizationId]) orgMap[body.organizationId].plan_id = body.planId;
                 }
+                if (body.accessType) {
+                    const isLife = Boolean(body.isLifetime) || body.accessType === 'complimentary_lifetime';
+                    const isComp = isLife || body.accessType.includes('complimentary') || ['free_trial', 'demo', 'partner', 'internal'].includes(body.accessType);
+                    Object.assign(sub, { access_type: body.accessType, is_lifetime: isLife ? 1 : 0, is_complimentary: isComp ? 1 : 0, mode: isComp ? 'complimentary' : 'custom', current_period_start: body.startDate || now, current_period_end: isLife ? '2099-12-31T23:59:59+00:00' : (body.expiryDate || new Date(Date.now() + Number(body.durationDays || 30) * 86400000).toISOString()) });
+                    if (orgMap[body.organizationId]) orgMap[body.organizationId].account_type = isComp ? 'complimentary' : 'paid';
+                }
+                if (body.monthlyMessages || body.msgLimit) sub.msg_limit = Number(body.monthlyMessages || body.msgLimit);
+                if (body.maxAssistants || body.botLimit) sub.bot_limit = Number(body.maxAssistants || body.botLimit);
+                if (body.maxCrawlPages || body.pageLimit) sub.page_limit = Number(body.maxCrawlPages || body.pageLimit);
+                if (body.tokenLimit) sub.token_limit = Number(body.tokenLimit);
+                if (body.spendCapUsd !== undefined) sub.spend_cap_usd = Number(body.spendCapUsd);
+                if (body.dailyLimit) sub.daily_limit = Number(body.dailyLimit);
                 if (body.extendDays) sub.current_period_end = new Date(Math.max(Date.now(), new Date(sub.current_period_end || Date.now()).getTime()) + Number(body.extendDays) * 86400000).toISOString();
-                sub.updated_at = new Date().toISOString();
+                sub.updated_at = now;
+                if (action === 'sa_complimentary_grant') pushAdminNotif(db, { eventType: 'complimentary_grant', title: 'Complimentary Access Granted', message: `Granted ${sub.access_type} (${sub.plan_id}) to ${body.organizationId}.`, organizationId: body.organizationId, targetModule: 'complimentary', severity: 'success' });
                 writeDb(db);
                 return send(200, { ok: true, subscription: sub });
+            }
+            if (action === 'sa_complimentary_usage') {
+                const cm = computeCommercialMetrics(db, { from, to });
+                const rows = db.subscriptions.filter(s => s.is_complimentary || s.plan_id === 'trial' || ['complimentary', 'free', 'demo', 'internal', 'voucher'].includes(s.mode)).map(s => {
+                    const evs = db.usage_events.filter(e => e.organization_id === s.organization_id);
+                    return { organizationId: s.organization_id, organizationName: orgMap[s.organization_id]?.name || s.organization_id, planId: s.plan_id, accessType: s.access_type || s.mode, isLifetime: Boolean(s.is_lifetime), status: s.status, periodEnd: s.current_period_end, msgLimit: Number(s.msg_limit || 50), tokenLimit: Number(s.token_limit || 250000), spendCapUsd: Number(s.spend_cap_usd || 25), messagesUsed: evs.reduce((a, e) => a + Number(e.messages_delta || 0), 0), tokensUsed: evs.reduce((a, e) => a + Number(e.tokens_in || 0) + Number(e.tokens_out || 0), 0), aiCostUsd: Math.round(evs.reduce((a, e) => a + Number(e.cost_usd || 0), 0) * 100000) / 100000, paidRevenueUsd: 0 };
+                });
+                return send(200, { ok: true, accounts: rows, summary: cm.complimentaryUsage, paidRevenueContributionUsd: 0 });
+            }
+            if (action === 'sa_licenses_list') {
+                const rows = (db.saas_licenses || []).map(({ license_code_hash, ...rest }) => ({ ...rest, organizationName: rest.organization_id ? (orgMap[rest.organization_id]?.name || rest.organization_id) : 'Unassigned', history: JSON.parse(rest.history_json || '[]') }));
+                return send(200, { ok: true, licenses: rows });
+            }
+            if (action === 'sa_license_generate') {
+                const rawHex = crypto.randomBytes(8).toString('hex').toUpperCase();
+                const plainCode = `DNVA-${rawHex.slice(0, 4)}-${rawHex.slice(4, 8)}-${rawHex.slice(8, 12)}-${rawHex.slice(12, 16)}`;
+                const masked = `DNVA-${rawHex.slice(0, 4)}-****-****-${rawHex.slice(12, 16)}`;
+                const now = new Date().toISOString();
+                const planId = body.planId || 'business';
+                const pl = db.saasSettings.plans[planId] || db.saasSettings.plans.business;
+                const isLife = Boolean(body.isLifetime) || body.accessType === 'complimentary_lifetime';
+                const expDate = isLife ? '2099-12-31T23:59:59+00:00' : (body.expiryDate || new Date(Date.now() + Number(body.durationDays || 365) * 86400000).toISOString());
+                const row = { id: `lic_${crypto.randomBytes(5).toString('hex')}`, license_code_hash: crypto.createHash('sha256').update(plainCode).digest('hex'), masked_code: masked, organization_id: body.organizationId || '', user_id: '', plan_id: planId, access_type: body.accessType || 'complimentary_lifetime', status: 'active', is_lifetime: isLife ? 1 : 0, activation_date: now, expiry_date: expDate, allowed_domains_json: JSON.stringify(body.allowedDomains || []), max_assistants: Number(body.maxAssistants || pl.maxAssistants), monthly_messages: Number(body.monthlyMessages || pl.monthlyMessages), token_limit: Number(body.tokenLimit || 2000000), max_crawl_pages: Number(body.maxCrawlPages || pl.maxCrawlPages), kb_mb_limit: Number(body.kbMbLimit || pl.kbLimitMb), spend_cap_usd: Number(body.spendCapUsd || 25.0), entitlements_json: JSON.stringify(body.entitlements || { removeBranding: true, integrations: true }), assigned_by: 'super_admin', activated_at: (body.organizationId && body.assignImmediately) ? now : '', history_json: JSON.stringify([{ event: 'generated', at: now }]), created_at: now, updated_at: now };
+                db.saas_licenses.unshift(row);
+                if (body.organizationId && body.assignImmediately) {
+                    const sub = db.subscriptions.find(s => s.organization_id === body.organizationId);
+                    if (sub) Object.assign(sub, { plan_id: planId, status: 'active', mode: 'complimentary', access_type: row.access_type, is_lifetime: row.is_lifetime, is_complimentary: 1, current_period_start: now, current_period_end: expDate, msg_limit: row.monthly_messages, bot_limit: row.max_assistants, page_limit: row.max_crawl_pages, token_limit: row.token_limit, spend_cap_usd: row.spend_cap_usd, updated_at: now });
+                    if (orgMap[body.organizationId]) Object.assign(orgMap[body.organizationId], { plan_id: planId, account_type: 'complimentary' });
+                }
+                pushAdminNotif(db, { eventType: 'complimentary_grant', title: 'License Generated', message: `Generated ${masked} (${planId}).`, organizationId: body.organizationId || '', targetModule: 'licenses', severity: 'success' });
+                writeDb(db);
+                const { license_code_hash, ...safe } = row;
+                return send(200, { ok: true, license: safe, oneTimeActivationCode: plainCode });
+            }
+            if (action === 'sa_license_update') {
+                const lic = (db.saas_licenses || []).find(l => l.id === body.licenseId);
+                if (!lic) return send(404, { ok: false, error: 'License not found' });
+                const now = new Date().toISOString();
+                const hist = JSON.parse(lic.history_json || '[]');
+                if (body.status) {
+                    lic.status = body.status;
+                    hist.push({ event: `status_${body.status}`, at: now });
+                    const sub = db.subscriptions.find(s => s.organization_id === lic.organization_id);
+                    if (sub && (body.status === 'suspended' || body.status === 'active')) sub.status = body.status;
+                }
+                if (body.extendDays) {
+                    lic.expiry_date = new Date(Math.max(Date.now(), new Date(lic.expiry_date || Date.now()).getTime()) + Number(body.extendDays) * 86400000).toISOString();
+                    lic.is_lifetime = 0;
+                    hist.push({ event: `extended_${body.extendDays}d`, at: now });
+                }
+                if (body.assignOrganizationId) { lic.organization_id = body.assignOrganizationId; lic.activated_at = now; hist.push({ event: `assigned_${body.assignOrganizationId}`, at: now }); }
+                if (body.monthlyMessages) lic.monthly_messages = Number(body.monthlyMessages);
+                if (body.spendCapUsd !== undefined) lic.spend_cap_usd = Number(body.spendCapUsd);
+                lic.history_json = JSON.stringify(hist); lic.updated_at = now;
+                writeDb(db);
+                const { license_code_hash, ...safe } = lic;
+                return send(200, { ok: true, license: safe });
+            }
+            if (action === 'sa_vouchers_list') return send(200, { ok: true, vouchers: db.saas_vouchers || [] });
+            if (action === 'sa_voucher_create') {
+                const code = String(body.code || `NOVA-${crypto.randomBytes(3).toString('hex')}-${crypto.randomBytes(2).toString('hex')}`).trim().toUpperCase();
+                if ((db.saas_vouchers || []).find(v => v.code === code)) return send(409, { ok: false, error: 'Voucher code exists' });
+                const vType = body.voucherType || 'complimentary_single';
+                const row = { id: `vc_${crypto.randomBytes(4).toString('hex')}`, code, voucher_type: vType, plan_id: body.planId || 'business', access_type: body.accessType || 'complimentary_monthly', duration_days: Number(body.durationDays || 30), is_lifetime: body.isLifetime ? 1 : 0, discount_percent: Number(body.discountPercent || (vType === 'discount_100' ? 100 : 0)), discount_amount_usd: Number(body.discountAmountUsd || 0), max_redemptions: Number(body.maxRedemptions || (vType === 'complimentary_single' ? 1 : 25)), redemption_count: 0, target_org_id: body.targetOrgId || '', allowed_domain: normalizeHost(body.allowedDomain || ''), expires_at: body.expiresAt || '', entitlements_json: JSON.stringify(body.entitlements || {}), status: 'active', created_by: 'super_admin', created_at: new Date().toISOString() };
+                db.saas_vouchers.unshift(row);
+                writeDb(db);
+                return send(200, { ok: true, voucher: row });
+            }
+            if (action === 'sa_voucher_toggle') {
+                const v = (db.saas_vouchers || []).find(x => x.id === body.voucherId);
+                if (!v) return send(404, { ok: false, error: 'Voucher not found' });
+                v.status = v.status === 'active' ? 'disabled' : 'active';
+                writeDb(db);
+                return send(200, { ok: true, status: v.status });
+            }
+            if (action === 'sa_assistant_create') {
+                const org = orgMap[body.organizationId];
+                if (!org) return send(404, { ok: false, error: 'Org not found' });
+                const now = new Date().toISOString();
+                const asst = { id: `asst_${crypto.randomBytes(6).toString('hex')}`, organization_id: org.id, widget_id: `pub_nv_${crypto.randomBytes(8).toString('hex')}`, name: body.name || `${org.name} AI Assistant`, website_url: body.websiteUrl || '', primary_domain: normalizeHost(body.websiteUrl || org.primary_domain || ''), domain_verified: 0, status: 'sandbox', onboarding_step: 2, business_profile_json: '{}', created_at: now, updated_at: now };
+                const theme = { ...defaultTheme(), ...(body.theme || {}) };
+                const behavior = { assistantName: asst.name, welcomeMessage: `Hi! Welcome to **${asst.name}**. How can I help?`, suggestedQuestions: ['What do you offer?', 'How does pricing work?'], enableLeadCapture: true, enableHumanHandoff: true };
+                db.ai_assistants.push(asst);
+                db.assistant_configurations.push({ assistant_id: asst.id, theme_json: JSON.stringify(theme), behavior_json: JSON.stringify(behavior), system_instructions: body.systemInstructions || '', branding_enabled: 1, updated_at: now });
+                writeDb(db);
+                return send(200, { ok: true, assistant: asst, theme, behavior });
+            }
+            if (action === 'sa_research_start') {
+                const asst = db.ai_assistants.find(a => a.id === body.assistantId);
+                if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+                const urlStr = body.url || asst.website_url;
+                const chk = await assertSafeUrl(urlStr);
+                if (!chk.ok) return send(400, { ok: false, error: chk.error });
+                const r = await safeFetch(chk.url);
+                if (!r.ok) return send(422, { ok: false, error: r.error || 'Research fetch failed' });
+                const q = [r.url]; const seen = new Set(); let pages = 0; let themeColor = '#5B46F6'; let platform = 'Custom HTML'; let allProducts = [];
+                const maxP = Math.min(Number(body.maxPages || 10), asst.domain_verified || body.sandboxPreview ? 20 : 3);
+                while (q.length && pages < maxP) {
+                    const cur = q.shift();
+                    if (seen.has(cur)) continue;
+                    seen.add(cur);
+                    const pr = cur === r.url ? r : await safeFetch(cur);
+                    if (!pr.ok) continue;
+                    const ext = extractHtml(pr.body, pr.url);
+                    if (ext.themeColor) themeColor = ext.themeColor;
+                    if (ext.platform !== 'Custom HTML') platform = ext.platform;
+                    allProducts.push(...ext.products);
+                    indexDoc(db, asst.id, 'url', ext.title, `${ext.metaDescription}\n\n${ext.text}`, pr.url);
+                    db.website_sources.push({ id: `src_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, url: pr.url, canonical_url: pr.url, page_title: ext.title, status: 'indexed', last_crawled_at: new Date().toISOString() });
+                    ext.links.forEach(l => { if (!seen.has(l)) q.push(l); });
+                    pages++;
+                }
+                db.structured_products = (db.structured_products || []).filter(p => p.assistant_id !== asst.id);
+                const savedProds = allProducts.map(p => ({ id: `spr_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, organization_id: asst.organization_id, ...p, created_at: new Date().toISOString() }));
+                db.structured_products.push(...savedProds);
+                if (savedProds.length) indexDoc(db, asst.id, 'catalog', 'Extracted Products & Services Catalog', savedProds.map(p => `${p.name} (${p.currency} ${p.price}): ${p.description}`).join('\n'), chk.url);
+                const industry = /shopify|cart|product/i.test(JSON.stringify(savedProds)) ? 'E-Commerce & Retail' : 'General Business';
+                const profile = { businessName: asst.name, websiteUrl: urlStr, primaryDomain: normalizeHost(urlStr), platform, industry, pagesAnalyzed: pages, productsCount: savedProds.length, detectedThemeColor: themeColor, coverageScore: Math.min(100, 40 + pages * 15 + (savedProds.length ? 25 : 0)), reviewRequired: true };
+                asst.business_profile_json = JSON.stringify(profile);
+                if (orgMap[asst.organization_id]) orgMap[asst.organization_id].detected_industry = industry;
+                writeDb(db);
+                return send(200, { ok: true, pagesIndexed: pages, businessProfile: profile, structuredProducts: savedProds });
+            }
+            if (action === 'sa_assistant_save_config') {
+                const asst = db.ai_assistants.find(a => a.id === body.assistantId);
+                if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+                if (body.status === 'active' && !asst.domain_verified && asst.primary_domain) return send(403, { ok: false, error: 'Domain verification required' });
+                if (body.status) asst.status = body.status;
+                if (body.name) asst.name = body.name;
+                const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id);
+                const curT = { ...defaultTheme(), ...JSON.parse(cfg.theme_json || '{}'), ...(body.theme || {}) };
+                const curB = { ...JSON.parse(cfg.behavior_json || '{}'), ...(body.behavior || {}) };
+                cfg.theme_json = JSON.stringify(curT); cfg.behavior_json = JSON.stringify(curB); cfg.updated_at = new Date().toISOString();
+                asst.updated_at = cfg.updated_at;
+                writeDb(db);
+                return send(200, { ok: true, assistant: asst, theme: curT, behavior: curB });
+            }
+            if (action === 'sa_widget_code') {
+                const asst = db.ai_assistants.find(a => a.id === (urlObj.searchParams.get('assistantId') || body.assistantId));
+                if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+                const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id) || {};
+                const inst = db.widget_installations.find(i => i.assistant_id === asst.id);
+                const host = urlObj.searchParams.get('embedOrigin') || 'https://digitalsnova.com';
+                const script = `<script src="${host}/nova/embed.js" data-widget-id="${asst.widget_id}" async></script>`;
+                return send(200, {
+                    ok: true, assistantId: asst.id, assistantName: asst.name, widgetId: asst.widget_id,
+                    primaryDomain: asst.primary_domain, domainVerified: Boolean(asst.domain_verified),
+                    status: asst.status, configVersion: crypto.createHash('sha256').update(String(cfg.updated_at || asst.updated_at || '')).digest('hex').slice(0, 10),
+                    installationStatus: inst?.ping_status || 'pending', installedDomain: inst?.installed_domain || '', lastHeartbeat: inst?.last_ping_at || '',
+                    embedScript: script, wordpressShortcode: `[nova_ai id="${asst.widget_id}"]`, wordpressPluginUrl: '/downloads/digitalsnova-nova-ai.zip',
+                    instructions: { html: script, wordpress: `[nova_ai id="${asst.widget_id}"]`, shopify: script, react_nextjs: script, webflow_wix: script }
+                });
+            }
+            if (action === 'sa_support_enter') {
+                const org = orgMap[body.organizationId];
+                const owner = db.ai_users.find(u => u.organization_id === body.organizationId);
+                if (!org || !owner) return send(404, { ok: false, error: 'Org not found' });
+                const now = new Date().toISOString();
+                const mins = Math.max(5, Math.min(120, Number(body.durationMinutes || 30)));
+                const exp = new Date(Date.now() + mins * 60000).toISOString();
+                const supId = `sup_${crypto.randomBytes(5).toString('hex')}`;
+                const readOnly = body.readOnly === undefined ? true : Boolean(body.readOnly);
+                const supToken = signTok('NOVA_SAAS', { uid: owner.id, orgId: org.id, role: owner.role, supId, supAdmin: 'Super Admin', readOnly, exp: Math.floor(Date.now() / 1000) + mins * 60 });
+                db.sa_support_sessions.unshift({ id: supId, admin_uid: 'super_admin', admin_name: 'Super Admin', organization_id: org.id, reason: body.reason || 'Workspace inspection', read_only: readOnly ? 1 : 0, token_hash: crypto.createHash('sha256').update(supToken).digest('hex'), expires_at: exp, ended_at: '', created_at: now });
+                db.action_audit_logs.unshift({ id: `aud_${crypto.randomBytes(5).toString('hex')}`, organization_id: org.id, actor_id: 'super_admin', event_type: 'sa.support_enter', target: org.id, status: 'ok', detail_json: JSON.stringify({ reason: body.reason || '', readOnly }), created_at: now });
+                writeDb(db);
+                return send(200, { ok: true, sessionId: supId, supportToken: supToken, studioUrl: `/nova-ai/studio/?supportToken=${encodeURIComponent(supToken)}`, organizationName: org.name, readOnly, expiresAt: exp });
+            }
+            if (action === 'sa_support_exit') {
+                const s = (db.sa_support_sessions || []).find(x => x.id === body.sessionId);
+                if (s) s.ended_at = new Date().toISOString();
+                writeDb(db);
+                return send(200, { ok: true });
+            }
+            if (action === 'sa_support_sessions') {
+                return send(200, { ok: true, sessions: (db.sa_support_sessions || []).map(({ token_hash, ...s }) => ({ ...s, organizationName: orgMap[s.organization_id]?.name || s.organization_id })) });
             }
             if (action === 'sa_purchases_list' || action === 'sa_invoices_list') {
                 const rows = db.billing_invoices.map(i => ({ ...i, organizationName: orgMap[i.organization_id]?.name || i.organization_id }))
@@ -832,7 +1284,65 @@ export function createSaasRouter(dataFilePath) {
         if (action === 'me') {
             const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
             const usedMsgs = db.usage_events.filter(e => e.organization_id === auth.org.id).reduce((s, e) => s + (e.messages_delta || 0), 0);
-            return send(200, { ok: true, user: auth.user, organization: auth.org, subscription: sub, usage: { month: new Date().toISOString().slice(0, 7), messages: usedMsgs }, assistants: db.ai_assistants.filter(a => a.organization_id === auth.org.id), team: db.team_members.filter(m => m.organization_id === auth.org.id) });
+            const safeU = { id: auth.user.id, email: auth.user.email, username: auth.user.username || '', name: auth.user.name, role: auth.user.role, emailVerified: Boolean(auth.user.email_verified), mustChangePassword: Boolean(auth.user.must_change_password) };
+            return send(200, {
+                ok: true, user: safeU, organization: auth.org, subscription: sub,
+                usage: { month: new Date().toISOString().slice(0, 7), messages: usedMsgs },
+                assistants: db.ai_assistants.filter(a => a.organization_id === auth.org.id),
+                licenses: (db.saas_licenses || []).filter(l => l.organization_id === auth.org.id).map(({ license_code_hash, ...r }) => r),
+                team: db.team_members.filter(m => m.organization_id === auth.org.id),
+                supportMode: auth.isSupportMode ? { active: true, adminName: auth.supportSession?.admin_name || 'Super Admin', readOnly: Boolean(auth.supportSession?.read_only), expiresAt: auth.supportSession?.expires_at || '' } : null
+            });
+        }
+        if (auth.isSupportMode && auth.supportSession?.read_only && req.method === 'POST' && !body.confirmSupportWrite) {
+            return send(403, { ok: false, error: 'Support mode is read-only. Confirm modifications explicitly.', supportReadOnly: true });
+        }
+        if (action === 'account_change_password') {
+            const newPass = String(body.newPassword || '');
+            if (newPass.length < 8) return send(400, { ok: false, error: 'Password >= 8 chars required' });
+            if (!auth.user.must_change_password && !verifyPassword(body.currentPassword || '', auth.user.password_hash)) return send(403, { ok: false, error: 'Current password mismatch' });
+            auth.user.password_hash = hashPassword(newPass);
+            auth.user.must_change_password = 0;
+            auth.user.token_version = Number(auth.user.token_version || 1) + 1;
+            writeDb(db);
+            const tok = signTok('NOVA_SAAS', { uid: auth.user.id, orgId: auth.org.id, role: auth.user.role, tv: auth.user.token_version, exp: Math.floor(Date.now() / 1000) + 604800 });
+            return send(200, { ok: true, token: tok, mustChangePassword: false });
+        }
+        if (action === 'billing_redeem_code') {
+            const rawCode = String(body.code || '').trim().toUpperCase();
+            if (!rawCode) return send(400, { ok: false, error: 'Activation or voucher code required' });
+            const now = new Date().toISOString();
+            const codeHash = crypto.createHash('sha256').update(rawCode).digest('hex');
+            const lic = (db.saas_licenses || []).find(l => l.license_code_hash === codeHash);
+            if (lic) {
+                if (lic.status !== 'active') return send(403, { ok: false, error: 'License suspended or revoked' });
+                if (!lic.is_lifetime && lic.expiry_date && lic.expiry_date < now) return send(403, { ok: false, error: 'License expired' });
+                if (lic.organization_id && lic.organization_id !== auth.org.id) return send(403, { ok: false, error: 'License assigned to another organization' });
+                if (lic.activated_at && lic.organization_id === auth.org.id) return send(409, { ok: false, error: 'License already activated' });
+                lic.organization_id = auth.org.id; lic.user_id = auth.user.id; lic.activated_at = now; lic.updated_at = now;
+                const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
+                if (sub) Object.assign(sub, { plan_id: lic.plan_id, status: 'active', mode: 'complimentary', access_type: lic.access_type || 'complimentary_lifetime', is_lifetime: lic.is_lifetime, is_complimentary: 1, current_period_start: now, current_period_end: lic.is_lifetime ? '2099-12-31T23:59:59+00:00' : (lic.expiry_date || now), msg_limit: lic.monthly_messages, bot_limit: lic.max_assistants, page_limit: lic.max_crawl_pages, token_limit: lic.token_limit, spend_cap_usd: lic.spend_cap_usd, updated_at: now });
+                Object.assign(auth.org, { plan_id: lic.plan_id, account_type: 'complimentary' });
+                pushAdminNotif(db, { eventType: 'license_redeemed', title: 'License Redeemed', message: `${auth.org.name} activated ${lic.masked_code}.`, organizationId: auth.org.id, targetModule: 'licenses', severity: 'success' });
+                writeDb(db);
+                return send(200, { ok: true, redeemedType: 'license', planId: lic.plan_id, subscription: sub });
+            }
+            const v = (db.saas_vouchers || []).find(x => x.code === rawCode);
+            if (!v || v.status !== 'active') return send(404, { ok: false, error: 'Invalid or inactive voucher' });
+            if (v.expires_at && v.expires_at < now) return send(403, { ok: false, error: 'Voucher expired' });
+            if (v.redemption_count >= v.max_redemptions) return send(409, { ok: false, error: 'Voucher redemption limit reached' });
+            if (v.target_org_id && v.target_org_id !== auth.org.id) return send(403, { ok: false, error: 'Restricted to another account' });
+            if ((db.voucher_redemptions || []).find(r => r.voucher_id === v.id && r.organization_id === auth.org.id)) return send(409, { ok: false, error: 'Already redeemed by workspace' });
+            v.redemption_count++;
+            if (v.redemption_count >= v.max_redemptions) v.status = 'exhausted';
+            db.voucher_redemptions.push({ id: `vr_${crypto.randomBytes(4).toString('hex')}`, voucher_id: v.id, organization_id: auth.org.id, user_id: auth.user.id, code: rawCode, redeemed_at: now });
+            const pl = db.saasSettings.plans[v.plan_id] || db.saasSettings.plans.business;
+            const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
+            const isFullFree = ['complimentary_single', 'discount_100', 'partner_code', 'custom_activation'].includes(v.voucher_type) || Number(v.discount_percent) >= 100;
+            if (sub) Object.assign(sub, { plan_id: v.plan_id, status: 'active', mode: isFullFree ? 'complimentary' : 'voucher', access_type: v.access_type || 'complimentary_monthly', is_lifetime: v.is_lifetime ? 1 : 0, is_complimentary: isFullFree ? 1 : 0, current_period_start: now, current_period_end: v.is_lifetime ? '2099-12-31T23:59:59+00:00' : new Date(Date.now() + Number(v.duration_days || 30) * 86400000).toISOString(), msg_limit: pl.monthlyMessages, bot_limit: pl.maxAssistants, page_limit: pl.maxCrawlPages, updated_at: now });
+            Object.assign(auth.org, { plan_id: v.plan_id, account_type: isFullFree ? 'complimentary' : 'paid' });
+            writeDb(db);
+            return send(200, { ok: true, redeemedType: 'voucher', voucherType: v.voucher_type, planId: v.plan_id, subscription: sub });
         }
 
         if (action === 'assistants_list') {

@@ -181,8 +181,17 @@ export const SUPERADMIN_GROUPS = [
         workspace: 'ai_saas',
         saasModule: 'customers',
         icon: 'Users',
-        description: 'Registered AI SaaS organizations, domains and account status.',
-        keywords: ['customers', 'organizations', 'clients', 'accounts']
+        description: 'Registered AI SaaS organizations, credentials, domains and status.',
+        keywords: ['customers', 'organizations', 'clients', 'accounts', 'complimentary customers']
+      },
+      {
+        id: 'saas-create-customer',
+        label: 'Create Customer',
+        path: '/super-admin/saas/create-customer',
+        workspace: 'ai_saas',
+        icon: 'UserPlus',
+        description: 'Manually provision a customer account, temp credentials, invite & initial plan.',
+        keywords: ['create customer', 'add customer', 'manual account', 'provision', 'invite']
       },
       {
         id: 'saas-subscriptions',
@@ -193,6 +202,15 @@ export const SUPERADMIN_GROUPS = [
         icon: 'Repeat',
         description: 'Active paid, free trial, expired and canceled SaaS subscriptions.',
         keywords: ['subscriptions', 'expired', 'trials', 'renewals', 'cancelled']
+      },
+      {
+        id: 'saas-licenses',
+        label: 'License & Access Generator',
+        path: '/super-admin/saas/licenses',
+        workspace: 'ai_saas',
+        icon: 'KeyRound',
+        description: 'Cryptographic SaaS licenses, lifetime grants, entitlements and history.',
+        keywords: ['license', 'activation code', 'lifetime', 'saas license', 'entitlements']
       }
     ]
   },
@@ -249,6 +267,24 @@ export const SUPERADMIN_GROUPS = [
         icon: 'CheckCircle2',
         description: 'Verify or reject local bank, JazzCash and EasyPaisa payment claims.',
         keywords: ['manual payments', 'verify', 'bank proof', 'jazzcash', 'easypaisa']
+      },
+      {
+        id: 'finance-coupons',
+        label: 'Discount Coupons',
+        path: '/super-admin/finance/coupons',
+        workspace: 'ai_saas',
+        icon: 'Tag',
+        description: 'Single-use, partner, percentage, fixed and 100% activation vouchers.',
+        keywords: ['coupons', 'vouchers', 'promo codes', 'activation codes', 'discounts']
+      },
+      {
+        id: 'saas-complimentary',
+        label: 'Complimentary Access',
+        path: '/super-admin/finance/complimentary',
+        workspace: 'ai_saas',
+        icon: 'Sparkles',
+        description: 'Grant free/lifetime plans with strict quotas & track non-revenue AI costs.',
+        keywords: ['complimentary', 'free access', 'lifetime', 'free cost', 'usage caps']
       },
       {
         id: 'finance-expenses',
@@ -341,6 +377,15 @@ export const SUPERADMIN_GROUPS = [
     label: 'Platform Management',
     items: [
       {
+        id: 'platform-support-access',
+        label: 'Support Access',
+        path: '/super-admin/platform/support-access',
+        workspace: 'platform',
+        icon: 'Shield',
+        description: 'Launch audited time-limited support sessions into customer NOVA Studio workspaces.',
+        keywords: ['support access', 'impersonate', 'support session', 'studio support']
+      },
+      {
         id: 'platform-support-notifications',
         label: 'Support & Notifications',
         path: '/super-admin/platform/notifications',
@@ -415,6 +460,11 @@ export const SUPERADMIN_PAGE_BY_ID = Object.fromEntries(
 export const SAAS_MODULE_TO_PAGE = {
   overview: 'saas-overview',
   customers: 'saas-customers',
+  'create-customer': 'saas-create-customer',
+  licenses: 'saas-licenses',
+  coupons: 'finance-coupons',
+  vouchers: 'finance-coupons',
+  complimentary: 'saas-complimentary',
   subscriptions: 'saas-subscriptions',
   purchases: 'finance-purchases',
   transactions: 'finance-transactions',
@@ -427,6 +477,7 @@ export const SAAS_MODULE_TO_PAGE = {
   'manual-payments': 'finance-manual-payments',
   notifications: 'platform-support-notifications',
   support: 'platform-support-notifications',
+  'support-access': 'platform-support-access',
   security: 'platform-security-audit',
   expenses: 'finance-expenses'
 };
