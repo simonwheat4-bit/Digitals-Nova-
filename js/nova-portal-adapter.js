@@ -780,22 +780,33 @@
       };
     }
     if (actionId === 'nav.open_super_admin_section') {
-      var sVal = String(params.section || 'overview').toLowerCase();
-      var novaList = ['overview', 'configuration', 'knowledge', 'knowledge-base', 'conversations', 'playground', 'registry', 'analytics', 'portals', 'security'];
+      var sVal = String(params.section || 'overview').trim().toLowerCase().replace(/[\s_]+/g, '-');
+      var novaList = ['overview', 'configuration', 'knowledge', 'knowledge-base', 'conversations', 'playground', 'registry', 'action-registry', 'universal-action-registry', 'analytics', 'portals', 'security', 'nova-overview', 'nova-registry', 'nova-analytics', 'nova-playground', 'nova-configuration', 'nova-knowledge-base'];
       var isNova = novaList.indexOf(sVal) >= 0;
       var mappedEnt = {
-        all: 'overview', overview: 'overview',
-        stores: 'pos-all', businesses: 'pos-all',
-        restaurant: 'pos-restaurant', clinic: 'pos-clinic', pharmacy: 'pos-pharmacy', retail: 'pos-retail',
-        pricing: 'pos-pricing', gateway: 'finance-gateway', licenses: 'pos-licenses', keys: 'pos-licenses',
-        preview: 'software-preview', expenses: 'finance-expenses', cron: 'platform-webhooks-cron',
-        notifications: 'platform-support-notifications', support: 'platform-support-notifications',
-        settings: 'platform-settings', security: 'platform-security-audit',
-        configuration: 'nova-configuration', knowledge: 'nova-knowledge-base', 'knowledge-base': 'nova-knowledge-base',
-        playground: 'nova-playground', registry: 'nova-registry', analytics: 'nova-analytics',
-        conversations: 'nova-analytics', portals: 'nova-analytics', nova_ai: 'nova-overview'
+        all: 'overview', overview: 'overview', 'platform-overview': 'overview',
+        stores: 'pos-all', businesses: 'pos-all', 'pos-all': 'pos-all', 'all-businesses': 'pos-all',
+        restaurant: 'pos-restaurant', 'pos-restaurant': 'pos-restaurant',
+        clinic: 'pos-clinic', 'pos-clinic': 'pos-clinic',
+        pharmacy: 'pos-pharmacy', 'pos-pharmacy': 'pos-pharmacy',
+        retail: 'pos-retail', 'pos-retail': 'pos-retail',
+        pricing: 'pos-pricing', 'pos-pricing': 'pos-pricing', 'software-pricing': 'pos-pricing',
+        gateway: 'finance-gateway', 'finance-gateway': 'finance-gateway',
+        licenses: 'pos-licenses', keys: 'pos-licenses', 'pos-licenses': 'pos-licenses',
+        preview: 'software-preview', 'software-preview': 'software-preview', 'preview-workspace': 'software-preview',
+        expenses: 'finance-expenses', 'finance-expenses': 'finance-expenses',
+        cron: 'platform-webhooks-cron', webhooks: 'platform-webhooks-cron', 'platform-webhooks-cron': 'platform-webhooks-cron',
+        notifications: 'platform-support-notifications', support: 'platform-support-notifications', 'platform-support-notifications': 'platform-support-notifications',
+        settings: 'platform-settings', 'system-settings': 'platform-settings', 'platform-settings': 'platform-settings',
+        security: 'platform-security-audit', 'audit-logs': 'platform-security-audit', 'platform-security-audit': 'platform-security-audit',
+        configuration: 'nova-configuration', 'nova-configuration': 'nova-configuration',
+        knowledge: 'nova-knowledge-base', 'knowledge-base': 'nova-knowledge-base', 'nova-knowledge-base': 'nova-knowledge-base',
+        playground: 'nova-playground', 'nova-playground': 'nova-playground',
+        registry: 'nova-registry', 'action-registry': 'nova-registry', 'universal-action-registry': 'nova-registry', 'nova-registry': 'nova-registry',
+        analytics: 'nova-analytics', 'nova-analytics': 'nova-analytics',
+        conversations: 'nova-analytics', portals: 'nova-analytics', 'nova-ai': 'nova-overview', 'nova-overview': 'nova-overview'
       }[sVal] || 'overview';
-      var saTab = sVal === 'stores' ? 'STORES' : (sVal === 'pricing' ? 'PRICING' : (sVal === 'gateway' ? 'GATEWAY' : (sVal === 'licenses' || sVal === 'keys' ? 'KEYS' : (sVal === 'cron' ? 'CRON' : (sVal === 'preview' ? 'PREVIEW' : 'ALL')))));
+      var saTab = mappedEnt === 'pos-all' ? 'STORES' : (mappedEnt === 'pos-pricing' ? 'PRICING' : (mappedEnt === 'finance-gateway' ? 'GATEWAY' : (mappedEnt === 'pos-licenses' ? 'KEYS' : (mappedEnt === 'platform-webhooks-cron' ? 'CRON' : (mappedEnt === 'software-preview' ? 'PREVIEW' : 'ALL')))));
       var rSa = nav.navigate(isNova ? { role: 'SUPER_ADMIN', novaSubpage: sVal, enterprisePage: mappedEnt } : { role: 'SUPER_ADMIN', superAdminTab: saTab, enterprisePage: mappedEnt });
       if (!rSa.ok) return rSa;
       try { global.dispatchEvent(new CustomEvent('dn-ent-navigate', { detail: { pageId: mappedEnt } })); } catch (_) {}

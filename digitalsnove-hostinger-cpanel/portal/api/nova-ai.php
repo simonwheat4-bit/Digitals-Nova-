@@ -442,10 +442,10 @@ function novaGetActionRegistry() {
         ],
         'nav.open_super_admin_section' => [
             'id' => 'nav.open_super_admin_section',
-            'title' => 'Open Super Admin Section',
+            'title' => 'Open Enterprise Super Admin Section',
             'category' => 'navigation',
-            'semanticPurpose' => 'ONLY for legacy POS/HMS Super Admin tabs (ALL, STORES, PRICING, GATEWAY, KEYS, CRON) or internal NOVA AI settings (configuration, knowledge, conversations, playground, portals). NEVER use for Commercial AI SaaS revenue, customers, subscriptions, purchases, installations, or manual payments (use nav.open_saas_management instead).',
-            'description' => 'Navigate legacy POS/HMS Super Admin console (stores, licenses, cron, configuration, knowledge, playground, portals). For Commercial AI SaaS metrics/screens use nav.open_saas_management.',
+            'semanticPurpose' => 'Open Enterprise Super Admin workspace screens: Platform Overview (overview), POS & HMS businesses (stores, restaurant, clinic, pharmacy, retail, pricing, licenses/keys), dedicated Software Preview workspace (software-preview / preview), Finance gateway & expenses (gateway, expenses), NOVA AI Intelligence (nova_overview, configuration, knowledge, playground, registry / Universal Action Registry, analytics), or Platform Management (notifications, security, cron, settings / System Settings). For Commercial AI SaaS revenue, customers, subscriptions, purchases, installations, or manual payments use nav.open_saas_management instead.',
+            'description' => 'Open Enterprise Super Admin section: overview, stores, restaurant, clinic, pharmacy, retail, pricing, licenses, software-preview, gateway, expenses, configuration, knowledge, playground, registry, analytics, notifications, security, cron, settings. For Commercial AI SaaS use nav.open_saas_management.',
             'supportedVerticals' => ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
             'supportedModules' => ['ANY_PORTAL'],
             'requiredPermissions' => ['SUPER_ADMIN'],
