@@ -8,6 +8,8 @@
   var SAAS_API = '/api/nova-saas.php';
   var hostEl = null;
   var activeModule = 'overview';
+  var activeFilter = '';
+  var embeddedMode = false;
   var onModuleCallback = null;
   var activeOrgDetail = null;
   var dateFilters = { from: '', to: '', q: '' };
@@ -331,10 +333,14 @@
     }
 
     if (activeModule === 'subscriptions') {
-      var subs = (cache.subscriptions && cache.subscriptions.subscriptions) || [];
+      var allSubs = (cache.subscriptions && cache.subscriptions.subscriptions) || [];
+      var fLow = String(activeFilter || '').trim().toLowerCase();
+      var subs = fLow ? allSubs.filter(function (s) {
+        return String(s.status || '').toLowerCase() === fLow || String(s.mode || '').toLowerCase() === fLow;
+      }) : allSubs;
       return (
-        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">SaaS Subscriptions (' + subs.length + ')</h4><button type="button" class="ds-saas-csv-btn" data-csv="subscriptions" style="padding:7px 12px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;">Export CSV</button></div>' +
+        '<div class="dn-nsa-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:18px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">SaaS Subscriptions (' + subs.length + (fLow ? ' · Filter: ' + esc(fLow) : '') + ')</h4><div style="display:flex;gap:6px;align-items:center;">' + (fLow ? '<button type="button" id="dsClearSubFilter" style="padding:6px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;font-size:11px;font-weight:700;cursor:pointer;">Show All</button>' : '') + '<button type="button" class="ds-saas-csv-btn" data-csv="subscriptions" style="padding:7px 12px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:11.5px;font-weight:700;cursor:pointer;">Export CSV</button></div></div>' +
           '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;">' +
             '<thead><tr style="border-bottom:2px solid #E2E8F0;color:#64748B;font-size:11px;text-transform:uppercase;"><th style="padding:8px;">Customer</th><th style="padding:8px;">Plan</th><th style="padding:8px;">Mode</th><th style="padding:8px;">Status</th><th style="padding:8px;">Period End</th><th style="padding:8px;">Controls</th></tr></thead>' +
             '<tbody>' +
@@ -645,29 +651,43 @@
 
   function render() {
     if (!hostEl) return;
-    hostEl.innerHTML =
-      '<div style="font-family:Inter,system-ui,-apple-system,sans-serif;color:#0F172A;display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start;">' +
-        '<aside style="background:#0F172A;color:#E2E8F0;border-radius:16px;padding:12px;display:grid;gap:4px;">' +
-          '<div style="padding:8px 10px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1);"><div style="font-size:12px;font-weight:900;color:#fff;">AI SaaS Management</div><div style="font-size:10px;color:#94A3B8;">NOVA AI Commercial Admin</div></div>' +
-          MODULES.map(function (m) {
-            var act = m.id === activeModule;
-            return '<button type="button" class="ds-saas-nav-btn" data-mod="' + esc(m.id) + '" style="text-align:left;padding:8px 11px;border-radius:9px;border:none;font-size:12px;font-weight:' + (act ? '800' : '600') + ';background:' + (act ? '#4F46E5' : 'transparent') + ';color:' + (act ? '#FFFFFF' : '#CBD5E1') + ';cursor:pointer;">' + esc(m.label) + '</button>';
-          }).join('') +
-        '</aside>' +
-        '<section style="min-width:0;display:grid;gap:12px;">' +
-          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
-            '<div><h3 style="margin:0;font-size:17px;font-weight:900;color:#0F172A;">' + esc((MODULES.find(function (x) { return x.id === activeModule; }) || MODULES[0]).label) + '</h3><div style="font-size:11.5px;color:#64748B;">Route: <code>/super-admin/nova-saas/' + esc(activeModule) + '</code> &bull; Live SQLite Commercial Ledger</div></div>' +
-            '<form id="dsSaasFilterForm" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<input type="date" id="dsSaasFrom" value="' + esc(dateFilters.from) + '" title="From date" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:8px;font-size:11.5px;">' +
-              '<input type="date" id="dsSaasTo" value="' + esc(dateFilters.to) + '" title="To date" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:8px;font-size:11.5px;">' +
-              '<input type="search" id="dsSaasQ" value="' + esc(dateFilters.q) + '" placeholder="Search org, email, ID..." style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:11.5px;min-width:160px;">' +
-              '<button type="submit" style="padding:7px 12px;border-radius:8px;border:none;background:#0F172A;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">Apply</button>' +
-            '</form>' +
-          '</div>' +
-          (noticeBanner ? '<div style="padding:10px 14px;border-radius:11px;font-size:12px;font-weight:700;background:' + (noticeBanner.ok ? '#ECFDF5;border:1px solid #6EE7B7;color:#065F46' : '#FEF2F2;border:1px solid #FCA5A5;color:#991B1B') + ';">' + esc(noticeBanner.text) + '</div>' : '') +
-          renderBody() +
-        '</section>' +
+    var filterFormHtml =
+      '<div class="dn-nsa-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
+        (embeddedMode ? '<div style="font-size:12px;color:#64748B;">Route: <code>/super-admin/nova-saas/' + esc(activeModule) + '</code> &bull; Live SQLite Ledger</div>' : '<div><h3 style="margin:0;font-size:17px;font-weight:900;color:#0F172A;">' + esc((MODULES.find(function (x) { return x.id === activeModule; }) || MODULES[0]).label) + '</h3><div style="font-size:11.5px;color:#64748B;">Route: <code>/super-admin/nova-saas/' + esc(activeModule) + '</code> &bull; Live SQLite Commercial Ledger</div></div>') +
+        '<form id="dsSaasFilterForm" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+          '<input type="date" id="dsSaasFrom" value="' + esc(dateFilters.from) + '" title="From date" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:8px;font-size:11.5px;">' +
+          '<input type="date" id="dsSaasTo" value="' + esc(dateFilters.to) + '" title="To date" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:8px;font-size:11.5px;">' +
+          '<input type="search" id="dsSaasQ" value="' + esc(dateFilters.q) + '" placeholder="Search org, email, ID..." style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:11.5px;min-width:160px;">' +
+          '<button type="submit" style="padding:7px 12px;border-radius:8px;border:none;background:#5145E5;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">Apply</button>' +
+        '</form>' +
       '</div>';
+
+    var noticeHtml = (noticeBanner ? '<div style="padding:10px 14px;border-radius:11px;font-size:12px;font-weight:700;background:' + (noticeBanner.ok ? '#ECFDF5;border:1px solid #6EE7B7;color:#065F46' : '#FEF2F2;border:1px solid #FCA5A5;color:#991B1B') + ';">' + esc(noticeBanner.text) + '</div>' : '');
+
+    if (embeddedMode) {
+      hostEl.innerHTML =
+        '<div class="dn-nsa-shell" style="font-family:Inter,system-ui,-apple-system,sans-serif;display:grid;gap:14px;">' +
+          filterFormHtml +
+          noticeHtml +
+          renderBody() +
+        '</div>';
+    } else {
+      hostEl.innerHTML =
+        '<div class="dn-nsa-shell" style="font-family:Inter,system-ui,-apple-system,sans-serif;color:#0F172A;display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start;">' +
+          '<aside class="dn-nsa-sidebar" style="background:#101624;color:#E2E8F0;border-radius:12px;padding:12px;display:grid;gap:4px;">' +
+            '<div style="padding:8px 10px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.1);"><div style="font-size:12px;font-weight:900;color:#fff;">AI SaaS Management</div><div style="font-size:10px;color:#94A3B8;">NOVA AI Commercial Admin</div></div>' +
+            MODULES.map(function (m) {
+              var act = m.id === activeModule;
+              return '<button type="button" class="ds-saas-nav-btn" data-mod="' + esc(m.id) + '" style="text-align:left;padding:8px 11px;border-radius:9px;border:none;font-size:12px;font-weight:' + (act ? '800' : '600') + ';background:' + (act ? '#5145E5' : 'transparent') + ';color:' + (act ? '#FFFFFF' : '#CBD5E1') + ';cursor:pointer;">' + esc(m.label) + '</button>';
+            }).join('') +
+          '</aside>' +
+          '<section class="dn-nsa-main" style="min-width:0;display:grid;gap:12px;">' +
+            filterFormHtml +
+            noticeHtml +
+            renderBody() +
+          '</section>' +
+        '</div>';
+    }
 
     wireEvents();
   }
@@ -699,6 +719,11 @@
         await loadModuleData(activeModule);
         render();
       };
+    }
+
+    var clrSub = doc.getElementById('dsClearSubFilter');
+    if (clrSub) {
+      clrSub.onclick = function () { activeFilter = ''; render(); };
     }
 
     hostEl.querySelectorAll('.ds-saas-csv-btn').forEach(function (b) {
@@ -901,12 +926,17 @@
 
   global.dsRefreshSaasBell = refreshBell;
 
-  global.dsMountNovaSaasSuperAdmin = async function (el, subModule, onNav) {
+  global.dsMountNovaSaasSuperAdmin = async function (el, subModule, onNav, opts) {
     if (!el) return;
+    var options = (opts && typeof opts === 'object') ? opts : {};
     var nextMod = (subModule && MODULES.some(function (m) { return m.id === subModule; })) ? subModule : (activeModule || 'overview');
-    var same = hostEl === el && activeModule === nextMod && el.dataset.saasMounted === nextMod;
+    var nextFilter = options.filter !== undefined ? String(options.filter || '') : '';
+    var nextEmbedded = Boolean(options.embedded);
+    var same = hostEl === el && activeModule === nextMod && activeFilter === nextFilter && embeddedMode === nextEmbedded && el.dataset.saasMounted === nextMod;
     hostEl = el;
     activeModule = nextMod;
+    activeFilter = nextFilter;
+    embeddedMode = nextEmbedded;
     onModuleCallback = typeof onNav === 'function' ? onNav : null;
     if (same) return;
     el.dataset.saasMounted = nextMod;

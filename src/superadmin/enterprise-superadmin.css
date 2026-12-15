@@ -1,0 +1,221 @@
+@tailwind utilities;
+
+/* DigitalsNova Enterprise Super Admin Design System (Light & Dark Themes) */
+
+:root {
+  --dn-sa-sidebar: #101624;
+  --dn-sa-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --dn-sa-sidebar-active: #5145E5;
+  --dn-sa-accent: #5145E5;
+  --dn-sa-accent-hover: #4338CA;
+  --dn-sa-accent-soft: rgba(81, 69, 229, 0.10);
+  --dn-sa-violet: #6D28D9;
+  --dn-sa-bg: #F5F7FB;
+  --dn-sa-card: #FFFFFF;
+  --dn-sa-border: #E2E8F0;
+  --dn-sa-border-subtle: #EDF1F7;
+  --dn-sa-text: #0F172A;
+  --dn-sa-muted: #64748B;
+  --dn-sa-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
+  --dn-sa-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --dn-sa-font: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.dark,
+html.dark {
+  --dn-sa-bg: #0B101B;
+  --dn-sa-card: #111827;
+  --dn-sa-border: #1E293B;
+  --dn-sa-border-subtle: #182234;
+  --dn-sa-text: #F1F5F9;
+  --dn-sa-muted: #94A3B8;
+  --dn-sa-accent-soft: rgba(99, 102, 241, 0.16);
+  --dn-sa-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --dn-sa-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.dn-ent-shell {
+  font-family: var(--dn-sa-font);
+  background-color: var(--dn-sa-bg);
+  color: var(--dn-sa-text);
+}
+
+.dn-ent-sidebar {
+  background-color: var(--dn-sa-sidebar);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  color: #CBD5E1;
+}
+
+.dn-ent-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.22) transparent;
+}
+
+.dn-ent-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dn-ent-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+}
+
+.dn-ent-header {
+  background-color: var(--dn-sa-card);
+  border-bottom: 1px solid var(--dn-sa-border);
+  box-shadow: var(--dn-sa-shadow);
+}
+
+.dn-ent-card {
+  background-color: var(--dn-sa-card);
+  border: 1px solid var(--dn-sa-border);
+  border-radius: 12px;
+  box-shadow: var(--dn-sa-shadow);
+}
+
+.dn-ent-card-hover:hover {
+  border-color: rgba(81, 69, 229, 0.35);
+  box-shadow: var(--dn-sa-shadow-md);
+}
+
+.dn-ent-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dn-ent-btn-primary {
+  background: #5145E5;
+  color: #FFFFFF;
+  border: 1px solid #4338CA;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dn-ent-btn-primary:hover {
+  background: #4338CA;
+}
+
+.dn-ent-btn-secondary {
+  background: var(--dn-sa-card);
+  color: var(--dn-sa-text);
+  border: 1px solid var(--dn-sa-border);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dn-ent-btn-secondary:hover {
+  border-color: #94A3B8;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.dn-ent-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--dn-sa-border);
+  border-radius: 12px;
+  background: var(--dn-sa-card);
+}
+
+.dn-ent-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.dn-ent-table th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dn-sa-muted);
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--dn-sa-border);
+  background: rgba(148, 163, 184, 0.05);
+  white-space: nowrap;
+}
+
+.dn-ent-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--dn-sa-border-subtle);
+  vertical-align: middle;
+}
+
+.dn-ent-table tr:last-child td {
+  border-bottom: none;
+}
+
+.dn-ent-table tbody tr:hover {
+  background: rgba(81, 69, 229, 0.03);
+}
+
+/* Embedded mode overrides for NOVA AI & NOVA SaaS mounts so internal navigation bars never duplicate sidebar */
+.dn-ent-embedded .nova-sa-tabs,
+.dn-ent-embedded .dn-nsa-sidebar,
+.dn-ent-embedded .dn-nsa-mobile-nav,
+.dn-ent-embedded .dn-nsa-topbar {
+  display: none !important;
+}
+
+.dn-ent-embedded .dn-nsa-shell {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  display: block !important;
+}
+
+.dn-ent-embedded .dn-nsa-main {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  background: transparent !important;
+}
+
+.dn-ent-embedded .nova-sa-shell,
+.dn-ent-embedded .nova-sa-main {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Dark theme polish inside mounted standalone consoles */
+.dark .dn-ent-embedded .dn-nsa-card,
+.dark .dn-ent-embedded .nova-sa-card,
+.dark .dn-ent-embedded .dn-nsa-panel,
+.dark .dn-ent-embedded .nova-sa-panel {
+  background-color: #111827 !important;
+  border-color: #1E293B !important;
+  color: #F1F5F9 !important;
+}
+
+.dark .dn-ent-embedded .dn-nsa-table th,
+.dark .dn-ent-embedded .nova-sa-table th {
+  background-color: #0F172A !important;
+  color: #94A3B8 !important;
+  border-color: #1E293B !important;
+}
+
+.dark .dn-ent-embedded .dn-nsa-table td,
+.dark .dn-ent-embedded .nova-sa-table td {
+  border-color: #1E293B !important;
+  color: #E2E8F0 !important;
+}
+
+.dark .dn-ent-embedded input,
+.dark .dn-ent-embedded select,
+.dark .dn-ent-embedded textarea {
+  background-color: #0F172A !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+
+/* Hide legacy announcement bar automatically when body indicates Super Admin Enterprise mode */
+body.dn-superadmin-enterprise-active #dn-portal-announcement {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  .dn-ent-main-pad {
+    padding: 14px 12px 84px 12px !important;
+  }
+}

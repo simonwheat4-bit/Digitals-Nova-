@@ -161,10 +161,11 @@
     try { if (!subHint) subHint = localStorage.getItem('digitalsnova_subdomain') || ''; } catch (_) {}
     subHint = String(subHint || '').toLowerCase().trim();
 
-    var activeRoleBtn = doc.querySelector('aside button.bg-blue-600');
-    var activeSubBtn = doc.querySelector('aside button.border-blue-500');
-    var headerTrailEl = doc.querySelector('header .text-blue-600, header .dark\\:text-blue-400');
-    var headerSectorBadge = doc.querySelector('header .rounded-full.font-extrabold');
+    var activeRoleBtn = doc.querySelector('aside button.bg-blue-600, aside button[data-sa-page].text-white');
+    var activeSubBtn = doc.querySelector('aside button.border-blue-500, aside button[data-sa-page].font-semibold');
+    var entSaEl = doc.querySelector('[data-enterprise-superadmin="true"]');
+    var headerTrailEl = doc.querySelector('header .text-blue-600, header .dark\\:text-blue-400, header nav[aria-label="Breadcrumb"] span:last-child');
+    var headerSectorBadge = doc.querySelector('header .rounded-full.font-extrabold, header nav[aria-label="Breadcrumb"] + span');
     var headerTitleEl = doc.querySelector('header .font-extrabold.truncate, header .whitespace-nowrap');
     var subBadgeEl = doc.querySelector('aside .font-mono.font-extrabold');
 
@@ -173,9 +174,9 @@
     var trailTxt = headerTrailEl ? headerTrailEl.textContent.replace(/\s+/g, ' ').trim() : '';
 
     var uiModule = 'Portal Workspace';
-    if (/super\s*admin/i.test(roleTxt) || pLow.indexOf('super-admin') >= 0 || pLow === '/admin') {
+    if (entSaEl || /super\s*admin/i.test(roleTxt) || pLow.indexOf('super-admin') >= 0 || pLow === '/admin') {
       uiModule = 'Super Admin Control Center';
-    } else if (/2\.\s*admin|admin\s*portal/i.test(roleTxt) || (headerTrailEl && trailTxt && trailTxt.indexOf('POS Counter') === -1 && /report|inventory|menu|treatment|staff|subscription|audit/i.test(trailTxt))) {
+    } else if (/2\.\s*admin|admin\s*portal|store\s*admin/i.test(roleTxt) || (headerTrailEl && trailTxt && trailTxt.indexOf('POS Counter') === -1 && /report|inventory|menu|treatment|staff|subscription|audit/i.test(trailTxt))) {
       uiModule = 'Store / Facility Admin';
     } else if (/3\.\s*cashier|pos/i.test(roleTxt) || /POS Counter/i.test(trailTxt)) {
       uiModule = 'POS Counter';
@@ -183,7 +184,7 @@
       uiModule = 'Login / Onboarding';
     }
 
-    var uiSubModule = subTxt || trailTxt.replace(/^POS Counter\s*•\s*/i, '').trim() || '';
+    var uiSubModule = subTxt || (entSaEl ? (entSaEl.getAttribute('data-active-page') || 'overview') : '') || trailTxt.replace(/^POS Counter\s*•\s*/i, '').trim() || '';
     var vertical = normalizeSectorHint(
       (authUser && (authUser.vertical || authUser.sector)) ||
       (headerSectorBadge && headerSectorBadge.textContent) ||
@@ -235,7 +236,10 @@
       }
     } catch (_) {}
     if (bNav) {
-      if (bNav.activeRole === 'SUPER_ADMIN') uiModule = 'Super Admin Control Center';
+      if (bNav.activeRole === 'SUPER_ADMIN') {
+        uiModule = 'Super Admin Control Center';
+        if (bNav.superAdminPage) uiSubModule = bNav.superAdminBreadcrumb || bNav.superAdminPage;
+      }
       else if (bNav.activeRole === 'CLINIC_ADMIN') uiModule = 'Store / Facility Admin';
       else if (bNav.activeRole === 'STAFF') uiModule = 'POS Counter';
       if (bNav.activeRole === 'STAFF' && bPos && bPos.subTab) uiSubModule = bPos.subTab;
@@ -758,14 +762,14 @@
     }
     if (actionId === 'nav.open_saas_management') {
       var saasMod = String(params.module || 'overview').toLowerCase();
-      var validMods = ['overview', 'customers', 'subscriptions', 'purchases', 'transactions', 'invoices', 'revenue', 'assistants', 'installations', 'usage-costs', 'plans', 'manual-payments', 'notifications', 'support', 'security'];
+      var validMods = ['overview', 'customers', 'subscriptions', 'purchases', 'transactions', 'invoices', 'revenue', 'assistants', 'installations', 'usage-costs', 'plans', 'manual-payments', 'notifications', 'support', 'security', 'expenses'];
       if (validMods.indexOf(saasMod) === -1) saasMod = 'overview';
-      var rSaasNav = nav.navigate({ role: 'SUPER_ADMIN', superAdminTab: 'NOVA_SAAS' });
+      var rSaasNav = nav.navigate({ role: 'SUPER_ADMIN', superAdminTab: 'NOVA_SAAS', saasModule: saasMod, filter: params.filter || '' });
       if (!rSaasNav.ok) return rSaasNav;
       await waitTick(90);
-      try { global.dispatchEvent(new CustomEvent('dn-saas-navigate', { detail: { subpage: saasMod, filter: params.filter || '' } })); } catch (_) {}
+      try { global.dispatchEvent(new CustomEvent('dn-saas-navigate', { detail: { module: saasMod, subpage: saasMod, filter: params.filter || '' } })); } catch (_) {}
       await waitTick(110);
-      var saasMounted = Boolean(doc.getElementById('dn-nova-saas-superadmin-mount'));
+      var saasMounted = Boolean(doc.getElementById('dn-nova-saas-superadmin-mount') || doc.querySelector('[data-enterprise-superadmin="true"]'));
       var okSaas = nav.getState().activeRole === 'SUPER_ADMIN' && saasMounted;
       return {
         ok: okSaas,
@@ -777,14 +781,27 @@
     }
     if (actionId === 'nav.open_super_admin_section') {
       var sVal = String(params.section || 'overview').toLowerCase();
-      var novaList = ['overview', 'configuration', 'knowledge', 'conversations', 'playground', 'analytics', 'portals', 'security'];
+      var novaList = ['overview', 'configuration', 'knowledge', 'knowledge-base', 'conversations', 'playground', 'registry', 'analytics', 'portals', 'security'];
       var isNova = novaList.indexOf(sVal) >= 0;
-      var saTab = sVal === 'stores' ? 'STORES' : (sVal === 'pricing' ? 'PRICING' : (sVal === 'gateway' ? 'GATEWAY' : (sVal === 'licenses' ? 'KEYS' : (sVal === 'cron' ? 'CRON' : 'ALL'))));
-      var rSa = nav.navigate(isNova ? { role: 'SUPER_ADMIN', novaSubpage: sVal } : { role: 'SUPER_ADMIN', superAdminTab: saTab });
+      var mappedEnt = {
+        all: 'overview', overview: 'overview',
+        stores: 'pos-all', businesses: 'pos-all',
+        restaurant: 'pos-restaurant', clinic: 'pos-clinic', pharmacy: 'pos-pharmacy', retail: 'pos-retail',
+        pricing: 'pos-pricing', gateway: 'finance-gateway', licenses: 'pos-licenses', keys: 'pos-licenses',
+        preview: 'software-preview', expenses: 'finance-expenses', cron: 'platform-webhooks-cron',
+        notifications: 'platform-support-notifications', support: 'platform-support-notifications',
+        settings: 'platform-settings', security: 'platform-security-audit',
+        configuration: 'nova-configuration', knowledge: 'nova-knowledge-base', 'knowledge-base': 'nova-knowledge-base',
+        playground: 'nova-playground', registry: 'nova-registry', analytics: 'nova-analytics',
+        conversations: 'nova-analytics', portals: 'nova-analytics', nova_ai: 'nova-overview'
+      }[sVal] || 'overview';
+      var saTab = sVal === 'stores' ? 'STORES' : (sVal === 'pricing' ? 'PRICING' : (sVal === 'gateway' ? 'GATEWAY' : (sVal === 'licenses' || sVal === 'keys' ? 'KEYS' : (sVal === 'cron' ? 'CRON' : (sVal === 'preview' ? 'PREVIEW' : 'ALL')))));
+      var rSa = nav.navigate(isNova ? { role: 'SUPER_ADMIN', novaSubpage: sVal, enterprisePage: mappedEnt } : { role: 'SUPER_ADMIN', superAdminTab: saTab, enterprisePage: mappedEnt });
       if (!rSa.ok) return rSa;
-      await waitTick(70);
+      try { global.dispatchEvent(new CustomEvent('dn-ent-navigate', { detail: { pageId: mappedEnt } })); } catch (_) {}
+      await waitTick(80);
       var okSa = nav.getState().activeRole === 'SUPER_ADMIN';
-      return { ok: okSa, verified: okSa, expectedState: 'SUPER_ADMIN / ' + sVal, actualState: nav.getState().activeRole, summary: 'Opened Super Admin: ' + sVal };
+      return { ok: okSa, verified: okSa, expectedState: 'SUPER_ADMIN / ' + mappedEnt, actualState: nav.getState().activeRole + ' / ' + (nav.getState().superAdminPage || mappedEnt), summary: 'Opened Super Admin: ' + mappedEnt };
     }
     if (actionId === 'workspace.switch_branch') {
       var rBr = nav.navigate({ branchId: params.branchQuery || 'ALL' });

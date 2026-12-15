@@ -10,6 +10,7 @@
   var SAAS_API = '/api/nova-saas.php';
   var hostEl = null;
   var activeSubpage = 'overview';
+  var embeddedMode = false;
   var onSubpageCallback = null;
   var dashboardData = null;
   var registryData = null;
@@ -39,6 +40,7 @@
     { id: 'playground', label: 'AI Playground' },
     { id: 'analytics', label: 'Usage & Analytics' },
     { id: 'portals', label: 'Portal Configuration' },
+    { id: 'registry', label: 'Universal Action Registry' },
     { id: 'saas-platform', label: 'Commercial SaaS' },
     { id: 'security', label: 'Security & Audit Logs' }
   ];
@@ -649,60 +651,67 @@
       );
     }
 
-    // 8. SECURITY & AUDIT LOGS + CONTROLLED ACTION REGISTRY
+    // 8. UNIVERSAL ACTION REGISTRY + SECURITY & AUDIT LOGS
     var regItems = (registryData && Array.isArray(registryData.registry)) ? registryData.registry : [];
     var regPolicies = (registryData && registryData.policies) ? registryData.policies : {};
     var unsupList = (registryData && Array.isArray(registryData.unsupportedRequests)) ? registryData.unsupportedRequests : [];
-    return (
-      '<div style="display:grid;gap:14px;">' +
-        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
-          '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-            '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Dynamic Universal Action Registry (Controlled Policy Editor)</h4><div style="font-size:11.5px;color:#64748B;">Inspect registered app capabilities. Non-security availability toggles are editable; RBAC &amp; confirmation locks remain enforced by the server.</div></div>' +
-            '<button type="button" id="novaSaveRegistryBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#4F46E5;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">Save Registry Policies</button>' +
-          '</div>' +
-          '<div style="max-height:280px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
-            (regItems.length ? regItems.map(function (act) {
-              var pol = regPolicies[act.actionId] || {};
-              var isEn = pol.enabled !== false && act.enabled !== false;
-              return '<label style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:11.5px;cursor:pointer;">' +
-                '<div style="min-width:0;">' +
-                  '<div><strong style="color:#0F172A;font-size:12.5px;">' + esc(act.title) + '</strong> <code style="background:#F1F5F9;padding:1px 6px;border-radius:5px;color:#475569;">' + esc(act.actionId) + '</code> <span style="padding:1px 7px;border-radius:999px;background:' + (act.riskLevel === 'high' ? '#FEF2F2;color:#B91C1C' : (act.riskLevel === 'medium' ? '#FFFBEB;color:#B45309' : '#ECFDF5;color:#047857')) + ';font-weight:700;font-size:10px;">' + esc(act.riskLevel) + (act.requiresConfirmation ? ' • Confirm Locked' : '') + '</span></div>' +
-                  '<div style="color:#475569;margin-top:2px;">' + esc(act.semanticPurpose || act.description || '') + '</div>' +
-                  '<div style="color:#64748B;margin-top:2px;font-size:10.5px;">Roles Locked: ' + esc((act.rolesAllowed || []).join(', ') || 'ALL') + ' &bull; Modules: ' + esc((act.requiredModules || []).join(', ') || 'ANY') + '</div>' +
-                '</div>' +
-                '<input type="checkbox" class="ds-reg-policy-toggle" data-action-id="' + esc(act.actionId) + '"' + (isEn ? ' checked' : '') + ' style="width:17px;height:17px;accent-color:#4F46E5;flex-shrink:0;margin-top:2px;">' +
-              '</label>';
-            }).join('') : '<div style="padding:18px;text-align:center;color:#64748B;">Registry metadata loads after first Super Admin sync.</div>') +
-          '</div>' +
+    var registryCardsHtml =
+      '<div class="nova-sa-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:18px;">' +
+        '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Dynamic Universal Action Registry (Controlled Policy Editor)</h4><div style="font-size:11.5px;color:#64748B;">Inspect registered app capabilities. Non-security availability toggles are editable; RBAC &amp; confirmation locks remain enforced by the server.</div></div>' +
+          '<button type="button" id="novaSaveRegistryBtn" style="padding:8px 14px;border-radius:10px;border:none;background:#5145E5;color:#FFFFFF;font-size:12px;font-weight:800;cursor:pointer;">Save Registry Policies</button>' +
         '</div>' +
-        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
-          '<h4 style="margin:0 0 8px;font-size:15px;font-weight:800;color:#0F172A;">Unsupported &amp; Out-of-Scope Requests</h4>' +
-          '<div style="max-height:200px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
-            (unsupList.length ? unsupList.slice(0, 20).map(function (u) {
-              return '<div style="padding:8px 12px;border-bottom:1px solid #F1F5F9;font-size:11.5px;">' +
-                '<div style="display:flex;justify-content:space-between;"><strong style="color:#B45309;">' + esc(u.instruction || u.message || '') + '</strong><span style="color:#64748B;">' + esc(String(u.createdAt || '').slice(0, 19)) + '</span></div>' +
-                '<div style="color:#475569;margin-top:2px;">Vertical: ' + esc(u.vertical || '—') + ' &bull; Role: ' + esc(u.role || '—') + ' &bull; Reason: ' + esc(u.reason || 'Unsupported feature') + '</div>' +
-              '</div>';
-            }).join('') : '<div style="padding:16px;text-align:center;color:#64748B;font-size:12px;">No unsupported or blocked capability requests logged yet.</div>') +
-          '</div>' +
+        '<div style="max-height:380px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+          (regItems.length ? regItems.map(function (act) {
+            var pol = regPolicies[act.actionId] || {};
+            var isEn = pol.enabled !== false && act.enabled !== false;
+            return '<label style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:11.5px;cursor:pointer;">' +
+              '<div style="min-width:0;">' +
+                '<div><strong style="color:#0F172A;font-size:12.5px;">' + esc(act.title) + '</strong> <code style="background:#F1F5F9;padding:1px 6px;border-radius:5px;color:#475569;">' + esc(act.actionId) + '</code> <span style="padding:1px 7px;border-radius:999px;background:' + (act.riskLevel === 'high' ? '#FEF2F2;color:#B91C1C' : (act.riskLevel === 'medium' ? '#FFFBEB;color:#B45309' : '#ECFDF5;color:#047857')) + ';font-weight:700;font-size:10px;">' + esc(act.riskLevel) + (act.requiresConfirmation ? ' • Confirm Locked' : '') + '</span></div>' +
+                '<div style="color:#475569;margin-top:2px;">' + esc(act.semanticPurpose || act.description || '') + '</div>' +
+                '<div style="color:#64748B;margin-top:2px;font-size:10.5px;">Roles Locked: ' + esc((act.rolesAllowed || []).join(', ') || 'ALL') + ' &bull; Modules: ' + esc((act.requiredModules || []).join(', ') || 'ANY') + '</div>' +
+              '</div>' +
+              '<input type="checkbox" class="ds-reg-policy-toggle" data-action-id="' + esc(act.actionId) + '"' + (isEn ? ' checked' : '') + ' style="width:17px;height:17px;accent-color:#5145E5;flex-shrink:0;margin-top:2px;">' +
+            '</label>';
+          }).join('') : '<div style="padding:18px;text-align:center;color:#64748B;">Registry metadata loads after first Super Admin sync.</div>') +
         '</div>' +
-        '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:18px;">' +
-          '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-            '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Security Firewall &amp; Immutable Audit Trail</h4><div style="font-size:11.5px;color:#64748B;">AES-256-GCM secrets, zero-trust auth, prompt injection firewall &amp; strict tenant isolation active</div></div>' +
-            '<span style="padding:4px 10px;border-radius:999px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:800;">Isolation Enforced</span>' +
-          '</div>' +
-          '<div style="max-height:360px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
-            (logs.length ? logs.map(function (l) {
-              var c = l.severity === 'critical' ? '#DC2626' : (l.severity === 'warning' ? '#D97706' : '#4F46E5');
-              return '<div style="padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:12px;">' +
-                '<div style="display:flex;justify-content:space-between;"><strong style="color:' + c + ';">' + esc(l.eventType) + ' (' + esc(l.severity) + ')</strong><span style="color:#64748B;">' + esc(String(l.createdAt || '').slice(0, 19)) + '</span></div>' +
-                '<div style="color:#334155;margin-top:3px;">Role: ' + esc(l.role) + ' &bull; Page: ' + esc(l.sourcePage || '/') + ' &bull; ' + esc(l.detail) + '</div>' +
-              '</div>';
-            }).join('') : '<div style="padding:24px;text-align:center;color:#64748B;">No security events recorded yet.</div>') +
-          '</div>' +
+      '</div>' +
+      '<div class="nova-sa-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:18px;">' +
+        '<h4 style="margin:0 0 8px;font-size:15px;font-weight:800;color:#0F172A;">Unsupported &amp; Out-of-Scope Requests</h4>' +
+        '<div style="max-height:220px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+          (unsupList.length ? unsupList.slice(0, 20).map(function (u) {
+            return '<div style="padding:8px 12px;border-bottom:1px solid #F1F5F9;font-size:11.5px;">' +
+              '<div style="display:flex;justify-content:space-between;"><strong style="color:#B45309;">' + esc(u.instruction || u.message || '') + '</strong><span style="color:#64748B;">' + esc(String(u.createdAt || '').slice(0, 19)) + '</span></div>' +
+              '<div style="color:#475569;margin-top:2px;">Vertical: ' + esc(u.vertical || '—') + ' &bull; Role: ' + esc(u.role || '—') + ' &bull; Reason: ' + esc(u.reason || 'Unsupported feature') + '</div>' +
+            '</div>';
+          }).join('') : '<div style="padding:16px;text-align:center;color:#64748B;font-size:12px;">No unsupported or blocked capability requests logged yet.</div>') +
         '</div>' +
-      '</div>'
-    );
+      '</div>';
+
+    var auditTrailHtml =
+      '<div class="nova-sa-card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:18px;">' +
+        '<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div><h4 style="margin:0;font-size:15px;font-weight:800;color:#0F172A;">Security Firewall &amp; Immutable Audit Trail</h4><div style="font-size:11.5px;color:#64748B;">AES-256-GCM secrets, zero-trust auth, prompt injection firewall &amp; strict tenant isolation active</div></div>' +
+          '<span style="padding:4px 10px;border-radius:999px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:800;">Isolation Enforced</span>' +
+        '</div>' +
+        '<div style="max-height:360px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:12px;">' +
+          (logs.length ? logs.map(function (l) {
+            var c = l.severity === 'critical' ? '#DC2626' : (l.severity === 'warning' ? '#D97706' : '#5145E5');
+            return '<div style="padding:10px 14px;border-bottom:1px solid #F1F5F9;font-size:12px;">' +
+              '<div style="display:flex;justify-content:space-between;"><strong style="color:' + c + ';">' + esc(l.eventType) + ' (' + esc(l.severity) + ')</strong><span style="color:#64748B;">' + esc(String(l.createdAt || '').slice(0, 19)) + '</span></div>' +
+              '<div style="color:#334155;margin-top:3px;">Role: ' + esc(l.role) + ' &bull; Page: ' + esc(l.sourcePage || '/') + ' &bull; ' + esc(l.detail) + '</div>' +
+            '</div>';
+          }).join('') : '<div style="padding:24px;text-align:center;color:#64748B;">No security events recorded yet.</div>') +
+        '</div>' +
+      '</div>';
+
+    if (activeSubpage === 'registry') {
+      return '<div style="display:grid;gap:14px;">' + registryCardsHtml + '</div>';
+    }
+    if (embeddedMode) {
+      return '<div style="display:grid;gap:14px;">' + auditTrailHtml + '</div>';
+    }
+    return '<div style="display:grid;gap:14px;">' + registryCardsHtml + auditTrailHtml + '</div>';
   }
 
   function wireSubpageHandlers() {
@@ -1177,7 +1186,9 @@
 
     var cfg = dashboardData.settings || {};
     var isLive = cfg.assistantMode === 'live_llm';
-    var topHtml =
+    var topHtml = embeddedMode ? (
+      statusBanner ? '<div style="margin-bottom:14px;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;background:' + (statusBanner.ok ? '#ECFDF5' : '#FEF2F2') + ';color:' + (statusBanner.ok ? '#047857' : '#B91C1C') + ';border:1px solid ' + (statusBanner.ok ? '#A7F3D0' : '#FECACA') + ';">' + esc(statusBanner.msg) + '</div>' : ''
+    ) : (
       '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
         '<div>' +
           '<h3 style="margin:0;font-size:20px;font-weight:900;color:#0F172A;">NOVA AI Control Center</h3>' +
@@ -1187,23 +1198,27 @@
           (isLive ? 'Live LLM Active: ' + esc(cfg.routineModel || '') : 'Limited Knowledge Mode (Configure API Key)') +
         '</span>' +
       '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding:6px;background:#F1F5F9;border-radius:14px;">' +
+      '<div class="nova-sa-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding:6px;background:#F1F5F9;border-radius:14px;">' +
         SUBPAGES.map(function (sp) {
           var act = activeSubpage === sp.id;
-          return '<button type="button" class="ds-nv-subbtn" data-sub="' + sp.id + '" style="padding:7px 12px;border-radius:10px;border:none;font-size:12px;font-weight:800;cursor:pointer;background:' + (act ? '#4F46E5' : 'transparent') + ';color:' + (act ? '#FFFFFF' : '#334155') + ';box-shadow:' + (act ? '0 2px 6px rgba(79,70,229,0.28)' : 'none') + ';">' + esc(sp.label) + '</button>';
+          return '<button type="button" class="ds-nv-subbtn" data-sub="' + sp.id + '" style="padding:7px 12px;border-radius:10px;border:none;font-size:12px;font-weight:800;cursor:pointer;background:' + (act ? '#5145E5' : 'transparent') + ';color:' + (act ? '#FFFFFF' : '#334155') + ';box-shadow:' + (act ? '0 2px 6px rgba(79,70,229,0.28)' : 'none') + ';">' + esc(sp.label) + '</button>';
         }).join('') +
       '</div>' +
-      (statusBanner ? '<div style="margin-bottom:14px;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;background:' + (statusBanner.ok ? '#ECFDF5' : '#FEF2F2') + ';color:' + (statusBanner.ok ? '#047857' : '#B91C1C') + ';border:1px solid ' + (statusBanner.ok ? '#A7F3D0' : '#FECACA') + ';">' + esc(statusBanner.msg) + '</div>' : '');
+      (statusBanner ? '<div style="margin-bottom:14px;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;background:' + (statusBanner.ok ? '#ECFDF5' : '#FEF2F2') + ';color:' + (statusBanner.ok ? '#047857' : '#B91C1C') + ';border:1px solid ' + (statusBanner.ok ? '#A7F3D0' : '#FECACA') + ';">' + esc(statusBanner.msg) + '</div>' : '')
+    );
 
-    hostEl.innerHTML = topHtml + renderSubpageHtml();
+    hostEl.innerHTML = '<div class="nova-sa-main">' + topHtml + renderSubpageHtml() + '</div>';
     wireSubpageHandlers();
   }
 
-  global.dsMountNovaSuperAdminSection = function (el, subpage, cb) {
+  global.dsMountNovaSuperAdminSection = function (el, subpage, cb, opts) {
+    var options = (opts && typeof opts === 'object') ? opts : {};
     var nextSub = subpage || 'overview';
-    var sameHost = hostEl === el && activeSubpage === nextSub && el.dataset.mounted === '1';
+    var nextEmbedded = Boolean(options.embedded);
+    var sameHost = hostEl === el && activeSubpage === nextSub && embeddedMode === nextEmbedded && el.dataset.mounted === '1';
     hostEl = el;
     activeSubpage = nextSub;
+    embeddedMode = nextEmbedded;
     onSubpageCallback = typeof cb === 'function' ? cb : null;
     if (sameHost) return;
     el.dataset.mounted = '1';

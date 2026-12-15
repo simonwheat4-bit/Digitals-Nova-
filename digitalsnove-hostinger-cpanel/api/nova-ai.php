@@ -1017,8 +1017,16 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'manual-payments']];
                 } elseif (preg_match('/\b(website\s+installations?|installed\s+websites?)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'installations']];
-                } elseif (preg_match('/\b(ai\s+usage\s+(&|and)?\s*costs?|provider\s+cost\s+(?:page|screen|report)|operating\s+expenses)\b/i', $low) && !preg_match('/\bwhat\s+is\b/i', $low)) {
+                } elseif (preg_match('/\b(operating\s+expenses)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'expenses']];
+                } elseif (preg_match('/\b(ai\s+usage\s+(&|and)?\s*costs?|provider\s+cost\s+(?:page|screen|report))\b/i', $low) && !preg_match('/\bwhat\s+is\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'usage-costs']];
+                } elseif (preg_match('/\b(software\s+preview|preview\s+workspace)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_super_admin_section', 'params' => ['section' => 'preview']];
+                } elseif (preg_match('/\b(universal\s+action\s+registry|action\s+registry)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_super_admin_section', 'params' => ['section' => 'registry']];
+                } elseif (preg_match('/\b(system\s+settings|platform\s+settings)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_super_admin_section', 'params' => ['section' => 'settings']];
                 } elseif (preg_match('/\b(customers?\s+(?:list|management|directory|panel)|saas\s+customers?)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'customers']];
                 } elseif (preg_match('/\b(saas\s+purchases?|purchase\s+history|all\s+purchases)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {

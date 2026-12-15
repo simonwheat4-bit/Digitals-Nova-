@@ -1235,10 +1235,14 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
     }
 
     if (effAuthUpper === 'SUPER_ADMIN') {
-      if (/\b(stores?|tenants?)\b/i.test(low) && /\b(open|khol(?:o|do)?|dikhao|show)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'STORES' } });
-      else if (/\b(license\s+keys?|keys?\s+screen)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'KEYS' } });
-      else if (/\b(nova\s+(control|ai)|control\s+panel)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'NOVA_AI' } });
-      else if (/\b(pricing\s+(config|settings))\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'PRICING' } });
+      if (/\b(software\s+preview|preview\s+workspace|preview\s+(?:restaurant|clinic|pharmacy|retail))\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'preview' } });
+      else if (/\b(universal\s+action\s+registry|action\s+registry|capabilities\s+debugger)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'registry' } });
+      else if (/\b(system\s+settings|platform\s+settings|branding\s+settings|maintenance\s+mode)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'settings' } });
+      else if (/\b(operating\s+expenses|expenses?\s+(?:page|screen))\b/i.test(low) && /\b(open|khol(?:o|do)?|dikhao|show|go)\b/i.test(low)) steps.push({ actionId: 'nav.open_saas_management', params: { module: 'expenses' } });
+      else if (/\b(stores?|tenants?|all\s+businesses)\b/i.test(low) && /\b(open|khol(?:o|do)?|dikhao|show)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'STORES' } });
+      else if (/\b(license\s+(?:keys?|management)|keys?\s+screen)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'KEYS' } });
+      else if (/\b(nova\s+(control|ai)|control\s+panel|ai\s+configuration)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'NOVA_AI' } });
+      else if (/\b(pricing\s+(config|settings)|software\s+pricing)\b/i.test(low)) steps.push({ actionId: 'nav.open_super_admin_section', params: { section: 'PRICING' } });
     }
 
     const hasAdminNoun = /\b(admi?n(?:istration)?(?:\s+p(?:a|e)?n(?:e|a)l|\s+dashboard|\s+side|\s+area|\s+wali\s+side)?|owner\s+(?:panel|portal|dashboard|view)|management\s+(?:panel|screen|view)|manager\s+mode|store\s+ki\s+setting)\b/i.test(low)

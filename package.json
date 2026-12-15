@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node restore-and-sync.cjs",
+    "build:superadmin": "vite build --config vite.superadmin.config.js",
+    "build": "node -e \"try{require('child_process').execSync('npx vite build --config vite.superadmin.config.js',{stdio:'inherit'})}catch(e){console.warn('Skipping Vite step:',e.message)}\" && node restore-and-sync.cjs",
     "preview": "vite preview"
   },
   "dependencies": {

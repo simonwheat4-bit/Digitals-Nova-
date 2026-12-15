@@ -1,5 +1,5 @@
 // DigitalsNova Enterprise POS Offline Service Worker & PWA Cache
-const CACHE_NAME = 'digitalsnova-pos-v39-nova-saas';
+const CACHE_NAME = 'digitalsnova-pos-v40-enterprise-superadmin';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -10,15 +10,17 @@ const PRECACHE_ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './assets/index-DNv15Live.js',
-  './assets/index-DNv15Live.js?v=20261214v39',
+  './assets/index-DNv15Live.js?v=20261215v1',
+  './assets/enterprise-superadmin.js?v=20261215v1',
+  './assets/enterprise-superadmin.css?v=20261215v1',
   './assets/index-Db2yxC1M.css',
   './assets/index-Db2yxC1M.css?v=20261127v24',
-  '/css/nova-ai.css?v=20261214v39',
-  '/js/nova-robot-3d.js?v=20261214v39',
-  '/js/nova-portal-adapter.js?v=20261214v39',
-  '/js/nova-ai-widget.js?v=20261214v39',
-  '/js/nova-admin-panel.js?v=20261214v39',
-  '/js/nova-saas-superadmin.js?v=20261214v39',
+  '/css/nova-ai.css?v=20261215v1',
+  '/js/nova-robot-3d.js?v=20261215v1',
+  '/js/nova-portal-adapter.js?v=20261215v1',
+  '/js/nova-ai-widget.js?v=20261215v1',
+  '/js/nova-admin-panel.js?v=20261215v1',
+  '/js/nova-saas-superadmin.js?v=20261215v1',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap'
 ];
 
