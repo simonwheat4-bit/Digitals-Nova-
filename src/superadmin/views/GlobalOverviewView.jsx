@@ -162,8 +162,8 @@ export default function GlobalOverviewView({
         <div className="lg:col-span-5 dn-ent-card p-5 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Commercial SaaS Revenue Trend</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <h2 className="dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50">Commercial SaaS Revenue Trend</h2>
+              <p className="dn-ent-secondary text-xs text-slate-600 dark:text-slate-300">
                 Verified USD daily revenue (sandbox excluded)
               </p>
             </div>
@@ -178,7 +178,7 @@ export default function GlobalOverviewView({
 
           <div className="mt-4">
             {chartSeries.length === 0 ? (
-              <div className="h-36 rounded-lg border border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center text-xs text-slate-400">
+              <div className="h-36 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300">
                 No verified paid AI SaaS revenue recorded yet in active date window.
               </div>
             ) : (
@@ -194,14 +194,14 @@ export default function GlobalOverviewView({
                             style={{ height: `${hPct}%` }}
                           />
                         </div>
-                        <span className="text-[10px] font-mono text-slate-400 truncate max-w-full">
+                        <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 truncate max-w-full">
                           {String(pt.date || '').slice(5)}
                         </span>
                       </div>
                     );
                   })}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
                   <span>MRR: <strong className="text-slate-800 dark:text-white dn-ent-tabular">${Number(cm.mrrUsd || 0).toFixed(2)}</strong></span>
                   <span>Gross Contribution: <strong className="text-emerald-600 dark:text-emerald-400 dn-ent-tabular">${Number(cm.grossContributionUsd || 0).toFixed(2)}</strong></span>
                 </div>
@@ -214,8 +214,8 @@ export default function GlobalOverviewView({
         <div className="lg:col-span-7 dn-ent-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Product Ecosystem Workspaces</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <h2 className="dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50">Product Ecosystem Workspaces</h2>
+              <p className="dn-ent-secondary text-xs text-slate-600 dark:text-slate-300">
                 Cleanly separated management consoles with zero currency or configuration overlap.
               </p>
             </div>
@@ -231,12 +231,12 @@ export default function GlobalOverviewView({
                   </span>
                   <StatusBadge tone="neutral">{safeTenants.length} Stores</StatusBadge>
                 </div>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-white mt-3">POS & HMS Software</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                <h3 className="dn-ent-heading text-xs font-bold text-slate-900 dark:text-slate-50 mt-3">POS &amp; HMS Software</h3>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
                   Rest: {sectorCounts.RESTAURANT} · Clinic: {sectorCounts.CLINIC_HMS} · Pharm: {sectorCounts.PHARMACY} · Retail: {sectorCounts.RETAIL_MART}
                 </p>
-                <div className="mt-2 text-xs font-semibold text-slate-800 dark:text-slate-200 dn-ent-tabular">
-                  Rs. {posMrrPkr.toLocaleString()} <span className="text-[10px] font-normal text-slate-500">/mo recurring</span>
+                <div className="mt-2 text-xs font-semibold text-slate-900 dark:text-slate-100 dn-ent-tabular">
+                  Rs. {posMrrPkr.toLocaleString()} <span className="text-[10px] font-normal text-slate-600 dark:text-slate-400">/mo recurring</span>
                 </div>
               </div>
               <button

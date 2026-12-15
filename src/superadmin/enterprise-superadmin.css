@@ -14,8 +14,10 @@
   --dn-sa-card: #FFFFFF;
   --dn-sa-border: #E2E8F0;
   --dn-sa-border-subtle: #EDF1F7;
+  --dn-sa-heading: #0B1220;
   --dn-sa-text: #0F172A;
-  --dn-sa-muted: #64748B;
+  --dn-sa-text-secondary: #334155;
+  --dn-sa-muted: #475569;
   --dn-sa-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
   --dn-sa-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
   --dn-sa-font: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -27,7 +29,9 @@ html.dark {
   --dn-sa-card: #111827;
   --dn-sa-border: #1E293B;
   --dn-sa-border-subtle: #182234;
+  --dn-sa-heading: #F8FAFC;
   --dn-sa-text: #F1F5F9;
+  --dn-sa-text-secondary: #CBD5E1;
   --dn-sa-muted: #94A3B8;
   --dn-sa-accent-soft: rgba(99, 102, 241, 0.16);
   --dn-sa-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -38,6 +42,45 @@ html.dark {
   font-family: var(--dn-sa-font);
   background-color: var(--dn-sa-bg);
   color: var(--dn-sa-text);
+}
+
+/* Enforce clean, solid typography hierarchy and shield headings from external gradient/opacity overrides */
+.dn-ent-shell main h1,
+.dn-ent-shell main h2,
+.dn-ent-shell main h3,
+.dn-ent-shell .dn-ent-heading {
+  color: var(--dn-sa-heading);
+  opacity: 1;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  mix-blend-mode: normal;
+  text-shadow: none;
+}
+
+.dn-ent-shell .dn-ent-secondary {
+  color: var(--dn-sa-text-secondary);
+  opacity: 1;
+}
+
+.dn-ent-shell .dn-ent-muted {
+  color: var(--dn-sa-muted);
+  opacity: 1;
+}
+
+.dn-ent-shell main label {
+  color: var(--dn-sa-text-secondary);
+}
+
+.dn-ent-shell main input,
+.dn-ent-shell main select,
+.dn-ent-shell main textarea {
+  color: var(--dn-sa-text);
+}
+
+.dn-ent-shell main input::placeholder,
+.dn-ent-shell main textarea::placeholder {
+  color: var(--dn-sa-muted);
+  opacity: 1;
 }
 
 .dn-ent-sidebar {
@@ -122,19 +165,25 @@ html.dark {
 
 .dn-ent-table th {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--dn-sa-muted);
+  color: var(--dn-sa-text-secondary);
   padding: 11px 14px;
   border-bottom: 1px solid var(--dn-sa-border);
-  background: rgba(148, 163, 184, 0.05);
+  background: #F8FAFC;
   white-space: nowrap;
+}
+
+.dark .dn-ent-table th {
+  color: #CBD5E1;
+  background: #0F172A;
 }
 
 .dn-ent-table td {
   padding: 12px 14px;
   border-bottom: 1px solid var(--dn-sa-border-subtle);
+  color: var(--dn-sa-text);
   vertical-align: middle;
 }
 
@@ -178,25 +227,86 @@ html.dark {
   padding: 0 !important;
 }
 
+/* Light theme contrast polish inside mounted standalone consoles */
+.dn-ent-embedded .dn-nsa-card h1,
+.dn-ent-embedded .dn-nsa-card h2,
+.dn-ent-embedded .dn-nsa-card h3,
+.dn-ent-embedded .dn-nsa-card h4,
+.dn-ent-embedded .nova-sa-card h1,
+.dn-ent-embedded .nova-sa-card h2,
+.dn-ent-embedded .nova-sa-card h3,
+.dn-ent-embedded .nova-sa-card h4 {
+  color: var(--dn-sa-heading) !important;
+  opacity: 1 !important;
+}
+
+.dn-ent-embedded .dn-nsa-table th,
+.dn-ent-embedded .nova-sa-table th {
+  color: #334155 !important;
+}
+
 /* Dark theme polish inside mounted standalone consoles */
+.dark .dn-ent-embedded,
 .dark .dn-ent-embedded .dn-nsa-card,
 .dark .dn-ent-embedded .nova-sa-card,
 .dark .dn-ent-embedded .dn-nsa-panel,
 .dark .dn-ent-embedded .nova-sa-panel {
+  color: #F1F5F9 !important;
+}
+
+.dark .dn-ent-embedded .dn-nsa-card,
+.dark .dn-ent-embedded .nova-sa-card,
+.dark .dn-ent-embedded .dn-nsa-panel,
+.dark .dn-ent-embedded .nova-sa-panel,
+.dark .dn-ent-embedded div[style*="background:#fff"],
+.dark .dn-ent-embedded div[style*="background:#FFF"],
+.dark .dn-ent-embedded div[style*="background: #fff"],
+.dark .dn-ent-embedded div[style*="background:#F8FAFC"],
+.dark .dn-ent-embedded div[style*="background:#f8fafc"],
+.dark .dn-ent-embedded div[style*="background: #F8FAFC"],
+.dark .dn-ent-embedded tr[style*="background:#F8FAFC"] {
+  background: #111827 !important;
   background-color: #111827 !important;
   border-color: #1E293B !important;
   color: #F1F5F9 !important;
 }
 
-.dark .dn-ent-embedded .dn-nsa-table th,
-.dark .dn-ent-embedded .nova-sa-table th {
-  background-color: #0F172A !important;
+.dark .dn-ent-embedded h1,
+.dark .dn-ent-embedded h2,
+.dark .dn-ent-embedded h3,
+.dark .dn-ent-embedded h4,
+.dark .dn-ent-embedded h5,
+.dark .dn-ent-embedded strong,
+.dark .dn-ent-embedded b,
+.dark .dn-ent-embedded [style*="color:#0F172A"],
+.dark .dn-ent-embedded [style*="color: #0F172A"],
+.dark .dn-ent-embedded [style*="color:#1E293B"],
+.dark .dn-ent-embedded [style*="color: #1E293B"] {
+  color: #F8FAFC !important;
+}
+
+.dark .dn-ent-embedded label,
+.dark .dn-ent-embedded [style*="color:#334155"],
+.dark .dn-ent-embedded [style*="color:#475569"] {
+  color: #CBD5E1 !important;
+}
+
+.dark .dn-ent-embedded [style*="color:#64748B"],
+.dark .dn-ent-embedded [style*="color: #64748B"] {
   color: #94A3B8 !important;
+}
+
+.dark .dn-ent-embedded .dn-nsa-table th,
+.dark .dn-ent-embedded .nova-sa-table th,
+.dark .dn-ent-embedded table th {
+  background-color: #0F172A !important;
+  color: #CBD5E1 !important;
   border-color: #1E293B !important;
 }
 
 .dark .dn-ent-embedded .dn-nsa-table td,
-.dark .dn-ent-embedded .nova-sa-table td {
+.dark .dn-ent-embedded .nova-sa-table td,
+.dark .dn-ent-embedded table td {
   border-color: #1E293B !important;
   color: #E2E8F0 !important;
 }

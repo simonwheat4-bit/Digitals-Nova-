@@ -159,12 +159,12 @@ export default function EnterpriseHeader({
               const isLast = i === breadcrumbs.length - 1;
               return (
                 <React.Fragment key={i}>
-                  {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:inline" />}
+                  {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline" />}
                   <span
                     className={
                       isLast
-                        ? 'font-semibold text-slate-900 dark:text-white truncate'
-                        : 'text-slate-500 dark:text-slate-400 truncate hidden sm:inline'
+                        ? 'dn-ent-heading font-semibold text-slate-900 dark:text-slate-50 truncate'
+                        : 'dn-ent-secondary text-slate-600 dark:text-slate-300 font-medium truncate hidden sm:inline'
                     }
                   >
                     {seg}
@@ -238,13 +238,13 @@ export default function EnterpriseHeader({
               <button
                 type="button"
                 onClick={() => setSearchOpen((v) => !v)}
-                className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 text-xs text-slate-500 dark:text-slate-400 cursor-pointer transition"
+                className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 text-xs text-slate-600 dark:text-slate-300 cursor-pointer transition"
                 title="Global Search (Ctrl+K)"
                 aria-label="Global Search"
               >
-                <Search className="w-3.5 h-3.5 text-slate-400" />
-                <span className="hidden md:inline">Search workspace...</span>
-                <kbd className="hidden lg:inline px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-slate-400">
+                <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                <span className="hidden md:inline font-medium">Search workspace...</span>
+                <kbd className="hidden lg:inline px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300">
                   ⌘K
                 </kbd>
               </button>
@@ -252,19 +252,19 @@ export default function EnterpriseHeader({
               {searchOpen && (
                 <div className="absolute right-0 mt-2 w-80 sm:w-96 dn-ent-card shadow-xl z-50 overflow-hidden">
                   <div className="p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-                    <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                    <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                     <input
                       autoFocus
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Jump to page, business, or customer..."
-                      className="w-full text-xs bg-transparent outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
+                      className="w-full text-xs bg-transparent outline-none text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400"
                     />
                   </div>
                   <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
                     {searchResults.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-slate-500">
+                      <div className="p-4 text-center text-xs text-slate-600 dark:text-slate-300">
                         No matching pages, businesses, or customers.
                       </div>
                     ) : (
@@ -384,8 +384,8 @@ export default function EnterpriseHeader({
                       }}
                       className="w-full text-left p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/70 border border-slate-100 dark:border-slate-800 cursor-pointer"
                     >
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 truncate">{n.title}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{n.message}</div>
+                      <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">{n.title}</div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">{n.message}</div>
                     </button>
                   ))}
 
@@ -459,7 +459,7 @@ export default function EnterpriseHeader({
 
                 {/* Authorized Workspace Switcher */}
                 <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                     Authorized Workspace
                   </div>
                   <div className="space-y-1">

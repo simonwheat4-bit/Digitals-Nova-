@@ -233,7 +233,7 @@ export default function SoftwarePreviewView({
                     <Shield className="w-4 h-4 shrink-0" />
                     <div>
                       <div className="text-xs font-semibold">Store Admin</div>
-                      <div className="text-[10px] opacity-75">Reports &amp; Stock</div>
+                      <div className={`text-[11px] ${previewRole === 'CLINIC_ADMIN' ? 'text-indigo-700 dark:text-indigo-200' : 'text-slate-600 dark:text-slate-300'}`}>Reports &amp; Stock</div>
                     </div>
                   </button>
 
@@ -249,7 +249,7 @@ export default function SoftwarePreviewView({
                     <ShoppingCart className="w-4 h-4 shrink-0" />
                     <div>
                       <div className="text-xs font-semibold">POS Counter</div>
-                      <div className="text-[10px] opacity-75">Cashier Terminal</div>
+                      <div className={`text-[11px] ${previewRole === 'STAFF' ? 'text-indigo-700 dark:text-indigo-200' : 'text-slate-600 dark:text-slate-300'}`}>Cashier Terminal</div>
                     </div>
                   </button>
                 </div>
@@ -260,13 +260,13 @@ export default function SoftwarePreviewView({
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                   <span>Preview Launch Summary</span>
                 </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="text-[11px] text-slate-700 dark:text-slate-300">
                   Industry: <strong>{activeIndMeta.label}</strong>
                 </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="text-[11px] text-slate-700 dark:text-slate-300">
                   Tenant: <strong>{effectiveTenant?.name || 'Active Workspace'}</strong>
                 </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="text-[11px] text-slate-700 dark:text-slate-300">
                   Modules: POS {activeIndMeta.modules.pos ? 'On' : 'Off'} · Inventory {activeIndMeta.modules.inventory ? 'On' : 'Off'} · Patient Ledger {activeIndMeta.modules.patientsLedger ? 'On' : 'Off'}
                 </div>
               </div>

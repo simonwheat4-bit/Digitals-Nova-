@@ -6,18 +6,18 @@ export function PageHeader({ title, subtitle, category, badge, actions }) {
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
       <div className="min-w-0">
         {category && (
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-0.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-0.5">
             {category}
           </div>
         )}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
+          <h1 className="dn-ent-heading text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 truncate">
             {title}
           </h1>
           {badge}
         </div>
         {subtitle && (
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+          <p className="dn-ent-secondary text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
             {subtitle}
           </p>
         )}
@@ -74,7 +74,7 @@ export function KpiCard({
       } p-4 flex flex-col justify-between transition`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-snug">
+        <span className="dn-ent-secondary text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">
           {label}
         </span>
         {Icon && (
@@ -84,13 +84,13 @@ export function KpiCard({
         )}
       </div>
       <div className="mt-2.5 flex items-baseline justify-between gap-2 flex-wrap">
-        <span className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white dn-ent-tabular">
+        <span className="dn-ent-heading text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 dn-ent-tabular">
           {value}
         </span>
         {badge}
       </div>
       {subtext && (
-        <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+        <div className="dn-ent-muted mt-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 truncate">
           {subtext}
         </div>
       )}
@@ -101,13 +101,13 @@ export function KpiCard({
 export function SearchInput({ value, onChange, placeholder = 'Search...', className = '' }) {
   return (
     <div className={`relative ${className}`}>
-      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
+        className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
       />
     </div>
   );
@@ -139,7 +139,7 @@ export function Pagination({ page, pageSize, total, onPageChange }) {
   const end = Math.min(total, page * pageSize);
 
   return (
-    <div className="flex items-center justify-between px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+    <div className="flex items-center justify-between px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
       <span className="dn-ent-tabular">
         Showing {start}–{end} of {total}
       </span>
@@ -187,9 +187,9 @@ export function DataTable({
   if (!rows || rows.length === 0) {
     return (
       <div className="dn-ent-card p-8 text-center">
-        <Inbox className="w-7 h-7 mx-auto text-slate-400 mb-2" />
-        <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">{emptyTitle}</div>
-        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{emptyDescription}</div>
+        <Inbox className="w-7 h-7 mx-auto text-slate-500 dark:text-slate-400 mb-2" />
+        <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{emptyTitle}</div>
+        <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">{emptyDescription}</div>
       </div>
     );
   }
@@ -233,15 +233,15 @@ export function DetailDrawer({ open, onClose, title, subtitle, children, footer 
       <aside className="w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 h-full flex flex-col shadow-xl">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">{title}</h3>
+            <h3 className="dn-ent-heading text-base font-bold text-slate-900 dark:text-slate-50 truncate">{title}</h3>
             {subtitle && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{subtitle}</p>
+              <p className="dn-ent-secondary text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             aria-label="Close drawer"
           >
             <X className="w-4 h-4" />
@@ -321,9 +321,9 @@ export function StateNotice({ kind = 'empty', title, description, onRetry }) {
       ) : (
         <Inbox className="w-6 h-6 mx-auto text-slate-400 mb-2" />
       )}
-      <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</div>
+      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</div>
       {description && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{description}</p>
       )}
       {onRetry && (
         <button

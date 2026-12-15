@@ -232,7 +232,7 @@ export function PosBusinessesView({
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
                   statusFilter === st
                     ? 'bg-[#5145E5] text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 {st.replace('_', ' ')}
@@ -256,8 +256,8 @@ export function PosBusinessesView({
             header: 'Business / Subdomain',
             render: (t) => (
               <div>
-                <div className="font-semibold text-slate-900 dark:text-white">{t.name}</div>
-                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <div className="font-semibold text-slate-900 dark:text-slate-50">{t.name}</div>
+                <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
                   {t.subdomain}.digitalsnova.com
                 </div>
               </div>
@@ -273,8 +273,8 @@ export function PosBusinessesView({
             header: 'Plan',
             render: (t) => (
               <div className="text-xs">
-                <div className="font-medium text-slate-800 dark:text-slate-200">{t.planType || 'MONTHLY'}</div>
-                <div className="text-[11px] text-slate-500">Day {t.billingCycleDay || 1}/{t.cycleDays || 30}</div>
+                <div className="font-medium text-slate-900 dark:text-slate-100">{t.planType || 'MONTHLY'}</div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-300">Day {t.billingCycleDay || 1}/{t.cycleDays || 30}</div>
               </div>
             )
           },
@@ -592,7 +592,7 @@ export function PosPricingView({ globalPricing, setGlobalPricing, onSaveGlobalPr
               </div>
               <div className="grid grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="block font-medium text-slate-500 mb-1">Monthly (Rs.)</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">Monthly (Rs.)</label>
                   <input
                     type="number"
                     value={globalPricing?.[`${sec.prefix}Monthly`] ?? 0}
@@ -601,7 +601,7 @@ export function PosPricingView({ globalPricing, setGlobalPricing, onSaveGlobalPr
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-slate-500 mb-1">1-Year (Rs.)</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">1-Year (Rs.)</label>
                   <input
                     type="number"
                     value={globalPricing?.[`${sec.prefix}Yearly`] ?? 0}
@@ -610,7 +610,7 @@ export function PosPricingView({ globalPricing, setGlobalPricing, onSaveGlobalPr
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-slate-500 mb-1">3-Year (Rs.)</label>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">3-Year (Rs.)</label>
                   <input
                     type="number"
                     value={globalPricing?.[`${sec.prefix}ThreeYear`] ?? 0}
