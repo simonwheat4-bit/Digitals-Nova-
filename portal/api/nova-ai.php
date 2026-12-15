@@ -444,7 +444,8 @@ function novaGetActionRegistry() {
             'id' => 'nav.open_super_admin_section',
             'title' => 'Open Super Admin Section',
             'category' => 'navigation',
-            'description' => 'Navigate Super Admin console (overview, stores, licenses, cron, configuration, knowledge, conversations, playground, analytics, portals, security).',
+            'semanticPurpose' => 'ONLY for legacy POS/HMS Super Admin tabs (ALL, STORES, PRICING, GATEWAY, KEYS, CRON) or internal NOVA AI settings (configuration, knowledge, conversations, playground, portals). NEVER use for Commercial AI SaaS revenue, customers, subscriptions, purchases, installations, or manual payments (use nav.open_saas_management instead).',
+            'description' => 'Navigate legacy POS/HMS Super Admin console (stores, licenses, cron, configuration, knowledge, playground, portals). For Commercial AI SaaS metrics/screens use nav.open_saas_management.',
             'supportedVerticals' => ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
             'supportedModules' => ['ANY_PORTAL'],
             'requiredPermissions' => ['SUPER_ADMIN'],
@@ -1004,21 +1005,29 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
     } else {
         $effAuthUpper = strtoupper((string)($sess['role'] ?? ($portalCtx['authenticatedRole'] ?? '')));
         $isRealSuperAdmin = ($effAuthUpper === 'SUPER_ADMIN') && empty($portalCtx['simulatedBySuperAdmin']);
-        if ($isRealSuperAdmin || preg_match('/\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i', $low)) {
-            if (preg_match('/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me)\b/i', $low)) {
-                if (preg_match('/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month\'?s?\s+subscription\s+revenue)\b/i', $low)) {
+        if ($isRealSuperAdmin || preg_match('/\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|paid\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i', $low)) {
+            if (preg_match('/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me|view|navigate)\b/i', $low)) {
+                if (preg_match('/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month\'?s?\s+(?:subscription\s+)?revenue(?:\s+report)?|revenue\s+report)\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'revenue']];
-                } elseif (preg_match('/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired)\b/i', $low)) {
+                } elseif (preg_match('/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired|paid\s+subscriptions?\s+(?:list|table|page))\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'subscriptions', 'filter' => 'expired']];
-                } elseif (preg_match('/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+management|ai\s+saas\s+(?:dashboard|management|console))\b/i', $low)) {
+                } elseif (preg_match('/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+(?:management|dashboard)|ai\s+saas\s+(?:dashboard|management|console))\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'overview']];
                 } elseif (preg_match('/\b(manual\s+payment|payment\s+verification|pending\s+claims)\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'manual-payments']];
                 } elseif (preg_match('/\b(website\s+installations?|installed\s+websites?)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
                     $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'installations']];
+                } elseif (preg_match('/\b(ai\s+usage\s+(&|and)?\s*costs?|provider\s+cost\s+(?:page|screen|report)|operating\s+expenses)\b/i', $low) && !preg_match('/\bwhat\s+is\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'usage-costs']];
+                } elseif (preg_match('/\b(customers?\s+(?:list|management|directory|panel)|saas\s+customers?)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'customers']];
+                } elseif (preg_match('/\b(saas\s+purchases?|purchase\s+history|all\s+purchases)\b/i', $low) && !preg_match('/\bhow\s+many\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'purchases']];
+                } elseif (preg_match('/\b(saas\s+notifications?|admin\s+alerts|unread\s+alerts)\b/i', $low)) {
+                    $steps[] = ['actionId' => 'nav.open_saas_management', 'params' => ['module' => 'notifications']];
                 }
             }
-            if (empty($steps) && preg_match('/\b(how\s+many|kitne|kitni|what\s+is|show|batao|report)\b/i', $low) && preg_match('/\b(nova\s*ai|saas|provider\s+cost|new\s+registrations?|purchased\s+nova|installed\s+nova|expired\s+subscriptions?)\b/i', $low)) {
+            if (empty($steps) && preg_match('/\b(how\s+many|kitne|kitni|what\s+is|what\'?s|show|tell\s+me|batao|report|count|total|summary)\b/i', $low) && preg_match('/\b(nova\s*ai|saas|provider\s+cost|ai\s+cost|new\s+registrations?|registered\s+customers?|customer\s+counts?|purchased\s+nova|paid\s+subscriptions?|active\s+paid|free\s+trial|installed\s+nova|website\s+installations?|expired\s+subscriptions?|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses)\b/i', $low)) {
                 $rbacSaas = novaValidateRegistryAction('sa_saas.query_commercial_metrics', [], $portalCtx, $sess, $novaDir);
                 if (empty($rbacSaas['allowed'])) {
                     return ['intentMode' => 'retrieve_data', 'semanticGoal' => 'retrieve_commercial_saas_metrics', 'steps' => [], 'actionRequest' => null, 'actionDenied' => ['actionId' => 'sa_saas.query_commercial_metrics', 'code' => $rbacSaas['code'] ?? 'ROLE_FORBIDDEN', 'reason' => $rbacSaas['reason'] ?? 'Restricted'], 'clarification' => null];
@@ -1469,13 +1478,18 @@ function novaFinalizeActionPlan($rawReply, $prePlan, $portalCtx, $sess, $novaDir
         ];
     }
 
+    $preReq = is_array($prePlan['actionRequest'] ?? null) ? $prePlan['actionRequest'] : null;
+    $preSafeFallback = ($intentType === 'retrieve_data' && $preReq && ($preReq['riskLevel'] ?? '') === 'low' && empty($preReq['requiresConfirmation']))
+        ? $preReq
+        : null;
+
     return [
         'reply' => $replyText,
-        'intentMode' => $intentType,
+        'intentMode' => $preSafeFallback ? 'execute_action' : $intentType,
         'semanticGoal' => $semanticGoal,
         'referenceResolved' => $refResolved,
         'missingParams' => is_array($parsed['missingParams'] ?? null) ? $parsed['missingParams'] : [],
-        'actionRequest' => null,
+        'actionRequest' => $preSafeFallback,
         'actionDenied' => null,
         'clarification' => null,
         'unsupportedRequested' => false
@@ -3708,7 +3722,8 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     }
 
     $toolResult = null;
-    if (!empty($portalCtx['toolsAllowed']) && !empty($sess['authenticated']) && strtoupper((string)($sess['role'] ?? '')) === 'SUPER_ADMIN' && preg_match('/\b(nova\s*ai|saas|commercial\s+saas|provider\s+cost|registrations?|installed|expired\s+subscriptions?|purchased\s+nova|subscription\s+revenue)\b/i', $msg)) {
+    $isRealSuperAdminTool = !empty($sess['authenticated']) && strtoupper((string)($sess['role'] ?? '')) === 'SUPER_ADMIN' && empty($portalCtx['simulatedBySuperAdmin']);
+    if (!empty($portalCtx['toolsAllowed']) && $isRealSuperAdminTool && preg_match('/\b(nova\s*ai|saas|commercial|provider\s+cost|ai\s+cost|registrations?|registered\s+customers?|customer\s+counts?|installed|installations?|expired\s+subscriptions?|paid\s+subscriptions?|active\s+paid|free\s+trial|purchased\s+nova|subscription\s+revenue|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses|manual\s+payment)\b/i', $msg)) {
         try {
             require_once __DIR__ . '/nova-saas-db.php';
             $saasStore = new NovaSaasStore($dataDir);
@@ -3776,8 +3791,8 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     }
     $promptMessages = array_merge([['role' => 'system', 'content' => $systemPrompt]], $recentTurns, [['role' => 'user', 'content' => $msg]]);
 
-    // Fix model routing & ensure complete un-truncated responses for objections, value justifications & comparisons
-    $isComplex = (strlen($msg) > 260) || (strlen($msg) > 85 && preg_match('/\b(architecture|roadmap|full audit|strategy plan|compare packages|analytics)\b/i', $msg)) || ($toolResult !== null);
+    // Model routing: use routineModel for fast verified tool summaries; reserve complexModel for long audits/strategy comparisons
+    $isComplex = (strlen($msg) > 260) || (strlen($msg) > 85 && preg_match('/\b(architecture|roadmap|full audit|strategy plan|compare packages)\b/i', $msg));
     $hasObjectionOrDeepQ = !empty($memory['currentTurnObjection']) || in_array($memory['buyingStage'] ?? '', ['package_comparison', 'pricing_inquiry'], true);
     $adaptiveMaxTok = ($intentInfo['responsePreference'] ?? '') === 'short_concise'
         ? 380
@@ -3820,6 +3835,8 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
     $sanitizedError = is_array($llmRes) && !empty($llmRes['error']) ? $llmRes['error'] : null;
     $diagnostics = is_array($llmRes) && isset($llmRes['diagnostics']) ? $llmRes['diagnostics'] : null;
     $temporaryFailure = !$isRealLlm && $hasLiveKey;
+    $providerDegraded = false;
+    $usedDeterministicToolPresentation = false;
 
     if ($isRealLlm) {
         $assistantMode = 'live_llm';
@@ -3827,10 +3844,36 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         $providerUsed = $llmRes['provider'];
         $modelUsed = $llmRes['model'];
     } elseif ($temporaryFailure) {
-        $assistantMode = 'provider_temporarily_unavailable';
-        $reply = novaTemporaryOutageMessage($lang, $diagnostics ?: []);
         $providerUsed = (string)($settings['provider'] ?? 'gemini');
         $modelUsed = (string)(($isComplex ? ($settings['complexModel'] ?? '') : ($settings['routineModel'] ?? '')) ?: 'gemini-3.5-flash-lite');
+        $preActReq = is_array($actionPlan['actionRequest'] ?? null) ? $actionPlan['actionRequest'] : null;
+        $preActDen = is_array($actionPlan['actionDenied'] ?? null) ? $actionPlan['actionDenied'] : null;
+        $isSafeVerifiedAct = ($preActReq && ($preActReq['riskLevel'] ?? '') === 'low' && empty($preActReq['requiresConfirmation']));
+        $hasVerifiedToolData = is_array($toolResult) && !empty($toolResult['authorized']) && !empty($toolResult['isActualVerifiedData']);
+
+        if ($preActDen) {
+            $assistantMode = 'deterministic_rbac_guard';
+            $reply = (string)($preActDen['reason'] ?? 'You do not have permission for this action.');
+            $providerDegraded = true;
+            $temporaryFailure = false;
+        } elseif ($isSafeVerifiedAct) {
+            $assistantMode = 'deterministic_verified_fallback';
+            $actTitle = (string)($preActReq['title'] ?? 'Requested module');
+            $toolSummaryReply = $hasVerifiedToolData ? novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory, $portalCtx) : '';
+            $reply = $toolSummaryReply !== '' ? ($toolSummaryReply . "\n\nOpening **{$actTitle}** now...") : "Opening **{$actTitle}** now...";
+            $providerDegraded = true;
+            $usedDeterministicToolPresentation = $hasVerifiedToolData;
+            $temporaryFailure = false;
+        } elseif ($hasVerifiedToolData) {
+            $assistantMode = 'deterministic_verified_data';
+            $reply = novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory, $portalCtx);
+            $providerDegraded = true;
+            $usedDeterministicToolPresentation = true;
+            $temporaryFailure = false;
+        } else {
+            $assistantMode = 'provider_temporarily_unavailable';
+            $reply = novaTemporaryOutageMessage($lang, $diagnostics ?: []);
+        }
     } else {
         $assistantMode = 'limited_knowledge_mode';
         $reply = novaLimitedKnowledgeReply($msg, $lang, $topDocs, $toolResult, $sess, $memory, $portalCtx);
@@ -3922,7 +3965,7 @@ if (in_array($action, ['chat', 'admin_playground_test', ''], true)) {
         'allowPortalMarketingCards' => !empty($portalCtx['isPortal']) ? $allowMarketingOptIn : false,
         'language' => $lang, 'rtl' => $lang['rtl'], 'assistantMode' => $assistantMode, 'isRealLlm' => $isRealLlm,
         'statusLabel' => $isRealLlm ? 'NOVA AI Online' : ($temporaryFailure ? 'Temporary Delay' : 'NOVA AI Online'),
-        'temporaryFailure' => $temporaryFailure, 'retryable' => $temporaryFailure, 'truncated' => $truncated, 'canContinue' => $truncated,
+        'temporaryFailure' => $temporaryFailure, 'retryable' => $temporaryFailure, 'providerDegraded' => $providerDegraded, 'usedDeterministicToolPresentation' => $usedDeterministicToolPresentation, 'truncated' => $truncated, 'canContinue' => $truncated,
         'robotMood' => $temporaryFailure ? 'error' : 'speaking',
         'sources' => array_map(function($x) { return ['title' => $x['doc']['title'], 'url' => $x['doc']['sourceUrl'], 'scope' => $x['doc']['scope'], 'namespace' => $x['doc']['namespace'] ?? 'public_website', 'score' => $x['score']]; }, array_slice($scoredDocs, 0, 3)),
         'actions' => $actions, 'serviceCards' => $serviceCards, 'comparisonServiceSlug' => $comparisonSlug,

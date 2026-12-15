@@ -2352,9 +2352,10 @@ function buildTemporaryOutageMessage(lang, diag = {}) {
 
 async function orchestrateWithLLM({ promptMessages, settings, session, isComplex, onDelta, overrideKeys = {}, jsonMode = false }) {
   const provider = String(settings.provider || 'gemini').toLowerCase();
-  let model = String(isComplex ? (settings.complexModel || '') : (settings.routineModel || '')).trim();
+  const routineModel = String(settings.routineModel || '').trim() || 'gemini-3.5-flash-lite';
+  let model = String(isComplex ? (settings.complexModel || '') : routineModel).trim();
   if (provider === 'gemini' && !model) {
-    model = settings.discoveredModels?.gemini?.[0] || 'gemini-3.5-flash-lite';
+    model = settings.discoveredModels?.gemini?.[0] || routineModel;
   }
   const temp = Math.max(0, Math.min(1.5, Number(settings.temperature ?? 0.55)));
   const timeoutMs = Number(process.env.NOVA_REQUEST_TIMEOUT_SEC || 60) * 1000;
@@ -2634,8 +2635,17 @@ async function orchestrateWithLLM({ promptMessages, settings, session, isComplex
   const runners = { gemini: runGemini, openai: () => runOpenAICompat('openai'), openrouter: () => runOpenAICompat('openrouter'), local: () => runOpenAICompat('local'), anthropic: runAnthropic };
   try {
     if (runners[provider]) {
-      const prim = await runWithRetry(() => runners[provider](), provider);
-      if (prim && prim.text) return prim;
+      try {
+        const prim = await runWithRetry(() => runners[provider](), provider);
+        if (prim && prim.text) return prim;
+      } catch (primErr) {
+        if (provider === 'gemini' && routineModel && model !== routineModel) {
+          model = routineModel;
+          const fbGemini = await runWithRetry(() => runGemini(), provider);
+          if (fbGemini && fbGemini.text) return fbGemini;
+        }
+        throw primErr;
+      }
     }
   } catch (err) {
     if (!lastError) lastError = err?.message || `${provider} call failed`;
@@ -2878,7 +2888,7 @@ function synthesizeLimitedKnowledgeReply({ message, lang, session, memory, ragHi
 function selectAutoTool(message, session) {
   if (!session.authenticated) return null;
   const ql = String(message || '').toLowerCase();
-  if (String(session.role || '').toUpperCase() === 'SUPER_ADMIN' && /\b(nova\s*ai|saas|commercial\s+saas|provider\s+cost|registrations?|installed|expired\s+subscriptions?|purchased\s+nova)\b/i.test(ql)) {
+  if (String(session.role || '').toUpperCase() === 'SUPER_ADMIN' && /\b(nova\s*ai|saas|commercial|provider\s+cost|ai\s+cost|registrations?|registered\s+customers?|customer\s+counts?|installed|installations?|expired\s+subscriptions?|paid\s+subscriptions?|active\s+paid|free\s+trial|purchased\s+nova|subscription\s+revenue|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses|manual\s+payment)\b/i.test(ql)) {
     return { tool: 'get_commercial_saas_metrics', args: {} };
   }
   if (/sales|revenue|aaj ki|month|income|profit|top.*(product|selling)|report/.test(ql)) {
@@ -3241,7 +3251,7 @@ export function registerNovaRoutes(app) {
       res.write(`data: ${JSON.stringify({ type: 'meta', conversationId: conv.id, language: lang, rtl: lang.rtl, robotMood: 'thinking' })}\n\n`);
     }
 
-    const isComplex = (message.length > 260) || (message.length > 85 && /\b(architecture|compare|audit|analytics|strategy plan|roadmap)\b/.test(message.toLowerCase())) || Boolean(toolResult);
+    const isComplex = (message.length > 260) || (message.length > 85 && /\b(architecture|compare|audit|strategy plan|roadmap)\b/.test(message.toLowerCase()));
     let streamedLive = false;
     const hasLiveKey = hasConfiguredProviderKey(settings);
     const llmResult = await orchestrateWithLLM({
@@ -3265,7 +3275,9 @@ export function registerNovaRoutes(app) {
     let isRealLlm = false;
     let sanitizedError = llmResult?.error || null;
     const diagnostics = llmResult?.diagnostics || null;
-    const temporaryFailure = Boolean(!llmResult?.text && hasLiveKey);
+    let temporaryFailure = Boolean(!llmResult?.text && hasLiveKey);
+    let providerDegraded = false;
+    let usedDeterministicToolPresentation = false;
     let tokensIn = Math.ceil(sysPrompt.length / 4);
     let tokensOut = 0;
     let robotMood = 'speaking';
@@ -3285,11 +3297,40 @@ export function registerNovaRoutes(app) {
       }
       leadIntentDetected = /quote|proposal|contact|budget|start a project|audit request/i.test(replyText);
     } else if (temporaryFailure) {
-      replyText = buildTemporaryOutageMessage(lang, diagnostics);
       usedProvider = settings.provider || 'gemini';
       usedModel = (isComplex ? settings.complexModel : settings.routineModel) || 'gemini-3.5-flash-lite';
-      assistantMode = 'provider_temporarily_unavailable';
-      robotMood = 'error';
+      const preActReq = fallbackPlan?.actionRequest || null;
+      const preActDen = fallbackPlan?.actionDenied || null;
+      const isSafeVerifiedAct = Boolean(preActReq && preActReq.riskLevel === 'low' && !preActReq.requiresConfirmation);
+      const hasVerifiedToolData = Boolean(finalToolResult && finalToolResult.authorized && finalToolResult.isActualVerifiedData);
+
+      if (preActDen) {
+        assistantMode = 'deterministic_rbac_guard';
+        replyText = preActDen.reason || 'Permission denied for requested action.';
+        providerDegraded = true;
+        temporaryFailure = false;
+      } else if (isSafeVerifiedAct) {
+        assistantMode = 'deterministic_verified_fallback';
+        const synthPart = hasVerifiedToolData
+          ? synthesizeLimitedKnowledgeReply({ message: cleanUserMsg, lang, session, memory, ragHits, toolResult: finalToolResult, guidedTour, portalCtx }).reply
+          : '';
+        replyText = synthPart ? `${synthPart}\n\nOpening **${preActReq.title || 'requested module'}** now...` : `Opening **${preActReq.title || 'requested module'}** now...`;
+        providerDegraded = true;
+        usedDeterministicToolPresentation = hasVerifiedToolData;
+        temporaryFailure = false;
+      } else if (hasVerifiedToolData) {
+        assistantMode = 'deterministic_verified_data';
+        const synthTool = synthesizeLimitedKnowledgeReply({ message: cleanUserMsg, lang, session, memory, ragHits, toolResult: finalToolResult, guidedTour, portalCtx });
+        replyText = synthTool.reply;
+        robotMood = synthTool.robotMood;
+        providerDegraded = true;
+        usedDeterministicToolPresentation = true;
+        temporaryFailure = false;
+      } else {
+        replyText = buildTemporaryOutageMessage(lang, diagnostics);
+        assistantMode = 'provider_temporarily_unavailable';
+        robotMood = 'error';
+      }
       tokensOut = Math.ceil(replyText.length / 4);
     } else {
       const synth = synthesizeLimitedKnowledgeReply({ message: cleanUserMsg, lang, session, memory, ragHits, toolResult, guidedTour, portalCtx });
@@ -3400,6 +3441,8 @@ export function registerNovaRoutes(app) {
       statusLabel: isRealLlm ? 'NOVA AI Online' : (temporaryFailure ? 'Temporary Delay' : 'NOVA AI Online'),
       temporaryFailure,
       retryable: temporaryFailure,
+      providerDegraded,
+      usedDeterministicToolPresentation,
       truncated,
       canContinue: truncated,
       robotMood,

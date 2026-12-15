@@ -518,16 +518,26 @@ if (!function_exists('novaCallUpstreamLLM')) {
                 if ($localUrl === '' || ($settings['provider'] !== 'local' && !getenv('LOCAL_AI_BASE_URL'))) continue;
             } elseif ($key === '') continue;
 
-            $model = trim((string)($isComplex ? ($settings['complexModel'] ?? '') : ($settings['routineModel'] ?? '')));
-            if ($prov === 'gemini' && $model === '') {
-                $model = !empty($settings['discoveredModels']['gemini'][0]) ? $settings['discoveredModels']['gemini'][0] : 'gemini-3.5-flash-lite';
+            $primaryModel = trim((string)($isComplex ? ($settings['complexModel'] ?? '') : ($settings['routineModel'] ?? '')));
+            $routineModel = trim((string)($settings['routineModel'] ?? ''));
+            if ($prov === 'gemini') {
+                if ($primaryModel === '') {
+                    $primaryModel = !empty($settings['discoveredModels']['gemini'][0]) ? $settings['discoveredModels']['gemini'][0] : 'gemini-3.5-flash-lite';
+                }
+                if ($routineModel === '') $routineModel = 'gemini-3.5-flash-lite';
             }
-            if ($prov === 'openai' && ($model === '' || strpos($model, 'gemini') !== false)) $model = $isComplex ? 'gpt-4.1' : 'gpt-4.1-mini';
-            if ($prov === 'anthropic' && strpos($model, 'claude') === false) $model = 'claude-3-7-sonnet-latest';
-            if ($prov === 'openrouter' && strpos($model, '/') === false) $model = 'openai/gpt-4o-mini';
+            if ($prov === 'openai' && ($primaryModel === '' || strpos($primaryModel, 'gemini') !== false)) $primaryModel = $isComplex ? 'gpt-4.1' : 'gpt-4.1-mini';
+            if ($prov === 'anthropic' && strpos($primaryModel, 'claude') === false) $primaryModel = 'claude-3-7-sonnet-latest';
+            if ($prov === 'openrouter' && strpos($primaryModel, '/') === false) $primaryModel = 'openai/gpt-4o-mini';
 
+            $modelCandidates = [$primaryModel];
+            if ($prov === 'gemini' && $routineModel !== '' && $routineModel !== $primaryModel) {
+                $modelCandidates[] = $routineModel;
+            }
+
+            foreach ($modelCandidates as $candIdx => $model) {
             $attempts = 0;
-            $maxAttempts = 3;
+            $maxAttempts = ($candIdx === 0 && count($modelCandidates) > 1) ? 2 : 3;
             while ($attempts < $maxAttempts) {
                 $attempts++;
                 $elapsedSec = microtime(true) - $startWall;
@@ -589,7 +599,12 @@ if (!function_exists('novaCallUpstreamLLM')) {
                     }
                     $errJson = json_decode((string)$res['raw'], true);
                     $lastError = novaRedact("Gemini ({$res['code']}): " . ($errJson['error']['message'] ?? ($res['cerr'] ?: 'Empty response')), [$key]);
-                    $retryLog[] = ['attempt' => $attempts, 'code' => $res['code'], 'errno' => $res['errno'], 'ms' => $res['totalLatencyMs']];
+                    $retryLog[] = ['attempt' => $attempts, 'model' => $model, 'code' => $res['code'], 'errno' => $res['errno'], 'ms' => $res['totalLatencyMs']];
+                    // If quota exceeded (429) or model unavailable (404) and another fallback model exists, failover immediately
+                    if (intval($res['code']) === 429 && ($candIdx + 1) < count($modelCandidates)) {
+                        $totalRetriesUsed++;
+                        break;
+                    }
                     if (empty($res['streamedToClient']) && $attempts < $maxAttempts && novaIsRetryableHttp($res['code'], $res['errno'])) {
                         $totalRetriesUsed++;
                         if (!empty($streamHooks['onRetry'])) call_user_func($streamHooks['onRetry'], $attempts);
@@ -636,6 +651,7 @@ if (!function_exists('novaCallUpstreamLLM')) {
                     continue;
                 }
                 break;
+            }
             }
         }
         if ($lastError !== '') {

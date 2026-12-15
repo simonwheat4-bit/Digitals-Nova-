@@ -257,8 +257,8 @@ export const NOVA_ACTION_REGISTRY = Object.freeze({
     id: 'nav.open_super_admin_section',
     title: 'Open Super Admin Console Section',
     category: 'navigation',
-    semanticPurpose: 'Navigate Super Admin console (ALL, STORES, PRICING, GATEWAY, KEYS, CRON, or NOVA AI subpages: overview, configuration, knowledge, conversations, playground, analytics, portals, security).',
-    description: 'Navigate Super Admin console section or NOVA AI Control Center subpage.',
+    semanticPurpose: 'ONLY for legacy POS/HMS Super Admin tabs (ALL, STORES, PRICING, GATEWAY, KEYS, CRON) or internal NOVA AI settings (configuration, knowledge, conversations, playground, portals). NEVER use for Commercial AI SaaS revenue, customers, subscriptions, purchases, installations, or manual payments (use nav.open_saas_management instead).',
+    description: 'Navigate legacy POS/HMS Super Admin console or NOVA AI Control Center settings. For Commercial AI SaaS use nav.open_saas_management.',
     supportedVerticals: ['SUPER_ADMIN', 'RESTAURANT', 'CLINIC_HMS', 'PHARMACY', 'RETAIL_MART'],
     supportedModules: ['ANY_PORTAL'],
     requiredPermissions: ['SUPER_ADMIN'],
@@ -1171,21 +1171,29 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
   } else {
     const effAuthUpper = String(session?.role || portalCtx?.authenticatedRole || '').toUpperCase();
     const isRealSuperAdmin = effAuthUpper === 'SUPER_ADMIN' && !portalCtx?.simulatedBySuperAdmin;
-    if (isRealSuperAdmin || /\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i.test(low)) {
-      if (/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me)\b/i.test(low)) {
-        if (/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month'?s?\s+subscription\s+revenue)\b/i.test(low)) {
+    if (isRealSuperAdmin || /\b(nova\s*ai\s*(?:saas|purchas|install|registr|subscri)|commercial\s+saas|ai\s+provider\s+cost|expired\s+subscriptions?|paid\s+subscriptions?|saas\s+(?:revenue|dashboard|customers|assistants|notifications))\b/i.test(low)) {
+      if (/\b(open|show|khol(?:o|do)?|dikhao|go\s+to|take\s+me|view|navigate)\b/i.test(low)) {
+        if (/\b(subscription\s+revenue\s+report|saas\s+revenue\s+report|this\s+month'?s?\s+(?:subscription\s+)?revenue(?:\s+report)?|revenue\s+report)\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'revenue' } });
-        } else if (/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired)\b/i.test(low)) {
+        } else if (/\b(expired\s+subscriptions?|cancelled?\s+subscriptions?|all\s+expired|paid\s+subscriptions?\s+(?:list|table|page))\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'subscriptions', filter: 'expired' } });
-        } else if (/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+management|ai\s+saas\s+(?:dashboard|management|console))\b/i.test(low)) {
+        } else if (/\b(commercial\s+saas(?:\s+dashboard)?|saas\s+(?:management|dashboard)|ai\s+saas\s+(?:dashboard|management|console))\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'overview' } });
         } else if (/\b(manual\s+payment|payment\s+verification|pending\s+claims)\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'manual-payments' } });
         } else if (/\b(website\s+installations?|installed\s+websites?)\b/i.test(low) && !/\bhow\s+many\b/i.test(low)) {
           steps.push({ actionId: 'nav.open_saas_management', params: { module: 'installations' } });
+        } else if (/\b(ai\s+usage\s+(&|and)?\s*costs?|provider\s+cost\s+(?:page|screen|report)|operating\s+expenses)\b/i.test(low) && !/\bwhat\s+is\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'usage-costs' } });
+        } else if (/\b(customers?\s+(?:list|management|directory|panel)|saas\s+customers?)\b/i.test(low) && !/\bhow\s+many\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'customers' } });
+        } else if (/\b(saas\s+purchases?|purchase\s+history|all\s+purchases)\b/i.test(low) && !/\bhow\s+many\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'purchases' } });
+        } else if (/\b(saas\s+notifications?|admin\s+alerts|unread\s+alerts)\b/i.test(low)) {
+          steps.push({ actionId: 'nav.open_saas_management', params: { module: 'notifications' } });
         }
       }
-      if (!steps.length && /\b(how\s+many|kitne|kitni|what\s+is|show|batao|report)\b/i.test(low) && /\b(nova\s*ai|saas|provider\s+cost|new\s+registrations?|purchased\s+nova|installed\s+nova|expired\s+subscriptions?)\b/i.test(low)) {
+      if (!steps.length && /\b(how\s+many|kitne|kitni|what\s+is|what\'?s|show|tell\s+me|batao|report|count|total|summary)\b/i.test(low) && /\b(nova\s*ai|saas|provider\s+cost|ai\s+cost|new\s+registrations?|registered\s+customers?|customer\s+counts?|purchased\s+nova|paid\s+subscriptions?|active\s+paid|free\s+trial|installed\s+nova|website\s+installations?|expired\s+subscriptions?|mrr|arr|collected\s+revenue|gross\s+contribution|operating\s+expenses)\b/i.test(low)) {
         const rbacSaas = validateRegistryAction('sa_saas.query_commercial_metrics', {}, portalCtx, session, runtimeDir);
         if (!rbacSaas.allowed) {
           return { intentMode: 'retrieve_data', semanticGoal: 'retrieve_commercial_saas_metrics', steps: [], actionRequest: null, actionDenied: { actionId: 'sa_saas.query_commercial_metrics', code: rbacSaas.code, reason: rbacSaas.reason }, clarification: null };
@@ -1531,14 +1539,18 @@ export function processSemanticPlannerResponse(rawLlmText, preFallbackPlan, port
     };
   }
 
-  // Note: If LLM returns explain_how_to / retrieve_data / casual -> NEVER force-execute actions!
+  // Preserve validated safe read-only prePlan navigation if LLM returns retrieve_data on an explicit open/show module command
+  const preReq = fallbackPlan?.actionRequest || null;
+  const preSafeFallback = (intentType === 'retrieve_data' && preReq && preReq.riskLevel === 'low' && !preReq.requiresConfirmation)
+    ? preReq
+    : null;
   return {
     reply: replyText,
-    intentMode: intentType,
+    intentMode: preSafeFallback ? 'execute_action' : intentType,
     semanticGoal,
     referenceResolved,
     missingParams: Array.isArray(parsed.missingParams) ? parsed.missingParams : [],
-    actionRequest: null,
+    actionRequest: preSafeFallback,
     actionDenied: null,
     clarification: null,
     unsupportedRequested: false
