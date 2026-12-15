@@ -363,7 +363,282 @@ export function createSaasRouter(dataFilePath) {
         return items;
     }
 
-    function extractHtml(html, pageUrl) {
+    function crc32(buf) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < buf.length; i++) {
+            crc ^= buf[i];
+            for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipBuffer(files) {
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        for (const f of files) {
+            const nameBuf = Buffer.from(f.name, 'utf8');
+            const dataBuf = Buffer.isBuffer(f.content) ? f.content : Buffer.from(String(f.content || ''), 'utf8');
+            const c = crc32(dataBuf);
+            const lh = Buffer.alloc(30);
+            lh.writeUInt32LE(0x04034b50, 0);
+            lh.writeUInt16LE(20, 4);
+            lh.writeUInt16LE(0x0800, 6);
+            lh.writeUInt16LE(0, 8);
+            lh.writeUInt16LE(0, 10);
+            lh.writeUInt16LE(0, 12);
+            lh.writeUInt32LE(c, 14);
+            lh.writeUInt32LE(dataBuf.length, 18);
+            lh.writeUInt32LE(dataBuf.length, 22);
+            lh.writeUInt16LE(nameBuf.length, 26);
+            lh.writeUInt16LE(0, 28);
+            localParts.push(lh, nameBuf, dataBuf);
+
+            const ch = Buffer.alloc(46);
+            ch.writeUInt32LE(0x02014b50, 0);
+            ch.writeUInt16LE(20, 4);
+            ch.writeUInt16LE(20, 6);
+            ch.writeUInt16LE(0x0800, 8);
+            ch.writeUInt16LE(0, 10);
+            ch.writeUInt16LE(0, 12);
+            ch.writeUInt16LE(0, 14);
+            ch.writeUInt32LE(c, 16);
+            ch.writeUInt32LE(dataBuf.length, 20);
+            ch.writeUInt32LE(dataBuf.length, 24);
+            ch.writeUInt16LE(nameBuf.length, 28);
+            ch.writeUInt16LE(0, 30);
+            ch.writeUInt16LE(0, 32);
+            ch.writeUInt16LE(0, 34);
+            ch.writeUInt16LE(0, 36);
+            ch.writeUInt32LE(0, 38);
+            ch.writeUInt32LE(offset, 42);
+            centralParts.push(ch, nameBuf);
+            offset += lh.length + nameBuf.length + dataBuf.length;
+        }
+        const centralBuf = Buffer.concat(centralParts);
+        const eocd = Buffer.alloc(22);
+        eocd.writeUInt32LE(0x06054b50, 0);
+        eocd.writeUInt16LE(0, 4);
+        eocd.writeUInt16LE(0, 6);
+        eocd.writeUInt16LE(files.length, 8);
+        eocd.writeUInt16LE(files.length, 10);
+        eocd.writeUInt32LE(centralBuf.length, 12);
+        eocd.writeUInt32LE(offset, 16);
+        eocd.writeUInt16LE(0, 20);
+        return Buffer.concat([...localParts, centralBuf, eocd]);
+    }
+
+    function sanitizeWid(wid) {
+        const clean = String(wid || '').replace(/[^A-Za-z0-9_-]/g, '');
+        return (clean.length >= 6 && clean.length <= 64) ? clean : '';
+    }
+
+    function buildWpPluginPhp(preWid, bizName = 'Client Assistant', siteUrl = '') {
+        const widSafe = sanitizeWid(preWid);
+        const bizSafe = String(bizName || 'NOVA AI').replace(/[^\w\s.\-&]/g, '').slice(0, 80);
+        return `<?php\n/**\n * Plugin Name: DigitalsNova NOVA AI Assistant\n * Description: Embed your trained NOVA AI Assistant (${bizSafe}) on WordPress & WooCommerce.\n * Version: 2.0.0\n * Author: DigitalsNova\n */\nif (!defined('ABSPATH')) exit;\nclass DigitalsNova_Nova_AI_Plugin {\n    const OPTION_WIDGET_ID = 'nova_ai_widget_id';\n    const OPTION_ENABLED = 'nova_ai_enabled';\n    const PRECONFIGURED_WIDGET_ID = '${widSafe}';\n    private static $rendered = false;\n    public function __construct() {\n        add_action('wp_footer', [$this, 'render_global_embed'], 99);\n        add_shortcode('nova_ai', [$this, 'render_shortcode']);\n    }\n    public function active_widget_id() { return get_option(self::OPTION_WIDGET_ID, self::PRECONFIGURED_WIDGET_ID) ?: self::PRECONFIGURED_WIDGET_ID; }\n    private function script_tag($id) {\n        if (self::$rendered) return '';\n        $clean = preg_replace('/[^A-Za-z0-9_\\-]/', '', (string)$id);\n        if ($clean === '') return '';\n        self::$rendered = true;\n        $plat = class_exists('WooCommerce') ? 'woocommerce' : 'wordpress';\n        return '<script src="https://digitalsnova.com/nova/embed.js" data-widget-id="' . esc_attr($clean) . '" data-platform="' . esc_attr($plat) . '" async></script>';\n    }\n    public function render_global_embed() { if (!is_admin() && get_option(self::OPTION_ENABLED, '1') === '1') echo $this->script_tag($this->active_widget_id()); }\n    public function render_shortcode($atts = []) { $p = shortcode_atts(['id' => $this->active_widget_id()], $atts, 'nova_ai'); return $this->script_tag($p['id']); }\n}\nnew DigitalsNova_Nova_AI_Plugin();\n`;
+    }
+
+    function recommendPlatformKey(detected = '') {
+        const p = String(detected || '').toLowerCase();
+        if (p.includes('shopify')) return 'shopify';
+        if (p.includes('woocommerce')) return 'woocommerce';
+        if (p.includes('wordpress')) return 'wordpress';
+        if (p.includes('next')) return 'nextjs';
+        if (p.includes('react')) return 'react';
+        if (p.includes('wix')) return 'wix';
+        if (p.includes('webflow')) return 'webflow';
+        return 'html';
+    }
+
+    function buildInstallCatalog(asst, embedOrigin = 'https://digitalsnova.com') {
+        const wid = sanitizeWid(asst.widget_id);
+        const name = String(asst.name || 'NOVA AI Assistant');
+        const domain = String(asst.primary_domain || '');
+        const origin = String(embedOrigin || 'https://digitalsnova.com').replace(/\/+$/, '');
+        const script = `<script src="${origin}/nova/embed.js" data-widget-id="${wid}" async></script>`;
+        const shopifySnippet = `{% comment %} NOVA AI (${name}) - Paste before </body> in layout/theme.liquid {% endcomment %}\n<script src="${origin}/nova/embed.js" data-widget-id="${wid}" data-platform="shopify" async></script>`;
+        const reactCode = `import { useEffect } from 'react';\n\nexport default function NovaAssistant({ widgetId = '${wid}' }) {\n  useEffect(() => {\n    if (typeof document === 'undefined' || !widgetId) return;\n    const sel = 'script[data-nova-loader="' + widgetId + '"]';\n    if (!document.querySelector(sel)) {\n      const s = document.createElement('script');\n      s.src = '${origin}/nova/embed.js';\n      s.async = true;\n      s.setAttribute('data-widget-id', widgetId);\n      s.setAttribute('data-platform', 'react');\n      s.setAttribute('data-nova-loader', widgetId);\n      document.body.appendChild(s);\n    } else if (window.DigitalsNovaEmbed?.mount) {\n      window.DigitalsNovaEmbed.mount();\n    }\n    return () => { window.DigitalsNovaEmbed?.destroy?.(); };\n  }, [widgetId]);\n  return null;\n}\n`;
+        const nextjsCode = `'use client';\nimport { useEffect } from 'react';\nimport Script from 'next/script';\n\nexport default function NovaAssistant({ widgetId = '${wid}' }: { widgetId?: string }) {\n  useEffect(() => () => { (window as any).DigitalsNovaEmbed?.destroy?.(); }, []);\n  return <Script id="nova-ai-embed-script" src="${origin}/nova/embed.js" data-widget-id={widgetId} data-platform="nextjs" strategy="afterInteractive" />;\n}\n`;
+        const htmlExample = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${name}</title></head><body><h1>${name}</h1>\n${script}\n</body></html>\n`;
+        const platforms = {
+            shopify: { id: 'shopify', name: 'Shopify', badge: 'Online Store', packageLabel: 'Download Shopify Snippet (.liquid)', kitLabel: 'Download Complete Shopify Kit (.zip)', code: shopifySnippet, disclosure: 'Paste into layout/theme.liquid before </body>.', steps: ['Open Shopify Admin > Online Store > Themes.', 'Back up theme and open Edit code > layout/theme.liquid.', 'Paste snippet right before </body> and Save.'] },
+            wordpress: { id: 'wordpress', name: 'WordPress', badge: '1-Click Plugin ZIP', packageLabel: 'Download Preconfigured WP Plugin (.zip)', kitLabel: 'Download Complete WordPress Kit (.zip)', code: `[nova_ai id="${wid}"]`, disclosure: 'Preconfigured with your Public Widget ID (no manual copy-paste required).', steps: ['Download ZIP.', 'WordPress Admin > Plugins > Add New > Upload Plugin.', 'Activate Plugin and Verify Installation.'] },
+            woocommerce: { id: 'woocommerce', name: 'WooCommerce', badge: 'Store + Catalog Ready', packageLabel: 'Download Preconfigured WooCommerce Plugin (.zip)', kitLabel: 'Download Complete WooCommerce Kit (.zip)', code: `[nova_ai id="${wid}"]`, disclosure: 'Automatically prevents duplicate rendering on store templates.', steps: ['Download ZIP.', 'Upload & Activate in WordPress Admin > Plugins.', 'Verify Installation below.'] },
+            html: { id: 'html', name: 'HTML / PHP', badge: 'Universal Script', packageLabel: 'Download HTML Example (.html)', kitLabel: 'Download HTML / PHP Kit (.zip)', code: script, disclosure: 'Paste once inside your global footer layout before </body>.', steps: ['Copy script tag.', 'Paste before </body> in shared footer.', 'Verify Installation.'] },
+            react: { id: 'react', name: 'React', badge: 'StrictMode-Safe JSX', packageLabel: 'Download NovaAssistant.jsx', kitLabel: 'Download React Kit (.zip)', code: reactCode, disclosure: 'Strict Mode & SPA route-change safe.', steps: ['Save src/components/NovaAssistant.jsx.', 'Render <NovaAssistant /> inside App.jsx.', 'Deploy & Verify Installation.'] },
+            nextjs: { id: 'nextjs', name: 'Next.js', badge: 'App & Pages Router', packageLabel: 'Download NovaAssistant.tsx', kitLabel: 'Download Next.js Kit (.zip)', code: nextjsCode, disclosure: 'Uses next/script strategy="afterInteractive".', steps: ['Save components/NovaAssistant.tsx.', 'Render <NovaAssistant /> in app/layout.tsx or pages/_app.tsx.', 'Deploy & Verify.'] },
+            wix: { id: 'wix', name: 'Wix', badge: 'Custom Code', packageLabel: 'Download Wix Guide (.txt)', kitLabel: 'Download Wix Kit (.zip)', code: script, disclosure: 'Requires a connected custom domain and Wix paid plan with Custom Code.', steps: ['Open Wix Dashboard > Settings > Custom Code > Body - end.', 'Paste snippet & Apply.', 'Publish and Verify.'] },
+            webflow: { id: 'webflow', name: 'Webflow', badge: 'Site Footer Code', packageLabel: 'Download Webflow Guide (.txt)', kitLabel: 'Download Webflow Kit (.zip)', code: script, disclosure: 'Requires Webflow paid Site Plan for Project Footer Code.', steps: ['Open Project Settings > Custom Code > Footer Code.', 'Paste snippet, Save, Publish, Verify.'] },
+            other: { id: 'other', name: 'Other Platform', badge: 'Universal Embed', packageLabel: 'Download Universal Snippet (.html)', kitLabel: 'Download Universal Kit (.zip)', code: script, disclosure: 'Ensure CSP allows https://digitalsnova.com.', steps: ['Open Footer Code Injection.', 'Paste snippet before </body>.', 'Verify Installation.'] }
+        };
+        return { widgetId: wid, assistantName: name, domain, embedOrigin: origin, universalScript: script, htmlExample, reactCode, nextjsCode, shopifySnippet, wpShortcode: `[nova_ai id="${wid}"]`, platforms };
+    }
+
+    function buildDeveloperHandoff(asst, platformId, embedOrigin = 'https://digitalsnova.com') {
+        const cat = buildInstallCatalog(asst, embedOrigin);
+        const pKey = cat.platforms[platformId] ? platformId : 'html';
+        const pInfo = cat.platforms[pKey];
+        const body = `NOVA AI Website Installation Brief\n====================================\nAssistant Name: ${cat.assistantName}\nWebsite Domain: ${cat.domain || 'Not set'}\nPlatform: ${pInfo.name}\nPublic Widget ID: ${cat.widgetId}\n\nCode:\n${pInfo.code}\n\nSteps:\n${pInfo.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\nNo API keys or secrets needed.\n`;
+        return { platform: pKey, platformName: pInfo.name, subject: `Install NOVA AI Assistant on ${cat.domain || cat.assistantName} (${pInfo.name})`, body, mailto: `mailto:?subject=${encodeURIComponent(`Install NOVA AI Assistant (${pInfo.name})`)}&body=${encodeURIComponent(body)}` };
+    }
+
+    const defaultTheme = () => ({
+        primaryColor: '#5B46F6', secondaryColor: '#14B8A6', headerTextColor: '#FFFFFF',
+        robotBodyColor: '#FFFFFF', visorColor: '#0B1328', eyeGlowColor: '#60A5FA', accentGlowColor: '#5B46F6',
+        headerTheme: 'gradient', fontFamily: 'Plus Jakarta Sans', animationEnabled: true,
+        surfaceTheme: 'light', position: 'right', sizePreset: 'medium',
+        avatarMode: 'nova_robot', customLogoUrl: '', launcherGreeting: 'Hi! Need help? Ask our AI.',
+        showBrandingBadge: true, showSourcesFooter: true
+    });
+
+    function buildBrandedRobot(profile = {}, asst = {}, curT = {}, curB = {}) {
+        const primary = /^#[0-9a-f]{3,8}$/i.test(String(profile.detectedThemeColor || '')) ? profile.detectedThemeColor : (curT.primaryColor || '#5B46F6');
+        const ind = String(profile.industry || 'General Business');
+        const secMap = { 'E-Commerce & Retail': '#0EA5E9', 'Healthcare & Clinics': '#10B981', 'Restaurant & Food': '#F97316', 'Agency & B2B Services': '#14B8A6' };
+        const secondary = secMap[ind] || curT.secondaryColor || '#14B8A6';
+        const biz = String(profile.businessName || asst.name || 'Assistant');
+        const theme = { ...defaultTheme(), ...curT, primaryColor: primary, secondaryColor: secondary, accentGlowColor: primary, eyeGlowColor: secondary, ...(profile.logoUrl ? { customLogoUrl: profile.logoUrl } : {}) };
+        const prods = profile.catalogPreview || [];
+        const chips = ['What products or services do you offer?', prods[0]?.name ? `Tell me pricing and details for ${prods[0].name}` : 'How does your pricing work?', 'How can I contact or order?'];
+        const tpl = /commerce/i.test(ind) ? 'ecommerce' : (/health|clinic/i.test(ind) ? 'healthcare' : (/restaurant/i.test(ind) ? 'restaurant' : 'general'));
+        const safetyInstruction = tpl === 'healthcare' ? 'Provide verified product/service facts accurately without diagnosing conditions, prescribing medications, or guaranteeing treatment outcomes.' : '';
+        const behavior = { ...curB, assistantName: `${biz} AI`, industryTemplate: tpl, welcomeMessage: `Hi! I am the **${biz}** AI assistant. Ask about products, services, or pricing in English, Urdu, or Roman Urdu.`, suggestedQuestions: chips, enableLeadCapture: true, enableHumanHandoff: true };
+        return { theme, behavior, safetyInstruction };
+    }
+
+    function evaluateReadiness(db, asst, sub = null) {
+        const aid = asst.id;
+        const sources = db.website_sources.filter(s => s.assistant_id === aid && s.status !== 'removed');
+        const docs = db.knowledge_documents.filter(d => d.assistant_id === aid);
+        const chunks = db.knowledge_chunks.filter(c => c.assistant_id === aid);
+        const products = (db.structured_products || []).filter(p => p.assistant_id === aid);
+        const installs = db.widget_installations.filter(i => i.assistant_id === aid);
+        const prof = JSON.parse(asst.business_profile_json || '{}');
+        const pagesCrawled = sources.length;
+        const chunksCount = chunks.length;
+        const productsCount = products.length;
+        const hasWebsite = Boolean(String(asst.website_url || '').trim());
+        const idHits = chunksCount ? searchChunks(db, aid, `${prof.businessName || asst.name} overview products services`, 2) : [];
+        const catHits = productsCount ? searchCatalog(db, aid, 'product service price', 2) : (chunksCount ? searchChunks(db, aid, 'price service', 2) : []);
+        const identityOk = chunksCount > 0 && idHits.length > 0;
+        const offeringsOk = productsCount > 0 || catHits.length > 0;
+        const researchCompleted = hasWebsite && (pagesCrawled > 0 || docs.length > 0) && chunksCount > 0;
+        const readyForInstall = researchCompleted && identityOk;
+        const domVerified = Number(asst.domain_verified) === 1 || !String(asst.primary_domain || '').trim();
+        const inst = installs[0] || null;
+        const pingVerified = Boolean(inst && inst.ping_status === 'verified');
+        const installedHost = normalizeHost(inst?.installed_domain || '');
+        const primaryHost = normalizeHost(asst.primary_domain || '');
+        const domainMismatch = pingVerified && Boolean(installedHost && primaryHost && installedHost !== primaryHost);
+        const subSt = String(sub?.status || 'active').toLowerCase();
+        const isSuspended = ['suspended', 'canceled', 'cancelled', 'expired'].includes(subSt);
+
+        let installState = 'training_incomplete';
+        if (isSuspended) installState = 'suspended';
+        else if (domainMismatch) installState = 'domain_mismatch';
+        else if (!readyForInstall) installState = 'training_incomplete';
+        else if (pingVerified && asst.status === 'active' && domVerified) installState = 'live_verified';
+        else if (pingVerified) installState = 'installed_not_activated';
+        else if (domVerified) installState = 'code_generated';
+        else installState = 'not_installed';
+
+        const readyLive = readyForInstall && domVerified && asst.status === 'active' && pingVerified && !isSuspended;
+        const issues = [];
+        if (!researchCompleted) issues.push('Zero website pages or knowledge documents are indexed yet. Run automatic research to build business knowledge.');
+        if (!domVerified) issues.push('Website domain ownership is not verified yet.');
+        if (domainMismatch) issues.push(`Installed widget reported domain '${installedHost}' instead of '${primaryHost}'.`);
+        if (isSuspended) issues.push(`Subscription is '${subSt}'.`);
+
+        let primaryNextAction = { id: 'run_research', label: 'Run Website Research', section: 'home' };
+        if (!hasWebsite) primaryNextAction = { id: 'create', label: 'Create Your AI', section: 'home' };
+        else if (!readyForInstall) primaryNextAction = { id: 'run_research', label: 'Run Website Research', section: 'home' };
+        else if (!domVerified) primaryNextAction = { id: 'verify_website', label: 'Verify Your Website', section: 'installation' };
+        else if (!pingVerified) primaryNextAction = { id: 'install_on_website', label: 'Install on Your Website', section: 'installation' };
+        else if (asst.status !== 'active') primaryNextAction = { id: 'activate_live', label: 'Go Live on Website', section: 'installation' };
+        else primaryNextAction = { id: 'live', label: 'Your AI Is Live', section: 'installation' };
+
+        return {
+            readyForInstall, readyLive, pagesCrawled, documentsCount: docs.length, chunksCount, productsCount,
+            platform: prof.platform || 'Custom HTML', industry: prof.industry || 'General Business',
+            domainVerified: domVerified, installationVerified: pingVerified, installationState: installState,
+            validationTests: {
+                identity: { passed: identityOk, hits: idHits.length, label: 'Business identity & summary retrieval' },
+                offerings: { passed: offeringsOk, hits: productsCount || catHits.length, label: 'Products, services & pricing retrieval' },
+                contactOrPolicy: { passed: Boolean(prof.publicEmails?.length || chunksCount > 0), hits: chunksCount, label: 'Contact & policy coverage' }
+            },
+            stages: [
+                { key: 'researched', title: '1. Business Researched', done: researchCompleted, detail: researchCompleted ? `${pagesCrawled} page(s), ${productsCount} item(s)` : 'Waiting for website research' },
+                { key: 'trained', title: '2. AI Trained & Validated', done: readyForInstall, detail: readyForInstall ? `${chunksCount} knowledge chunk(s) verified` : 'Not enough indexed knowledge' },
+                { key: 'live', title: '3. Live on Website', done: readyLive, detail: readyLive ? `Verified on ${installedHost}` : (domVerified ? 'Ready to install & verify' : 'Verify website ownership to go live') }
+            ],
+            issues, primaryNextAction
+        };
+    }
+
+    async function crawlAssistantSite(db, asst, urlStr, maxP = 10) {
+        const chk = await assertSafeUrl(urlStr);
+        if (!chk.ok) return { ok: false, error: chk.error };
+        const r = await safeFetch(chk.url);
+        if (!r.ok) return { ok: false, error: r.error || 'Research fetch failed' };
+        const uBase = new URL(r.url);
+        const baseRoot = uBase.origin;
+        const q = [r.url];
+        const fallbackPaths = ['/products', '/services', '/pricing', '/about', '/contact'];
+        const seen = new Set(); let pages = 0; let themeColor = '#5B46F6'; let platform = 'Custom HTML'; let allProducts = []; let logoUrl = '';
+        while ((q.length || fallbackPaths.length) && pages < maxP) {
+            if (!q.length && fallbackPaths.length) q.push(baseRoot + fallbackPaths.shift());
+            const cur = q.shift();
+            if (seen.has(cur)) continue;
+            seen.add(cur);
+            const pr = cur === r.url ? r : await safeFetch(cur);
+            if (!pr.ok) continue;
+            const ext = extractHtml(pr.body, pr.url);
+            if (ext.themeColor && themeColor === '#5B46F6') themeColor = ext.themeColor;
+            if (ext.platform !== 'Custom HTML') platform = ext.platform;
+            allProducts.push(...ext.products);
+            indexDoc(db, asst.id, 'url', ext.title, `${ext.metaDescription}\n\n${ext.text}`, pr.url);
+            if (!db.website_sources.some(s => s.assistant_id === asst.id && s.canonical_url === pr.url)) {
+                db.website_sources.push({ id: `src_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, url: pr.url, canonical_url: pr.url, page_title: ext.title, status: 'indexed', last_crawled_at: new Date().toISOString() });
+            }
+            ext.links.forEach(l => { if (!seen.has(l)) q.push(l); });
+            pages++;
+        }
+        // Safe public Shopify /products.json discovery
+        const pj = await safeFetch(`${baseRoot}/products.json?limit=50`);
+        if (pj.ok) {
+            try {
+                const parsed = JSON.parse(pj.body);
+                if (Array.isArray(parsed?.products) && parsed.products.length) {
+                    platform = 'Shopify';
+                    for (const sp of parsed.products) {
+                        const v0 = (sp.variants || [])[0] || {};
+                        allProducts.push({
+                            name: String(sp.title || '').slice(0, 160),
+                            category: String(sp.product_type || 'Shopify Product').slice(0, 80),
+                            price: String(v0.price || ''),
+                            currency: 'USD',
+                            description: String(sp.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400),
+                            source_url: sp.handle ? `${baseRoot}/products/${sp.handle}` : r.url,
+                            in_stock: (sp.variants || []).some(v => v.available) ? 1 : 0
+                        });
+                    }
+                }
+            } catch {}
+        }
+        db.structured_products = (db.structured_products || []).filter(p => p.assistant_id !== asst.id);
+        const uniq = new Map();
+        for (const p of allProducts) { const k = String(p.name || '').toLowerCase(); if (k && !uniq.has(k)) uniq.set(k, p); }
+        const savedProds = [...uniq.values()].map(p => ({ id: `spr_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, organization_id: asst.organization_id, ...p, created_at: new Date().toISOString() }));
+        db.structured_products.push(...savedProds);
+        if (savedProds.length) indexDoc(db, asst.id, 'catalog', 'Extracted Products & Services Catalog', savedProds.map(p => `${p.name} (${p.currency} ${p.price}) [Link: ${p.source_url}]: ${p.description}`).join('\n'), chk.url);
+        const industry = /shopify|cart|product/i.test(JSON.stringify(savedProds)) || platform === 'Shopify' ? 'E-Commerce & Retail' : (/clinic|doctor|patient/i.test(JSON.stringify(db.knowledge_documents.filter(d => d.assistant_id === asst.id))) ? 'Healthcare & Clinics' : 'General Business');
+        const profile = { businessName: asst.name, websiteUrl: urlStr, primaryDomain: normalizeHost(urlStr), platform, industry, pagesAnalyzed: pages, productsCount: savedProds.length, catalogPreview: savedProds.slice(0, 20), detectedThemeColor: themeColor, logoUrl, coverageScore: Math.min(100, 40 + pages * 15 + (savedProds.length ? 25 : 0)), reviewRequired: true };
+        asst.business_profile_json = JSON.stringify(profile);
+        return { ok: pages > 0 || savedProds.length > 0, jobId: `job_${crypto.randomBytes(5).toString('hex')}`, pagesIndexed: pages, businessProfile: profile, structuredProducts: savedProds };
+    }
+
+    const extractHtml = (html, pageUrl) => {
         const titleM = html.match(/<title[^>]*>(.*?)<\/title>/is);
         const title = titleM ? titleM[1].replace(/<[^>]+>/g, '').trim() : pageUrl;
         const descM = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/is);
@@ -388,7 +663,7 @@ export function createSaasRouter(dataFilePath) {
             .replace(/\n{3,}/g, '\n\n')
             .trim();
         return {
-            title, metaDescription, themeColor: themeM ? themeM[1] : '#5B46F6',
+            title, metaDescription, themeColor: themeM ? themeM[1] : '',
             platform: detectPlatform(html), products: extractStructuredProducts(html, pageUrl),
             links: [...new Set(links)], text: cleaned
         };
@@ -436,6 +711,23 @@ export function createSaasRouter(dataFilePath) {
             return { s, c };
         }).sort((a, b) => b.s - a.s);
         return scored.slice(0, topK).map(x => x.c);
+    }
+
+    function searchCatalog(db, assistantId, q, topK = 6) {
+        const prods = (db.structured_products || []).filter(p => p.assistant_id === assistantId);
+        const qToks = tokenize(q);
+        const qLow = String(q || '').toLowerCase();
+        return prods.map(p => {
+            const hay = `${p.name || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase();
+            let s = 0;
+            for (const qt of qToks) {
+                if ((p.name || '').toLowerCase().includes(qt)) s += 4;
+                else if (hay.includes(qt)) s += 1.5;
+            }
+            if (qLow.length >= 4 && hay.includes(qLow)) s += 5;
+            if (!qToks.length || /product|service|price|plan|menu|offer|catalog|cost/i.test(qLow)) s = Math.max(s, 0.2);
+            return { s, p };
+        }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, topK).map(x => x.p);
     }
 
     const signTok = (typ, payload) => {
@@ -496,14 +788,6 @@ export function createSaasRouter(dataFilePath) {
         const legacy = crypto.createHash('sha256').update(String(pass || '') + getSaasAuthSecret()).digest('hex');
         return stored === legacy;
     };
-    const defaultTheme = () => ({
-        primaryColor: '#5B46F6', secondaryColor: '#14B8A6', headerTextColor: '#FFFFFF',
-        robotBodyColor: '#FFFFFF', visorColor: '#0B1328', eyeGlowColor: '#60A5FA', accentGlowColor: '#5B46F6',
-        headerTheme: 'gradient', fontFamily: 'Plus Jakarta Sans', animationEnabled: true,
-        surfaceTheme: 'light', position: 'right', sizePreset: 'medium',
-        avatarMode: 'nova_robot', customLogoUrl: '', launcherGreeting: 'Hi! Need help? Ask our AI.',
-        showBrandingBadge: true, showSourcesFooter: true
-    });
 
     const getUser = (db) => {
         const m = String(req.headers.authorization || '').match(/Bearer\s+(.+)/i);
@@ -1040,37 +1324,40 @@ export function createSaasRouter(dataFilePath) {
                 const asst = db.ai_assistants.find(a => a.id === body.assistantId);
                 if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
                 const urlStr = body.url || asst.website_url;
-                const chk = await assertSafeUrl(urlStr);
-                if (!chk.ok) return send(400, { ok: false, error: chk.error });
-                const r = await safeFetch(chk.url);
-                if (!r.ok) return send(422, { ok: false, error: r.error || 'Research fetch failed' });
-                const q = [r.url]; const seen = new Set(); let pages = 0; let themeColor = '#5B46F6'; let platform = 'Custom HTML'; let allProducts = [];
                 const maxP = Math.min(Number(body.maxPages || 10), asst.domain_verified || body.sandboxPreview ? 20 : 3);
-                while (q.length && pages < maxP) {
-                    const cur = q.shift();
-                    if (seen.has(cur)) continue;
-                    seen.add(cur);
-                    const pr = cur === r.url ? r : await safeFetch(cur);
-                    if (!pr.ok) continue;
-                    const ext = extractHtml(pr.body, pr.url);
-                    if (ext.themeColor) themeColor = ext.themeColor;
-                    if (ext.platform !== 'Custom HTML') platform = ext.platform;
-                    allProducts.push(...ext.products);
-                    indexDoc(db, asst.id, 'url', ext.title, `${ext.metaDescription}\n\n${ext.text}`, pr.url);
-                    db.website_sources.push({ id: `src_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, url: pr.url, canonical_url: pr.url, page_title: ext.title, status: 'indexed', last_crawled_at: new Date().toISOString() });
-                    ext.links.forEach(l => { if (!seen.has(l)) q.push(l); });
-                    pages++;
-                }
-                db.structured_products = (db.structured_products || []).filter(p => p.assistant_id !== asst.id);
-                const savedProds = allProducts.map(p => ({ id: `spr_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, organization_id: asst.organization_id, ...p, created_at: new Date().toISOString() }));
-                db.structured_products.push(...savedProds);
-                if (savedProds.length) indexDoc(db, asst.id, 'catalog', 'Extracted Products & Services Catalog', savedProds.map(p => `${p.name} (${p.currency} ${p.price}): ${p.description}`).join('\n'), chk.url);
-                const industry = /shopify|cart|product/i.test(JSON.stringify(savedProds)) ? 'E-Commerce & Retail' : 'General Business';
-                const profile = { businessName: asst.name, websiteUrl: urlStr, primaryDomain: normalizeHost(urlStr), platform, industry, pagesAnalyzed: pages, productsCount: savedProds.length, detectedThemeColor: themeColor, coverageScore: Math.min(100, 40 + pages * 15 + (savedProds.length ? 25 : 0)), reviewRequired: true };
-                asst.business_profile_json = JSON.stringify(profile);
-                if (orgMap[asst.organization_id]) orgMap[asst.organization_id].detected_industry = industry;
+                const r = await crawlAssistantSite(db, asst, urlStr, maxP);
+                if (!r.ok) return send(422, { ok: false, error: r.error || 'Research fetch failed' });
+                if (orgMap[asst.organization_id] && r.businessProfile?.industry) orgMap[asst.organization_id].detected_industry = r.businessProfile.industry;
                 writeDb(db);
-                return send(200, { ok: true, pagesIndexed: pages, businessProfile: profile, structuredProducts: savedProds });
+                return send(200, r);
+            }
+            if (action === 'sa_assistant_one_click_setup') {
+                const org = orgMap[body.organizationId];
+                if (!org) return send(404, { ok: false, error: 'Customer org not found' });
+                let siteUrl = String(body.websiteUrl || body.url || '').trim();
+                if (!siteUrl) return send(400, { ok: false, error: 'Website URL required' });
+                if (!/^https?:\/\//i.test(siteUrl)) siteUrl = 'https://' + siteUrl;
+                const domain = normalizeHost(siteUrl);
+                const now = new Date().toISOString();
+                let asst = body.assistantId ? db.ai_assistants.find(a => a.id === body.assistantId) : null;
+                if (!asst) {
+                    asst = { id: `asst_${crypto.randomBytes(6).toString('hex')}`, organization_id: org.id, widget_id: `pub_nv_${crypto.randomBytes(8).toString('hex')}`, name: body.name || `${org.name} AI`, website_url: siteUrl, primary_domain: domain, domain_verified: 0, status: 'sandbox', onboarding_step: 2, business_profile_json: '{}', created_at: now, updated_at: now };
+                    db.ai_assistants.push(asst);
+                    db.assistant_configurations.push({ assistant_id: asst.id, theme_json: JSON.stringify(defaultTheme()), behavior_json: JSON.stringify({ assistantName: asst.name, enableLeadCapture: true, enableHumanHandoff: true }), system_instructions: '', branding_enabled: 1, updated_at: now });
+                } else { asst.website_url = siteUrl; asst.primary_domain = domain; }
+                if (body.extraNotes) indexDoc(db, asst.id, 'instruction', 'Owner Instructions', body.extraNotes, siteUrl);
+                const sub = db.subscriptions.find(s => s.organization_id === org.id);
+                const crawlResult = await crawlAssistantSite(db, asst, siteUrl, Math.min(Number(body.maxPages || 15), sub?.page_limit || 15));
+                const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id);
+                const branded = buildBrandedRobot(crawlResult.businessProfile || {}, asst, JSON.parse(cfg.theme_json || '{}'), JSON.parse(cfg.behavior_json || '{}'));
+                cfg.theme_json = JSON.stringify(branded.theme); cfg.behavior_json = JSON.stringify(branded.behavior);
+                cfg.system_instructions = [body.extraNotes || '', branded.safetyInstruction || ''].filter(Boolean).join('\n');
+                cfg.updated_at = new Date().toISOString();
+                if (orgMap[org.id] && crawlResult.businessProfile?.industry) orgMap[org.id].detected_industry = crawlResult.businessProfile.industry;
+                const readiness = evaluateReadiness(db, asst, sub);
+                asst.onboarding_step = readiness.readyLive ? 12 : (readiness.readyForInstall ? 8 : (crawlResult.ok ? 4 : 2));
+                writeDb(db);
+                return send(200, { ok: true, assistant: asst, crawlResult, businessProfile: crawlResult.businessProfile || {}, structuredProducts: crawlResult.structuredProducts || [], theme: branded.theme, behavior: branded.behavior, readiness, recommendedPlatform: recommendPlatformKey(readiness.platform), installCatalog: buildInstallCatalog(asst, body.embedOrigin || 'https://digitalsnova.com') });
             }
             if (action === 'sa_assistant_save_config') {
                 const asst = db.ai_assistants.find(a => a.id === body.assistantId);
@@ -1091,16 +1378,41 @@ export function createSaasRouter(dataFilePath) {
                 if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
                 const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id) || {};
                 const inst = db.widget_installations.find(i => i.assistant_id === asst.id);
+                const sub = db.subscriptions.find(s => s.organization_id === asst.organization_id);
+                const readiness = evaluateReadiness(db, asst, sub);
                 const host = urlObj.searchParams.get('embedOrigin') || 'https://digitalsnova.com';
-                const script = `<script src="${host}/nova/embed.js" data-widget-id="${asst.widget_id}" async></script>`;
+                const cat = buildInstallCatalog(asst, host);
                 return send(200, {
                     ok: true, assistantId: asst.id, assistantName: asst.name, widgetId: asst.widget_id,
                     primaryDomain: asst.primary_domain, domainVerified: Boolean(asst.domain_verified),
                     status: asst.status, configVersion: crypto.createHash('sha256').update(String(cfg.updated_at || asst.updated_at || '')).digest('hex').slice(0, 10),
-                    installationStatus: inst?.ping_status || 'pending', installedDomain: inst?.installed_domain || '', lastHeartbeat: inst?.last_ping_at || '',
-                    embedScript: script, wordpressShortcode: `[nova_ai id="${asst.widget_id}"]`, wordpressPluginUrl: '/downloads/digitalsnova-nova-ai.zip',
-                    instructions: { html: script, wordpress: `[nova_ai id="${asst.widget_id}"]`, shopify: script, react_nextjs: script, webflow_wix: script }
+                    installationStatus: readiness.installationState, installedDomain: inst?.installed_domain || '', lastHeartbeat: inst?.last_ping_at || '',
+                    recommendedPlatform: recommendPlatformKey(readiness.platform), readiness, installCatalog: cat,
+                    embedScript: cat.universalScript, wordpressShortcode: cat.wpShortcode, wordpressPluginUrl: '/downloads/digitalsnova-nova-ai.zip',
+                    instructions: { html: cat.universalScript, wordpress: cat.wpShortcode, shopify: cat.shopifySnippet, react_nextjs: cat.nextjsCode, webflow_wix: cat.universalScript }
                 });
+            }
+            if (action === 'sa_install_kit_download') {
+                const asst = db.ai_assistants.find(a => a.id === (urlObj.searchParams.get('assistantId') || body.assistantId));
+                if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+                const plat = String(urlObj.searchParams.get('platform') || 'html').toLowerCase().replace(/[^a-z]/g, '');
+                const mode = String(urlObj.searchParams.get('mode') || 'package');
+                const origin = urlObj.searchParams.get('embedOrigin') || 'https://digitalsnova.com';
+                const cat = buildInstallCatalog(asst, origin);
+                const ho = buildDeveloperHandoff(asst, plat, origin);
+                const slug = String(asst.primary_domain || asst.name || 'assistant').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'assistant';
+                if (mode === 'kit' || plat === 'wordpress' || plat === 'woocommerce') {
+                    const files = (plat === 'wordpress' || plat === 'woocommerce')
+                        ? [{ name: 'digitalsnova-nova-ai/digitalsnova-nova-ai.php', content: buildWpPluginPhp(asst.widget_id, asst.name, asst.website_url) }, { name: 'digitalsnova-nova-ai/readme.txt', content: ho.body }]
+                        : [{ name: 'README.txt', content: ho.body }, { name: plat === 'shopify' ? 'digitalsnova-shopify-snippet.liquid' : (plat === 'react' ? 'NovaAssistant.jsx' : (plat === 'nextjs' ? 'NovaAssistant.tsx' : 'nova-widget-example.html')), content: plat === 'shopify' ? cat.shopifySnippet : (plat === 'react' ? cat.reactCode : (plat === 'nextjs' ? cat.nextjsCode : cat.htmlExample)) }];
+                    if (mode === 'kit') files.push({ name: 'INSTALLATION-BRIEF.txt', content: ho.body });
+                    const buf = buildZipBuffer(files);
+                    res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${plat === 'wordpress' || plat === 'woocommerce' ? `digitalsnova-nova-ai-${slug}.zip` : `nova-ai-${plat}-kit-${slug}.zip`}"` });
+                    return res.end(buf);
+                }
+                const single = { shopify: ['digitalsnova-shopify-snippet.liquid', cat.shopifySnippet], react: ['NovaAssistant.jsx', cat.reactCode], nextjs: ['NovaAssistant.tsx', cat.nextjsCode], html: ['nova-widget-example.html', cat.htmlExample] }[plat] || ['nova-widget-example.html', cat.htmlExample];
+                res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="${single[0]}"` });
+                return res.end(single[1]);
             }
             if (action === 'sa_support_enter') {
                 const org = orgMap[body.organizationId];
@@ -1367,7 +1679,97 @@ export function createSaasRouter(dataFilePath) {
             const aid = urlObj.searchParams.get('assistantId') || body.assistantId;
             const asst = db.ai_assistants.find(a => a.id === aid && a.organization_id === auth.org.id);
             if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
-            return send(200, { ok: true, assistant: asst, configuration: db.assistant_configurations.find(c => c.assistant_id === aid), verifiedDomains: db.verified_domains.filter(d => d.assistant_id === aid), sources: db.website_sources.filter(s => s.assistant_id === aid), crawlJobs: db.crawl_jobs.filter(j => j.assistant_id === aid), documents: db.knowledge_documents.filter(d => d.assistant_id === aid), installations: db.widget_installations.filter(i => i.assistant_id === aid) });
+            const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
+            const readiness = evaluateReadiness(db, asst, sub);
+            const host = urlObj.searchParams.get('embedOrigin') || 'https://digitalsnova.com';
+            return send(200, {
+                ok: true, assistant: asst, configuration: db.assistant_configurations.find(c => c.assistant_id === aid),
+                verifiedDomains: db.verified_domains.filter(d => d.assistant_id === aid),
+                sources: db.website_sources.filter(s => s.assistant_id === aid),
+                crawlJobs: db.crawl_jobs.filter(j => j.assistant_id === aid),
+                documents: db.knowledge_documents.filter(d => d.assistant_id === aid),
+                installations: db.widget_installations.filter(i => i.assistant_id === aid),
+                structuredProducts: (db.structured_products || []).filter(p => p.assistant_id === aid),
+                readiness, recommendedPlatform: recommendPlatformKey(readiness.platform), installCatalog: buildInstallCatalog(asst, host)
+            });
+        }
+
+        if (action === 'assistant_one_click_setup') {
+            let siteUrl = String(body.websiteUrl || body.url || '').trim();
+            if (!siteUrl) return send(400, { ok: false, error: 'Website URL required' });
+            if (!/^https?:\/\//i.test(siteUrl)) siteUrl = 'https://' + siteUrl;
+            const domain = normalizeHost(siteUrl);
+            const now = new Date().toISOString();
+            const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
+            let asst = body.assistantId ? db.ai_assistants.find(a => a.id === body.assistantId && a.organization_id === auth.org.id) : null;
+            if (!asst) {
+                const count = db.ai_assistants.filter(a => a.organization_id === auth.org.id).length;
+                if (count >= (sub?.bot_limit || 1)) return send(402, { ok: false, error: `Plan limit (${sub.bot_limit} assistant max) reached` });
+                const nm = body.name || body.assistantName || `${domain.split('.')[0]} AI`;
+                asst = { id: `asst_${crypto.randomBytes(6).toString('hex')}`, organization_id: auth.org.id, widget_id: `pub_nv_${crypto.randomBytes(8).toString('hex')}`, name: nm, website_url: siteUrl, primary_domain: domain, domain_verified: 0, status: 'sandbox', onboarding_step: 2, business_profile_json: '{}', created_at: now, updated_at: now };
+                db.ai_assistants.push(asst);
+                db.assistant_configurations.push({ assistant_id: asst.id, theme_json: JSON.stringify(defaultTheme()), behavior_json: JSON.stringify({ assistantName: nm, enableLeadCapture: true, enableHumanHandoff: true }), system_instructions: '', branding_enabled: 1, updated_at: now });
+            } else { asst.website_url = siteUrl; asst.primary_domain = domain; }
+            if (body.extraNotes) indexDoc(db, asst.id, 'instruction', 'Business Owner Instructions', body.extraNotes, siteUrl);
+            const crawlResult = await crawlAssistantSite(db, asst, siteUrl, Math.min(sub?.page_limit || 15, Number(body.maxPages || 15)));
+            const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id);
+            const branded = buildBrandedRobot(crawlResult.businessProfile || {}, asst, JSON.parse(cfg.theme_json || '{}'), JSON.parse(cfg.behavior_json || '{}'));
+            cfg.theme_json = JSON.stringify(branded.theme); cfg.behavior_json = JSON.stringify(branded.behavior);
+            cfg.system_instructions = [body.extraNotes || '', branded.safetyInstruction || ''].filter(Boolean).join('\n');
+            cfg.updated_at = new Date().toISOString();
+            if (crawlResult.businessProfile?.industry) auth.org.detected_industry = crawlResult.businessProfile.industry;
+            const readiness = evaluateReadiness(db, asst, sub);
+            asst.onboarding_step = readiness.readyLive ? 12 : (readiness.readyForInstall ? 8 : (crawlResult.ok ? 4 : 2));
+            writeDb(db);
+            return send(200, {
+                ok: true, assistant: asst, crawlResult, businessProfile: crawlResult.businessProfile || {},
+                structuredProducts: crawlResult.structuredProducts || [], theme: branded.theme, behavior: branded.behavior,
+                readiness, recommendedPlatform: recommendPlatformKey(readiness.platform),
+                installCatalog: buildInstallCatalog(asst, body.embedOrigin || 'https://digitalsnova.com')
+            });
+        }
+
+        if (action === 'install_kit_data') {
+            const aid = urlObj.searchParams.get('assistantId') || body.assistantId;
+            const asst = db.ai_assistants.find(a => a.id === aid && a.organization_id === auth.org.id);
+            if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+            const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
+            const readiness = evaluateReadiness(db, asst, sub);
+            const recPlat = recommendPlatformKey(readiness.platform);
+            const selPlat = urlObj.searchParams.get('platform') || recPlat;
+            const origin = urlObj.searchParams.get('embedOrigin') || 'https://digitalsnova.com';
+            return send(200, { ok: true, recommendedPlatform: recPlat, readiness, installCatalog: buildInstallCatalog(asst, origin), developerHandoff: buildDeveloperHandoff(asst, selPlat, origin) });
+        }
+
+        if (action === 'install_developer_handoff') {
+            const aid = urlObj.searchParams.get('assistantId') || body.assistantId;
+            const asst = db.ai_assistants.find(a => a.id === aid && a.organization_id === auth.org.id);
+            if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+            return send(200, { ok: true, handoff: buildDeveloperHandoff(asst, body.platform || urlObj.searchParams.get('platform') || 'html', body.embedOrigin || 'https://digitalsnova.com') });
+        }
+
+        if (action === 'install_kit_download') {
+            const aid = urlObj.searchParams.get('assistantId') || body.assistantId;
+            const asst = db.ai_assistants.find(a => a.id === aid && a.organization_id === auth.org.id);
+            if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+            const plat = String(urlObj.searchParams.get('platform') || 'html').toLowerCase().replace(/[^a-z]/g, '');
+            const mode = String(urlObj.searchParams.get('mode') || 'package');
+            const origin = urlObj.searchParams.get('embedOrigin') || 'https://digitalsnova.com';
+            const cat = buildInstallCatalog(asst, origin);
+            const ho = buildDeveloperHandoff(asst, plat, origin);
+            const slug = String(asst.primary_domain || asst.name || 'assistant').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'assistant';
+            if (mode === 'kit' || plat === 'wordpress' || plat === 'woocommerce') {
+                const files = (plat === 'wordpress' || plat === 'woocommerce')
+                    ? [{ name: 'digitalsnova-nova-ai/digitalsnova-nova-ai.php', content: buildWpPluginPhp(asst.widget_id, asst.name, asst.website_url) }, { name: 'digitalsnova-nova-ai/readme.txt', content: ho.body }]
+                    : [{ name: 'README.txt', content: ho.body }, { name: plat === 'shopify' ? 'digitalsnova-shopify-snippet.liquid' : (plat === 'react' ? 'NovaAssistant.jsx' : (plat === 'nextjs' ? 'NovaAssistant.tsx' : 'nova-widget-example.html')), content: plat === 'shopify' ? cat.shopifySnippet : (plat === 'react' ? cat.reactCode : (plat === 'nextjs' ? cat.nextjsCode : cat.htmlExample)) }];
+                if (mode === 'kit') files.push({ name: 'INSTALLATION-BRIEF.txt', content: ho.body });
+                const buf = buildZipBuffer(files);
+                res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${plat === 'wordpress' || plat === 'woocommerce' ? `digitalsnova-nova-ai-${slug}.zip` : `nova-ai-${plat}-kit-${slug}.zip`}"` });
+                return res.end(buf);
+            }
+            const single = { shopify: ['digitalsnova-shopify-snippet.liquid', cat.shopifySnippet], react: ['NovaAssistant.jsx', cat.reactCode], nextjs: ['NovaAssistant.tsx', cat.nextjsCode], html: ['nova-widget-example.html', cat.htmlExample] }[plat] || ['nova-widget-example.html', cat.htmlExample];
+            res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="${single[0]}"` });
+            return res.end(single[1]);
         }
 
         if (action === 'assistant_save_config') {
@@ -1433,32 +1835,18 @@ export function createSaasRouter(dataFilePath) {
             const asst = db.ai_assistants.find(a => a.id === body.assistantId && a.organization_id === auth.org.id);
             if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
             const startUrl = body.url || asst.website_url;
-            const chk = await assertSafeUrl(startUrl);
-            if (!chk.ok) return send(400, { ok: false, error: chk.error });
             const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
             const maxP = Math.min(sub?.page_limit || 10, Number(body.maxPages || 10));
-            const r = await safeFetch(chk.url);
-            if (!r.ok) return send(422, { ok: false, error: r.error || 'Fetch failed' });
-            const q = [r.url]; const seen = new Set(); let pages = 0; let themeColor = '#5B46F6';
-            while (q.length && pages < maxP) {
-                const cur = q.shift();
-                if (seen.has(cur)) continue;
-                seen.add(cur);
-                const pr = cur === r.url ? r : await safeFetch(cur);
-                if (!pr.ok) continue;
-                const ext = extractHtml(pr.body, pr.url);
-                if (ext.themeColor) themeColor = ext.themeColor;
-                indexDoc(db, asst.id, 'url', ext.title, `${ext.metaDescription}\n\n${ext.text}`, pr.url);
-                db.website_sources.push({ id: `src_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, url: pr.url, canonical_url: pr.url, page_title: ext.title, status: 'indexed', last_crawled_at: new Date().toISOString() });
-                ext.links.forEach(l => { if (!seen.has(l)) q.push(l); });
-                pages++;
+            const cr = await crawlAssistantSite(db, asst, startUrl, maxP);
+            if (!cr.ok) {
+                db.crawl_jobs.push({ id: `job_${crypto.randomBytes(5).toString('hex')}`, assistant_id: asst.id, status: 'failed', mode: 'http', pages_found: 0, pages_indexed: 0, error_message: cr.error || 'Fetch failed', started_at: new Date().toISOString(), finished_at: new Date().toISOString() });
+                writeDb(db);
+                return send(422, { ok: false, error: cr.error || 'Fetch failed' });
             }
-            const job = { id: `job_${crypto.randomBytes(5).toString('hex')}`, assistant_id: asst.id, status: 'completed', mode: 'http', pages_found: seen.size, pages_indexed: pages, started_at: new Date().toISOString(), finished_at: new Date().toISOString() };
+            const job = { id: cr.jobId, assistant_id: asst.id, status: 'completed', mode: 'http', pages_found: cr.pagesIndexed, pages_indexed: cr.pagesIndexed, started_at: new Date().toISOString(), finished_at: new Date().toISOString() };
             db.crawl_jobs.push(job);
-            const profile = { businessName: asst.name, websiteUrl: startUrl, primaryDomain: normalizeHost(startUrl), pagesAnalyzed: pages, detectedThemeColor: themeColor, reviewRequired: true };
-            asst.business_profile_json = JSON.stringify(profile);
             writeDb(db);
-            return send(200, { ok: true, jobId: job.id, pagesIndexed: pages, businessProfile: profile });
+            return send(200, { ...cr, jobId: job.id });
         }
 
         if (action === 'kb_list') {

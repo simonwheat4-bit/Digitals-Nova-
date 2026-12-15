@@ -5,7 +5,12 @@
  */
 (function () {
     'use strict';
-    if (window.__NOVA_SAAS_EMBED_LOADED__) return;
+    if (window.__NOVA_SAAS_EMBED_LOADED__) {
+        if (window.DigitalsNovaEmbed && typeof window.DigitalsNovaEmbed.mount === 'function') {
+            window.DigitalsNovaEmbed.mount();
+        }
+        return;
+    }
     window.__NOVA_SAAS_EMBED_LOADED__ = true;
 
     const scriptEl = document.currentScript || document.querySelector('script[data-widget-id]');
@@ -188,9 +193,22 @@
             fetch(`${apiBase}?action=widget_verify_install`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ widgetId, domain: location.hostname, platform: overridePlatform })
+                body: JSON.stringify({
+                    widgetId,
+                    domain: location.hostname,
+                    platform: overridePlatform,
+                    configVersion: cfg.configVersion || '',
+                    pageUrl: location.href
+                })
             }).catch(() => {});
         } catch {}
+    }
+
+    function destroyWidget() {
+        const existing = document.getElementById('nova-saas-widget-root');
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        state.mounted = false;
+        state.open = false;
     }
 
     function boot() {
@@ -203,6 +221,13 @@
             })
             .catch(() => {});
     }
+
+    window.DigitalsNovaEmbed = {
+        widgetId,
+        mount: () => { if (state.config && !document.getElementById('nova-saas-widget-root')) { state.mounted = false; mountWidget(state.config); } },
+        destroy: destroyWidget,
+        reload: () => { destroyWidget(); boot(); }
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);

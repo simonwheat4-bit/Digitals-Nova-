@@ -63,28 +63,29 @@
                 <button type="button" id="st-sb-close" class="st-mobile-only st-icon-btn">✕</button>
             </div>
             <nav class="st-nav" id="st-nav">
-                <div class="st-nav-group">Build</div>
-                <button class="st-nav-item active" data-section="overview">Overview</button>
-                <button class="st-nav-item" data-section="assistants">My Assistants</button>
-                <button class="st-nav-item" data-section="onboarding">Create Assistant (12-Step)</button>
-                <button class="st-nav-item" data-section="sources">Website Sources</button>
-                <button class="st-nav-item" data-section="kb">Knowledge Base</button>
-                <button class="st-nav-item" data-section="training">AI Training</button>
-                <div class="st-nav-group">Customize & Test</div>
-                <button class="st-nav-item" data-section="playground">Playground</button>
-                <button class="st-nav-item" data-section="appearance">Appearance</button>
-                <button class="st-nav-item" data-section="behavior">Behavior Settings</button>
-                <div class="st-nav-group">Operate & Grow</div>
+                <div class="st-nav-group">Your AI Assistant</div>
+                <button class="st-nav-item active" data-section="overview">My AI Assistant</button>
+                <button class="st-nav-item" data-section="kb">Business Knowledge</button>
+                <button class="st-nav-item" data-section="appearance">Customize Robot</button>
+                <button class="st-nav-item" data-section="playground">Test AI</button>
+                <button class="st-nav-item" data-section="installation">Install on Website</button>
+                <div class="st-nav-group">Operate &amp; Account</div>
                 <button class="st-nav-item" data-section="conversations">Conversations</button>
                 <button class="st-nav-item" data-section="leads">Lead Management</button>
                 <button class="st-nav-item" data-section="analytics">Analytics</button>
-                <button class="st-nav-item" data-section="integrations">Integrations</button>
-                <button class="st-nav-item" data-section="installation">Installation</button>
-                <div class="st-nav-group">Account</div>
-                <button class="st-nav-item" data-section="usage">Usage</button>
-                <button class="st-nav-item" data-section="billing">Billing</button>
-                <button class="st-nav-item" data-section="team">Team Management</button>
-                <button class="st-nav-item" data-section="settings">Settings</button>
+                <button class="st-nav-item" data-section="billing">Subscription &amp; Billing</button>
+                <button type="button" id="st-adv-toggle" class="st-adv-toggle"><span>Advanced Settings</span><span>▾</span></button>
+                <div id="st-adv-group" class="st-adv-group">
+                    <button class="st-nav-item" data-section="assistants">All Assistants</button>
+                    <button class="st-nav-item" data-section="onboarding">Technical Setup &amp; Domain</button>
+                    <button class="st-nav-item" data-section="sources">Crawler Logs &amp; Profile</button>
+                    <button class="st-nav-item" data-section="behavior">Behavior &amp; Guardrails</button>
+                    <button class="st-nav-item" data-section="training">Detailed AI Training</button>
+                    <button class="st-nav-item" data-section="integrations">Integrations</button>
+                    <button class="st-nav-item" data-section="usage">Usage Breakdown</button>
+                    <button class="st-nav-item" data-section="team">Team Management</button>
+                    <button class="st-nav-item" data-section="settings">Settings &amp; Export</button>
+                </div>
             </nav>
             <div class="st-sb-foot">
                 <div class="st-plan-pill" id="sb-plan-pill">Free Trial</div>
@@ -121,19 +122,60 @@
                     </form>
                 </div>
 
-                <!-- 1. Overview -->
+                <!-- 1. My AI Assistant (Website-First Plug-and-Play Home) -->
                 <section class="st-panel active" data-panel="overview">
                     <div class="st-panel-head">
-                        <div><h1>Workspace Overview</h1><p>Manage your external AI website assistants, knowledge coverage, leads, and deployment health.</p></div>
-                        <button type="button" class="st-btn st-btn-primary" data-goto="onboarding">+ Launch Guided Setup</button>
+                        <div><h1>My AI Assistant</h1><p>Enter your website link — NOVA researches your business, trains your AI, styles your robot, and prepares your install kit automatically.</p></div>
+                        <button type="button" class="st-btn st-btn-ghost st-btn-sm" data-goto="onboarding">Advanced Setup</button>
                     </div>
-                    <div class="st-kpi-grid" id="overview-kpis"></div>
+
+                    <div id="ov-next-banner" class="st-next-banner">
+                        <div>
+                            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:#4338CA;">Recommended Next Step</div>
+                            <strong id="ov-next-title" style="font-size:15px;">Enter your website URL below to build your AI assistant</strong>
+                            <div id="ov-next-sub" class="st-muted" style="margin:2px 0 0;">Automatic research validates pages, products, services, pricing, and brand colors.</div>
+                        </div>
+                        <button type="button" id="ov-next-btn" class="st-btn st-btn-primary">Create Your AI</button>
+                    </div>
+
+                    <div class="st-hero-setup">
+                        <h3 style="margin:0 0 6px;">Automatic Website-to-AI Setup</h3>
+                        <p class="st-muted">Just paste your website URL. No manual product entry, FAQ writing, or technical setup needed.</p>
+                        <form id="quick-setup-form" class="st-form">
+                            <div class="st-row">
+                                <input type="url" id="quick-site-url" class="st-input" style="flex:1;min-width:240px;" placeholder="https://yourbusiness.com" required>
+                                <button type="submit" id="btn-one-click-setup" class="st-btn st-btn-primary">Create My AI Assistant</button>
+                            </div>
+                            <details class="st-opt-details">
+                                <summary>Optional: Customize assistant name, extra business instructions, or additional page URL</summary>
+                                <div class="st-grid-2" style="margin-top:10px;">
+                                    <label>Assistant Name (optional)<input type="text" id="quick-asst-name" placeholder="Auto-detected from website"></label>
+                                    <label>Extra Authorized Page URL (optional)<input type="url" id="quick-extra-url" placeholder="https://yourbusiness.com/pricing"></label>
+                                    <label style="grid-column:1/-1;">Additional Business Instructions (optional)<textarea id="quick-extra-notes" rows="2" placeholder="Optional policies, discounts, or escalation guidelines..."></textarea></label>
+                                </div>
+                            </details>
+                        </form>
+                        <div id="quick-setup-progress" class="st-muted" style="margin-top:10px;" hidden></div>
+                    </div>
+
                     <div class="st-card">
-                        <h3>12-Step Production Readiness Checklist</h3>
-                        <p class="st-muted">Progress saves automatically so you can continue anytime.</p>
-                        <div class="st-progress-bar"><div id="ov-progress-fill" style="width:15%"></div></div>
-                        <div id="ov-step-summary" class="st-step-chips"></div>
+                        <div class="st-panel-head" style="margin-bottom:4px;">
+                            <h3>Simple 3-Stage Readiness</h3>
+                            <span id="ov-ready-badge" class="st-badge st-badge-warn">Not Researched Yet</span>
+                        </div>
+                        <p class="st-muted">All stages are verified live against your actual indexed pages, catalog records, and installation ping.</p>
+                        <div id="ov-stages-grid" class="st-stage-grid"></div>
+                        <div id="ov-validation-tests" class="st-step-chips" style="margin-top:12px;"></div>
+                        <div id="ov-issues-box" class="st-alert-err" hidden></div>
                     </div>
+
+                    <div class="st-kpi-grid" id="overview-kpis"></div>
+
+                    <details class="st-card">
+                        <summary style="cursor:pointer;font-weight:700;font-size:13.5px;">Technical Diagnostics &amp; 12-Step Checklist (Advanced)</summary>
+                        <div class="st-progress-bar"><div id="ov-progress-fill" style="width:0%"></div></div>
+                        <div id="ov-step-summary" class="st-step-chips"></div>
+                    </details>
                 </section>
 
                 <!-- 2. My Assistants -->
@@ -241,6 +283,11 @@
                                 <button type="submit" class="st-btn st-btn-primary">Save FAQ Override</button>
                             </form>
                         </div>
+                    </div>
+                    <div class="st-card">
+                        <h3>Discovered Products, Services &amp; Pricing Catalog</h3>
+                        <p class="st-muted">Automatically structured during website research and retrieved alongside knowledge chunks.</p>
+                        <div id="kb-catalog-wrap" class="st-table-wrap"></div>
                     </div>
                     <div class="st-card"><h3>Indexed Knowledge Documents</h3><div id="kb-docs-wrap" class="st-table-wrap"></div></div>
                 </section>
@@ -424,30 +471,88 @@
                     </div>
                 </section>
 
-                <!-- 14. Installation -->
+                <!-- 14. Install on Website (Universal Plug-and-Play Installation Center) -->
                 <section class="st-panel" data-panel="installation">
                     <div class="st-panel-head">
-                        <div><h1>Installation & Embed Code</h1><p>Copy one lightweight async script or install our official WordPress plugin.</p></div>
-                    </div>
-                    <div class="st-card">
-                        <h3>Universal Async Embed Snippet</h3>
-                        <pre id="install-script-code" class="st-code-box"></pre>
+                        <div><h1>Install on Website</h1><p>Your Public Widget ID is pre-inserted automatically. Choose your website platform, copy or download the package, and verify.</p></div>
                         <div class="st-row">
-                            <button type="button" id="btn-copy-embed" class="st-btn st-btn-primary">Copy Embed Code</button>
-                            <button type="button" id="btn-verify-install" class="st-btn st-btn-ghost">Check Installation Ping</button>
+                            <button type="button" id="btn-dev-handoff-open" class="st-btn st-btn-ghost">Send to My Developer</button>
+                            <button type="button" id="btn-verify-install" class="st-btn st-btn-primary">Verify Installation</button>
                         </div>
-                        <div id="install-ping-status" class="st-muted" style="margin-top:10px;"></div>
                     </div>
-                    <div class="st-grid-2">
-                        <div class="st-card">
-                            <h3>WordPress & WooCommerce Plugin</h3>
-                            <p class="st-muted">Install via ZIP or paste shortcode on any page:</p>
-                            <pre id="install-wp-shortcode" class="st-code-box"></pre>
-                            <a href="../../downloads/digitalsnova-nova-ai.zip" class="st-btn st-btn-teal" download>Download WordPress Plugin (.zip)</a>
+
+                    <div id="inst-status-summary" class="st-kpi-grid"></div>
+                    <div id="inst-troubleshoot-box" class="st-alert-err" hidden></div>
+
+                    <div id="inst-domain-verify-card" class="st-card" style="background:#FFFBEB;border-color:#FCD34D;" hidden>
+                        <h3>Quick Website Ownership Check (Required Before Going Live)</h3>
+                        <p class="st-muted">Verify ownership of <strong id="inst-domain-label">your domain</strong> so visitors can chat live without sandbox restrictions.</p>
+                        <div class="st-row">
+                            <select id="inst-verify-method" class="st-select">
+                                <option value="meta_tag">HTML Meta Tag</option>
+                                <option value="well_known">.well-known/nova-verify.txt</option>
+                                <option value="dns_txt">DNS TXT Record</option>
+                            </select>
+                            <button type="button" id="inst-btn-gen-token" class="st-btn st-btn-ghost">Generate Verification Token</button>
+                            <button type="button" id="inst-btn-check-domain" class="st-btn st-btn-primary">Verify Ownership Now</button>
                         </div>
+                        <pre id="inst-verify-token-box" class="st-code-box" style="margin-top:10px;" hidden></pre>
+                    </div>
+
+                    <div class="st-card">
+                        <div class="st-panel-head" style="margin-bottom:10px;">
+                            <div><h3>1. Select Your Website Platform</h3><p class="st-muted" style="margin:0;">We pre-selected our detected recommendation for your site, or pick any supported platform below.</p></div>
+                            <span id="inst-detected-plat-badge" class="st-badge">Detected: Custom HTML</span>
+                        </div>
+                        <div id="inst-platforms-grid" class="st-platform-grid"></div>
+                    </div>
+
+                    <div class="st-wizard-grid">
                         <div class="st-card">
-                            <h3>Shopify / Webflow / Wix / Next.js</h3>
-                            <p class="st-muted">Paste the async snippet right before <code>&lt;/body&gt;</code> in Shopify <code>theme.liquid</code>, Webflow Custom Code Footer, Wix Custom Code, or Next.js <code>&lt;Script strategy="afterInteractive" /&gt;</code>.</p>
+                            <div class="st-panel-head" style="margin-bottom:8px;">
+                                <h3 id="inst-active-title">2. Install Package</h3>
+                                <span id="inst-active-badge" class="st-badge">Ready</span>
+                            </div>
+                            <p id="inst-active-disclosure" class="st-muted"></p>
+                            <pre id="inst-active-code" class="st-code-box"></pre>
+                            <pre id="install-script-code" class="st-code-box" hidden></pre>
+                            <pre id="install-wp-shortcode" class="st-code-box" hidden></pre>
+                            <div class="st-row" style="margin-top:12px;">
+                                <button type="button" id="btn-copy-embed" class="st-btn st-btn-primary">Copy Installation Code</button>
+                                <button type="button" id="btn-dl-pkg" class="st-btn st-btn-teal">Download Package</button>
+                                <button type="button" id="btn-dl-kit" class="st-btn st-btn-ghost">Download Complete Kit (.zip)</button>
+                                <button type="button" id="btn-preview-widget" class="st-btn st-btn-ghost" data-goto="appearance">Preview AI Assistant</button>
+                                <button type="button" id="btn-go-live-now" class="st-btn st-btn-primary" hidden>Go Live Now</button>
+                            </div>
+                            <div id="install-ping-status" class="st-muted" style="margin-top:12px;font-weight:600;"></div>
+                        </div>
+
+                        <div class="st-card">
+                            <h3>3. Short Step-by-Step Guide</h3>
+                            <ol id="inst-active-steps" style="padding-left:18px;font-size:13.5px;line-height:1.6;color:#334155;margin:8px 0 14px;"></ol>
+                            <div id="inst-robot-preview-box" style="border:1px solid var(--st-border);border-radius:12px;padding:12px;background:#F8FAFC;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                                    <div>
+                                        <div style="font-size:11.5px;font-weight:700;color:#64748B;">Branded Robot Status</div>
+                                        <strong id="inst-robot-summary" style="font-size:13.5px;">Branded NOVA Robot Ready</strong>
+                                    </div>
+                                    <span id="inst-config-ver-badge" class="st-badge">Live Config</span>
+                                </div>
+                                <div class="st-muted" style="margin:6px 0 0;">Theme colors, logo, products &amp; prompts update live without replacing your embed code.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="dev-handoff-box" class="st-card" hidden>
+                        <div class="st-panel-head" style="margin-bottom:8px;">
+                            <div><h3>Send Installation Instructions to Your Developer</h3><p class="st-muted" style="margin:0;">Contains ONLY your public widget ID, selected platform code, and instructions (zero passwords or API keys).</p></div>
+                            <button type="button" id="btn-close-handoff" class="st-btn st-btn-ghost st-btn-sm">Close</button>
+                        </div>
+                        <textarea id="dev-handoff-text" rows="11" class="st-input" style="width:100%;font-family:monospace;font-size:12px;" readonly></textarea>
+                        <div class="st-row" style="margin-top:10px;">
+                            <button type="button" id="btn-copy-handoff" class="st-btn st-btn-primary">Copy Brief</button>
+                            <button type="button" id="btn-dl-handoff" class="st-btn st-btn-ghost">Download .txt</button>
+                            <a id="btn-email-handoff" href="#" class="st-btn st-btn-teal">Open Email Draft</a>
                         </div>
                     </div>
                 </section>

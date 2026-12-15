@@ -23,7 +23,7 @@ try {
 }
 
 // Keep portal/api PHP files mirrored from root api/
-['bootstrap.php', 'sync.php', 'nova-core.php', 'nova-ai.php', 'nova-saas-db.php', 'nova-saas-crawler.php', 'nova-saas.php', 'pricing-catalog.json'].forEach(apiFile => {
+['bootstrap.php', 'sync.php', 'nova-core.php', 'nova-ai.php', 'nova-saas-db.php', 'nova-saas-crawler.php', 'nova-saas-installer.php', 'nova-saas.php', 'pricing-catalog.json'].forEach(apiFile => {
   const srcApi = path.join(__dirname, 'api', apiFile);
   const dstApi = path.join(__dirname, 'portal', 'api', apiFile);
   if (fs.existsSync(srcApi) && fs.existsSync(path.join(__dirname, 'portal', 'api'))) {

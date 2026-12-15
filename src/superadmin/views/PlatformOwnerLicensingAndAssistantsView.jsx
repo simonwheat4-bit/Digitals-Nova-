@@ -569,10 +569,12 @@ export function AssistantsAndResearchView({ saasOverview, onRefreshSaas }) {
   const handleCreateAssistant = async (e) => {
     e.preventDefault();
     setBusy(true);
-    const r = await saasApi('sa_assistant_create', { method: 'POST', body: newForm });
+    setFeedback('Running plug-and-play setup: research, catalog extraction, branded robot & knowledge validation...');
+    const r = await saasApi('sa_assistant_one_click_setup', { method: 'POST', body: { organizationId: newForm.organizationId, name: newForm.name, websiteUrl: newForm.websiteUrl } });
     setBusy(false);
     if (!r.ok) return setFeedback(`Error: ${r.error}`);
-    setFeedback(`Created assistant "${r.assistant.name}". You can now run autonomous website research & customize the NOVA robot.`);
+    setResearchRes(r);
+    setFeedback(`Auto setup ready for "${r.assistant.name}" — ${r.readiness?.pagesCrawled || 0} pages, ${r.readiness?.productsCount || 0} products (${r.readiness?.platform || 'Custom HTML'}).`);
     setActiveBot(r.assistant);
     loadAll();
     if (onRefreshSaas) onRefreshSaas();
@@ -747,6 +749,7 @@ export function InstallationsAndCodeGenView() {
   const [assistants, setAssistants] = useState([]);
   const [installs, setInstalls] = useState([]);
   const [selectedAid, setSelectedAid] = useState('');
+  const [selectedPlat, setSelectedPlat] = useState('');
   const [codeData, setCodeData] = useState(null);
   const [copied, setCopied] = useState('');
 
@@ -764,16 +767,49 @@ export function InstallationsAndCodeGenView() {
   useEffect(() => {
     if (!selectedAid) return;
     saasApi('sa_widget_code', { params: { assistantId: selectedAid } }).then((r) => {
-      if (r?.ok) setCodeData(r);
+      if (r?.ok) {
+        setCodeData(r);
+        setSelectedPlat((prev) => prev || r.recommendedPlatform || 'html');
+      }
     });
   }, [selectedAid]);
+
+  const downloadSaKit = async (plat, mode = 'package') => {
+    if (!selectedAid) return;
+    const tok = localStorage.getItem('dn_nova_auth_token') || '';
+    const saKey = localStorage.getItem('dn_nova_sa_local_key') || '';
+    const hdrs = {};
+    if (tok) hdrs['Authorization'] = `Bearer ${tok}`;
+    if (saKey) hdrs['X-Nova-Sa-Key'] = saKey;
+    const res = await fetch(`/api/nova-saas.php?action=sa_install_kit_download&assistantId=${encodeURIComponent(selectedAid)}&platform=${encodeURIComponent(plat)}&mode=${encodeURIComponent(mode)}`, { headers: hdrs, credentials: 'include' });
+    if (!res.ok) return;
+    const disp = res.headers.get('Content-Disposition') || '';
+    const m = disp.match(/filename="([^"]+)"/i);
+    const fname = m ? m[1] : `nova-ai-${plat}-${mode}.zip`;
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    a.click();
+  };
+
+  const platformsMap = codeData?.installCatalog?.platforms || {};
+  const platOrder = ['shopify', 'wordpress', 'woocommerce', 'html', 'react', 'nextjs', 'wix', 'webflow', 'other'];
+  const activePlatKey = platformsMap[selectedPlat] ? selectedPlat : (codeData?.recommendedPlatform || 'html');
+  const activePlat = platformsMap[activePlatKey] || null;
+  const rd = codeData?.readiness || {};
+
+  const buildShareBrief = () => {
+    if (!codeData || !activePlat) return '';
+    return `NOVA AI Client Installation Instructions\n==========================================\nAssistant: ${codeData.assistantName}\nWebsite: ${codeData.primaryDomain || 'Not set'}\nPlatform: ${activePlat.name}\nPublic Widget ID: ${codeData.widgetId}\n\nCode:\n${activePlat.code}\n\nSteps:\n${(activePlat.steps || []).map((s, i) => `${i + 1}. ${s}`).join('\n')}\n`;
+  };
 
   return (
     <div className="space-y-5">
       <PageHeader
         category="Business Management · Embed Distribution"
         title="Website Installations &amp; Widget Code Generator"
-        subtitle="Generate install snippets, WordPress shortcodes and verify live website heartbeats without exposing secrets."
+        subtitle="Select a client and website platform to generate preconfigured plugins, React/Next.js components, Shopify snippets, and kits without exposing secrets."
         badge={<StatusBadge tone="emerald">{installs.length} Verified Pings</StatusBadge>}
       />
 
@@ -782,58 +818,91 @@ export function InstallationsAndCodeGenView() {
           <div>
             <h2 className="dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5">
               <Code2 className="w-4 h-4 text-indigo-600" />
-              <span>Direct Website Widget Code Generator</span>
+              <span>Platform Owner Installation Center &amp; Code Generator</span>
             </h2>
             <p className="dn-ent-secondary text-slate-600 dark:text-slate-300 mt-0.5">
-              Public widget IDs load verified robot branding &amp; isolated knowledge without leaking credentials.
+              Generates prefilled customer installation packages &amp; Preconfigured WordPress ZIPs with zero credentials.
             </p>
           </div>
-          <select value={selectedAid} onChange={(e) => setSelectedAid(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+          <select value={selectedAid} onChange={(e) => { setSelectedAid(e.target.value); setSelectedPlat(''); }} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
             {assistants.length === 0 && <option value="">No assistant selected</option>}
             {assistants.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.organizationName})</option>)}
           </select>
         </div>
 
         {codeData && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 dark:text-slate-100">Universal Async Script Tag</span>
-                <button type="button" onClick={() => { copyText(codeData.embedScript); setCopied('script'); }} className="px-2.5 py-1 rounded dn-ent-btn-primary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
-                  <Copy className="w-3 h-3" /><span>{copied === 'script' ? 'Copied' : 'Copy Embed Script'}</span>
-                </button>
-              </div>
-              <pre className="p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all">{codeData.embedScript}</pre>
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2 items-center">
+              <StatusBadge tone={rd.readyForInstall ? 'emerald' : 'amber'}>{rd.readyForInstall ? `Knowledge Ready (${rd.pagesCrawled} pages · ${rd.productsCount} items)` : 'Research Incomplete'}</StatusBadge>
+              <StatusBadge tone={codeData.domainVerified ? 'emerald' : 'amber'}>{codeData.domainVerified ? 'Domain Verified' : 'Domain Pending Verification'}</StatusBadge>
+              <StatusBadge tone="indigo">Detected: {rd.platform || 'Custom HTML'}</StatusBadge>
+              <StatusBadge tone="indigo">Config v{codeData.configVersion}</StatusBadge>
+              <StatusBadge tone={rd.installationState === 'live_verified' ? 'emerald' : 'neutral'}>Install: {codeData.installationStatus}</StatusBadge>
+            </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <span className="font-bold text-slate-900 dark:text-slate-100">WordPress Shortcode</span>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => { copyText(codeData.wordpressShortcode); setCopied('wp'); }} className="px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
-                    <Copy className="w-3 h-3" /><span>{copied === 'wp' ? 'Copied' : 'Copy Shortcode'}</span>
-                  </button>
-                  <a href={codeData.wordpressPluginUrl} download className="px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold inline-flex items-center gap-1">
-                    <Download className="w-3 h-3" /><span>WP Plugin ZIP</span>
-                  </a>
+            <div>
+              <div className="font-bold text-slate-900 dark:text-slate-100 mb-2">1. Select Target Website Platform</div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                {platOrder.filter((k) => platformsMap[k]).map((k) => {
+                  const p = platformsMap[k];
+                  const isSel = k === activePlatKey;
+                  const isRec = k === codeData.recommendedPlatform;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setSelectedPlat(k)}
+                      className={`p-2.5 rounded-xl border text-left cursor-pointer transition ${isSel ? 'border-[#5145E5] bg-indigo-50 dark:bg-indigo-950/40' : 'border-slate-200 dark:border-slate-800 hover:border-indigo-400'}`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-slate-900 dark:text-slate-50">{p.name}</span>
+                        {isRec && <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">Rec</span>}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{p.badge}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {activePlat && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <span className="font-bold text-slate-900 dark:text-slate-100">{activePlat.name} Installation Code</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button type="button" onClick={() => { copyText(activePlat.code); setCopied('code'); }} className="px-2.5 py-1 rounded dn-ent-btn-primary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
+                        <Copy className="w-3 h-3" /><span>{copied === 'code' ? 'Copied Code' : 'Copy Code'}</span>
+                      </button>
+                      <button type="button" onClick={() => downloadSaKit(activePlatKey, 'package')} className="px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
+                        <Download className="w-3 h-3" /><span>{activePlat.packageLabel}</span>
+                      </button>
+                      <button type="button" onClick={() => downloadSaKit(activePlatKey, 'kit')} className="px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
+                        <Download className="w-3 h-3" /><span>Complete Kit (.zip)</span>
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">{activePlat.disclosure}</p>
+                  <pre className="p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all max-h-60">{activePlat.code}</pre>
+                </div>
+
+                <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="font-bold text-slate-900 dark:text-slate-50">Client Installation Steps &amp; Share Brief</div>
+                    <button type="button" onClick={() => { copyText(buildShareBrief()); setCopied('brief'); }} className="px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
+                      <Copy className="w-3 h-3" /><span>{copied === 'brief' ? 'Copied Brief' : 'Copy Client Brief'}</span>
+                    </button>
+                  </div>
+                  <ol className="list-decimal pl-4 text-[11.5px] text-slate-700 dark:text-slate-300 space-y-1">
+                    {(activePlat.steps || []).map((s, idx) => <li key={idx}>{s}</li>)}
+                  </ol>
+                  <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
+                    <div><strong>Public Widget ID:</strong> <code className="font-mono">{codeData.widgetId}</code></div>
+                    <div><strong>Last Heartbeat:</strong> {codeData.lastHeartbeat || 'Awaiting live site load'} {codeData.installedDomain ? `(${codeData.installedDomain})` : ''}</div>
+                  </div>
                 </div>
               </div>
-              <pre className="p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all">{codeData.wordpressShortcode}</pre>
-            </div>
-
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
-              <div className="font-bold text-slate-900 dark:text-slate-50">Installation Telemetry &amp; Guides</div>
-              <div className="flex flex-wrap gap-2">
-                <StatusBadge tone={codeData.domainVerified ? 'emerald' : 'amber'}>{codeData.domainVerified ? 'Domain Verified' : 'Domain Pending Verification'}</StatusBadge>
-                <StatusBadge tone="indigo">Config v{codeData.configVersion}</StatusBadge>
-                <StatusBadge tone={codeData.installationStatus === 'verified' ? 'emerald' : 'neutral'}>Ping: {codeData.installationStatus}</StatusBadge>
-              </div>
-              <div className="text-[11px] text-slate-700 dark:text-slate-300 space-y-1 pt-1">
-                <div><strong>Public Widget ID:</strong> <code className="font-mono">{codeData.widgetId}</code></div>
-                <div><strong>Last Heartbeat:</strong> {codeData.lastHeartbeat || 'Awaiting live site load'}</div>
-                <div><strong>Shopify:</strong> Paste embed snippet before <code>&lt;/body&gt;</code> in <code>layout/theme.liquid</code>.</div>
-                <div><strong>React / Next.js:</strong> Use <code>&lt;Script src=".../nova/embed.js" data-widget-id="{codeData.widgetId}" strategy="afterInteractive" /&gt;</code>.</div>
-                <div><strong>Webflow / Wix / HTML:</strong> Paste in Custom Code Footer before <code>&lt;/body&gt;</code>.</div>
-              </div>
-            </div>
+            )}
           </div>
         )}
       </div>

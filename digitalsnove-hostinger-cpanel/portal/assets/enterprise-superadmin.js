@@ -61,11 +61,11 @@ function ft(a) {
   return a != null;
 }
 function on(a, n = {}) {
-  const s = n.attributeNames ?? {}, r = (m) => s[m] ?? m, o = a.size ?? a.width ?? Me.width, i = a.size ?? a.height ?? Me.height, c = a.aliases?.filter((m) => typeof m == "string" && m.trim() !== "").map((m) => `lucide-${m}`) ?? [], f = [...a.name ? [`lucide-${a.name}`] : [], ...c], d = n.className?.split(" ").filter(Boolean) ?? [], k = n.includeDefaultClasses === !1 ? wt(...d) : wt("lucide", ...f, ...d), y = n.absoluteStrokeWidth ? Number(n.strokeWidth ?? Me["stroke-width"]) * Number(a.size ?? a.width ?? Me.width) / Number(n.size ?? n.width ?? Me.width) : n.strokeWidth ?? Me["stroke-width"];
+  const s = n.attributeNames ?? {}, r = (c) => s[c] ?? c, o = a.size ?? a.width ?? Me.width, i = a.size ?? a.height ?? Me.height, m = a.aliases?.filter((c) => typeof c == "string" && c.trim() !== "").map((c) => `lucide-${c}`) ?? [], f = [...a.name ? [`lucide-${a.name}`] : [], ...m], l = n.className?.split(" ").filter(Boolean) ?? [], w = n.includeDefaultClasses === !1 ? wt(...l) : wt("lucide", ...f, ...l), g = n.absoluteStrokeWidth ? Number(n.strokeWidth ?? Me["stroke-width"]) * Number(a.size ?? a.width ?? Me.width) / Number(n.size ?? n.width ?? Me.width) : n.strokeWidth ?? Me["stroke-width"];
   return [
     "svg",
     {
-      ...Object.entries(Me).reduce((m, [g, P]) => (m[r(g)] = P, m), {}),
+      ...Object.entries(Me).reduce((c, [y, L]) => (c[r(y)] = L, c), {}),
       ..."color" in n && n.color && {
         [r("stroke")]: n.color
       },
@@ -79,9 +79,9 @@ function on(a, n = {}) {
       ..."height" in n && ft(n.height) && {
         [r("height")]: n.height
       },
-      [r("stroke-width")]: y,
-      ...k && {
-        [r("class")]: k
+      [r("stroke-width")]: g,
+      ...w && {
+        [r("class")]: w
       },
       [r("viewBox")]: `0 0 ${o} ${i}`,
       ...n.hasA11yProp === !1 ? {
@@ -89,9 +89,9 @@ function on(a, n = {}) {
       } : {},
       ..."attributes" in n && n.attributes
     },
-    a.node.map((m) => {
-      const [g, P, T] = m, l = n.nonScalingStroke ? { [r("vector-effect")]: "non-scaling-stroke", ...P } : P;
-      return T ? [g, l, T] : [g, l];
+    a.node.map((c) => {
+      const [y, L, R] = c, d = n.nonScalingStroke ? { [r("vector-effect")]: "non-scaling-stroke", ...L } : L;
+      return R ? [y, d, R] : [y, d];
     })
   ];
 }
@@ -121,55 +121,55 @@ const dn = (a) => {
     height: r,
     strokeWidth: o,
     absoluteStrokeWidth: i,
-    nonScalingStroke: c,
+    nonScalingStroke: m,
     className: f = "",
-    children: d,
-    iconNode: k = [],
-    icon: y = {
-      node: k,
+    children: l,
+    iconNode: w = [],
+    icon: g = {
+      node: w,
       aliases: [],
       size: 24
     },
-    ...x
-  }, m) => {
+    ...A
+  }, c) => {
     const {
-      size: g = 24,
-      strokeWidth: P = 2,
-      absoluteStrokeWidth: T = !1,
-      nonScalingStroke: l = !1,
-      color: C = "currentColor",
+      size: y = 24,
+      strokeWidth: L = 2,
+      absoluteStrokeWidth: R = !1,
+      nonScalingStroke: d = !1,
+      color: v = "currentColor",
       className: b = ""
-    } = mn() ?? {}, R = !!d || dn(x), [$, F, _ = []] = ln(y, {
-      color: a ?? C,
-      width: s ?? n ?? g,
-      height: r ?? n ?? g,
-      strokeWidth: o ?? P,
-      absoluteStrokeWidth: i ?? T,
-      nonScalingStroke: c ?? l,
+    } = mn() ?? {}, E = !!l || dn(A), [C, $, S = []] = ln(g, {
+      color: a ?? v,
+      width: s ?? n ?? y,
+      height: r ?? n ?? y,
+      strokeWidth: o ?? L,
+      absoluteStrokeWidth: i ?? R,
+      nonScalingStroke: m ?? d,
       className: wt(b, f),
-      hasA11yProp: R,
-      attributes: x
+      hasA11yProp: E,
+      attributes: A
     });
     return kt(
-      $,
+      C,
       {
-        ref: m,
-        ...F
+        ref: c,
+        ...$
       },
       [
-        ..._.map(([D, N]) => kt(D, N)),
-        ...Array.isArray(d) ? d : [d]
+        ...S.map(([D, N]) => kt(D, N)),
+        ...Array.isArray(l) ? l : [l]
       ]
     );
   }
 );
-function S(a, n = [], s = []) {
+function _(a, n = [], s = []) {
   const r = typeof a == "string" ? sn(a, n, s) : a, o = Gt(
-    ({ className: i, ...c }, f) => kt(un, {
+    ({ className: i, ...m }, f) => kt(un, {
       ref: f,
       icon: r,
       className: i,
-      ...c
+      ...m
     })
   );
   return r.name && (o.displayName = rn(r.name)), o;
@@ -188,7 +188,7 @@ const qt = {
   ]
 };
 qt.node;
-const pn = S(qt);
+const pn = _(qt);
 const Yt = {
   name: "arrow-left-right",
   size: 24,
@@ -200,8 +200,8 @@ const Yt = {
   ]
 };
 Yt.node;
-const hn = S(Yt);
-const Wt = {
+const hn = _(Yt);
+const Kt = {
   name: "arrow-right",
   size: 24,
   node: [
@@ -209,9 +209,9 @@ const Wt = {
     ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
   ]
 };
-Wt.node;
-const vt = S(Wt);
-const Kt = {
+Kt.node;
+const vt = _(Kt);
+const Wt = {
   name: "barcode",
   size: 24,
   node: [
@@ -222,8 +222,8 @@ const Kt = {
     ["path", { d: "M21 5v14", key: "nzette" }]
   ]
 };
-Kt.node;
-const bn = S(Kt);
+Wt.node;
+const bn = _(Wt);
 const Jt = {
   name: "bell",
   size: 24,
@@ -239,7 +239,7 @@ const Jt = {
   ]
 };
 Jt.node;
-const At = S(Jt);
+const At = _(Jt);
 const Qt = {
   name: "bell-ring",
   size: 24,
@@ -257,7 +257,7 @@ const Qt = {
   ]
 };
 Qt.node;
-const _t = S(Qt);
+const _t = _(Qt);
 const Xt = {
   name: "book-open",
   size: 24,
@@ -273,7 +273,7 @@ const Xt = {
   ]
 };
 Xt.node;
-const gn = S(Xt);
+const gn = _(Xt);
 const Zt = {
   name: "bot",
   size: 24,
@@ -287,7 +287,7 @@ const Zt = {
   ]
 };
 Zt.node;
-const it = S(Zt);
+const ot = _(Zt);
 const ea = {
   name: "boxes",
   size: 24,
@@ -325,7 +325,7 @@ const ea = {
   ]
 };
 ea.node;
-const yn = S(ea);
+const yn = _(ea);
 const ta = {
   name: "building-complex",
   size: 24,
@@ -345,7 +345,7 @@ const ta = {
   aliases: ["building-2"]
 };
 ta.node;
-const Mt = S(ta);
+const Mt = _(ta);
 const aa = {
   name: "chart-column",
   size: 24,
@@ -358,7 +358,7 @@ const aa = {
   aliases: ["bar-chart-3"]
 };
 aa.node;
-const sa = S(aa);
+const sa = _(aa);
 const na = {
   name: "chart-pie",
   size: 24,
@@ -375,14 +375,14 @@ const na = {
   aliases: ["pie-chart"]
 };
 na.node;
-const xn = S(na);
+const xn = _(na);
 const ra = {
   name: "check",
   size: 24,
   node: [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]
 };
 ra.node;
-const Re = S(ra);
+const Te = _(ra);
 const ia = {
   name: "check-check",
   size: 24,
@@ -392,28 +392,28 @@ const ia = {
   ]
 };
 ia.node;
-const fn = S(ia);
+const fn = _(ia);
 const oa = {
   name: "chevron-down",
   size: 24,
   node: [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]]
 };
 oa.node;
-const Fe = S(oa);
+const Fe = _(oa);
 const la = {
   name: "chevron-left",
   size: 24,
   node: [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]]
 };
 la.node;
-const da = S(la);
+const da = _(la);
 const ca = {
   name: "chevron-right",
   size: 24,
   node: [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]]
 };
 ca.node;
-const at = S(ca);
+const st = _(ca);
 const ma = {
   name: "circle-alert",
   size: 24,
@@ -425,7 +425,7 @@ const ma = {
   aliases: ["alert-circle"]
 };
 ma.node;
-const ua = S(ma);
+const ua = _(ma);
 const pa = {
   name: "circle-check",
   size: 24,
@@ -436,7 +436,7 @@ const pa = {
   aliases: ["check-circle-2"]
 };
 pa.node;
-const Ke = S(pa);
+const Je = _(pa);
 const ha = {
   name: "clock",
   size: 24,
@@ -446,7 +446,7 @@ const ha = {
   ]
 };
 ha.node;
-const vn = S(ha);
+const vn = _(ha);
 const ba = {
   name: "code-xml",
   size: 24,
@@ -458,7 +458,7 @@ const ba = {
   aliases: ["code-2"]
 };
 ba.node;
-const kn = S(ba);
+const kn = _(ba);
 const ga = {
   name: "copy",
   size: 24,
@@ -468,7 +468,7 @@ const ga = {
   ]
 };
 ga.node;
-const fe = S(ga);
+const fe = _(ga);
 const ya = {
   name: "cpu",
   size: 24,
@@ -490,7 +490,7 @@ const ya = {
   ]
 };
 ya.node;
-const xa = S(ya);
+const xa = _(ya);
 const fa = {
   name: "credit-card",
   size: 24,
@@ -501,7 +501,7 @@ const fa = {
   ]
 };
 fa.node;
-const Je = S(fa);
+const Qe = _(fa);
 const va = {
   name: "crown",
   size: 24,
@@ -517,7 +517,7 @@ const va = {
   ]
 };
 va.node;
-const It = S(va);
+const It = _(va);
 const ka = {
   name: "dollar-sign",
   size: 24,
@@ -527,7 +527,7 @@ const ka = {
   ]
 };
 ka.node;
-const wn = S(ka);
+const wn = _(ka);
 const wa = {
   name: "download",
   size: 24,
@@ -538,7 +538,7 @@ const wa = {
   ]
 };
 wa.node;
-const ot = S(wa);
+const qe = _(wa);
 const Na = {
   name: "external-link",
   size: 24,
@@ -549,7 +549,7 @@ const Na = {
   ]
 };
 Na.node;
-const lt = S(Na);
+const lt = _(Na);
 const Ca = {
   name: "eye",
   size: 24,
@@ -565,7 +565,7 @@ const Ca = {
   ]
 };
 Ca.node;
-const Sa = S(Ca);
+const Sa = _(Ca);
 const Aa = {
   name: "file-text",
   size: 24,
@@ -584,7 +584,7 @@ const Aa = {
   ]
 };
 Aa.node;
-const Nn = S(Aa);
+const Nn = _(Aa);
 const _a = {
   name: "gauge",
   size: 24,
@@ -594,7 +594,7 @@ const _a = {
   ]
 };
 _a.node;
-const Cn = S(_a);
+const Cn = _(_a);
 const Ma = {
   name: "globe",
   size: 24,
@@ -605,7 +605,7 @@ const Ma = {
   ]
 };
 Ma.node;
-const Ia = S(Ma);
+const Ia = _(Ma);
 const Pa = {
   name: "inbox",
   size: 24,
@@ -621,8 +621,8 @@ const Pa = {
   ]
 };
 Pa.node;
-const La = S(Pa);
-const Ta = {
+const La = _(Pa);
+const Ra = {
   name: "key-round",
   size: 24,
   node: [
@@ -636,9 +636,9 @@ const Ta = {
     ["circle", { cx: "16.5", cy: "7.5", r: ".5", fill: "currentColor", key: "w0ekpg" }]
   ]
 };
-Ta.node;
-const Ie = S(Ta);
-const Ra = {
+Ra.node;
+const Ie = _(Ra);
+const Ta = {
   name: "laptop",
   size: 24,
   node: [
@@ -652,8 +652,8 @@ const Ra = {
     ["path", { d: "M20.054 15.987H3.946", key: "14rxg9" }]
   ]
 };
-Ra.node;
-const Sn = S(Ra);
+Ta.node;
+const Sn = _(Ta);
 const Ea = {
   name: "layers",
   size: 24,
@@ -683,8 +683,8 @@ const Ea = {
   aliases: ["layers-3"]
 };
 Ea.node;
-const st = S(Ea);
-const Da = {
+const nt = _(Ea);
+const $a = {
   name: "layout-dashboard",
   size: 24,
   node: [
@@ -694,16 +694,16 @@ const Da = {
     ["rect", { width: "7", height: "5", x: "3", y: "16", rx: "1", key: "ldoo1y" }]
   ]
 };
-Da.node;
-const Pt = S(Da);
-const $a = {
+$a.node;
+const Pt = _($a);
+const Da = {
   name: "loader-circle",
   size: 24,
   node: [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]],
   aliases: ["loader-2"]
 };
-$a.node;
-const An = S($a);
+Da.node;
+const An = _(Da);
 const Oa = {
   name: "lock-open",
   size: 24,
@@ -714,7 +714,7 @@ const Oa = {
   aliases: ["unlock"]
 };
 Oa.node;
-const za = S(Oa);
+const za = _(Oa);
 const Ua = {
   name: "lock",
   size: 24,
@@ -724,7 +724,7 @@ const Ua = {
   ]
 };
 Ua.node;
-const Lt = S(Ua);
+const Lt = _(Ua);
 const ja = {
   name: "log-out",
   size: 24,
@@ -735,7 +735,7 @@ const ja = {
   ]
 };
 ja.node;
-const Ba = S(ja);
+const Ba = _(ja);
 const Fa = {
   name: "mail",
   size: 24,
@@ -745,7 +745,7 @@ const Fa = {
   ]
 };
 Fa.node;
-const _n = S(Fa);
+const _n = _(Fa);
 const Ha = {
   name: "menu",
   size: 24,
@@ -756,7 +756,7 @@ const Ha = {
   ]
 };
 Ha.node;
-const Mn = S(Ha);
+const Mn = _(Ha);
 const Va = {
   name: "message-square",
   size: 24,
@@ -771,7 +771,7 @@ const Va = {
   ]
 };
 Va.node;
-const Nt = S(Va);
+const Nt = _(Va);
 const Ga = {
   name: "monitor-play",
   size: 24,
@@ -789,7 +789,7 @@ const Ga = {
   ]
 };
 Ga.node;
-const Tt = S(Ga);
+const Rt = _(Ga);
 const qa = {
   name: "moon",
   size: 24,
@@ -804,7 +804,7 @@ const qa = {
   ]
 };
 qa.node;
-const jt = S(qa);
+const jt = _(qa);
 const Ya = {
   name: "package",
   size: 24,
@@ -822,8 +822,8 @@ const Ya = {
   ]
 };
 Ya.node;
-const In = S(Ya);
-const Wa = {
+const In = _(Ya);
+const Ka = {
   name: "pill",
   size: 24,
   node: [
@@ -834,8 +834,8 @@ const Wa = {
     ["path", { d: "m8.5 8.5 7 7", key: "rvfmvr" }]
   ]
 };
-Wa.node;
-const Ka = S(Wa);
+Ka.node;
+const Wa = _(Ka);
 const Ja = {
   name: "play",
   size: 24,
@@ -850,7 +850,7 @@ const Ja = {
   ]
 };
 Ja.node;
-const Pn = S(Ja);
+const Pn = _(Ja);
 const Qa = {
   name: "plus",
   size: 24,
@@ -860,7 +860,7 @@ const Qa = {
   ]
 };
 Qa.node;
-const Rt = S(Qa);
+const Tt = _(Qa);
 const Xa = {
   name: "receipt",
   size: 24,
@@ -877,7 +877,7 @@ const Xa = {
   ]
 };
 Xa.node;
-const qe = S(Xa);
+const Ye = _(Xa);
 const Za = {
   name: "refresh-cw",
   size: 24,
@@ -889,7 +889,7 @@ const Za = {
   ]
 };
 Za.node;
-const dt = S(Za);
+const dt = _(Za);
 const es = {
   name: "repeat",
   size: 24,
@@ -901,7 +901,7 @@ const es = {
   ]
 };
 es.node;
-const Ln = S(es);
+const Ln = _(es);
 const ts = {
   name: "search",
   size: 24,
@@ -911,7 +911,7 @@ const ts = {
   ]
 };
 ts.node;
-const Ct = S(ts);
+const Ct = _(ts);
 const as = {
   name: "settings",
   size: 24,
@@ -927,7 +927,7 @@ const as = {
   ]
 };
 as.node;
-const Tn = S(as);
+const Rn = _(as);
 const ss = {
   name: "shield-alert",
   size: 24,
@@ -944,7 +944,7 @@ const ss = {
   ]
 };
 ss.node;
-const Et = S(ss);
+const Et = _(ss);
 const ns = {
   name: "shield-check",
   size: 24,
@@ -960,7 +960,7 @@ const ns = {
   ]
 };
 ns.node;
-const rs = S(ns);
+const rs = _(ns);
 const is = {
   name: "shield",
   size: 24,
@@ -975,7 +975,7 @@ const is = {
   ]
 };
 is.node;
-const Oe = S(is);
+const Oe = _(is);
 const os = {
   name: "shopping-bag",
   size: 24,
@@ -992,7 +992,7 @@ const os = {
   ]
 };
 os.node;
-const ls = S(os);
+const ls = _(os);
 const ds = {
   name: "shopping-cart",
   size: 24,
@@ -1016,7 +1016,7 @@ const ds = {
   ]
 };
 ds.node;
-const ze = S(ds);
+const ze = _(ds);
 const cs = {
   name: "sliders-horizontal",
   size: 24,
@@ -1033,7 +1033,7 @@ const cs = {
   ]
 };
 cs.node;
-const ms = S(cs);
+const ms = _(cs);
 const us = {
   name: "smartphone",
   size: 24,
@@ -1043,7 +1043,7 @@ const us = {
   ]
 };
 us.node;
-const Rn = S(us);
+const Tn = _(us);
 const ps = {
   name: "sparkles",
   size: 24,
@@ -1062,7 +1062,7 @@ const ps = {
   aliases: ["stars"]
 };
 ps.node;
-const je = S(ps);
+const je = _(ps);
 const hs = {
   name: "square-terminal",
   size: 24,
@@ -1074,7 +1074,7 @@ const hs = {
   aliases: ["terminal-square"]
 };
 hs.node;
-const En = S(hs);
+const En = _(hs);
 const bs = {
   name: "stethoscope",
   size: 24,
@@ -1087,7 +1087,7 @@ const bs = {
   ]
 };
 bs.node;
-const Dt = S(bs);
+const $t = _(bs);
 const gs = {
   name: "store",
   size: 24,
@@ -1104,7 +1104,7 @@ const gs = {
   ]
 };
 gs.node;
-const ys = S(gs);
+const ys = _(gs);
 const xs = {
   name: "sun",
   size: 24,
@@ -1121,7 +1121,7 @@ const xs = {
   ]
 };
 xs.node;
-const Bt = S(xs);
+const Bt = _(xs);
 const fs = {
   name: "tag",
   size: 24,
@@ -1137,7 +1137,7 @@ const fs = {
   ]
 };
 fs.node;
-const $t = S(fs);
+const Dt = _(fs);
 const vs = {
   name: "trash",
   size: 24,
@@ -1151,7 +1151,7 @@ const vs = {
   aliases: ["trash-2"]
 };
 vs.node;
-const ct = S(vs);
+const ct = _(vs);
 const ks = {
   name: "trending-up",
   size: 24,
@@ -1161,7 +1161,7 @@ const ks = {
   ]
 };
 ks.node;
-const ws = S(ks);
+const ws = _(ks);
 const Ns = {
   name: "triangle-alert",
   size: 24,
@@ -1179,7 +1179,7 @@ const Ns = {
   aliases: ["alert-triangle"]
 };
 Ns.node;
-const Cs = S(Ns);
+const Cs = _(Ns);
 const Ss = {
   name: "upload",
   size: 24,
@@ -1190,7 +1190,7 @@ const Ss = {
   ]
 };
 Ss.node;
-const Dn = S(Ss);
+const $n = _(Ss);
 const As = {
   name: "user-cog",
   size: 24,
@@ -1209,7 +1209,7 @@ const As = {
   ]
 };
 As.node;
-const $n = S(As);
+const Dn = _(As);
 const _s = {
   name: "user-plus",
   size: 24,
@@ -1221,7 +1221,7 @@ const _s = {
   ]
 };
 _s.node;
-const mt = S(_s);
+const mt = _(_s);
 const Ms = {
   name: "users",
   size: 24,
@@ -1233,7 +1233,7 @@ const Ms = {
   ]
 };
 Ms.node;
-const ut = S(Ms);
+const ut = _(Ms);
 const Is = {
   name: "utensils",
   size: 24,
@@ -1245,7 +1245,7 @@ const Is = {
   aliases: ["fork-knife"]
 };
 Is.node;
-const Ps = S(Is);
+const Ps = _(Is);
 const Ls = {
   name: "webhook",
   size: 24,
@@ -1262,8 +1262,8 @@ const Ls = {
   ]
 };
 Ls.node;
-const Ts = S(Ls);
-const Rs = {
+const Rs = _(Ls);
+const Ts = {
   name: "wifi-off",
   size: 24,
   node: [
@@ -1276,8 +1276,8 @@ const Rs = {
     ["path", { d: "m2 2 20 20", key: "1ooewy" }]
   ]
 };
-Rs.node;
-const On = S(Rs);
+Ts.node;
+const On = _(Ts);
 const Es = {
   name: "wifi",
   size: 24,
@@ -1289,8 +1289,8 @@ const Es = {
   ]
 };
 Es.node;
-const zn = S(Es);
-const Ds = {
+const zn = _(Es);
+const $s = {
   name: "workflow",
   size: 24,
   node: [
@@ -1299,8 +1299,8 @@ const Ds = {
     ["rect", { width: "8", height: "8", x: "13", y: "13", rx: "2", key: "1cgmvn" }]
   ]
 };
-Ds.node;
-const $s = S(Ds);
+$s.node;
+const Ds = _($s);
 const Os = {
   name: "x",
   size: 24,
@@ -1310,7 +1310,7 @@ const Os = {
   ]
 };
 Os.node;
-const zs = S(Os), pt = [
+const zs = _(Os), pt = [
   {
     id: "overview",
     label: "Overview",
@@ -1754,7 +1754,7 @@ const zs = S(Os), pt = [
   return a;
 })(), xe = Object.fromEntries(
   Ue.map((a) => [a.id, a])
-), nt = {
+), rt = {
   overview: "saas-overview",
   customers: "saas-customers",
   "create-customer": "saas-create-customer",
@@ -1777,7 +1777,7 @@ const zs = S(Os), pt = [
   "support-access": "platform-support-access",
   security: "platform-security-audit",
   expenses: "finance-expenses"
-}, Ye = {
+}, Ke = {
   overview: "nova-overview",
   configuration: "nova-configuration",
   "knowledge-base": "nova-knowledge-base",
@@ -1827,25 +1827,25 @@ const zs = S(Os), pt = [
   { oldLocation: "Top Tabs / Sidebar -> Webhooks & Cron (CRON)", newGroup: "Platform Management", newPage: "Webhooks & Cron", pageId: "platform-webhooks-cron" },
   { oldLocation: "Top Section -> Branding / Remote Config / Install App / Sync", newGroup: "Platform Management", newPage: "System Settings", pageId: "platform-settings" }
 ];
-function rt(a = "", n = "") {
-  const s = String(a || "").split("?")[0].replace(/\/+$/, "").toLowerCase(), o = new URLSearchParams(n || "").get("sub") || "", i = Ue.find((c) => c.path.toLowerCase() === s);
+function it(a = "", n = "") {
+  const s = String(a || "").split("?")[0].replace(/\/+$/, "").toLowerCase(), o = new URLSearchParams(n || "").get("sub") || "", i = Ue.find((m) => m.path.toLowerCase() === s);
   if (i) return i.id;
   if (s.startsWith("/super-admin/nova-saas/")) {
-    const c = s.replace("/super-admin/nova-saas/", "").split("/")[0];
-    return nt[c] || "saas-overview";
+    const m = s.replace("/super-admin/nova-saas/", "").split("/")[0];
+    return rt[m] || "saas-overview";
   }
   if (s === "/super-admin/nova-saas") return "saas-overview";
   if (s.startsWith("/super-admin/nova-ai/")) {
-    const c = s.replace("/super-admin/nova-ai/", "").split("/")[0];
-    return Ye[c] || "nova-overview";
+    const m = s.replace("/super-admin/nova-ai/", "").split("/")[0];
+    return Ke[m] || "nova-overview";
   }
-  return s === "/super-admin/nova-ai" ? o && Ye[o] || "nova-overview" : s === "/super-admin/pos/businesses" ? "pos-all" : s === "/super-admin/pos/restaurant" ? "pos-restaurant" : s === "/super-admin/pos/clinic" ? "pos-clinic" : s === "/super-admin/pos/pharmacy" ? "pos-pharmacy" : s === "/super-admin/pos/retail" ? "pos-retail" : s === "/super-admin/pos/pricing" ? "pos-pricing" : s === "/super-admin/pos/licenses" ? "pos-licenses" : s === "/super-admin/pos/preview" ? "software-preview" : s === "/super-admin/saas/nova-business" ? "saas-nova-business" : s === "/super-admin/finance/expenses" ? "finance-expenses" : s === "/super-admin/finance/gateway" ? "finance-gateway" : s === "/super-admin/platform/notifications" ? "platform-support-notifications" : s === "/super-admin/platform/security" ? "platform-security-audit" : s === "/super-admin/platform/cron" ? "platform-webhooks-cron" : s === "/super-admin/platform/settings" ? "platform-settings" : "overview";
+  return s === "/super-admin/nova-ai" ? o && Ke[o] || "nova-overview" : s === "/super-admin/pos/businesses" ? "pos-all" : s === "/super-admin/pos/restaurant" ? "pos-restaurant" : s === "/super-admin/pos/clinic" ? "pos-clinic" : s === "/super-admin/pos/pharmacy" ? "pos-pharmacy" : s === "/super-admin/pos/retail" ? "pos-retail" : s === "/super-admin/pos/pricing" ? "pos-pricing" : s === "/super-admin/pos/licenses" ? "pos-licenses" : s === "/super-admin/pos/preview" ? "software-preview" : s === "/super-admin/saas/nova-business" ? "saas-nova-business" : s === "/super-admin/finance/expenses" ? "finance-expenses" : s === "/super-admin/finance/gateway" ? "finance-gateway" : s === "/super-admin/platform/notifications" ? "platform-support-notifications" : s === "/super-admin/platform/security" ? "platform-security-audit" : s === "/super-admin/platform/cron" ? "platform-webhooks-cron" : s === "/super-admin/platform/settings" ? "platform-settings" : "overview";
 }
 function Ge(a, n = {}) {
   if (a === "dn-saas-navigate") {
     const s = String(n.module || n.subpage || "overview").toLowerCase();
     return {
-      pageId: nt[s] || "saas-overview",
+      pageId: rt[s] || "saas-overview",
       filter: n.filter || "",
       saasModule: s
     };
@@ -1853,7 +1853,7 @@ function Ge(a, n = {}) {
   if (a === "dn-nova-navigate") {
     const s = String(n.subpage || "overview").toLowerCase();
     return {
-      pageId: Ye[s] || "nova-overview",
+      pageId: Ke[s] || "nova-overview",
       novaSubpage: s
     };
   }
@@ -1861,11 +1861,11 @@ function Ge(a, n = {}) {
     const s = String(n.tab || "ALL").toUpperCase();
     if (s === "NOVA_SAAS") {
       const r = String(n.saasModule || n.module || "overview").toLowerCase();
-      return { pageId: nt[r] || "saas-overview", filter: n.filter || "", saasModule: r };
+      return { pageId: rt[r] || "saas-overview", filter: n.filter || "", saasModule: r };
     }
     if (s === "NOVA_AI") {
       const r = String(n.novaSubpage || "overview").toLowerCase();
-      return { pageId: Ye[r] || "nova-overview", novaSubpage: r };
+      return { pageId: Ke[r] || "nova-overview", novaSubpage: r };
     }
     return {
       pageId: Us[s] || "overview",
@@ -1921,44 +1921,44 @@ typeof window < "u" && (window.DN_SUPERADMIN_NAV = {
   GROUPS: pt,
   FLAT_ITEMS: Ue,
   PAGE_BY_ID: xe,
-  SAAS_MODULE_TO_PAGE: nt,
-  NOVA_SUBPAGE_TO_PAGE: Ye,
+  SAAS_MODULE_TO_PAGE: rt,
+  NOVA_SUBPAGE_TO_PAGE: Ke,
   LEGACY_SA_TAB_TO_PAGE: Us,
   OLD_TO_NEW_NAV_MAP: js,
-  resolveSuperAdminPath: rt,
+  resolveSuperAdminPath: it,
   resolveLegacyNavigationEvent: Ge,
   getBreadcrumbForPage: Ot,
   searchEnterpriseNav: Bs
 });
-const He = "RETAIL_MART", Ee = "PHARMACY", De = "CLINIC_HMS", $e = "RESTAURANT", ht = (a) => {
+const He = "RETAIL_MART", Ee = "PHARMACY", $e = "CLINIC_HMS", De = "RESTAURANT", ht = (a) => {
   if (!a) return He;
   const n = String(
     a.sector || a.vertical || a.storeType || a.industryVertical || ""
   ).toUpperCase();
-  if (n === $e) return $e;
-  if (n === Ee) return Ee;
   if (n === De) return De;
+  if (n === Ee) return Ee;
+  if (n === $e) return $e;
   if (n === He) return He;
   const s = String(
     a.name || a.clinicName || a.receiptHeader || a.subdomain || ""
   ).toLowerCase();
   if (s.includes("restaurant") || s.includes("resturent") || s.includes("resturant") || s.includes("cafe") || s.includes("kafe") || s.includes("food") || s.includes("pizza") || s.includes("burger") || s.includes("bbq") || s.includes("diner") || s.includes("dhaba") || s.includes("hotel") || s.includes("biryani") || s.includes("karahi") || s.includes("kitchen") || s.includes("bakery") || s.includes("chai") || s.includes("tea") || s.includes("coffee") || s.includes("bistro") || s.includes("shawarma") || s.includes("sweets"))
-    return $e;
+    return De;
   if (s.includes("pharmacy") || s.includes("chemist") || s.includes("medicos") || s.includes("pharma") || s.includes("drug") || s.includes("dispensary"))
     return Ee;
   if (s === "clinic" || s.includes("clinic") || s.includes("hospital") || s.includes("dental") || s.includes("derma") || s.includes("hms") || s.includes("healthcare"))
-    return De;
+    return $e;
   const r = String(
     a.businessType || a.business_type || ""
   ).toLowerCase();
-  return r.includes("restaurant") || r.includes("resturent") || r.includes("cafe") || r.includes("food") || r.includes("dining") || r.includes("bbq") || r.includes("pizza") || r.includes("burger") || r.includes("fast food") || r.includes("catering") ? $e : r.includes("pharmacy") || r.includes("medical store") || r.includes("chemist") || r.includes("drug") || r.includes("pharma") ? Ee : r.includes("clinic") || r.includes("hospital") || r.includes("hms") || r.includes("dental") || r.includes("doctor") || r.includes("health") || r.includes("derma") || r.includes("medical centre") || r.includes("opd") ? De : He;
-}, Un = (a) => ht(a) === $e, jn = (a) => ht(a) === Ee, Bn = (a) => ht(a) === De, Fs = (a) => {
+  return r.includes("restaurant") || r.includes("resturent") || r.includes("cafe") || r.includes("food") || r.includes("dining") || r.includes("bbq") || r.includes("pizza") || r.includes("burger") || r.includes("fast food") || r.includes("catering") ? De : r.includes("pharmacy") || r.includes("medical store") || r.includes("chemist") || r.includes("drug") || r.includes("pharma") ? Ee : r.includes("clinic") || r.includes("hospital") || r.includes("hms") || r.includes("dental") || r.includes("doctor") || r.includes("health") || r.includes("derma") || r.includes("medical centre") || r.includes("opd") ? $e : He;
+}, Un = (a) => ht(a) === De, jn = (a) => ht(a) === Ee, Bn = (a) => ht(a) === $e, Fs = (a) => {
   switch (typeof a == "object" ? ht(a) : a) {
-    case $e:
+    case De:
       return "🍽️ Restaurant / Cafe POS";
     case Ee:
       return "💊 Pharmacy & Medical Store";
-    case De:
+    case $e:
       return "🏥 Clinic & HMS Healthcare";
     case He:
     default:
@@ -1969,19 +1969,19 @@ const He = "RETAIL_MART", Ee = "PHARMACY", De = "CLINIC_HMS", $e = "RESTAURANT",
   Store: ys,
   Building2: Mt,
   Utensils: Ps,
-  Stethoscope: Dt,
-  Pill: Ka,
+  Stethoscope: $t,
+  Pill: Wa,
   ShoppingBag: ls,
-  Tag: $t,
+  Tag: Dt,
   KeyRound: Ie,
-  MonitorPlay: Tt,
+  MonitorPlay: Rt,
   Boxes: yn,
   BarChart3: sa,
   Sparkles: je,
-  Bot: it,
+  Bot: ot,
   Globe: Ia,
   Gauge: Cn,
-  Layers: st,
+  Layers: nt,
   Users: ut,
   UserPlus: mt,
   Repeat: Ln,
@@ -1989,22 +1989,22 @@ const He = "RETAIL_MART", Ee = "PHARMACY", De = "CLINIC_HMS", $e = "RESTAURANT",
   ShoppingCart: ze,
   ArrowLeftRight: hn,
   FileText: Nn,
-  CheckCircle2: Ke,
-  Receipt: qe,
-  CreditCard: Je,
+  CheckCircle2: Je,
+  Receipt: Ye,
+  CreditCard: Qe,
   Cpu: xa,
   SlidersHorizontal: ms,
   BookOpen: gn,
   TerminalSquare: En,
-  Workflow: $s,
+  Workflow: Ds,
   PieChart: xn,
   Bell: At,
   ShieldCheck: rs,
   Shield: Oe,
-  Webhook: Ts,
-  Settings: Tn
+  Webhook: Rs,
+  Settings: Rn
 };
-function et({ name: a, className: n = "w-4 h-4 shrink-0" }) {
+function tt({ name: a, className: n = "w-4 h-4 shrink-0" }) {
   const s = Fn[a] || Pt;
   return /* @__PURE__ */ e(s, { className: n });
 }
@@ -2015,53 +2015,53 @@ function Hn({
   onCloseMobile: r,
   activeRole: o,
   onSelectRole: i,
-  canViewClinicAdmin: c,
+  canViewClinicAdmin: m,
   canViewSuperAdmin: f,
-  currentTenant: d,
-  loggedInUser: k,
-  platformBrand: y,
-  clinicSection: x,
-  onSelectClinicSection: m,
-  posSubTab: g,
-  onSelectPosSubTab: P,
-  pendingDiscountsCount: T = 0,
-  pendingResetCount: l = 0,
-  onGoToDashboard: C,
+  currentTenant: l,
+  loggedInUser: w,
+  platformBrand: g,
+  clinicSection: A,
+  onSelectClinicSection: c,
+  posSubTab: y,
+  onSelectPosSubTab: L,
+  pendingDiscountsCount: R = 0,
+  pendingResetCount: d = 0,
+  onGoToDashboard: v,
   activeSuperAdminPage: b = "overview",
-  onSelectSuperAdminPage: R,
-  unreadAlertsCount: $ = 0
+  onSelectSuperAdminPage: E,
+  unreadAlertsCount: C = 0
 }) {
-  const F = o === "SUPER_ADMIN" && f, _ = xe[b] || xe.overview, [D, N] = h(() => ({
+  const $ = o === "SUPER_ADMIN" && f, S = xe[b] || xe.overview, [D, N] = h(() => ({
     overview: !0,
-    [_.groupId || "overview"]: !0
-  })), [w, I] = h(() => ({
-    "pos-hms-group": _.subgroupId === "pos-hms-group",
-    "ai-saas-group": _.subgroupId === "ai-saas-group"
-  })), [p, M] = h(!0), [A, K] = h(!0);
+    [S.groupId || "overview"]: !0
+  })), [x, P] = h(() => ({
+    "pos-hms-group": S.subgroupId === "pos-hms-group",
+    "ai-saas-group": S.subgroupId === "ai-saas-group"
+  })), [p, I] = h(!0), [M, q] = h(!0);
   ne(() => {
-    const re = _?.groupId || "overview", z = _?.subgroupId || null;
-    N({ [re]: !0 }), I(z ? {
-      "pos-hms-group": z === "pos-hms-group",
-      "ai-saas-group": z === "ai-saas-group"
+    const re = S?.groupId || "overview", U = S?.subgroupId || null;
+    N({ [re]: !0 }), P(U ? {
+      "pos-hms-group": U === "pos-hms-group",
+      "ai-saas-group": U === "ai-saas-group"
     } : { "pos-hms-group": !1, "ai-saas-group": !1 });
   }, [b]);
   const ge = (re) => {
-    N((z) => ({ ...z, [re]: !z[re] }));
+    N((U) => ({ ...U, [re]: !U[re] }));
   }, se = (re) => {
-    I((z) => ({ ...z, [re]: !z[re] }));
+    P((U) => ({ ...U, [re]: !U[re] }));
   }, de = (re) => {
-    R ? R(re) : window.dispatchEvent(new CustomEvent("dn-ent-navigate", { detail: { pageId: re } })), s && r && r();
+    E ? E(re) : window.dispatchEvent(new CustomEvent("dn-ent-navigate", { detail: { pageId: re } })), s && r && r();
   }, le = () => {
-    F ? de("overview") : C ? C() : o === "CLINIC_ADMIN" ? m("APPROVALS_AND_REPORTS") : P("POS"), s && r && r();
-  }, ce = Bn(d), u = Un(d), j = jn(d), Z = d?.subscription?.state || "ACTIVE", v = d?.billingCycleDay || 1, O = d?.cycleDays || 30, H = d?.enabledModules || {
+    $ ? de("overview") : v ? v() : o === "CLINIC_ADMIN" ? c("APPROVALS_AND_REPORTS") : L("POS"), s && r && r();
+  }, ce = Bn(l), u = Un(l), B = jn(l), Z = l?.subscription?.state || "ACTIVE", k = l?.billingCycleDay || 1, z = l?.cycleDays || 30, H = l?.enabledModules || {
     pos: !0,
     inventory: !0,
     patientsLedger: !0
-  }, me = y?.logoUrl || "/assets/logo.png", ie = y?.name || "DigitalsNova", Pe = (re = !1) => {
-    const z = !re && a;
+  }, me = g?.logoUrl || "/assets/logo.png", ie = g?.name || "DigitalsNova", Pe = (re = !1) => {
+    const U = !re && a;
     return /* @__PURE__ */ t("div", { className: "flex flex-col h-full justify-between", children: [
       /* @__PURE__ */ t("div", { className: "h-16 px-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0", children: [
-        z ? /* @__PURE__ */ e(
+        U ? /* @__PURE__ */ e(
           "button",
           {
             type: "button",
@@ -2088,7 +2088,7 @@ function Hn({
               ),
               /* @__PURE__ */ t("div", { className: "min-w-0", children: [
                 /* @__PURE__ */ e("div", { className: "text-xs font-bold text-white tracking-tight truncate", children: ie }),
-                /* @__PURE__ */ e("div", { className: "text-[10px] font-medium text-indigo-300/80 truncate", children: F ? "Enterprise Admin" : d?.subdomain ? `${d.subdomain}.digitalsnova.com` : "Cloud Portal" })
+                /* @__PURE__ */ e("div", { className: "text-[10px] font-medium text-indigo-300/80 truncate", children: $ ? "Enterprise Admin" : l?.subdomain ? `${l.subdomain}.digitalsnova.com` : "Cloud Portal" })
               ] })
             ]
           }
@@ -2110,11 +2110,11 @@ function Hn({
             className: "p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0 hidden md:flex items-center justify-center",
             title: a ? "Expand sidebar" : "Collapse sidebar",
             "aria-label": a ? "Expand sidebar" : "Collapse sidebar",
-            children: a ? /* @__PURE__ */ e(at, { className: "w-4 h-4" }) : /* @__PURE__ */ e(da, { className: "w-4 h-4" })
+            children: a ? /* @__PURE__ */ e(st, { className: "w-4 h-4" }) : /* @__PURE__ */ e(da, { className: "w-4 h-4" })
           }
         )
       ] }),
-      !z && !F && /* @__PURE__ */ e("div", { className: "px-3 pt-3", children: /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-between text-[11px]", children: [
+      !U && !$ && /* @__PURE__ */ e("div", { className: "px-3 pt-3", children: /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-between text-[11px]", children: [
         /* @__PURE__ */ t("div", { className: "flex items-center gap-2 min-w-0", children: [
           /* @__PURE__ */ e(
             "span",
@@ -2123,15 +2123,15 @@ function Hn({
             }
           ),
           /* @__PURE__ */ t("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ e("div", { className: "font-semibold text-white truncate text-[11px]", children: d?.name || k?.tenantName || "Store" }),
-            /* @__PURE__ */ e("div", { className: "text-[10px] text-indigo-300 truncate", children: Fs(d) })
+            /* @__PURE__ */ e("div", { className: "font-semibold text-white truncate text-[11px]", children: l?.name || w?.tenantName || "Store" }),
+            /* @__PURE__ */ e("div", { className: "text-[10px] text-indigo-300 truncate", children: Fs(l) })
           ] })
         ] }),
         /* @__PURE__ */ t("span", { className: "px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/10 text-slate-200 shrink-0", children: [
           "Day ",
-          v,
+          k,
           "/",
-          O
+          z
         ] })
       ] }) }),
       /* @__PURE__ */ e(
@@ -2139,10 +2139,10 @@ function Hn({
         {
           "aria-label": "Workspace Navigation",
           className: "flex-1 overflow-y-auto dn-ent-sidebar-scroll px-2.5 py-3 space-y-2.5 text-[12.5px]",
-          children: F ? pt.map((V) => {
-            const Q = z || !!D[V.id];
+          children: $ ? pt.map((V) => {
+            const Q = U || !!D[V.id];
             return /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              !z && /* @__PURE__ */ t(
+              !U && /* @__PURE__ */ t(
                 "button",
                 {
                   type: "button",
@@ -2160,10 +2160,10 @@ function Hn({
                   ]
                 }
               ),
-              Q && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: V.items.map((q) => {
-                if (q.isSubgroup && Array.isArray(q.children)) {
-                  const Ae = z || !!w[q.id], Te = q.children.some((J) => J.id === b);
-                  return z ? q.children.map((J) => {
+              Q && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: V.items.map((Y) => {
+                if (Y.isSubgroup && Array.isArray(Y.children)) {
+                  const Ae = U || !!x[Y.id], Re = Y.children.some((J) => J.id === b);
+                  return U ? Y.children.map((J) => {
                     const ye = b === J.id;
                     return /* @__PURE__ */ e(
                       "button",
@@ -2173,7 +2173,7 @@ function Hn({
                         onClick: () => de(J.id),
                         title: J.label,
                         className: `w-full p-2.5 rounded-lg flex items-center justify-center transition cursor-pointer ${ye ? "bg-[#5145E5] text-white" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
-                        children: /* @__PURE__ */ e(et, { name: J.icon, className: "w-4 h-4 shrink-0" })
+                        children: /* @__PURE__ */ e(tt, { name: J.icon, className: "w-4 h-4 shrink-0" })
                       },
                       J.id
                     );
@@ -2182,13 +2182,13 @@ function Hn({
                       "button",
                       {
                         type: "button",
-                        onClick: () => se(q.id),
+                        onClick: () => se(Y.id),
                         "aria-expanded": Ae,
-                        className: `w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left transition cursor-pointer ${Te ? "text-white bg-white/[0.06] font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.05] font-medium"}`,
+                        className: `w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left transition cursor-pointer ${Re ? "text-white bg-white/[0.06] font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.05] font-medium"}`,
                         children: [
                           /* @__PURE__ */ t("span", { className: "flex items-center gap-2.5 min-w-0", children: [
-                            /* @__PURE__ */ e(et, { name: q.icon, className: "w-4 h-4 text-indigo-400 shrink-0" }),
-                            /* @__PURE__ */ e("span", { className: "truncate", children: q.label })
+                            /* @__PURE__ */ e(tt, { name: Y.icon, className: "w-4 h-4 text-indigo-400 shrink-0" }),
+                            /* @__PURE__ */ e("span", { className: "truncate", children: Y.label })
                           ] }),
                           /* @__PURE__ */ e(
                             Fe,
@@ -2199,7 +2199,7 @@ function Hn({
                         ]
                       }
                     ),
-                    Ae && /* @__PURE__ */ e("div", { className: "pl-4 ml-3 border-l border-white/[0.08] space-y-0.5 py-0.5", children: q.children.map((J) => {
+                    Ae && /* @__PURE__ */ e("div", { className: "pl-4 ml-3 border-l border-white/[0.08] space-y-0.5 py-0.5", children: Y.children.map((J) => {
                       const ye = b === J.id;
                       return /* @__PURE__ */ t(
                         "button",
@@ -2210,33 +2210,33 @@ function Hn({
                           title: J.label,
                           className: `w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-left text-[12px] transition cursor-pointer ${ye ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.05] font-medium"}`,
                           children: [
-                            /* @__PURE__ */ e(et, { name: J.icon, className: "w-3.5 h-3.5 shrink-0 opacity-90" }),
+                            /* @__PURE__ */ e(tt, { name: J.icon, className: "w-3.5 h-3.5 shrink-0 opacity-90" }),
                             /* @__PURE__ */ e("span", { className: "truncate", children: J.label })
                           ]
                         },
                         J.id
                       );
                     }) })
-                  ] }, q.id);
+                  ] }, Y.id);
                 }
-                const ve = b === q.id, Le = q.id === "platform-support-notifications" && $ > 0;
+                const ve = b === Y.id, Le = Y.id === "platform-support-notifications" && C > 0;
                 return /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    "data-sa-page": q.id,
-                    onClick: () => de(q.id),
-                    title: q.label,
-                    className: `w-full ${z ? "p-2.5 justify-center" : "px-2.5 py-2 justify-between"} rounded-lg flex items-center text-left transition cursor-pointer ${ve ? "bg-[#5145E5] text-white font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium"}`,
+                    "data-sa-page": Y.id,
+                    onClick: () => de(Y.id),
+                    title: Y.label,
+                    className: `w-full ${U ? "p-2.5 justify-center" : "px-2.5 py-2 justify-between"} rounded-lg flex items-center text-left transition cursor-pointer ${ve ? "bg-[#5145E5] text-white font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium"}`,
                     children: [
                       /* @__PURE__ */ t("span", { className: "flex items-center gap-2.5 min-w-0", children: [
-                        /* @__PURE__ */ e(et, { name: q.icon, className: "w-4 h-4 shrink-0" }),
-                        !z && /* @__PURE__ */ e("span", { className: "truncate", children: q.label })
+                        /* @__PURE__ */ e(tt, { name: Y.icon, className: "w-4 h-4 shrink-0" }),
+                        !U && /* @__PURE__ */ e("span", { className: "truncate", children: Y.label })
                       ] }),
-                      !z && Le && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white", children: $ })
+                      !U && Le && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white", children: C })
                     ]
                   },
-                  q.id
+                  Y.id
                 );
               }) })
             ] }, V.id);
@@ -2244,7 +2244,7 @@ function Hn({
             /* Standard Client Workspace Navigation preserved untouched */
             /* @__PURE__ */ t(he, { children: [
               /* @__PURE__ */ t("div", { children: [
-                !z && /* @__PURE__ */ e("div", { className: "px-2 pb-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-500", children: "Workspace" }),
+                !U && /* @__PURE__ */ e("div", { className: "px-2 pb-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-500", children: "Workspace" }),
                 /* @__PURE__ */ t("div", { className: "space-y-1", children: [
                   /* @__PURE__ */ e(
                     "button",
@@ -2255,11 +2255,11 @@ function Hn({
                       title: "Cashier / POS Counter",
                       children: /* @__PURE__ */ t("div", { className: "flex items-center gap-2.5 min-w-0", children: [
                         /* @__PURE__ */ e(ze, { className: "w-4 h-4 shrink-0" }),
-                        !z && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Cashier / POS" })
+                        !U && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Cashier / POS" })
                       ] })
                     }
                   ),
-                  c && /* @__PURE__ */ t(
+                  m && /* @__PURE__ */ t(
                     "button",
                     {
                       type: "button",
@@ -2269,9 +2269,9 @@ function Hn({
                       children: [
                         /* @__PURE__ */ t("div", { className: "flex items-center gap-2.5 min-w-0", children: [
                           /* @__PURE__ */ e(Oe, { className: "w-4 h-4 shrink-0" }),
-                          !z && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Store Admin" })
+                          !U && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Store Admin" })
                         ] }),
-                        !z && T + l > 0 && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-bold text-[10px]", children: T + l })
+                        !U && R + d > 0 && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-bold text-[10px]", children: R + d })
                       ]
                     }
                   ),
@@ -2284,44 +2284,44 @@ function Hn({
                       title: "Return to Enterprise Super Admin",
                       children: [
                         /* @__PURE__ */ e(Pt, { className: "w-4 h-4 shrink-0" }),
-                        !z && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Super Admin Console" })
+                        !U && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Super Admin Console" })
                       ]
                     }
                   )
                 ] })
               ] }),
               o === "CLINIC_ADMIN" && /* @__PURE__ */ t("div", { className: "space-y-1 pt-2 border-t border-white/[0.08]", children: [
-                !z && /* @__PURE__ */ t(
+                !U && /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    onClick: () => M((V) => !V),
+                    onClick: () => I((V) => !V),
                     className: "w-full px-2 py-1 flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-slate-400 cursor-pointer",
                     children: [
-                      /* @__PURE__ */ e("span", { children: ce ? "Clinic Admin" : u ? "Restaurant Admin" : j ? "Pharmacy Admin" : "Store Admin" }),
+                      /* @__PURE__ */ e("span", { children: ce ? "Clinic Admin" : u ? "Restaurant Admin" : B ? "Pharmacy Admin" : "Store Admin" }),
                       /* @__PURE__ */ e(Fe, { className: `w-3.5 h-3.5 transition-transform ${p ? "" : "-rotate-90"}` })
                     ]
                   }
                 ),
-                (p || z) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
+                (p || U) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
                   { id: "APPROVALS_AND_REPORTS", label: "Financial Reports & Closing", icon: sa },
-                  { id: "INVENTORY", label: ce ? "Pharmacy & Medicine Stock" : u ? "Food Menu & Recipe Stocks" : j ? "Pharmacy Stock & Expiry" : "Inventory & Stock Management", icon: In },
-                  ...ce && H.patientsLedger !== !1 ? [{ id: "TREATMENT_CATALOG", label: "Treatment Catalog & Dues", icon: st }] : [],
+                  { id: "INVENTORY", label: ce ? "Pharmacy & Medicine Stock" : u ? "Food Menu & Recipe Stocks" : B ? "Pharmacy Stock & Expiry" : "Inventory & Stock Management", icon: In },
+                  ...ce && H.patientsLedger !== !1 ? [{ id: "TREATMENT_CATALOG", label: "Treatment Catalog & Dues", icon: nt }] : [],
                   { id: "STAFF", label: u ? "Waiters & Cashier Accounts" : "Staff / Cashier Accounts", icon: Ie },
-                  { id: "SUBSCRIPTION", label: "Subscription & License Key", icon: Je },
+                  { id: "SUBSCRIPTION", label: "Subscription & License Key", icon: Qe },
                   { id: "AUDIT_SMS", label: "Audit Logs & History", icon: _t }
                 ].map((V) => {
-                  const Q = V.icon, q = x === V.id;
+                  const Q = V.icon, Y = A === V.id;
                   return /* @__PURE__ */ t(
                     "button",
                     {
                       type: "button",
-                      onClick: () => m(V.id),
-                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${q ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
+                      onClick: () => c(V.id),
+                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${Y ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
                       title: V.label,
                       children: [
                         /* @__PURE__ */ e(Q, { className: "w-3.5 h-3.5 shrink-0" }),
-                        !z && /* @__PURE__ */ e("span", { className: "truncate", children: V.label })
+                        !U && /* @__PURE__ */ e("span", { className: "truncate", children: V.label })
                       ]
                     },
                     V.id
@@ -2329,35 +2329,35 @@ function Hn({
                 }) })
               ] }),
               o === "STAFF" && /* @__PURE__ */ t("div", { className: "space-y-1 pt-2 border-t border-white/[0.08]", children: [
-                !z && /* @__PURE__ */ t(
+                !U && /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    onClick: () => K((V) => !V),
+                    onClick: () => q((V) => !V),
                     className: "w-full px-2 py-1 flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-slate-400 cursor-pointer",
                     children: [
                       /* @__PURE__ */ e("span", { children: "POS Counter" }),
-                      /* @__PURE__ */ e(Fe, { className: `w-3.5 h-3.5 transition-transform ${A ? "" : "-rotate-90"}` })
+                      /* @__PURE__ */ e(Fe, { className: `w-3.5 h-3.5 transition-transform ${M ? "" : "-rotate-90"}` })
                     ]
                   }
                 ),
-                (A || z) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
+                (M || U) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
                   ...H.pos !== !1 ? [{ id: "POS", label: u ? "1. Dine-In Tables & POS" : "1. Fast POS Billing & Cart", icon: ze }] : [],
-                  ...ce && H.patientsLedger !== !1 ? [{ id: "PATIENTS_LEDGER", label: "2. Patient Sessions & Ledger", icon: st }] : [],
-                  ...H.inventory !== !1 ? [{ id: "STOCK_ENTRY", label: u ? "3. Menu Items & Ingredients" : j ? "3. Medicines & Formulations" : "3. Stock Entry & Barcodes", icon: bn }] : [],
-                  { id: "RECENT_SALES", label: u ? "4. Completed Orders & Bills" : "4. Completed Invoices", icon: qe }
+                  ...ce && H.patientsLedger !== !1 ? [{ id: "PATIENTS_LEDGER", label: "2. Patient Sessions & Ledger", icon: nt }] : [],
+                  ...H.inventory !== !1 ? [{ id: "STOCK_ENTRY", label: u ? "3. Menu Items & Ingredients" : B ? "3. Medicines & Formulations" : "3. Stock Entry & Barcodes", icon: bn }] : [],
+                  { id: "RECENT_SALES", label: u ? "4. Completed Orders & Bills" : "4. Completed Invoices", icon: Ye }
                 ].map((V) => {
-                  const Q = V.icon, q = g === V.id;
+                  const Q = V.icon, Y = y === V.id;
                   return /* @__PURE__ */ t(
                     "button",
                     {
                       type: "button",
-                      onClick: () => P(V.id),
-                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${q ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
+                      onClick: () => L(V.id),
+                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${Y ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
                       title: V.label,
                       children: [
                         /* @__PURE__ */ e(Q, { className: "w-3.5 h-3.5 shrink-0" }),
-                        !z && /* @__PURE__ */ e("span", { className: "truncate", children: V.label })
+                        !U && /* @__PURE__ */ e("span", { className: "truncate", children: V.label })
                       ]
                     },
                     V.id
@@ -2368,7 +2368,7 @@ function Hn({
           )
         }
       ),
-      /* @__PURE__ */ e("div", { className: "p-3 border-t border-white/[0.08] shrink-0", children: z ? /* @__PURE__ */ e(
+      /* @__PURE__ */ e("div", { className: "p-3 border-t border-white/[0.08] shrink-0", children: U ? /* @__PURE__ */ e(
         "a",
         {
           href: "https://wa.me/923131094557",
@@ -2427,56 +2427,56 @@ function Vn({
   activeRole: r,
   onSelectRole: o,
   canViewClinicAdmin: i,
-  canViewSuperAdmin: c,
+  canViewSuperAdmin: m,
   currentTenant: f,
-  allTenants: d = [],
-  platformBrand: k,
-  loggedInUser: y,
-  isOnline: x = !0,
-  offlineQueueCount: m = 0,
-  onSyncOffline: g,
-  pendingDiscountsCount: P = 0,
-  pendingClinicResetCount: T = 0,
-  pendingSuperResetCount: l = 0,
-  saasNotifications: C = [],
+  allTenants: l = [],
+  platformBrand: w,
+  loggedInUser: g,
+  isOnline: A = !0,
+  offlineQueueCount: c = 0,
+  onSyncOffline: y,
+  pendingDiscountsCount: L = 0,
+  pendingClinicResetCount: R = 0,
+  pendingSuperResetCount: d = 0,
+  saasNotifications: v = [],
   saasUnreadCount: b = 0,
-  liveSocketToast: R,
-  onDismissToast: $,
-  theme: F = "light",
-  themePreference: _ = "light",
+  liveSocketToast: E,
+  onDismissToast: C,
+  theme: $ = "light",
+  themePreference: S = "light",
   onSetTheme: D,
   onToggleTheme: N,
-  onOpenProfileModal: w,
-  onOpenBilling: I,
+  onOpenProfileModal: x,
+  onOpenBilling: P,
   onOpenMobileScannerModal: p,
-  onOpenInstallModal: M,
-  onLogout: A,
-  currentSectionTitle: K,
+  onOpenInstallModal: I,
+  onLogout: M,
+  currentSectionTitle: q,
   activeSuperAdminPage: ge = "overview",
   onSelectSuperAdminPage: se,
   onSelectTenant: de,
   saasCustomers: le = []
 }) {
-  const [ce, u] = h(!1), [j, Z] = h(!1), [v, O] = h(!1), [H, me] = h(""), [ie, Pe] = h(null), re = Ve(null), z = Ve(null), V = Ve(null), Q = r === "SUPER_ADMIN" && c;
+  const [ce, u] = h(!1), [B, Z] = h(!1), [k, z] = h(!1), [H, me] = h(""), [ie, Pe] = h(null), re = Ve(null), U = Ve(null), V = Ve(null), Q = r === "SUPER_ADMIN" && m;
   ne(() => {
-    const B = (Y) => {
-      Y?.detail && Pe(Y.detail);
+    const F = (K) => {
+      K?.detail && Pe(K.detail);
     };
-    return window.addEventListener("dn-ent-telemetry-updated", B), () => window.removeEventListener("dn-ent-telemetry-updated", B);
+    return window.addEventListener("dn-ent-telemetry-updated", F), () => window.removeEventListener("dn-ent-telemetry-updated", F);
   }, []), ne(() => {
-    const B = (oe) => {
-      re.current && !re.current.contains(oe.target) && u(!1), z.current && !z.current.contains(oe.target) && Z(!1), V.current && !V.current.contains(oe.target) && O(!1);
-    }, Y = (oe) => {
-      (oe.ctrlKey || oe.metaKey) && oe.key.toLowerCase() === "k" ? Q && (oe.preventDefault(), O(!0)) : oe.key === "Escape" && (u(!1), Z(!1), O(!1));
+    const F = (oe) => {
+      re.current && !re.current.contains(oe.target) && u(!1), U.current && !U.current.contains(oe.target) && Z(!1), V.current && !V.current.contains(oe.target) && z(!1);
+    }, K = (oe) => {
+      (oe.ctrlKey || oe.metaKey) && oe.key.toLowerCase() === "k" ? Q && (oe.preventDefault(), z(!0)) : oe.key === "Escape" && (u(!1), Z(!1), z(!1));
     };
-    return document.addEventListener("mousedown", B), document.addEventListener("keydown", Y), () => {
-      document.removeEventListener("mousedown", B), document.removeEventListener("keydown", Y);
+    return document.addEventListener("mousedown", F), document.addEventListener("keydown", K), () => {
+      document.removeEventListener("mousedown", F), document.removeEventListener("keydown", K);
     };
   }, [Q]);
-  const q = Q ? Ot(ge) : [
-    f?.name || y?.tenantName || "Workspace",
-    r === "CLINIC_ADMIN" ? K || "Store Admin" : `POS · ${K || "Counter"}`
-  ], ve = ie?.notifications && ie.notifications.length ? ie.notifications : C, Le = Number(ie ? ie.unreadCount ?? ie.commercialMetrics?.unreadNotifications ?? 0 : b || 0), Ae = Number(ie ? ie.pendingResetCount ?? l ?? 0 : l || 0), Te = ie?.customers && ie.customers.length ? ie.customers : le, J = Q ? Le + Ae : Number(P || 0) + Number(T || 0) + (f?.subscription?.state === "GRACE_PERIOD" ? 1 : 0), ye = Q ? Bs(H, d, Te) : [];
+  const Y = Q ? Ot(ge) : [
+    f?.name || g?.tenantName || "Workspace",
+    r === "CLINIC_ADMIN" ? q || "Store Admin" : `POS · ${q || "Counter"}`
+  ], ve = ie?.notifications && ie.notifications.length ? ie.notifications : v, Le = Number(ie ? ie.unreadCount ?? ie.commercialMetrics?.unreadNotifications ?? 0 : b || 0), Ae = Number(ie ? ie.pendingResetCount ?? d ?? 0 : d || 0), Re = ie?.customers && ie.customers.length ? ie.customers : le, J = Q ? Le + Ae : Number(L || 0) + Number(R || 0) + (f?.subscription?.state === "GRACE_PERIOD" ? 1 : 0), ye = Q ? Bs(H, l, Re) : [];
   return /* @__PURE__ */ e("header", { className: "h-16 dn-ent-header sticky top-0 z-30 px-3 sm:px-6 transition-colors", children: /* @__PURE__ */ t("div", { className: "h-full max-w-[1680px] mx-auto flex items-center justify-between gap-3", children: [
     /* @__PURE__ */ t("div", { className: "flex items-center gap-3 min-w-0", children: [
       /* @__PURE__ */ e(
@@ -2493,18 +2493,18 @@ function Vn({
         }
       ),
       /* @__PURE__ */ t("nav", { "aria-label": "Breadcrumb", className: "min-w-0 flex items-center gap-1.5 text-xs sm:text-sm", children: [
-        q.map((B, Y) => {
-          const oe = Y === q.length - 1;
+        Y.map((F, K) => {
+          const oe = K === Y.length - 1;
           return /* @__PURE__ */ t(Zs.Fragment, { children: [
-            Y > 0 && /* @__PURE__ */ e(at, { className: "w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline" }),
+            K > 0 && /* @__PURE__ */ e(st, { className: "w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline" }),
             /* @__PURE__ */ e(
               "span",
               {
                 className: oe ? "dn-ent-heading font-semibold text-slate-900 dark:text-slate-50 truncate" : "dn-ent-secondary text-slate-600 dark:text-slate-300 font-medium truncate hidden sm:inline",
-                children: B
+                children: F
               }
             )
-          ] }, Y);
+          ] }, K);
         }),
         !Q && /* @__PURE__ */ e("span", { className: "hidden md:inline-flex px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 ml-1 shrink-0", children: Fs(f) })
       ] })
@@ -2514,24 +2514,24 @@ function Vn({
         /* @__PURE__ */ t(
           "div",
           {
-            className: `hidden sm:flex px-2.5 py-1 rounded-full text-[11px] font-semibold items-center gap-1.5 border ${x ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800"}`,
+            className: `hidden sm:flex px-2.5 py-1 rounded-full text-[11px] font-semibold items-center gap-1.5 border ${A ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800"}`,
             children: [
-              x ? /* @__PURE__ */ e(zn, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ e(On, { className: "w-3.5 h-3.5" }),
-              /* @__PURE__ */ e("span", { className: "text-[10px]", children: x ? "Online" : "Offline" })
+              A ? /* @__PURE__ */ e(zn, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ e(On, { className: "w-3.5 h-3.5" }),
+              /* @__PURE__ */ e("span", { className: "text-[10px]", children: A ? "Online" : "Offline" })
             ]
           }
         ),
-        m > 0 && x && /* @__PURE__ */ t(
+        c > 0 && A && /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: g,
+            onClick: y,
             className: "px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-xs flex items-center gap-1 cursor-pointer",
             children: [
               /* @__PURE__ */ e(dt, { className: "w-3 h-3 animate-spin" }),
               /* @__PURE__ */ t("span", { children: [
                 "Sync (",
-                m,
+                c,
                 ")"
               ] })
             ]
@@ -2545,7 +2545,7 @@ function Vn({
               onClick: () => o("STAFF"),
               className: `px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer ${r === "STAFF" ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-xs" : "text-slate-600 dark:text-slate-400"}`,
               children: [
-                /* @__PURE__ */ e(Dt, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e($t, { className: "w-3.5 h-3.5" }),
                 /* @__PURE__ */ e("span", { children: "POS" })
               ]
             }
@@ -2569,7 +2569,7 @@ function Vn({
           "button",
           {
             type: "button",
-            onClick: () => O((B) => !B),
+            onClick: () => z((F) => !F),
             className: "flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 text-xs text-slate-600 dark:text-slate-300 cursor-pointer transition",
             title: "Global Search (Ctrl+K)",
             "aria-label": "Global Search",
@@ -2580,7 +2580,7 @@ function Vn({
             ]
           }
         ),
-        v && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-80 sm:w-96 dn-ent-card shadow-xl z-50 overflow-hidden", children: [
+        k && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-80 sm:w-96 dn-ent-card shadow-xl z-50 overflow-hidden", children: [
           /* @__PURE__ */ t("div", { className: "p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2", children: [
             /* @__PURE__ */ e(Ct, { className: "w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" }),
             /* @__PURE__ */ e(
@@ -2589,38 +2589,38 @@ function Vn({
                 autoFocus: !0,
                 type: "text",
                 value: H,
-                onChange: (B) => me(B.target.value),
+                onChange: (F) => me(F.target.value),
                 placeholder: "Jump to page, business, or customer...",
                 className: "w-full text-xs bg-transparent outline-none text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400"
               }
             )
           ] }),
-          /* @__PURE__ */ e("div", { className: "max-h-72 overflow-y-auto p-1.5 space-y-0.5", children: ye.length === 0 ? /* @__PURE__ */ e("div", { className: "p-4 text-center text-xs text-slate-600 dark:text-slate-300", children: "No matching pages, businesses, or customers." }) : ye.map((B, Y) => /* @__PURE__ */ t(
+          /* @__PURE__ */ e("div", { className: "max-h-72 overflow-y-auto p-1.5 space-y-0.5", children: ye.length === 0 ? /* @__PURE__ */ e("div", { className: "p-4 text-center text-xs text-slate-600 dark:text-slate-300", children: "No matching pages, businesses, or customers." }) : ye.map((F, K) => /* @__PURE__ */ t(
             "button",
             {
               type: "button",
               onClick: () => {
-                O(!1), me(""), B.kind === "business" && B.tenant && de ? se && se("pos-all") : se && se(B.pageId);
+                z(!1), me(""), F.kind === "business" && F.tenant && de ? se && se("pos-all") : se && se(F.pageId);
               },
               className: "w-full px-3 py-2 rounded-lg text-left hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition flex items-center justify-between gap-2 cursor-pointer",
               children: [
                 /* @__PURE__ */ t("div", { className: "min-w-0", children: [
-                  /* @__PURE__ */ e("div", { className: "text-xs font-semibold text-slate-900 dark:text-white truncate", children: B.title }),
-                  /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate", children: B.subtitle })
+                  /* @__PURE__ */ e("div", { className: "text-xs font-semibold text-slate-900 dark:text-white truncate", children: F.title }),
+                  /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate", children: F.subtitle })
                 ] }),
-                /* @__PURE__ */ e(at, { className: "w-3.5 h-3.5 text-slate-400 shrink-0" })
+                /* @__PURE__ */ e(st, { className: "w-3.5 h-3.5 text-slate-400 shrink-0" })
               ]
             },
-            `${B.kind}_${B.id}_${Y}`
+            `${F.kind}_${F.id}_${K}`
           )) })
         ] })
       ] }),
-      /* @__PURE__ */ t("div", { className: "relative", ref: z, children: [
+      /* @__PURE__ */ t("div", { className: "relative", ref: U, children: [
         /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: () => Z((B) => !B),
+            onClick: () => Z((F) => !F),
             className: "p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer relative transition",
             title: "Notifications",
             "aria-label": "Notification Center",
@@ -2630,7 +2630,7 @@ function Vn({
             ]
           }
         ),
-        j && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-80 sm:w-96 dn-ent-card shadow-xl py-2.5 z-50", children: [
+        B && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-80 sm:w-96 dn-ent-card shadow-xl py-2.5 z-50", children: [
           /* @__PURE__ */ t("div", { className: "px-4 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between", children: [
             /* @__PURE__ */ t("span", { className: "font-semibold text-xs text-slate-900 dark:text-white", children: [
               "Notifications (",
@@ -2650,12 +2650,12 @@ function Vn({
             )
           ] }),
           /* @__PURE__ */ t("div", { className: "max-h-72 overflow-y-auto px-2 py-2 space-y-1.5 text-xs", children: [
-            R && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-start gap-2", children: [
+            E && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-start gap-2", children: [
               /* @__PURE__ */ e(je, { className: "w-4 h-4 text-indigo-600 shrink-0 mt-0.5" }),
-              /* @__PURE__ */ e("div", { className: "flex-1 text-slate-700 dark:text-slate-300", children: R }),
-              $ && /* @__PURE__ */ e("button", { type: "button", onClick: $, className: "text-slate-400 hover:text-slate-600", children: "×" })
+              /* @__PURE__ */ e("div", { className: "flex-1 text-slate-700 dark:text-slate-300", children: E }),
+              C && /* @__PURE__ */ e("button", { type: "button", onClick: C, className: "text-slate-400 hover:text-slate-600", children: "×" })
             ] }),
-            Q && l > 0 && /* @__PURE__ */ t(
+            Q && d > 0 && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
@@ -2667,16 +2667,16 @@ function Vn({
                   /* @__PURE__ */ e(Cs, { className: "w-4 h-4 text-rose-600 shrink-0 mt-0.5" }),
                   /* @__PURE__ */ t("div", { children: [
                     /* @__PURE__ */ t("div", { className: "font-semibold text-rose-800 dark:text-rose-200", children: [
-                      l,
+                      d,
                       " Account Recovery Request",
-                      l > 1 ? "s" : ""
+                      d > 1 ? "s" : ""
                     ] }),
                     /* @__PURE__ */ e("div", { className: "text-[11px] text-rose-700 dark:text-rose-300", children: "Review pending POS/HMS password resets." })
                   ] })
                 ]
               }
             ),
-            Q && (ve || []).slice(0, 4).map((B) => /* @__PURE__ */ t(
+            Q && (ve || []).slice(0, 4).map((F) => /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
@@ -2685,13 +2685,13 @@ function Vn({
                 },
                 className: "w-full text-left p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/70 border border-slate-100 dark:border-slate-800 cursor-pointer",
                 children: [
-                  /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-100 truncate", children: B.title }),
-                  /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5", children: B.message })
+                  /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-100 truncate", children: F.title }),
+                  /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5", children: F.message })
                 ]
               },
-              B.id
+              F.id
             )),
-            !Q && P > 0 && /* @__PURE__ */ e(
+            !Q && L > 0 && /* @__PURE__ */ e(
               "div",
               {
                 onClick: () => {
@@ -2699,13 +2699,13 @@ function Vn({
                 },
                 className: "p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 cursor-pointer",
                 children: /* @__PURE__ */ t("div", { className: "font-semibold text-amber-900 dark:text-amber-200", children: [
-                  P,
+                  L,
                   " Pending Discount Request(s)"
                 ] })
               }
             ),
-            J === 0 && !R && (ve || []).length === 0 && /* @__PURE__ */ t("div", { className: "py-5 text-center text-slate-400 text-xs", children: [
-              /* @__PURE__ */ e(Re, { className: "w-5 h-5 mx-auto mb-1 text-emerald-500" }),
+            J === 0 && !E && (ve || []).length === 0 && /* @__PURE__ */ t("div", { className: "py-5 text-center text-slate-400 text-xs", children: [
+              /* @__PURE__ */ e(Te, { className: "w-5 h-5 mx-auto mb-1 text-emerald-500" }),
               "All caught up"
             ] })
           ] })
@@ -2717,9 +2717,9 @@ function Vn({
           type: "button",
           onClick: N,
           className: "p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer transition",
-          title: `Switch to ${F === "dark" ? "Light" : "Dark"} Mode`,
+          title: `Switch to ${$ === "dark" ? "Light" : "Dark"} Mode`,
           "aria-label": "Toggle theme",
-          children: F === "dark" ? /* @__PURE__ */ e(Bt, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ e(jt, { className: "w-4 h-4" })
+          children: $ === "dark" ? /* @__PURE__ */ e(Bt, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ e(jt, { className: "w-4 h-4" })
         }
       ),
       /* @__PURE__ */ t("div", { className: "relative", ref: re, children: [
@@ -2727,14 +2727,14 @@ function Vn({
           "button",
           {
             type: "button",
-            onClick: () => u((B) => !B),
+            onClick: () => u((F) => !F),
             className: "flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer transition",
             "aria-label": "User profile and workspace menu",
             children: [
-              /* @__PURE__ */ e("div", { className: "w-7 h-7 rounded-md bg-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0", children: k?.logoUrl && c ? /* @__PURE__ */ e("img", { src: k.logoUrl, alt: "Brand", className: "w-full h-full object-contain bg-white p-0.5" }) : (y?.name || "UA").slice(0, 2).toUpperCase() }),
+              /* @__PURE__ */ e("div", { className: "w-7 h-7 rounded-md bg-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0", children: w?.logoUrl && m ? /* @__PURE__ */ e("img", { src: w.logoUrl, alt: "Brand", className: "w-full h-full object-contain bg-white p-0.5" }) : (g?.name || "UA").slice(0, 2).toUpperCase() }),
               /* @__PURE__ */ t("div", { className: "hidden md:block text-left leading-tight", children: [
-                /* @__PURE__ */ e("div", { className: "text-xs font-semibold text-slate-800 dark:text-slate-100 truncate max-w-[120px]", children: y?.name || "Super Admin" }),
-                /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]", children: y?.role === "SUPER_ADMIN" ? "Platform Owner" : y?.role === "CLINIC_ADMIN" ? "Store Admin" : "POS Counter" })
+                /* @__PURE__ */ e("div", { className: "text-xs font-semibold text-slate-800 dark:text-slate-100 truncate max-w-[120px]", children: g?.name || "Super Admin" }),
+                /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]", children: g?.role === "SUPER_ADMIN" ? "Platform Owner" : g?.role === "CLINIC_ADMIN" ? "Store Admin" : "POS Counter" })
               ] }),
               /* @__PURE__ */ e(Fe, { className: "w-3.5 h-3.5 text-slate-400 hidden sm:block" })
             ]
@@ -2742,18 +2742,18 @@ function Vn({
         ),
         ce && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-72 dn-ent-card shadow-xl py-2.5 z-50 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "px-4 pb-2.5 border-b border-slate-200 dark:border-slate-800", children: [
-            /* @__PURE__ */ e("div", { className: "font-semibold text-sm text-slate-900 dark:text-white truncate", children: y?.name || "Platform Owner" }),
+            /* @__PURE__ */ e("div", { className: "font-semibold text-sm text-slate-900 dark:text-white truncate", children: g?.name || "Platform Owner" }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5", children: [
               "@",
-              y?.username || "superadmin",
+              g?.username || "superadmin",
               " • ",
-              y?.role || r
+              g?.role || r
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "px-3 py-2 border-b border-slate-200 dark:border-slate-800", children: [
             /* @__PURE__ */ e("div", { className: "text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5", children: "Authorized Workspace" }),
             /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              c && /* @__PURE__ */ t(
+              m && /* @__PURE__ */ t(
                 "button",
                 {
                   type: "button",
@@ -2766,7 +2766,7 @@ function Vn({
                       /* @__PURE__ */ e(It, { className: "w-3.5 h-3.5 text-indigo-600" }),
                       "Super Admin HQ"
                     ] }),
-                    r === "SUPER_ADMIN" && /* @__PURE__ */ e(Re, { className: "w-3.5 h-3.5" })
+                    r === "SUPER_ADMIN" && /* @__PURE__ */ e(Te, { className: "w-3.5 h-3.5" })
                   ]
                 }
               ),
@@ -2783,7 +2783,7 @@ function Vn({
                       /* @__PURE__ */ e(Oe, { className: "w-3.5 h-3.5 text-slate-500" }),
                       "Store / Clinic Admin"
                     ] }),
-                    r === "CLINIC_ADMIN" && /* @__PURE__ */ e(Re, { className: "w-3.5 h-3.5" })
+                    r === "CLINIC_ADMIN" && /* @__PURE__ */ e(Te, { className: "w-3.5 h-3.5" })
                   ]
                 }
               ),
@@ -2800,7 +2800,7 @@ function Vn({
                       /* @__PURE__ */ e(ze, { className: "w-3.5 h-3.5 text-slate-500" }),
                       "Cashier / POS Counter"
                     ] }),
-                    r === "STAFF" && /* @__PURE__ */ e(Re, { className: "w-3.5 h-3.5" })
+                    r === "STAFF" && /* @__PURE__ */ e(Te, { className: "w-3.5 h-3.5" })
                   ]
                 }
               )
@@ -2812,25 +2812,25 @@ function Vn({
               {
                 type: "button",
                 onClick: () => {
-                  u(!1), w && w();
+                  u(!1), x && x();
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
-                  /* @__PURE__ */ e($n, { className: "w-3.5 h-3.5 text-indigo-500" }),
+                  /* @__PURE__ */ e(Dn, { className: "w-3.5 h-3.5 text-indigo-500" }),
                   /* @__PURE__ */ e("span", { children: "Account & Branding" })
                 ]
               }
             ),
-            M && /* @__PURE__ */ t(
+            I && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  u(!1), M();
+                  u(!1), I();
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
-                  /* @__PURE__ */ e(ot, { className: "w-3.5 h-3.5 text-indigo-500" }),
+                  /* @__PURE__ */ e(qe, { className: "w-3.5 h-3.5 text-indigo-500" }),
                   /* @__PURE__ */ e("span", { children: "Install Desktop / Mobile App" })
                 ]
               }
@@ -2840,11 +2840,11 @@ function Vn({
               {
                 type: "button",
                 onClick: () => {
-                  u(!1), I && I();
+                  u(!1), P && P();
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
-                  /* @__PURE__ */ e(Je, { className: "w-3.5 h-3.5 text-emerald-500" }),
+                  /* @__PURE__ */ e(Qe, { className: "w-3.5 h-3.5 text-emerald-500" }),
                   /* @__PURE__ */ e("span", { children: "Subscription & Billing" })
                 ]
               }
@@ -2858,7 +2858,7 @@ function Vn({
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
-                  /* @__PURE__ */ e(Rn, { className: "w-3.5 h-3.5 text-violet-500" }),
+                  /* @__PURE__ */ e(Tn, { className: "w-3.5 h-3.5 text-violet-500" }),
                   /* @__PURE__ */ e("span", { children: "Pair Barcode Scanner" })
                 ]
               }
@@ -2867,18 +2867,18 @@ function Vn({
               { id: "light", label: "Light", Ic: Bt },
               { id: "dark", label: "Dark", Ic: jt },
               { id: "system", label: "Auto", Ic: Sn }
-            ].map(({ id: B, label: Y, Ic: oe }) => /* @__PURE__ */ t(
+            ].map(({ id: F, label: K, Ic: oe }) => /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => D(B),
-                className: `py-1 rounded-md text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer ${_ === B ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-xs" : "text-slate-500 hover:text-slate-800 dark:hover:text-white"}`,
+                onClick: () => D(F),
+                className: `py-1 rounded-md text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer ${S === F ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-xs" : "text-slate-500 hover:text-slate-800 dark:hover:text-white"}`,
                 children: [
                   /* @__PURE__ */ e(oe, { className: "w-3 h-3" }),
-                  /* @__PURE__ */ e("span", { children: Y })
+                  /* @__PURE__ */ e("span", { children: K })
                 ]
               },
-              B
+              F
             )) })
           ] }),
           /* @__PURE__ */ e("div", { className: "pt-1.5 px-2 border-t border-slate-200 dark:border-slate-800", children: /* @__PURE__ */ t(
@@ -2886,7 +2886,7 @@ function Vn({
             {
               type: "button",
               onClick: () => {
-                u(!1), A && A();
+                u(!1), M && M();
               },
               className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer font-semibold",
               children: [
@@ -2913,7 +2913,7 @@ function ae({ title: a, subtitle: n, category: s, badge: r, actions: o }) {
     o && /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-2 shrink-0", children: o })
   ] });
 }
-function E({ children: a, tone: n = "neutral" }) {
+function O({ children: a, tone: n = "neutral" }) {
   const s = {
     neutral: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
     indigo: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800",
@@ -2930,10 +2930,10 @@ function W({
   icon: r,
   badge: o,
   tone: i = "indigo",
-  active: c = !1,
+  active: m = !1,
   onClick: f
 }) {
-  const d = {
+  const l = {
     indigo: "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400",
     emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400",
     amber: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
@@ -2945,11 +2945,11 @@ function W({
     {
       type: f ? "button" : void 0,
       onClick: f,
-      className: `dn-ent-card ${f ? "dn-ent-card-hover cursor-pointer text-left w-full" : ""} ${c ? "ring-2 ring-indigo-600 border-indigo-500" : ""} p-4 flex flex-col justify-between transition`,
+      className: `dn-ent-card ${f ? "dn-ent-card-hover cursor-pointer text-left w-full" : ""} ${m ? "ring-2 ring-indigo-600 border-indigo-500" : ""} p-4 flex flex-col justify-between transition`,
       children: [
         /* @__PURE__ */ t("div", { className: "flex items-start justify-between gap-2", children: [
           /* @__PURE__ */ e("span", { className: "dn-ent-secondary text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug", children: a }),
-          r && /* @__PURE__ */ e("span", { className: `w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${d}`, children: /* @__PURE__ */ e(r, { className: "w-3.5 h-3.5" }) })
+          r && /* @__PURE__ */ e("span", { className: `w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${l}`, children: /* @__PURE__ */ e(r, { className: "w-3.5 h-3.5" }) })
         ] }),
         /* @__PURE__ */ t("div", { className: "mt-2.5 flex items-baseline justify-between gap-2 flex-wrap", children: [
           /* @__PURE__ */ e("span", { className: "dn-ent-heading text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 dn-ent-tabular", children: n }),
@@ -2995,13 +2995,13 @@ function bt({ search: a, onSearchChange: n, searchPlaceholder: s, filters: r = [
 function qn({ page: a, pageSize: n, total: s, onPageChange: r }) {
   const o = Math.max(1, Math.ceil(s / n));
   if (s <= n) return null;
-  const i = (a - 1) * n + 1, c = Math.min(s, a * n);
+  const i = (a - 1) * n + 1, m = Math.min(s, a * n);
   return /* @__PURE__ */ t("div", { className: "flex items-center justify-between px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300", children: [
     /* @__PURE__ */ t("span", { className: "dn-ent-tabular", children: [
       "Showing ",
       i,
       "–",
-      c,
+      m,
       " of ",
       s
     ] }),
@@ -3033,7 +3033,7 @@ function qn({ page: a, pageSize: n, total: s, onPageChange: r }) {
           className: "px-2.5 py-1 rounded-md dn-ent-btn-secondary disabled:opacity-40 cursor-pointer flex items-center gap-1",
           children: [
             /* @__PURE__ */ e("span", { children: "Next" }),
-            /* @__PURE__ */ e(at, { className: "w-3.5 h-3.5" })
+            /* @__PURE__ */ e(st, { className: "w-3.5 h-3.5" })
           ]
         }
       )
@@ -3047,20 +3047,20 @@ function be({
   emptyTitle: r = "No matching records",
   emptyDescription: o = "Adjust your search or filters to view results.",
   page: i = 1,
-  pageSize: c = 12,
+  pageSize: m = 12,
   onPageChange: f
 }) {
-  const d = f ? n.slice((i - 1) * c, i * c) : n;
+  const l = f ? n.slice((i - 1) * m, i * m) : n;
   return !n || n.length === 0 ? /* @__PURE__ */ t("div", { className: "dn-ent-card p-8 text-center", children: [
     /* @__PURE__ */ e(La, { className: "w-7 h-7 mx-auto text-slate-500 dark:text-slate-400 mb-2" }),
     /* @__PURE__ */ e("div", { className: "text-sm font-semibold text-slate-900 dark:text-slate-100", children: r }),
     /* @__PURE__ */ e("div", { className: "text-xs text-slate-600 dark:text-slate-300 mt-1", children: o })
   ] }) : /* @__PURE__ */ t("div", { className: "dn-ent-table-wrap", children: [
     /* @__PURE__ */ t("table", { className: "dn-ent-table", children: [
-      /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ e("tr", { children: a.map((k) => /* @__PURE__ */ e("th", { className: k.thClassName || "", children: k.header }, k.key)) }) }),
-      /* @__PURE__ */ e("tbody", { children: d.map((k, y) => /* @__PURE__ */ e("tr", { children: a.map((x) => /* @__PURE__ */ e("td", { className: x.tdClassName || "", children: x.render ? x.render(k, y) : k[x.key] }, x.key)) }, s ? s(k, y) : y)) })
+      /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ e("tr", { children: a.map((w) => /* @__PURE__ */ e("th", { className: w.thClassName || "", children: w.header }, w.key)) }) }),
+      /* @__PURE__ */ e("tbody", { children: l.map((w, g) => /* @__PURE__ */ e("tr", { children: a.map((A) => /* @__PURE__ */ e("td", { className: A.tdClassName || "", children: A.render ? A.render(w, g) : w[A.key] }, A.key)) }, s ? s(w, g) : g)) })
     ] }),
-    f && /* @__PURE__ */ e(qn, { page: i, pageSize: c, total: n.length, onPageChange: f })
+    f && /* @__PURE__ */ e(qn, { page: i, pageSize: m, total: n.length, onPageChange: f })
   ] });
 }
 function We({ open: a, onClose: n, title: s, subtitle: r, children: o, footer: i }) {
@@ -3095,7 +3095,7 @@ function zt({
   title: r,
   message: o,
   confirmLabel: i = "Confirm",
-  tone: c = "rose",
+  tone: m = "rose",
   busy: f = !1
 }) {
   return a ? /* @__PURE__ */ e("div", { className: "fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center p-4", children: /* @__PURE__ */ t("div", { className: "dn-ent-card max-w-md w-full p-5 space-y-4 shadow-xl", children: [
@@ -3103,7 +3103,7 @@ function zt({
       /* @__PURE__ */ e(
         "span",
         {
-          className: `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${c === "rose" ? "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400" : "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"}`,
+          className: `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${m === "rose" ? "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400" : "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"}`,
           children: /* @__PURE__ */ e(ua, { className: "w-5 h-5" })
         }
       ),
@@ -3128,7 +3128,7 @@ function zt({
           type: "button",
           disabled: f,
           onClick: s,
-          className: `px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50 ${c === "rose" ? "bg-rose-600 hover:bg-rose-700" : "bg-indigo-600 hover:bg-indigo-700"}`,
+          className: `px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50 ${m === "rose" ? "bg-rose-600 hover:bg-rose-700" : "bg-indigo-600 hover:bg-indigo-700"}`,
           children: f ? "Working..." : i
         }
       )
@@ -3158,14 +3158,14 @@ function Yn({
   pendingResetCount: r = 0,
   onNavigate: o,
   onRefreshAll: i,
-  loadingSaas: c = !1
+  loadingSaas: m = !1
 }) {
-  const f = a.filter((p) => (p?.subscription?.state || "ACTIVE") === "ACTIVE"), d = a.filter((p) => String(p?.planType || "").toUpperCase().includes("TRIAL")), k = a.filter((p) => (p?.subscription?.state || "ACTIVE") === "ACTIVE" && !String(p?.planType || "").toUpperCase().includes("TRIAL")), y = a.filter((p) => ["LOCKED", "GRACE_PERIOD", "SUSPENDED"].includes(String(p?.subscription?.state || "").toUpperCase())), x = k.reduce((p, M) => p + Number(M?.monthlyFee || 0), 0), m = n?.commercialMetrics || {}, g = Array.isArray(n?.recentPurchases) ? n.recentPurchases : [], P = Array.isArray(n?.recentNotifications) ? n.recentNotifications : [], T = a.length + Number(m.totalCustomers || 0), l = f.length + Number(m.activePaidCustomers || 0) + Number(m.freeTrialCustomers || 0), C = k.length + Number(m.activePaidCustomers || 0), b = d.length + Number(m.freeTrialCustomers || 0), R = y.length + Number(m.expiredSubscriptions || 0) + Number(m.cancelledSubscriptions || 0), $ = Number(m.unreadNotifications || 0) + Number(m.pendingPaymentsCount || 0) + Number(r || 0), F = Array.isArray(m.chartSeries) ? m.chartSeries : [], _ = Math.max(10, ...F.map((p) => Number(p.revenueUsd || 0))), D = {
+  const f = a.filter((p) => (p?.subscription?.state || "ACTIVE") === "ACTIVE"), l = a.filter((p) => String(p?.planType || "").toUpperCase().includes("TRIAL")), w = a.filter((p) => (p?.subscription?.state || "ACTIVE") === "ACTIVE" && !String(p?.planType || "").toUpperCase().includes("TRIAL")), g = a.filter((p) => ["LOCKED", "GRACE_PERIOD", "SUSPENDED"].includes(String(p?.subscription?.state || "").toUpperCase())), A = w.reduce((p, I) => p + Number(I?.monthlyFee || 0), 0), c = n?.commercialMetrics || {}, y = Array.isArray(n?.recentPurchases) ? n.recentPurchases : [], L = Array.isArray(n?.recentNotifications) ? n.recentNotifications : [], R = a.length + Number(c.totalCustomers || 0), d = f.length + Number(c.activePaidCustomers || 0) + Number(c.freeTrialCustomers || 0), v = w.length + Number(c.activePaidCustomers || 0), b = l.length + Number(c.freeTrialCustomers || 0), E = g.length + Number(c.expiredSubscriptions || 0) + Number(c.cancelledSubscriptions || 0), C = Number(c.unreadNotifications || 0) + Number(c.pendingPaymentsCount || 0) + Number(r || 0), $ = Array.isArray(c.chartSeries) ? c.chartSeries : [], S = Math.max(10, ...$.map((p) => Number(p.revenueUsd || 0))), D = {
     RESTAURANT: a.filter((p) => p.vertical === "RESTAURANT").length,
     CLINIC_HMS: a.filter((p) => p.vertical === "CLINIC_HMS").length,
     PHARMACY: a.filter((p) => p.vertical === "PHARMACY").length,
     RETAIL_MART: a.filter((p) => !["RESTAURANT", "CLINIC_HMS", "PHARMACY"].includes(p.vertical)).length
-  }, N = s?.settings?.connectionHealth || {}, w = N.status || "unknown", I = N.model || s?.settings?.routineModel || "gemini-3.5-flash-lite";
+  }, N = s?.settings?.connectionHealth || {}, x = N.status || "unknown", P = N.model || s?.settings?.routineModel || "gemini-3.5-flash-lite";
   return /* @__PURE__ */ t("div", { className: "space-y-6", children: [
     /* @__PURE__ */ e(
       ae,
@@ -3173,7 +3173,7 @@ function Yn({
         category: "Overview",
         title: "Platform Overview",
         subtitle: "Executive health across Cloud POS/HMS tenants, Commercial AI SaaS subscriptions and NOVA AI.",
-        badge: /* @__PURE__ */ e(E, { tone: "emerald", children: "Production Live" }),
+        badge: /* @__PURE__ */ e(O, { tone: "emerald", children: "Production Live" }),
         actions: /* @__PURE__ */ t(he, { children: [
           /* @__PURE__ */ t(
             "button",
@@ -3182,7 +3182,7 @@ function Yn({
               onClick: () => o("software-preview"),
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5",
               children: [
-                /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5 text-indigo-600" }),
+                /* @__PURE__ */ e(Rt, { className: "w-3.5 h-3.5 text-indigo-600" }),
                 /* @__PURE__ */ e("span", { children: "Software Preview" })
               ]
             }
@@ -3193,7 +3193,7 @@ function Yn({
               type: "button",
               onClick: i,
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer",
-              children: c ? "Refreshing..." : "Refresh Metrics"
+              children: m ? "Refreshing..." : "Refresh Metrics"
             }
           )
         ] })
@@ -3204,8 +3204,8 @@ function Yn({
         W,
         {
           label: "Total Registered Businesses",
-          value: T,
-          subtext: `${a.length} POS/HMS stores · ${Number(m.totalCustomers || 0)} AI SaaS orgs`,
+          value: R,
+          subtext: `${a.length} POS/HMS stores · ${Number(c.totalCustomers || 0)} AI SaaS orgs`,
           icon: Mt,
           tone: "indigo",
           onClick: () => o("pos-all")
@@ -3215,8 +3215,8 @@ function Yn({
         W,
         {
           label: "Active Customers",
-          value: l,
-          subtext: `${f.length} active POS · ${Number(m.activePaidCustomers || 0) + Number(m.freeTrialCustomers || 0)} active AI SaaS`,
+          value: d,
+          subtext: `${f.length} active POS · ${Number(c.activePaidCustomers || 0) + Number(c.freeTrialCustomers || 0)} active AI SaaS`,
           icon: ut,
           tone: "emerald",
           onClick: () => o("saas-customers")
@@ -3226,9 +3226,9 @@ function Yn({
         W,
         {
           label: "Paid Subscriptions",
-          value: C,
-          subtext: `${k.length} POS paid · ${Number(m.activePaidCustomers || 0)} AI SaaS paid`,
-          icon: Je,
+          value: v,
+          subtext: `${w.length} POS paid · ${Number(c.activePaidCustomers || 0)} AI SaaS paid`,
+          icon: Qe,
           tone: "indigo",
           onClick: () => o("saas-subscriptions")
         }
@@ -3237,11 +3237,11 @@ function Yn({
         W,
         {
           label: "Monthly Recurring Revenue",
-          value: `$${Number(m.mrrUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-          subtext: `AI SaaS USD · POS/HMS: Rs. ${x.toLocaleString()}/mo`,
+          value: `$${Number(c.mrrUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          subtext: `AI SaaS USD · POS/HMS: Rs. ${A.toLocaleString()}/mo`,
           icon: ws,
           tone: "emerald",
-          badge: /* @__PURE__ */ e(E, { tone: "indigo", children: "USD + PKR split" }),
+          badge: /* @__PURE__ */ e(O, { tone: "indigo", children: "USD + PKR split" }),
           onClick: () => o("finance-revenue")
         }
       ),
@@ -3249,8 +3249,8 @@ function Yn({
         W,
         {
           label: "Collected Revenue (AI SaaS)",
-          value: `$${Number(m.collectedRevenueUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-          subtext: `Sandbox excluded ($${Number(m.sandboxVolumeUsd || 0).toFixed(2)} sim)`,
+          value: `$${Number(c.collectedRevenueUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          subtext: `Sandbox excluded ($${Number(c.sandboxVolumeUsd || 0).toFixed(2)} sim)`,
           icon: wn,
           tone: "emerald",
           onClick: () => o("finance-purchases")
@@ -3261,7 +3261,7 @@ function Yn({
         {
           label: "Free Trials",
           value: b,
-          subtext: `${d.length} POS 3-day · ${Number(m.freeTrialCustomers || 0)} AI SaaS trials`,
+          subtext: `${l.length} POS 3-day · ${Number(c.freeTrialCustomers || 0)} AI SaaS trials`,
           icon: vn,
           tone: "amber",
           onClick: () => o("saas-subscriptions")
@@ -3271,8 +3271,8 @@ function Yn({
         W,
         {
           label: "Suspended / Expired Accounts",
-          value: R,
-          subtext: `${y.length} POS grace/locked · ${Number(m.expiredSubscriptions || 0)} SaaS expired`,
+          value: E,
+          subtext: `${g.length} POS grace/locked · ${Number(c.expiredSubscriptions || 0)} SaaS expired`,
           icon: Et,
           tone: "rose",
           onClick: () => o("saas-subscriptions", { filter: "expired" })
@@ -3282,10 +3282,10 @@ function Yn({
         W,
         {
           label: "Important System Alerts",
-          value: $,
-          subtext: `${r} resets · ${Number(m.pendingPaymentsCount || 0)} pending claims · ${Number(m.unreadNotifications || 0)} alerts`,
+          value: C,
+          subtext: `${r} resets · ${Number(c.pendingPaymentsCount || 0)} pending claims · ${Number(c.unreadNotifications || 0)} alerts`,
           icon: _t,
-          tone: $ > 0 ? "rose" : "slate",
+          tone: C > 0 ? "rose" : "slate",
           onClick: () => o("platform-support-notifications")
         }
       )
@@ -3307,15 +3307,15 @@ function Yn({
             }
           )
         ] }),
-        /* @__PURE__ */ e("div", { className: "mt-4", children: F.length === 0 ? /* @__PURE__ */ e("div", { className: "h-36 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300", children: "No verified paid AI SaaS revenue recorded yet in active date window." }) : /* @__PURE__ */ t("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ e("div", { className: "h-36 flex items-end gap-3 pt-3 border-b border-slate-200 dark:border-slate-800 pb-2", children: F.slice(-12).map((p) => {
-            const M = Math.max(8, Math.round(Number(p.revenueUsd || 0) / _ * 100));
+        /* @__PURE__ */ e("div", { className: "mt-4", children: $.length === 0 ? /* @__PURE__ */ e("div", { className: "h-36 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300", children: "No verified paid AI SaaS revenue recorded yet in active date window." }) : /* @__PURE__ */ t("div", { className: "space-y-2", children: [
+          /* @__PURE__ */ e("div", { className: "h-36 flex items-end gap-3 pt-3 border-b border-slate-200 dark:border-slate-800 pb-2", children: $.slice(-12).map((p) => {
+            const I = Math.max(8, Math.round(Number(p.revenueUsd || 0) / S * 100));
             return /* @__PURE__ */ t("div", { className: "flex-1 max-w-[44px] flex flex-col items-center gap-1 group", title: `${p.date}: $${Number(p.revenueUsd || 0).toFixed(2)}`, children: [
               /* @__PURE__ */ e("div", { className: "w-full bg-slate-100 dark:bg-slate-800 rounded-t-md h-28 flex items-end overflow-hidden", children: /* @__PURE__ */ e(
                 "div",
                 {
                   className: "w-full bg-[#5145E5] rounded-t-md transition-all",
-                  style: { height: `${M}%` }
+                  style: { height: `${I}%` }
                 }
               ) }),
               /* @__PURE__ */ e("span", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400 truncate max-w-full", children: String(p.date || "").slice(5) })
@@ -3326,14 +3326,14 @@ function Yn({
               "MRR: ",
               /* @__PURE__ */ t("strong", { className: "text-slate-800 dark:text-white dn-ent-tabular", children: [
                 "$",
-                Number(m.mrrUsd || 0).toFixed(2)
+                Number(c.mrrUsd || 0).toFixed(2)
               ] })
             ] }),
             /* @__PURE__ */ t("span", { children: [
               "Gross Contribution: ",
               /* @__PURE__ */ t("strong", { className: "text-emerald-600 dark:text-emerald-400 dn-ent-tabular", children: [
                 "$",
-                Number(m.grossContributionUsd || 0).toFixed(2)
+                Number(c.grossContributionUsd || 0).toFixed(2)
               ] })
             ] })
           ] })
@@ -3349,7 +3349,7 @@ function Yn({
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
                 /* @__PURE__ */ e("span", { className: "w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center", children: /* @__PURE__ */ e(ys, { className: "w-4 h-4" }) }),
-                /* @__PURE__ */ t(E, { tone: "neutral", children: [
+                /* @__PURE__ */ t(O, { tone: "neutral", children: [
                   a.length,
                   " Stores"
                 ] })
@@ -3367,7 +3367,7 @@ function Yn({
               ] }),
               /* @__PURE__ */ t("div", { className: "mt-2 text-xs font-semibold text-slate-900 dark:text-slate-100 dn-ent-tabular", children: [
                 "Rs. ",
-                x.toLocaleString(),
+                A.toLocaleString(),
                 " ",
                 /* @__PURE__ */ e("span", { className: "text-[10px] font-normal text-slate-600 dark:text-slate-400", children: "/mo recurring" })
               ] })
@@ -3389,21 +3389,21 @@ function Yn({
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
                 /* @__PURE__ */ e("span", { className: "w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center", children: /* @__PURE__ */ e(je, { className: "w-4 h-4" }) }),
-                /* @__PURE__ */ t(E, { tone: "indigo", children: [
-                  Number(m.verifiedInstallations || 0),
+                /* @__PURE__ */ t(O, { tone: "indigo", children: [
+                  Number(c.verifiedInstallations || 0),
                   " Installs"
                 ] })
               ] }),
               /* @__PURE__ */ e("h3", { className: "text-xs font-bold text-slate-900 dark:text-white mt-3", children: "NOVA AI for Business" }),
               /* @__PURE__ */ t("p", { className: "text-[11px] text-slate-500 dark:text-slate-400 mt-1", children: [
-                Number(m.totalCustomers || 0),
+                Number(c.totalCustomers || 0),
                 " orgs · ",
-                Number(m.totalAssistants || 0),
+                Number(c.totalAssistants || 0),
                 " assistants · Controlled Beta"
               ] }),
               /* @__PURE__ */ t("div", { className: "mt-2 text-xs font-semibold text-slate-800 dark:text-slate-200 dn-ent-tabular", children: [
                 "$",
-                Number(m.mrrUsd || 0).toFixed(2),
+                Number(c.mrrUsd || 0).toFixed(2),
                 " ",
                 /* @__PURE__ */ e("span", { className: "text-[10px] font-normal text-slate-500", children: "USD MRR" })
               ] })
@@ -3425,17 +3425,17 @@ function Yn({
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
                 /* @__PURE__ */ e("span", { className: "w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center", children: /* @__PURE__ */ e(xa, { className: "w-4 h-4" }) }),
-                /* @__PURE__ */ e(E, { tone: w === "connected" ? "emerald" : "amber", children: w === "connected" ? "Connected" : "Ready" })
+                /* @__PURE__ */ e(O, { tone: x === "connected" ? "emerald" : "amber", children: x === "connected" ? "Connected" : "Ready" })
               ] }),
               /* @__PURE__ */ e("h3", { className: "text-xs font-bold text-slate-900 dark:text-white mt-3", children: "NOVA AI Intelligence" }),
               /* @__PURE__ */ t("p", { className: "text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate", children: [
                 "Model: ",
-                I,
+                P,
                 " ",
                 N.latencyMs ? `(${N.latencyMs}ms)` : ""
               ] }),
               /* @__PURE__ */ t("div", { className: "mt-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1", children: [
-                /* @__PURE__ */ e($s, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e(Ds, { className: "w-3.5 h-3.5" }),
                 /* @__PURE__ */ e("span", { children: "Action Registry & Copilot" })
               ] })
             ] }),
@@ -3469,14 +3469,14 @@ function Yn({
             }
           )
         ] }),
-        g.length === 0 ? /* @__PURE__ */ e(
+        y.length === 0 ? /* @__PURE__ */ e(
           St,
           {
             kind: "empty",
             title: "No verified purchases yet",
             description: "Verified paid transactions from Manual Payment approvals or live webhooks will appear here."
           }
-        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: g.slice(0, 5).map((p) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-center justify-between gap-2 text-xs", children: [
+        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: y.slice(0, 5).map((p) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-center justify-between gap-2 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "min-w-0", children: [
             /* @__PURE__ */ e("div", { className: "font-semibold text-slate-800 dark:text-slate-100 truncate", children: p.organizationName || p.org_name || p.organization_id }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate", children: [
@@ -3492,7 +3492,7 @@ function Yn({
               "$",
               (p.amount_usd !== void 0 ? Number(p.amount_usd) : Number(p.amount_cents || 0) / 100).toFixed(2)
             ] }),
-            /* @__PURE__ */ e(E, { tone: p.status === "paid" || p.status === "manual_verified" ? "emerald" : "amber", children: p.status })
+            /* @__PURE__ */ e(O, { tone: p.status === "paid" || p.status === "manual_verified" ? "emerald" : "amber", children: p.status })
           ] })
         ] }, p.id)) })
       ] }),
@@ -3509,25 +3509,25 @@ function Yn({
             }
           )
         ] }),
-        P.length === 0 ? /* @__PURE__ */ e(
+        L.length === 0 ? /* @__PURE__ */ e(
           St,
           {
             kind: "empty",
             title: "No recent commercial activity",
             description: "Customer registrations, trials, purchases and system alerts appear here as events occur."
           }
-        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: P.slice(0, 5).map((p) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-start justify-between gap-2 text-xs", children: [
+        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: L.slice(0, 5).map((p) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-start justify-between gap-2 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "min-w-0", children: [
             /* @__PURE__ */ e("div", { className: "font-semibold text-slate-800 dark:text-slate-100 truncate", children: p.title }),
             /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5", children: p.message })
           ] }),
-          /* @__PURE__ */ e(E, { tone: p.is_read ? "neutral" : "indigo", children: p.is_read ? "Read" : "New" })
+          /* @__PURE__ */ e(O, { tone: p.is_read ? "neutral" : "indigo", children: p.is_read ? "Read" : "New" })
         ] }, p.id)) })
       ] })
     ] })
   ] });
 }
-const tt = [
+const at = [
   {
     key: "RESTAURANT",
     label: "Restaurant POS & KOT",
@@ -3542,7 +3542,7 @@ const tt = [
     label: "Clinic & Hospital HMS",
     short: "Clinic HMS",
     description: "Patient visits, treatment packages, multi-session dues ledger, OPD workflow and pharmacy stock.",
-    icon: Dt,
+    icon: $t,
     modules: { pos: !0, inventory: !0, patientsLedger: !0 },
     monthlyPkr: 7999
   },
@@ -3551,7 +3551,7 @@ const tt = [
     label: "Pharmacy POS",
     short: "Pharmacy",
     description: "Medicine formulations, expiry alerts, batch stock control and rapid barcode checkout.",
-    icon: Ka,
+    icon: Wa,
     modules: { pos: !0, inventory: !0, patientsLedger: !1 },
     monthlyPkr: 5999
   },
@@ -3565,30 +3565,30 @@ const tt = [
     monthlyPkr: 4999
   }
 ];
-function Wn({
+function Kn({
   safeTenants: a = [],
   currentTenant: n,
   onSelectTenant: s,
   onSwitchWorkspaceRole: r,
   canViewSuperAdmin: o = !1
 }) {
-  const i = tt.some((b) => b.key === n?.vertical) ? n.vertical : "RESTAURANT", [c, f] = h(i), [d, k] = h(
+  const i = at.some((b) => b.key === n?.vertical) ? n.vertical : "RESTAURANT", [m, f] = h(i), [l, w] = h(
     () => n?.subdomain || a[0]?.subdomain || ""
-  ), [y, x] = h("CLINIC_ADMIN"), [m, g] = h(""), P = pe(() => {
-    const b = a.filter((R) => R.vertical === c);
+  ), [g, A] = h("CLINIC_ADMIN"), [c, y] = h(""), L = pe(() => {
+    const b = a.filter((E) => E.vertical === m);
     return b.length > 0 ? b : a;
-  }, [a, c]), T = pe(() => a.find((b) => b.subdomain === d) || P[0] || n || null, [a, P, d, n]), l = tt.find((b) => b.key === c) || tt[0], C = () => {
+  }, [a, m]), R = pe(() => a.find((b) => b.subdomain === l) || L[0] || n || null, [a, L, l, n]), d = at.find((b) => b.key === m) || at[0], v = () => {
     if (!o) {
-      g("Unauthorized: Super Admin role required.");
+      y("Unauthorized: Super Admin role required.");
       return;
     }
     try {
-      localStorage.setItem("digitalsnova_active_sector", c);
+      localStorage.setItem("digitalsnova_active_sector", m);
       const b = new URL(window.location.href);
-      b.searchParams.set("sector", c), T?.subdomain && b.searchParams.set("store", T.subdomain), window.history.replaceState(null, "", b.toString());
+      b.searchParams.set("sector", m), R?.subdomain && b.searchParams.set("store", R.subdomain), window.history.replaceState(null, "", b.toString());
     } catch {
     }
-    T?.subdomain && s && s(T.subdomain), r && r(y);
+    R?.subdomain && s && s(R.subdomain), r && r(g);
   };
   return /* @__PURE__ */ t("div", { className: "space-y-6", children: [
     /* @__PURE__ */ e(
@@ -3597,7 +3597,7 @@ function Wn({
         category: "Business Management · POS & HMS",
         title: "Software Preview Workspace",
         subtitle: "Test authorized client portals across industries, tenants and interface roles without cluttering global headers.",
-        badge: /* @__PURE__ */ e(E, { tone: "indigo", children: "Authorized Super Admin Preview" })
+        badge: /* @__PURE__ */ e(O, { tone: "indigo", children: "Authorized Super Admin Preview" })
       }
     ),
     o ? /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
@@ -3606,8 +3606,8 @@ function Wn({
           /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "1. Select Software Industry" }),
           /* @__PURE__ */ e("p", { className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5", children: "Choose one of the 4 supported DigitalsNova POS & HMS verticals." })
         ] }),
-        /* @__PURE__ */ e("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: tt.map((b) => {
-          const R = b.icon, $ = c === b.key, F = a.filter((_) => _.vertical === b.key).length;
+        /* @__PURE__ */ e("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: at.map((b) => {
+          const E = b.icon, C = m === b.key, $ = a.filter((S) => S.vertical === b.key).length;
           return /* @__PURE__ */ t(
             "button",
             {
@@ -3615,21 +3615,21 @@ function Wn({
               "data-preview-industry": b.key,
               onClick: () => {
                 f(b.key);
-                const _ = a.find((D) => D.vertical === b.key);
-                _?.subdomain && k(_.subdomain);
+                const S = a.find((D) => D.vertical === b.key);
+                S?.subdomain && w(S.subdomain);
               },
-              className: `p-4 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 ${$ ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-[#5145E5]" : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"}`,
+              className: `p-4 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 ${C ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-[#5145E5]" : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"}`,
               children: [
                 /* @__PURE__ */ t("div", { className: "flex items-start justify-between gap-2", children: [
                   /* @__PURE__ */ e(
                     "span",
                     {
-                      className: `w-9 h-9 rounded-lg flex items-center justify-center ${$ ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`,
-                      children: /* @__PURE__ */ e(R, { className: "w-4 h-4" })
+                      className: `w-9 h-9 rounded-lg flex items-center justify-center ${C ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`,
+                      children: /* @__PURE__ */ e(E, { className: "w-4 h-4" })
                     }
                   ),
-                  /* @__PURE__ */ t(E, { tone: $ ? "indigo" : "neutral", children: [
-                    F,
+                  /* @__PURE__ */ t(O, { tone: C ? "indigo" : "neutral", children: [
+                    $,
                     " stores"
                   ] })
                 ] }),
@@ -3661,8 +3661,8 @@ function Wn({
               /* @__PURE__ */ e(
                 "select",
                 {
-                  value: T?.subdomain || "",
-                  onChange: (b) => k(b.target.value),
+                  value: R?.subdomain || "",
+                  onChange: (b) => w(b.target.value),
                   className: "w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-900 dark:text-white",
                   children: a.length === 0 ? /* @__PURE__ */ e("option", { value: "", children: "No registered businesses yet" }) : a.map((b) => /* @__PURE__ */ t("option", { value: b.subdomain, children: [
                     b.name,
@@ -3683,13 +3683,13 @@ function Wn({
                 "button",
                 {
                   type: "button",
-                  onClick: () => x("CLINIC_ADMIN"),
-                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${y === "CLINIC_ADMIN" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
+                  onClick: () => A("CLINIC_ADMIN"),
+                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${g === "CLINIC_ADMIN" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
                   children: [
                     /* @__PURE__ */ e(Oe, { className: "w-4 h-4 shrink-0" }),
                     /* @__PURE__ */ t("div", { children: [
                       /* @__PURE__ */ e("div", { className: "text-xs font-semibold", children: "Store Admin" }),
-                      /* @__PURE__ */ e("div", { className: `text-[11px] ${y === "CLINIC_ADMIN" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Reports & Stock" })
+                      /* @__PURE__ */ e("div", { className: `text-[11px] ${g === "CLINIC_ADMIN" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Reports & Stock" })
                     ] })
                   ]
                 }
@@ -3698,13 +3698,13 @@ function Wn({
                 "button",
                 {
                   type: "button",
-                  onClick: () => x("STAFF"),
-                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${y === "STAFF" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
+                  onClick: () => A("STAFF"),
+                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${g === "STAFF" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
                   children: [
                     /* @__PURE__ */ e(ze, { className: "w-4 h-4 shrink-0" }),
                     /* @__PURE__ */ t("div", { children: [
                       /* @__PURE__ */ e("div", { className: "text-xs font-semibold", children: "POS Counter" }),
-                      /* @__PURE__ */ e("div", { className: `text-[11px] ${y === "STAFF" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Cashier Terminal" })
+                      /* @__PURE__ */ e("div", { className: `text-[11px] ${g === "STAFF" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Cashier Terminal" })
                     ] })
                   ]
                 }
@@ -3713,38 +3713,38 @@ function Wn({
           ] }),
           /* @__PURE__ */ t("div", { className: "p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs", children: [
             /* @__PURE__ */ t("div", { className: "font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5", children: [
-              /* @__PURE__ */ e(Ke, { className: "w-3.5 h-3.5 text-emerald-500" }),
+              /* @__PURE__ */ e(Je, { className: "w-3.5 h-3.5 text-emerald-500" }),
               /* @__PURE__ */ e("span", { children: "Preview Launch Summary" })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-300", children: [
               "Industry: ",
-              /* @__PURE__ */ e("strong", { children: l.label })
+              /* @__PURE__ */ e("strong", { children: d.label })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-300", children: [
               "Tenant: ",
-              /* @__PURE__ */ e("strong", { children: T?.name || "Active Workspace" })
+              /* @__PURE__ */ e("strong", { children: R?.name || "Active Workspace" })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-300", children: [
               "Modules: POS ",
-              l.modules.pos ? "On" : "Off",
+              d.modules.pos ? "On" : "Off",
               " · Inventory ",
-              l.modules.inventory ? "On" : "Off",
+              d.modules.inventory ? "On" : "Off",
               " · Patient Ledger ",
-              l.modules.patientsLedger ? "On" : "Off"
+              d.modules.patientsLedger ? "On" : "Off"
             ] })
           ] }),
-          m && /* @__PURE__ */ e("div", { className: "p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium", children: m })
+          c && /* @__PURE__ */ e("div", { className: "p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium", children: c })
         ] }),
         /* @__PURE__ */ t(
           "button",
           {
             type: "button",
             "data-action": "launch-software-preview",
-            disabled: !T,
-            onClick: C,
+            disabled: !R,
+            onClick: v,
             className: "w-full py-2.5 px-4 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50",
             children: [
-              /* @__PURE__ */ e(Tt, { className: "w-4 h-4" }),
+              /* @__PURE__ */ e(Rt, { className: "w-4 h-4" }),
               /* @__PURE__ */ e("span", { children: "Launch Selected Software" })
             ]
           }
@@ -3756,93 +3756,93 @@ function Wn({
     ] })
   ] });
 }
-function Kn({
+function Wn({
   saasNotifications: a = [],
   saasUnreadCount: n = 0,
   passwordResetRequests: s = [],
   onResolvePasswordReset: r,
   onMarkSaasNotificationRead: o,
   onMarkAllSaasRead: i,
-  onRefreshSaas: c,
+  onRefreshSaas: m,
   onOpenSaaSSupportModule: f
 }) {
-  const [d, k] = h("ALL"), [y, x] = h(""), [m, g] = h(() => {
+  const [l, w] = h("ALL"), [g, A] = h(""), [c, y] = h(() => {
     try {
       return JSON.parse(localStorage.getItem("dn_sa_read_notif_ids") || "[]");
     } catch {
       return [];
     }
-  }), [P, T] = h({}), [l, C] = h([]), [b, R] = h(!1), $ = async () => {
-    R(!0);
+  }), [L, R] = h({}), [d, v] = h([]), [b, E] = h(!1), C = async () => {
+    E(!0);
     try {
-      const p = localStorage.getItem("dn_nova_auth_token") || "", A = await (await fetch("/api/nova-saas.php?action=sa_support_list", {
+      const p = localStorage.getItem("dn_nova_auth_token") || "", M = await (await fetch("/api/nova-saas.php?action=sa_support_list", {
         headers: p ? { Authorization: `Bearer ${p}` } : {},
         credentials: "include"
       })).json();
-      A?.ok && Array.isArray(A.tickets) && C(A.tickets);
+      M?.ok && Array.isArray(M.tickets) && v(M.tickets);
     } catch {
     }
-    R(!1);
+    E(!1);
   };
   ne(() => {
-    $();
+    C();
   }, []);
-  const F = (p) => {
-    const M = Array.from(/* @__PURE__ */ new Set([...m, p]));
-    g(M);
+  const $ = (p) => {
+    const I = Array.from(/* @__PURE__ */ new Set([...c, p]));
+    y(I);
     try {
-      localStorage.setItem("dn_sa_read_notif_ids", JSON.stringify(M));
+      localStorage.setItem("dn_sa_read_notif_ids", JSON.stringify(I));
     } catch {
     }
-  }, _ = pe(() => {
+  }, S = pe(() => {
     const p = [];
-    return (a || []).forEach((M) => {
-      const A = String(M.event_type || "").toLowerCase();
-      let K = "SYSTEM";
-      A.includes("reg") || A.includes("trial") || A.includes("customer") ? K = "REGISTRATIONS" : A.includes("purchase") || A.includes("payment") || A.includes("manual") || A.includes("verify") ? K = "PURCHASES" : (A.includes("sub") || A.includes("expire") || A.includes("renew") || A.includes("cancel")) && (K = "SUBSCRIPTIONS"), p.push({
-        id: M.id,
+    return (a || []).forEach((I) => {
+      const M = String(I.event_type || "").toLowerCase();
+      let q = "SYSTEM";
+      M.includes("reg") || M.includes("trial") || M.includes("customer") ? q = "REGISTRATIONS" : M.includes("purchase") || M.includes("payment") || M.includes("manual") || M.includes("verify") ? q = "PURCHASES" : (M.includes("sub") || M.includes("expire") || M.includes("renew") || M.includes("cancel")) && (q = "SUBSCRIPTIONS"), p.push({
+        id: I.id,
         source: "saas",
-        category: K,
-        title: M.title || M.event_type || "Platform Notification",
-        message: M.message || "",
-        timestamp: M.created_at || (/* @__PURE__ */ new Date()).toISOString(),
-        unread: !M.is_read,
-        raw: M
+        category: q,
+        title: I.title || I.event_type || "Platform Notification",
+        message: I.message || "",
+        timestamp: I.created_at || (/* @__PURE__ */ new Date()).toISOString(),
+        unread: !I.is_read,
+        raw: I
       });
-    }), (s || []).forEach((M) => {
+    }), (s || []).forEach((I) => {
       p.push({
-        id: `reset_${M.id}`,
+        id: `reset_${I.id}`,
         source: "pos_reset",
         category: "SYSTEM",
-        title: `Account Recovery: @${M.username || M.subdomain || "User"}`,
-        message: `${M.tenantName || M.subdomain || "Tenant"} requested a password reset (${M.status || "PENDING"}).`,
-        timestamp: M.createdAt || (/* @__PURE__ */ new Date()).toISOString(),
-        unread: M.status === "PENDING" && !m.includes(`reset_${M.id}`),
-        raw: M
+        title: `Account Recovery: @${I.username || I.subdomain || "User"}`,
+        message: `${I.tenantName || I.subdomain || "Tenant"} requested a password reset (${I.status || "PENDING"}).`,
+        timestamp: I.createdAt || (/* @__PURE__ */ new Date()).toISOString(),
+        unread: I.status === "PENDING" && !c.includes(`reset_${I.id}`),
+        raw: I
       });
-    }), (l || []).forEach((M) => {
+    }), (d || []).forEach((I) => {
       p.push({
-        id: `ticket_${M.id}`,
+        id: `ticket_${I.id}`,
         source: "ticket",
         category: "SUPPORT",
-        title: `Support Ticket: ${M.subject}`,
-        message: `${M.org_name || M.organization_id} (${M.priority || "normal"}) — ${M.message || ""}`,
-        timestamp: M.created_at || (/* @__PURE__ */ new Date()).toISOString(),
-        unread: String(M.status || "").toLowerCase() === "open" && !m.includes(`ticket_${M.id}`),
-        raw: M
+        title: `Support Ticket: ${I.subject}`,
+        message: `${I.org_name || I.organization_id} (${I.priority || "normal"}) — ${I.message || ""}`,
+        timestamp: I.created_at || (/* @__PURE__ */ new Date()).toISOString(),
+        unread: String(I.status || "").toLowerCase() === "open" && !c.includes(`ticket_${I.id}`),
+        raw: I
       });
-    }), p.sort((M, A) => new Date(A.timestamp).getTime() - new Date(M.timestamp).getTime());
-  }, [a, s, l, m]), D = pe(() => {
-    const p = y.trim().toLowerCase();
-    return _.filter((M) => !(d !== "ALL" && M.category !== d || p && !`${M.title} ${M.message}`.toLowerCase().includes(p)));
-  }, [_, d, y]), N = _.filter((p) => p.unread).length, w = [
+    }), p.sort((I, M) => new Date(M.timestamp).getTime() - new Date(I.timestamp).getTime());
+  }, [a, s, d, c]), D = pe(() => {
+    const p = g.trim().toLowerCase();
+    return S.filter((I) => !(l !== "ALL" && I.category !== l || p && !`${I.title} ${I.message}`.toLowerCase().includes(p)));
+  }, [S, l, g]), N = S.filter((p) => p.unread).length, x = [
     { id: "ALL", label: "All Alerts" },
     { id: "REGISTRATIONS", label: "Registrations" },
     { id: "PURCHASES", label: "Purchases & Payments" },
     { id: "SUBSCRIPTIONS", label: "Subscriptions" },
     { id: "SUPPORT", label: "Support Tickets" },
     { id: "SYSTEM", label: "System & Resets" }
-  ], I = (p) => {
+  ], P = (p) => {
     switch (p) {
       case "REGISTRATIONS":
         return mt;
@@ -3863,7 +3863,7 @@ function Kn({
         category: "Platform Management",
         title: "Support & Notification Center",
         subtitle: "Consolidated registrations, payment claims, subscription alerts, recovery requests and support tickets.",
-        badge: /* @__PURE__ */ t(E, { tone: N > 0 ? "rose" : "emerald", children: [
+        badge: /* @__PURE__ */ t(O, { tone: N > 0 ? "rose" : "emerald", children: [
           N,
           " Unread"
         ] }),
@@ -3873,7 +3873,7 @@ function Kn({
             {
               type: "button",
               onClick: () => {
-                c && c(), $();
+                m && m(), C();
               },
               className: "px-3 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5",
               children: [
@@ -3888,8 +3888,8 @@ function Kn({
               type: "button",
               onClick: () => {
                 i && i();
-                const p = _.filter((M) => M.source !== "saas").map((M) => M.id);
-                g(p);
+                const p = S.filter((I) => I.source !== "saas").map((I) => I.id);
+                y(p);
                 try {
                   localStorage.setItem("dn_sa_read_notif_ids", JSON.stringify(p));
                 } catch {
@@ -3908,21 +3908,21 @@ function Kn({
     /* @__PURE__ */ e(
       bt,
       {
-        search: y,
-        onSearchChange: x,
+        search: g,
+        onSearchChange: A,
         searchPlaceholder: "Search alerts, stores, or ticket subjects...",
-        filters: /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: w.map((p) => {
-          const M = p.id === "ALL" ? _.length : _.filter((K) => K.category === p.id).length, A = d === p.id;
+        filters: /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: x.map((p) => {
+          const I = p.id === "ALL" ? S.length : S.filter((q) => q.category === p.id).length, M = l === p.id;
           return /* @__PURE__ */ t(
             "button",
             {
               type: "button",
-              onClick: () => k(p.id),
-              className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${A ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
+              onClick: () => w(p.id),
+              className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${M ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
               children: [
                 p.label,
                 " (",
-                M,
+                I,
                 ")"
               ]
             },
@@ -3939,18 +3939,18 @@ function Kn({
         description: "When new registrations, payment claims, or alerts arrive, they appear here cleanly."
       }
     ) : D.map((p) => {
-      const M = I(p.category);
+      const I = P(p.category);
       return /* @__PURE__ */ t(
         "div",
         {
           className: `dn-ent-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${p.unread ? "border-l-4 border-l-[#5145E5]" : ""}`,
           children: [
             /* @__PURE__ */ t("div", { className: "flex items-start gap-3 min-w-0", children: [
-              /* @__PURE__ */ e("span", { className: "w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ e(M, { className: "w-4 h-4" }) }),
+              /* @__PURE__ */ e("span", { className: "w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ e(I, { className: "w-4 h-4" }) }),
               /* @__PURE__ */ t("div", { className: "min-w-0", children: [
                 /* @__PURE__ */ t("div", { className: "flex items-center gap-2 flex-wrap", children: [
                   /* @__PURE__ */ e("span", { className: "text-xs font-bold text-slate-900 dark:text-white", children: p.title }),
-                  /* @__PURE__ */ e(E, { tone: p.unread ? "indigo" : "neutral", children: p.category }),
+                  /* @__PURE__ */ e(O, { tone: p.unread ? "indigo" : "neutral", children: p.category }),
                   p.unread && /* @__PURE__ */ e("span", { className: "w-2 h-2 rounded-full bg-[#5145E5]" })
                 ] }),
                 /* @__PURE__ */ e("p", { className: "text-xs text-slate-600 dark:text-slate-400 mt-1", children: p.message }),
@@ -3964,8 +3964,8 @@ function Kn({
                   {
                     type: "text",
                     placeholder: "New password",
-                    value: P[p.raw.id] || "",
-                    onChange: (A) => T((K) => ({ ...K, [p.raw.id]: A.target.value })),
+                    value: L[p.raw.id] || "",
+                    onChange: (M) => R((q) => ({ ...q, [p.raw.id]: M.target.value })),
                     className: "px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs w-32 bg-white dark:bg-slate-900"
                   }
                 ),
@@ -3974,8 +3974,8 @@ function Kn({
                   {
                     type: "button",
                     onClick: () => {
-                      const A = (P[p.raw.id] || "123456").trim();
-                      r(p.raw.id, { action: "APPROVE", newPassword: A });
+                      const M = (L[p.raw.id] || "123456").trim();
+                      r(p.raw.id, { action: "APPROVE", newPassword: M });
                     },
                     className: "px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1",
                     children: [
@@ -3999,11 +3999,11 @@ function Kn({
                 {
                   type: "button",
                   onClick: () => {
-                    p.source === "saas" && o ? o(p.raw.id) : F(p.id);
+                    p.source === "saas" && o ? o(p.raw.id) : $(p.id);
                   },
                   className: "px-2.5 py-1.5 rounded-lg text-xs font-medium dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1",
                   children: [
-                    /* @__PURE__ */ e(Re, { className: "w-3.5 h-3.5 text-emerald-500" }),
+                    /* @__PURE__ */ e(Te, { className: "w-3.5 h-3.5 text-emerald-500" }),
                     /* @__PURE__ */ e("span", { children: "Mark Read" })
                   ]
                 }
@@ -4030,10 +4030,10 @@ function Jn({
   onCreateTenant: r,
   onUpdateTenant: o,
   onDeleteTenant: i,
-  onOpenKeyGenerator: c,
+  onOpenKeyGenerator: m,
   onOpenPreview: f
 }) {
-  const [d, k] = h(""), [y, x] = h("ALL"), [m, g] = h(1), [P, T] = h(!1), [l, C] = h(null), [b, R] = h(null), [$, F] = h(null), [_, D] = h(!1), [N, w] = h(""), [I, p] = h({
+  const [l, w] = h(""), [g, A] = h("ALL"), [c, y] = h(1), [L, R] = h(!1), [d, v] = h(null), [b, E] = h(null), [C, $] = h(null), [S, D] = h(!1), [N, x] = h(""), [P, p] = h({
     name: "",
     subdomain: "",
     address: "",
@@ -4052,18 +4052,18 @@ function Jn({
       inventory: !0,
       patientsLedger: a === "CLINIC_HMS"
     }
-  }), M = pe(() => {
-    const u = d.trim().toLowerCase();
-    return n.filter((j) => {
-      if (a !== "ALL" && j.vertical !== a) return !1;
-      const Z = String(j?.subscription?.state || "ACTIVE").toUpperCase(), v = String(j?.planType || "").toUpperCase().includes("TRIAL");
-      return !(y === "ACTIVE" && (Z !== "ACTIVE" || v) || y === "TRIAL" && !v || y === "GRACE_PERIOD" && Z !== "GRACE_PERIOD" || y === "LOCKED" && Z !== "LOCKED" || u && !`${j.name || ""} ${j.subdomain || ""} ${j.phone || ""} ${j.businessType || ""}`.toLowerCase().includes(u));
+  }), I = pe(() => {
+    const u = l.trim().toLowerCase();
+    return n.filter((B) => {
+      if (a !== "ALL" && B.vertical !== a) return !1;
+      const Z = String(B?.subscription?.state || "ACTIVE").toUpperCase(), k = String(B?.planType || "").toUpperCase().includes("TRIAL");
+      return !(g === "ACTIVE" && (Z !== "ACTIVE" || k) || g === "TRIAL" && !k || g === "GRACE_PERIOD" && Z !== "GRACE_PERIOD" || g === "LOCKED" && Z !== "LOCKED" || u && !`${B.name || ""} ${B.subdomain || ""} ${B.phone || ""} ${B.businessType || ""}`.toLowerCase().includes(u));
     });
-  }, [n, a, y, d]), A = pe(
-    () => n.find((u) => u.id === l) || null,
-    [n, l]
-  ), K = (u) => {
-    C(u.id), R({
+  }, [n, a, g, l]), M = pe(
+    () => n.find((u) => u.id === d) || null,
+    [n, d]
+  ), q = (u) => {
+    v(u.id), E({
       name: u.name || "",
       logoUrl: u.logoUrl || "",
       address: u.address || "",
@@ -4079,20 +4079,20 @@ function Jn({
     });
   }, ge = async (u) => {
     if (u.preventDefault(), !!r) {
-      D(!0), w("");
+      D(!0), x("");
       try {
-        await r(I), T(!1), w(`Registered "${I.name}" successfully.`), p((j) => ({ ...j, name: "", subdomain: "", phone: "", address: "", adminName: "", adminUsername: "" }));
-      } catch (j) {
-        w(`Error: ${j.message}`);
+        await r(P), R(!1), x(`Registered "${P.name}" successfully.`), p((B) => ({ ...B, name: "", subdomain: "", phone: "", address: "", adminName: "", adminUsername: "" }));
+      } catch (B) {
+        x(`Error: ${B.message}`);
       } finally {
         D(!1);
       }
     }
   }, se = async (u) => {
-    if (u.preventDefault(), !(!A || !b || !o)) {
-      D(!0), w("");
+    if (u.preventDefault(), !(!M || !b || !o)) {
+      D(!0), x("");
       try {
-        await o(A.id, {
+        await o(M.id, {
           name: b.name,
           logoUrl: b.logoUrl,
           address: b.address,
@@ -4103,19 +4103,19 @@ function Jn({
           adminPin: b.adminPin,
           enabledModules: b.enabledModules,
           adminUser: {
-            ...A.adminUser || {},
+            ...M.adminUser || {},
             name: b.adminName,
             username: b.adminUsername,
             password: b.adminPassword
           }
-        }), C(null), R(null), w(`Updated "${b.name}" cleanly.`);
-      } catch (j) {
-        w(`Error: ${j.message}`);
+        }), v(null), E(null), x(`Updated "${b.name}" cleanly.`);
+      } catch (B) {
+        x(`Error: ${B.message}`);
       } finally {
         D(!1);
       }
     }
-  }, de = Ft[a] || Ft.ALL, le = M.filter((u) => (u?.subscription?.state || "ACTIVE") === "ACTIVE").length, ce = M.reduce((u, j) => u + Number(j.monthlyFee || 0), 0);
+  }, de = Ft[a] || Ft.ALL, le = I.filter((u) => (u?.subscription?.state || "ACTIVE") === "ACTIVE").length, ce = I.reduce((u, B) => u + Number(B.monthlyFee || 0), 0);
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
@@ -4123,8 +4123,8 @@ function Jn({
         category: "Business Management · POS & HMS",
         title: de.title,
         subtitle: de.sub,
-        badge: /* @__PURE__ */ t(E, { tone: "indigo", children: [
-          M.length,
+        badge: /* @__PURE__ */ t(O, { tone: "indigo", children: [
+          I.length,
           " Businesses"
         ] }),
         actions: /* @__PURE__ */ t(he, { children: [
@@ -4141,10 +4141,10 @@ function Jn({
             "button",
             {
               type: "button",
-              onClick: () => T(!0),
+              onClick: () => R(!0),
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
               children: [
-                /* @__PURE__ */ e(Rt, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5" }),
                 /* @__PURE__ */ e("span", { children: "Register Business" })
               ]
             }
@@ -4154,10 +4154,10 @@ function Jn({
     ),
     N && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 flex items-center justify-between", children: [
       /* @__PURE__ */ e("span", { children: N }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => w(""), className: "text-slate-400 hover:text-slate-700", children: "×" })
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => x(""), className: "text-slate-400 hover:text-slate-700", children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-4", children: [
-      /* @__PURE__ */ e(W, { label: "Businesses in View", value: M.length, icon: ut, tone: "indigo" }),
+      /* @__PURE__ */ e(W, { label: "Businesses in View", value: I.length, icon: ut, tone: "indigo" }),
       /* @__PURE__ */ e(W, { label: "Active Subscriptions", value: le, icon: rs, tone: "emerald" }),
       /* @__PURE__ */ e(
         W,
@@ -4165,7 +4165,7 @@ function Jn({
           label: "Monthly Recurring (PKR)",
           value: `Rs. ${ce.toLocaleString()}`,
           subtext: "POS/HMS tier fees in PKR",
-          icon: $t,
+          icon: Dt,
           tone: "slate"
         }
       )
@@ -4173,9 +4173,9 @@ function Jn({
     /* @__PURE__ */ e(
       bt,
       {
-        search: d,
+        search: l,
         onSearchChange: (u) => {
-          k(u), g(1);
+          w(u), y(1);
         },
         searchPlaceholder: "Search business name, subdomain, phone...",
         filters: /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: ["ALL", "ACTIVE", "TRIAL", "GRACE_PERIOD", "LOCKED"].map((u) => /* @__PURE__ */ e(
@@ -4183,9 +4183,9 @@ function Jn({
           {
             type: "button",
             onClick: () => {
-              x(u), g(1);
+              A(u), y(1);
             },
-            className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${y === u ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
+            className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${g === u ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
             children: u.replace("_", " ")
           },
           u
@@ -4195,10 +4195,10 @@ function Jn({
     /* @__PURE__ */ e(
       be,
       {
-        rows: M,
-        page: m,
+        rows: I,
+        page: c,
         pageSize: 10,
-        onPageChange: g,
+        onPageChange: y,
         rowKey: (u) => u.id || u.subdomain,
         emptyTitle: "No matching POS or HMS businesses",
         emptyDescription: "Click Register Business to provision a new store or adjust filters.",
@@ -4217,7 +4217,7 @@ function Jn({
           {
             key: "vertical",
             header: "Industry",
-            render: (u) => /* @__PURE__ */ e(E, { tone: "neutral", children: u.vertical || "RETAIL_MART" })
+            render: (u) => /* @__PURE__ */ e(O, { tone: "neutral", children: u.vertical || "RETAIL_MART" })
           },
           {
             key: "planType",
@@ -4244,8 +4244,8 @@ function Jn({
             key: "status",
             header: "Status",
             render: (u) => {
-              const j = String(u?.subscription?.state || "ACTIVE").toUpperCase();
-              return /* @__PURE__ */ e(E, { tone: j === "ACTIVE" ? "emerald" : j === "GRACE_PERIOD" ? "amber" : "rose", children: j });
+              const B = String(u?.subscription?.state || "ACTIVE").toUpperCase();
+              return /* @__PURE__ */ e(O, { tone: B === "ACTIVE" ? "emerald" : B === "GRACE_PERIOD" ? "amber" : "rose", children: B });
             }
           },
           {
@@ -4256,7 +4256,7 @@ function Jn({
                 "button",
                 {
                   type: "button",
-                  onClick: () => K(u),
+                  onClick: () => q(u),
                   className: "px-2.5 py-1 rounded-md text-[11px] font-medium dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1",
                   title: "Inspect & Edit",
                   children: [
@@ -4265,11 +4265,11 @@ function Jn({
                   ]
                 }
               ),
-              c && /* @__PURE__ */ e(
+              m && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  onClick: () => c(u),
+                  onClick: () => m(u),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Generate License Key",
                   children: /* @__PURE__ */ e(Ie, { className: "w-3.5 h-3.5 text-indigo-600" })
@@ -4289,7 +4289,7 @@ function Jn({
                 "button",
                 {
                   type: "button",
-                  onClick: () => F(u),
+                  onClick: () => $(u),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Delete Tenant",
                   children: /* @__PURE__ */ e(ct, { className: "w-3.5 h-3.5 text-rose-500" })
@@ -4303,37 +4303,37 @@ function Jn({
     /* @__PURE__ */ e(
       We,
       {
-        open: P,
-        onClose: () => T(!1),
+        open: L,
+        onClose: () => R(!1),
         title: "Register New POS / HMS Business",
         subtitle: "Provisions an isolated multi-tenant store workspace and admin login.",
         footer: /* @__PURE__ */ t(he, { children: [
-          /* @__PURE__ */ e("button", { type: "button", onClick: () => T(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
-          /* @__PURE__ */ e("button", { type: "submit", form: "dn-create-biz-form", disabled: _, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: _ ? "Provisioning..." : "Provision Business" })
+          /* @__PURE__ */ e("button", { type: "button", onClick: () => R(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
+          /* @__PURE__ */ e("button", { type: "submit", form: "dn-create-biz-form", disabled: S, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: S ? "Provisioning..." : "Provision Business" })
         ] }),
         children: /* @__PURE__ */ t("form", { id: "dn-create-biz-form", onSubmit: ge, className: "space-y-3 text-xs", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Business Name" }),
-            /* @__PURE__ */ e("input", { required: !0, value: I.name, onChange: (u) => p({ ...I, name: u.target.value }), placeholder: "e.g. City Care Pharmacy", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, value: P.name, onChange: (u) => p({ ...P, name: u.target.value }), placeholder: "e.g. City Care Pharmacy", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Subdomain Slug" }),
-              /* @__PURE__ */ e("input", { required: !0, value: I.subdomain, onChange: (u) => p({ ...I, subdomain: u.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }), placeholder: "citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { required: !0, value: P.subdomain, onChange: (u) => p({ ...P, subdomain: u.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }), placeholder: "citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Industry Vertical" }),
               /* @__PURE__ */ t(
                 "select",
                 {
-                  value: I.vertical,
+                  value: P.vertical,
                   onChange: (u) => {
-                    const j = u.target.value;
+                    const B = u.target.value;
                     p({
-                      ...I,
-                      vertical: j,
-                      monthlyFee: j === "RESTAURANT" ? 6999 : j === "CLINIC_HMS" ? 7999 : j === "PHARMACY" ? 5999 : 4999,
-                      enabledModules: { pos: !0, inventory: !0, patientsLedger: j === "CLINIC_HMS" }
+                      ...P,
+                      vertical: B,
+                      monthlyFee: B === "RESTAURANT" ? 6999 : B === "CLINIC_HMS" ? 7999 : B === "PHARMACY" ? 5999 : 4999,
+                      enabledModules: { pos: !0, inventory: !0, patientsLedger: B === "CLINIC_HMS" }
                     });
                   },
                   className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900",
@@ -4350,17 +4350,17 @@ function Jn({
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Username" }),
-              /* @__PURE__ */ e("input", { required: !0, value: I.adminUsername, onChange: (u) => p({ ...I, adminUsername: u.target.value }), placeholder: "admin.citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { required: !0, value: P.adminUsername, onChange: (u) => p({ ...P, adminUsername: u.target.value }), placeholder: "admin.citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Password" }),
-              /* @__PURE__ */ e("input", { required: !0, value: I.adminPassword, onChange: (u) => p({ ...I, adminPassword: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { required: !0, value: P.adminPassword, onChange: (u) => p({ ...P, adminPassword: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-3 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Type" }),
-              /* @__PURE__ */ t("select", { value: I.planType, onChange: (u) => p({ ...I, planType: u.target.value, cycleDays: u.target.value === "TRIAL_3_DAYS" ? 3 : u.target.value === "YEARLY" ? 365 : 30 }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+              /* @__PURE__ */ t("select", { value: P.planType, onChange: (u) => p({ ...P, planType: u.target.value, cycleDays: u.target.value === "TRIAL_3_DAYS" ? 3 : u.target.value === "YEARLY" ? 365 : 30 }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
                 /* @__PURE__ */ e("option", { value: "TRIAL_3_DAYS", children: "3-Day Trial" }),
                 /* @__PURE__ */ e("option", { value: "MONTHLY", children: "Monthly" }),
                 /* @__PURE__ */ e("option", { value: "YEARLY", children: "Yearly" }),
@@ -4369,21 +4369,21 @@ function Jn({
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Cycle Days" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "1", value: I.cycleDays, onChange: (u) => p({ ...I, cycleDays: Number(u.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "1", value: P.cycleDays, onChange: (u) => p({ ...P, cycleDays: Number(u.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Fee (PKR)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "0", value: I.monthlyFee, onChange: (u) => p({ ...I, monthlyFee: Number(u.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "0", value: P.monthlyFee, onChange: (u) => p({ ...P, monthlyFee: Number(u.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Phone" }),
-              /* @__PURE__ */ e("input", { value: I.phone, onChange: (u) => p({ ...I, phone: u.target.value }), placeholder: "0300-0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+              /* @__PURE__ */ e("input", { value: P.phone, onChange: (u) => p({ ...P, phone: u.target.value }), placeholder: "0300-0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Owner PIN" }),
-              /* @__PURE__ */ e("input", { value: I.adminPin, onChange: (u) => p({ ...I, adminPin: u.target.value }), maxLength: 6, className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: P.adminPin, onChange: (u) => p({ ...P, adminPin: u.target.value }), maxLength: 6, className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] })
         ] })
@@ -4392,45 +4392,45 @@ function Jn({
     /* @__PURE__ */ e(
       We,
       {
-        open: !!(A && b),
+        open: !!(M && b),
         onClose: () => {
-          C(null), R(null);
+          v(null), E(null);
         },
-        title: A?.name || "Business Inspector",
-        subtitle: A ? `${A.subdomain}.digitalsnova.com · ${A.vertical}` : "",
+        title: M?.name || "Business Inspector",
+        subtitle: M ? `${M.subdomain}.digitalsnova.com · ${M.vertical}` : "",
         footer: /* @__PURE__ */ t(he, { children: [
-          A && s && /* @__PURE__ */ e(
+          M && s && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               onClick: () => {
-                const u = A.subdomain;
-                C(null), R(null), s(u);
+                const u = M.subdomain;
+                v(null), E(null), s(u);
               },
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer mr-auto",
               children: "Open Portal →"
             }
           ),
           /* @__PURE__ */ e("button", { type: "button", onClick: () => {
-            C(null), R(null);
+            v(null), E(null);
           }, className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Close" }),
-          /* @__PURE__ */ e("button", { type: "submit", form: "dn-edit-biz-form", disabled: _, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: _ ? "Saving..." : "Save Changes" })
+          /* @__PURE__ */ e("button", { type: "submit", form: "dn-edit-biz-form", disabled: S, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: S ? "Saving..." : "Save Changes" })
         ] }),
         children: b && /* @__PURE__ */ t("form", { id: "dn-edit-biz-form", onSubmit: se, className: "space-y-4 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Business Name" }),
-              /* @__PURE__ */ e("input", { required: !0, value: b.name, onChange: (u) => R({ ...b, name: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+              /* @__PURE__ */ e("input", { required: !0, value: b.name, onChange: (u) => E({ ...b, name: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Phone" }),
-              /* @__PURE__ */ e("input", { value: b.phone, onChange: (u) => R({ ...b, phone: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+              /* @__PURE__ */ e("input", { value: b.phone, onChange: (u) => E({ ...b, phone: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-3 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Type" }),
-              /* @__PURE__ */ t("select", { value: b.planType, onChange: (u) => R({ ...b, planType: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+              /* @__PURE__ */ t("select", { value: b.planType, onChange: (u) => E({ ...b, planType: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
                 /* @__PURE__ */ e("option", { value: "TRIAL_3_DAYS", children: "3-Day Trial" }),
                 /* @__PURE__ */ e("option", { value: "MONTHLY", children: "Monthly" }),
                 /* @__PURE__ */ e("option", { value: "YEARLY", children: "Yearly" }),
@@ -4439,25 +4439,25 @@ function Jn({
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Cycle Days" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "1", value: b.cycleDays, onChange: (u) => R({ ...b, cycleDays: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "1", value: b.cycleDays, onChange: (u) => E({ ...b, cycleDays: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Fee (PKR)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "0", value: b.monthlyFee, onChange: (u) => R({ ...b, monthlyFee: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "0", value: b.monthlyFee, onChange: (u) => E({ ...b, monthlyFee: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-3 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Username" }),
-              /* @__PURE__ */ e("input", { value: b.adminUsername, onChange: (u) => R({ ...b, adminUsername: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: b.adminUsername, onChange: (u) => E({ ...b, adminUsername: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Password" }),
-              /* @__PURE__ */ e("input", { value: b.adminPassword, onChange: (u) => R({ ...b, adminPassword: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: b.adminPassword, onChange: (u) => E({ ...b, adminPassword: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Approval PIN" }),
-              /* @__PURE__ */ e("input", { value: b.adminPin, onChange: (u) => R({ ...b, adminPin: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: b.adminPin, onChange: (u) => E({ ...b, adminPin: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2", children: [
@@ -4472,9 +4472,9 @@ function Jn({
                 {
                   type: "checkbox",
                   checked: b.enabledModules?.[u.k] !== !1,
-                  onChange: (j) => R({
+                  onChange: (B) => E({
                     ...b,
-                    enabledModules: { ...b.enabledModules || {}, [u.k]: j.target.checked }
+                    enabledModules: { ...b.enabledModules || {}, [u.k]: B.target.checked }
                   })
                 }
               ),
@@ -4487,13 +4487,13 @@ function Jn({
     /* @__PURE__ */ e(
       zt,
       {
-        open: !!$,
-        onClose: () => F(null),
+        open: !!C,
+        onClose: () => $(null),
         onConfirm: async () => {
-          $ && i && (await i($.id || $.subdomain), F(null));
+          C && i && (await i(C.id || C.subdomain), $(null));
         },
         title: "Delete Registered Business",
-        message: `Permanently delete "${$?.name || ""}" (${$?.subdomain || ""}) and clear its tenant cache? This cannot be undone.`,
+        message: `Permanently delete "${C?.name || ""}" (${C?.subdomain || ""}) and clear its tenant cache? This cannot be undone.`,
         confirmLabel: "Delete Business"
       }
     )
@@ -4507,7 +4507,7 @@ function Qn({ globalPricing: a, setGlobalPricing: n, onSaveGlobalPricing: s, not
         category: "Business Management · POS & HMS",
         title: "Software Pricing (PKR Tiers)",
         subtitle: "Configure 4-sector Monthly, 1-Year and 3-Year POS & HMS subscription fees in Pakistani Rupees.",
-        badge: /* @__PURE__ */ e(E, { tone: "neutral", children: "Currency: PKR (Rs.)" })
+        badge: /* @__PURE__ */ e(O, { tone: "neutral", children: "Currency: PKR (Rs.)" })
       }
     ),
     r && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", children: r }),
@@ -4530,7 +4530,7 @@ function Qn({ globalPricing: a, setGlobalPricing: n, onSaveGlobalPricing: s, not
               {
                 type: "number",
                 value: a?.[`${i.prefix}Monthly`] ?? 0,
-                onChange: (c) => n({ ...a, [`${i.prefix}Monthly`]: Number(c.target.value) }),
+                onChange: (m) => n({ ...a, [`${i.prefix}Monthly`]: Number(m.target.value) }),
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold dn-ent-tabular"
               }
             )
@@ -4542,7 +4542,7 @@ function Qn({ globalPricing: a, setGlobalPricing: n, onSaveGlobalPricing: s, not
               {
                 type: "number",
                 value: a?.[`${i.prefix}Yearly`] ?? 0,
-                onChange: (c) => n({ ...a, [`${i.prefix}Yearly`]: Number(c.target.value) }),
+                onChange: (m) => n({ ...a, [`${i.prefix}Yearly`]: Number(m.target.value) }),
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold dn-ent-tabular"
               }
             )
@@ -4554,7 +4554,7 @@ function Qn({ globalPricing: a, setGlobalPricing: n, onSaveGlobalPricing: s, not
               {
                 type: "number",
                 value: a?.[`${i.prefix}ThreeYear`] ?? 0,
-                onChange: (c) => n({ ...a, [`${i.prefix}ThreeYear`]: Number(c.target.value) }),
+                onChange: (m) => n({ ...a, [`${i.prefix}ThreeYear`]: Number(m.target.value) }),
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold dn-ent-tabular"
               }
             )
@@ -4588,9 +4588,9 @@ function Xn({
   onToggleLicenseKeyStatus: r,
   onDeleteLicenseKey: o
 }) {
-  const [i, c] = h(""), [f, d] = h(1), [k, y] = h(!1), [x, m] = h("UNASSIGNED"), [g, P] = h("MONTHLY"), [T, l] = h(30), [C, b] = h(6999), [R, $] = h(null), [F, _] = h(""), D = pe(() => {
-    const w = i.trim().toLowerCase();
-    return n.filter((I) => w ? `${I.keyCode || ""} ${I.tenantName || ""} ${I.planType || ""} ${I.status || ""}`.toLowerCase().includes(w) : !0);
+  const [i, m] = h(""), [f, l] = h(1), [w, g] = h(!1), [A, c] = h("UNASSIGNED"), [y, L] = h("MONTHLY"), [R, d] = h(30), [v, b] = h(6999), [E, C] = h(null), [$, S] = h(""), D = pe(() => {
+    const x = i.trim().toLowerCase();
+    return n.filter((P) => x ? `${P.keyCode || ""} ${P.tenantName || ""} ${P.planType || ""} ${P.status || ""}`.toLowerCase().includes(x) : !0);
   }, [n, i]);
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
@@ -4603,7 +4603,7 @@ function Xn({
           "button",
           {
             type: "button",
-            onClick: () => y(!0),
+            onClick: () => g(!0),
             className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
             children: [
               /* @__PURE__ */ e(je, { className: "w-3.5 h-3.5" }),
@@ -4621,15 +4621,15 @@ function Xn({
           /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-500 dark:text-slate-400", children: "Unrestricted administrative authority across all DigitalsNova workspaces." })
         ] })
       ] }),
-      /* @__PURE__ */ e(E, { tone: "emerald", children: "Permanent Active" })
+      /* @__PURE__ */ e(O, { tone: "emerald", children: "Permanent Active" })
     ] }),
-    F && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: F }),
+    $ && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: $ }),
     /* @__PURE__ */ e(
       bt,
       {
         search: i,
-        onSearchChange: (w) => {
-          c(w), d(1);
+        onSearchChange: (x) => {
+          m(x), l(1);
         },
         searchPlaceholder: "Search license code, store, or status..."
       }
@@ -4640,26 +4640,26 @@ function Xn({
         rows: D,
         page: f,
         pageSize: 10,
-        onPageChange: d,
-        rowKey: (w) => w.id || w.keyCode,
+        onPageChange: l,
+        rowKey: (x) => x.id || x.keyCode,
         emptyTitle: "No license keys generated yet",
         emptyDescription: "Use Generate License Key to issue monthly, annual or trial activation codes.",
         columns: [
           {
             key: "keyCode",
             header: "Activation Key",
-            render: (w) => /* @__PURE__ */ t("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ e("span", { className: "font-mono font-bold text-slate-900 dark:text-white", children: w.keyCode }),
+            render: (x) => /* @__PURE__ */ t("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ e("span", { className: "font-mono font-bold text-slate-900 dark:text-white", children: x.keyCode }),
               /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
                   onClick: () => {
-                    navigator.clipboard?.writeText(w.keyCode || ""), $(w.id), setTimeout(() => $(null), 1500);
+                    navigator.clipboard?.writeText(x.keyCode || ""), C(x.id), setTimeout(() => C(null), 1500);
                   },
                   className: "p-1 text-slate-400 hover:text-indigo-600 cursor-pointer",
                   title: "Copy Key",
-                  children: R === w.id ? /* @__PURE__ */ e(Re, { className: "w-3.5 h-3.5 text-emerald-500" }) : /* @__PURE__ */ e(fe, { className: "w-3.5 h-3.5" })
+                  children: E === x.id ? /* @__PURE__ */ e(Te, { className: "w-3.5 h-3.5 text-emerald-500" }) : /* @__PURE__ */ e(fe, { className: "w-3.5 h-3.5" })
                 }
               )
             ] })
@@ -4667,44 +4667,44 @@ function Xn({
           {
             key: "tenantName",
             header: "Target Store",
-            render: (w) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-700 dark:text-slate-300", children: w.tenantName || w.tenantId || "Universal" })
+            render: (x) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-700 dark:text-slate-300", children: x.tenantName || x.tenantId || "Universal" })
           },
           {
             key: "plan",
             header: "Plan & Fee",
-            render: (w) => /* @__PURE__ */ t("span", { className: "text-xs dn-ent-tabular", children: [
-              w.planType || "MONTHLY",
+            render: (x) => /* @__PURE__ */ t("span", { className: "text-xs dn-ent-tabular", children: [
+              x.planType || "MONTHLY",
               " (",
-              w.cycleDays || 30,
+              x.cycleDays || 30,
               "d · Rs. ",
-              Number(w.fee || 0).toLocaleString(),
+              Number(x.fee || 0).toLocaleString(),
               ")"
             ] })
           },
           {
             key: "status",
             header: "Status",
-            render: (w) => /* @__PURE__ */ e(E, { tone: w.status === "ACTIVE" ? "emerald" : w.status === "USED" ? "indigo" : "rose", children: w.status || "ACTIVE" })
+            render: (x) => /* @__PURE__ */ e(O, { tone: x.status === "ACTIVE" ? "emerald" : x.status === "USED" ? "indigo" : "rose", children: x.status || "ACTIVE" })
           },
           {
             key: "actions",
             header: "Actions",
-            render: (w) => /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5", children: [
+            render: (x) => /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5", children: [
               r && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  onClick: () => r(w.id),
+                  onClick: () => r(x.id),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Toggle Key Active/Revoked",
-                  children: w.status === "ACTIVE" ? /* @__PURE__ */ e(Lt, { className: "w-3.5 h-3.5 text-amber-500" }) : /* @__PURE__ */ e(za, { className: "w-3.5 h-3.5 text-emerald-500" })
+                  children: x.status === "ACTIVE" ? /* @__PURE__ */ e(Lt, { className: "w-3.5 h-3.5 text-amber-500" }) : /* @__PURE__ */ e(za, { className: "w-3.5 h-3.5 text-emerald-500" })
                 }
               ),
               o && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  onClick: () => o(w.id),
+                  onClick: () => o(x.id),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Delete License Key",
                   children: /* @__PURE__ */ e(ct, { className: "w-3.5 h-3.5 text-rose-500" })
@@ -4718,39 +4718,39 @@ function Xn({
     /* @__PURE__ */ e(
       We,
       {
-        open: k,
-        onClose: () => y(!1),
+        open: w,
+        onClose: () => g(!1),
         title: "Generate POS / HMS License Key",
         subtitle: "Creates an encrypted activation token redeemable inside a tenant portal.",
         footer: /* @__PURE__ */ t(he, { children: [
-          /* @__PURE__ */ e("button", { type: "button", onClick: () => y(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
+          /* @__PURE__ */ e("button", { type: "button", onClick: () => g(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
           /* @__PURE__ */ e("button", { type: "submit", form: "dn-gen-license-form", className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer", children: "Generate & Copy Key" })
         ] }),
-        children: /* @__PURE__ */ t("form", { id: "dn-gen-license-form", onSubmit: async (w) => {
-          if (w.preventDefault(), !!s)
+        children: /* @__PURE__ */ t("form", { id: "dn-gen-license-form", onSubmit: async (x) => {
+          if (x.preventDefault(), !!s)
             try {
-              const I = a.find((M) => M.id === x), p = await s({
-                tenantId: I ? I.id : "UNASSIGNED",
-                planType: g,
-                cycleDays: Number(T || 30),
-                fee: Number(C || 0),
-                notes: `Generated from License Management (${I ? I.name : "Universal"})`
+              const P = a.find((I) => I.id === A), p = await s({
+                tenantId: P ? P.id : "UNASSIGNED",
+                planType: y,
+                cycleDays: Number(R || 30),
+                fee: Number(v || 0),
+                notes: `Generated from License Management (${P ? P.name : "Universal"})`
               });
-              p?.key?.keyCode && (navigator.clipboard?.writeText(p.key.keyCode), _(`Generated and copied license key: ${p.key.keyCode}`)), y(!1);
-            } catch (I) {
-              _(`Error: ${I.message}`);
+              p?.key?.keyCode && (navigator.clipboard?.writeText(p.key.keyCode), S(`Generated and copied license key: ${p.key.keyCode}`)), g(!1);
+            } catch (P) {
+              S(`Error: ${P.message}`);
             }
         }, className: "space-y-4 text-xs", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Target Business" }),
-            /* @__PURE__ */ t("select", { value: x, onChange: (w) => m(w.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: A, onChange: (x) => c(x.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "UNASSIGNED", children: "Universal / Unassigned Key" }),
-              a.map((w) => /* @__PURE__ */ t("option", { value: w.id, children: [
-                w.name,
+              a.map((x) => /* @__PURE__ */ t("option", { value: x.id, children: [
+                x.name,
                 " (",
-                w.subdomain,
+                x.subdomain,
                 ".digitalsnova.com)"
-              ] }, w.id))
+              ] }, x.id))
             ] })
           ] }),
           /* @__PURE__ */ t("div", { children: [
@@ -4758,10 +4758,10 @@ function Xn({
             /* @__PURE__ */ t(
               "select",
               {
-                value: g,
-                onChange: (w) => {
-                  const I = w.target.value;
-                  P(I), I === "TRIAL_3_DAYS" ? (l(3), b(0)) : I === "MONTHLY" ? (l(30), b(6999)) : I === "YEARLY" ? (l(365), b(69990)) : I === "3_YEARS" && (l(1095), b(199e3));
+                value: y,
+                onChange: (x) => {
+                  const P = x.target.value;
+                  L(P), P === "TRIAL_3_DAYS" ? (d(3), b(0)) : P === "MONTHLY" ? (d(30), b(6999)) : P === "YEARLY" ? (d(365), b(69990)) : P === "3_YEARS" && (d(1095), b(199e3));
                 },
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900",
                 children: [
@@ -4776,11 +4776,11 @@ function Xn({
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Duration (Days)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "1", value: T, onChange: (w) => l(w.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "1", value: R, onChange: (x) => d(x.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Package Fee (PKR)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "0", value: C, onChange: (w) => b(w.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "0", value: v, onChange: (x) => b(x.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] })
         ] })
@@ -4797,7 +4797,7 @@ function Zn({ saasOverview: a, onNavigate: n }) {
         category: "Business Management · AI SaaS Products",
         title: "NOVA AI for Business",
         subtitle: "Commercial self-service website chatbot SaaS product — isolated from internal DigitalsNova POS copilot.",
-        badge: /* @__PURE__ */ e(E, { tone: "amber", children: "Controlled Beta" }),
+        badge: /* @__PURE__ */ e(O, { tone: "amber", children: "Controlled Beta" }),
         actions: /* @__PURE__ */ t(he, { children: [
           /* @__PURE__ */ t(
             "a",
@@ -4829,10 +4829,10 @@ function Zn({ saasOverview: a, onNavigate: n }) {
       }
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4", children: [
-      /* @__PURE__ */ e(W, { label: "AI Assistants Created", value: Number(s.totalAssistants || 0), icon: it, tone: "indigo", onClick: () => n("saas-assistants") }),
+      /* @__PURE__ */ e(W, { label: "AI Assistants Created", value: Number(s.totalAssistants || 0), icon: ot, tone: "indigo", onClick: () => n("saas-assistants") }),
       /* @__PURE__ */ e(W, { label: "Verified Installations", value: Number(s.verifiedInstallations || 0), subtext: `${Number(s.verifiedDomainsCount || 0)} domains`, icon: Ia, tone: "emerald", onClick: () => n("saas-installations") }),
-      /* @__PURE__ */ e(W, { label: "Active Paid Organizations", value: Number(s.activePaidCustomers || 0), subtext: `${Number(s.freeTrialCustomers || 0)} in free trial`, icon: st, tone: "indigo", onClick: () => n("saas-subscriptions") }),
-      /* @__PURE__ */ e(W, { label: "Product MRR (USD)", value: `$${Number(s.mrrUsd || 0).toFixed(2)}`, subtext: "Sandbox payments excluded", icon: qe, tone: "emerald", onClick: () => n("finance-revenue") })
+      /* @__PURE__ */ e(W, { label: "Active Paid Organizations", value: Number(s.activePaidCustomers || 0), subtext: `${Number(s.freeTrialCustomers || 0)} in free trial`, icon: nt, tone: "indigo", onClick: () => n("saas-subscriptions") }),
+      /* @__PURE__ */ e(W, { label: "Product MRR (USD)", value: `$${Number(s.mrrUsd || 0).toFixed(2)}`, subtext: "Sandbox payments excluded", icon: Ye, tone: "emerald", onClick: () => n("finance-revenue") })
     ] }),
     /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs", children: [
       /* @__PURE__ */ t("div", { className: "space-y-1.5", children: [
@@ -4854,10 +4854,10 @@ function Zn({ saasOverview: a, onNavigate: n }) {
   ] });
 }
 function er({ saasOverview: a, onRefreshSaas: n }) {
-  const [s, r] = h([]), [o, i] = h(""), [c, f] = h("infrastructure"), [d, k] = h(""), [y, x] = h(""), [m, g] = h(!1), [P, T] = h(""), [l, C] = h(null), b = async () => {
+  const [s, r] = h([]), [o, i] = h(""), [m, f] = h("infrastructure"), [l, w] = h(""), [g, A] = h(""), [c, y] = h(!1), [L, R] = h(""), [d, v] = h(null), b = async () => {
     try {
-      const _ = localStorage.getItem("dn_nova_auth_token") || "", N = await (await fetch("/api/nova-saas.php?action=sa_usage_costs", {
-        headers: _ ? { Authorization: `Bearer ${_}` } : {},
+      const S = localStorage.getItem("dn_nova_auth_token") || "", N = await (await fetch("/api/nova-saas.php?action=sa_usage_costs", {
+        headers: S ? { Authorization: `Bearer ${S}` } : {},
         credentials: "include"
       })).json();
       N?.ok && r(Array.isArray(N.operatingExpenses) ? N.operatingExpenses : Array.isArray(N.expenses) ? N.expenses : []);
@@ -4867,37 +4867,37 @@ function er({ saasOverview: a, onRefreshSaas: n }) {
   ne(() => {
     Array.isArray(a?.expenses) && a.expenses.length > 0 && r(a.expenses), b();
   }, [a]);
-  const R = a?.commercialMetrics || {}, $ = async (_) => {
-    if (_.preventDefault(), !(!o.trim() || Number(d) <= 0)) {
-      g(!0), T("");
+  const E = a?.commercialMetrics || {}, C = async (S) => {
+    if (S.preventDefault(), !(!o.trim() || Number(l) <= 0)) {
+      y(!0), R("");
       try {
         const D = localStorage.getItem("dn_nova_auth_token") || "", N = await fetch("/api/nova-saas.php?action=sa_expense_add", {
           method: "POST",
           headers: { "Content-Type": "application/json", ...D ? { Authorization: `Bearer ${D}` } : {} },
           credentials: "include",
-          body: JSON.stringify({ title: o.trim(), category: c, amountUsd: Number(d), notes: y })
-        }), w = await N.json();
-        if (!N.ok || w.ok === !1) throw new Error(w.error || "Failed to add expense");
-        i(""), k(""), x(""), T("Recorded operating expense cleanly."), await b(), n && n();
+          body: JSON.stringify({ title: o.trim(), category: m, amountUsd: Number(l), notes: g })
+        }), x = await N.json();
+        if (!N.ok || x.ok === !1) throw new Error(x.error || "Failed to add expense");
+        i(""), w(""), A(""), R("Recorded operating expense cleanly."), await b(), n && n();
       } catch (D) {
-        T(`Error: ${D.message}`);
+        R(`Error: ${D.message}`);
       } finally {
-        g(!1);
+        y(!1);
       }
     }
-  }, F = async () => {
-    if (l) {
-      g(!0);
+  }, $ = async () => {
+    if (d) {
+      y(!0);
       try {
-        const _ = localStorage.getItem("dn_nova_auth_token") || "";
+        const S = localStorage.getItem("dn_nova_auth_token") || "";
         await fetch("/api/nova-saas.php?action=sa_expense_delete", {
           method: "POST",
-          headers: { "Content-Type": "application/json", ..._ ? { Authorization: `Bearer ${_}` } : {} },
+          headers: { "Content-Type": "application/json", ...S ? { Authorization: `Bearer ${S}` } : {} },
           credentials: "include",
-          body: JSON.stringify({ expenseId: l.id })
-        }), C(null), await b(), n && n();
+          body: JSON.stringify({ expenseId: d.id })
+        }), v(null), await b(), n && n();
       } finally {
-        g(!1);
+        y(!1);
       }
     }
   };
@@ -4908,27 +4908,27 @@ function er({ saasOverview: a, onRefreshSaas: n }) {
         category: "Finance & Billing",
         title: "Operating Expenses & Contribution",
         subtitle: "Track actual platform operating expenses (USD) against verified Commercial AI SaaS revenue.",
-        badge: /* @__PURE__ */ e(E, { tone: "neutral", children: "Currency: USD ($)" })
+        badge: /* @__PURE__ */ e(O, { tone: "neutral", children: "Currency: USD ($)" })
       }
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4", children: [
-      /* @__PURE__ */ e(W, { label: "Collected Revenue", value: `$${Number(R.collectedRevenueUsd || 0).toFixed(2)}`, icon: qe, tone: "emerald" }),
-      /* @__PURE__ */ e(W, { label: "AI Provider Cost", value: `$${Number(R.aiProviderCostUsd || 0).toFixed(4)}`, icon: pn, tone: "amber" }),
-      /* @__PURE__ */ e(W, { label: "Operating Expenses", value: `$${Number(R.recordedOperatingExpensesUsd || 0).toFixed(2)}`, icon: qe, tone: "rose" }),
-      /* @__PURE__ */ e(W, { label: "Gross Contribution", value: `$${Number(R.grossContributionUsd || 0).toFixed(2)}`, icon: Ke, tone: "indigo" })
+      /* @__PURE__ */ e(W, { label: "Collected Revenue", value: `$${Number(E.collectedRevenueUsd || 0).toFixed(2)}`, icon: Ye, tone: "emerald" }),
+      /* @__PURE__ */ e(W, { label: "AI Provider Cost", value: `$${Number(E.aiProviderCostUsd || 0).toFixed(4)}`, icon: pn, tone: "amber" }),
+      /* @__PURE__ */ e(W, { label: "Operating Expenses", value: `$${Number(E.recordedOperatingExpensesUsd || 0).toFixed(2)}`, icon: Ye, tone: "rose" }),
+      /* @__PURE__ */ e(W, { label: "Gross Contribution", value: `$${Number(E.grossContributionUsd || 0).toFixed(2)}`, icon: Je, tone: "indigo" })
     ] }),
-    P && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: P }),
+    L && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: L }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: $, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: C, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "Record Expense" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Expense Title" }),
-          /* @__PURE__ */ e("input", { required: !0, value: o, onChange: (_) => i(_.target.value), placeholder: "e.g. Crawler Worker VPS", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, value: o, onChange: (S) => i(S.target.value), placeholder: "e.g. Crawler Worker VPS", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Category" }),
-            /* @__PURE__ */ t("select", { value: c, onChange: (_) => f(_.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: m, onChange: (S) => f(S.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "infrastructure", children: "Infrastructure" }),
               /* @__PURE__ */ e("option", { value: "ai_credits", children: "AI Credits" }),
               /* @__PURE__ */ e("option", { value: "support", children: "Support" }),
@@ -4937,37 +4937,37 @@ function er({ saasOverview: a, onRefreshSaas: n }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Amount (USD)" }),
-            /* @__PURE__ */ e("input", { required: !0, type: "number", step: "0.01", min: "0.01", value: d, onChange: (_) => k(_.target.value), placeholder: "12.00", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { required: !0, type: "number", step: "0.01", min: "0.01", value: l, onChange: (S) => w(S.target.value), placeholder: "12.00", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Notes" }),
-          /* @__PURE__ */ e("input", { value: y, onChange: (_) => x(_.target.value), placeholder: "Invoice reference", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { value: g, onChange: (S) => A(S.target.value), placeholder: "Invoice reference", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: m, className: "w-full py-2.5 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
-          /* @__PURE__ */ e(Rt, { className: "w-3.5 h-3.5" }),
-          /* @__PURE__ */ e("span", { children: m ? "Saving..." : "Add Expense" })
+        /* @__PURE__ */ t("button", { type: "submit", disabled: c, className: "w-full py-2.5 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
+          /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5" }),
+          /* @__PURE__ */ e("span", { children: c ? "Saving..." : "Add Expense" })
         ] })
       ] }),
       /* @__PURE__ */ e("div", { className: "lg:col-span-8", children: /* @__PURE__ */ e(
         be,
         {
           rows: s,
-          rowKey: (_) => _.id,
+          rowKey: (S) => S.id,
           emptyTitle: "No recorded operating expenses",
           emptyDescription: "Expenses added here are subtracted cleanly from Commercial USD revenue.",
           columns: [
-            { key: "title", header: "Expense", render: (_) => /* @__PURE__ */ e("span", { className: "font-semibold", children: _.title }) },
-            { key: "category", header: "Category", render: (_) => /* @__PURE__ */ e(E, { tone: "neutral", children: _.category }) },
-            { key: "amount", header: "Amount", render: (_) => /* @__PURE__ */ t("span", { className: "font-semibold dn-ent-tabular", children: [
+            { key: "title", header: "Expense", render: (S) => /* @__PURE__ */ e("span", { className: "font-semibold", children: S.title }) },
+            { key: "category", header: "Category", render: (S) => /* @__PURE__ */ e(O, { tone: "neutral", children: S.category }) },
+            { key: "amount", header: "Amount", render: (S) => /* @__PURE__ */ t("span", { className: "font-semibold dn-ent-tabular", children: [
               "$",
-              (_.amount_usd !== void 0 ? Number(_.amount_usd) : Number(_.amount_cents || 0) / 100).toFixed(2)
+              (S.amount_usd !== void 0 ? Number(S.amount_usd) : Number(S.amount_cents || 0) / 100).toFixed(2)
             ] }) },
-            { key: "date", header: "Recorded", render: (_) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-500 font-mono", children: String(_.created_at || _.incurred_at || "").slice(0, 10) }) },
+            { key: "date", header: "Recorded", render: (S) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-500 font-mono", children: String(S.created_at || S.incurred_at || "").slice(0, 10) }) },
             {
               key: "actions",
               header: "",
-              render: (_) => /* @__PURE__ */ e("button", { type: "button", onClick: () => C(_), className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer", title: "Delete expense", children: /* @__PURE__ */ e(ct, { className: "w-3.5 h-3.5 text-rose-500" }) })
+              render: (S) => /* @__PURE__ */ e("button", { type: "button", onClick: () => v(S), className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer", title: "Delete expense", children: /* @__PURE__ */ e(ct, { className: "w-3.5 h-3.5 text-rose-500" }) })
             }
           ]
         }
@@ -4976,12 +4976,12 @@ function er({ saasOverview: a, onRefreshSaas: n }) {
     /* @__PURE__ */ e(
       zt,
       {
-        open: !!l,
-        onClose: () => C(null),
-        onConfirm: F,
-        busy: m,
+        open: !!d,
+        onClose: () => v(null),
+        onConfirm: $,
+        busy: c,
         title: "Delete Operating Expense",
-        message: `Remove "${l?.title || ""}" from operating expenses?`,
+        message: `Remove "${d?.title || ""}" from operating expenses?`,
         confirmLabel: "Delete"
       }
     )
@@ -4994,7 +4994,7 @@ function tr({
   savingPayment: r,
   notice: o
 }) {
-  const [i, c] = h(!1), f = a?.localAccounts?.customMethods || [];
+  const [i, m] = h(!1), f = a?.localAccounts?.customMethods || [];
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
@@ -5002,7 +5002,7 @@ function tr({
         category: "Finance & Billing",
         title: "Payment Gateway & Transfer Accounts",
         subtitle: "Configure POS/HMS card processing and local bank / wallet payment destinations.",
-        badge: /* @__PURE__ */ e(E, { tone: "amber", children: "Commercial Card Checkout: Controlled Beta Disabled" })
+        badge: /* @__PURE__ */ e(O, { tone: "amber", children: "Commercial Card Checkout: Controlled Beta Disabled" })
       }
     ),
     o && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", children: o }),
@@ -5011,7 +5011,7 @@ function tr({
         /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ t("h2", { className: "text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2", children: [
-              /* @__PURE__ */ e(Je, { className: "w-4 h-4 text-indigo-600" }),
+              /* @__PURE__ */ e(Qe, { className: "w-4 h-4 text-indigo-600" }),
               /* @__PURE__ */ e("span", { children: "Card Gateway (POS/HMS Licensing)" })
             ] }),
             /* @__PURE__ */ e("p", { className: "text-slate-500 dark:text-slate-400 mt-0.5", children: "Commercial NOVA AI SaaS live card collection stays off until merchant eligibility is confirmed." })
@@ -5020,7 +5020,7 @@ function tr({
             "select",
             {
               value: a?.cardGateway?.mode || "TEST",
-              onChange: (d) => n({ ...a, cardGateway: { ...a.cardGateway, mode: d.target.value } }),
+              onChange: (l) => n({ ...a, cardGateway: { ...a.cardGateway, mode: l.target.value } }),
               className: "px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold",
               children: [
                 /* @__PURE__ */ e("option", { value: "TEST", children: "TEST / SANDBOX" }),
@@ -5032,13 +5032,13 @@ function tr({
         /* @__PURE__ */ t("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Publishable Key" }),
-            /* @__PURE__ */ e("input", { value: a?.cardGateway?.publishableKey || "", onChange: (d) => n({ ...a, cardGateway: { ...a.cardGateway, publishableKey: d.target.value } }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { value: a?.cardGateway?.publishableKey || "", onChange: (l) => n({ ...a, cardGateway: { ...a.cardGateway, publishableKey: l.target.value } }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Secret Key" }),
             /* @__PURE__ */ t("div", { className: "flex gap-2", children: [
-              /* @__PURE__ */ e("input", { type: i ? "text" : "password", value: a?.cardGateway?.secretKey || "", onChange: (d) => n({ ...a, cardGateway: { ...a.cardGateway, secretKey: d.target.value } }), className: "flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" }),
-              /* @__PURE__ */ e("button", { type: "button", onClick: () => c((d) => !d), className: "px-3 rounded-lg dn-ent-btn-secondary cursor-pointer", children: i ? "Hide" : "Show" })
+              /* @__PURE__ */ e("input", { type: i ? "text" : "password", value: a?.cardGateway?.secretKey || "", onChange: (l) => n({ ...a, cardGateway: { ...a.cardGateway, secretKey: l.target.value } }), className: "flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" }),
+              /* @__PURE__ */ e("button", { type: "button", onClick: () => m((l) => !l), className: "px-3 rounded-lg dn-ent-btn-secondary cursor-pointer", children: i ? "Hide" : "Show" })
             ] })
           ] })
         ] })
@@ -5053,48 +5053,48 @@ function tr({
             "button",
             {
               type: "button",
-              onClick: () => n((d) => ({
-                ...d,
+              onClick: () => n((l) => ({
+                ...l,
                 localAccounts: {
-                  ...d.localAccounts,
-                  customMethods: [...d?.localAccounts?.customMethods || [], { id: `pm_${Date.now()}`, name: "", title: "", number: "", iban: "", note: "" }]
+                  ...l.localAccounts,
+                  customMethods: [...l?.localAccounts?.customMethods || [], { id: `pm_${Date.now()}`, name: "", title: "", number: "", iban: "", note: "" }]
                 }
               })),
               className: "px-3 py-1.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer inline-flex items-center gap-1",
               children: [
-                /* @__PURE__ */ e(Rt, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5" }),
                 /* @__PURE__ */ e("span", { children: "Add Method" })
               ]
             }
           )
         ] }),
-        /* @__PURE__ */ e("div", { className: "space-y-3", children: f.map((d) => /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-5 gap-2 items-end", children: [
+        /* @__PURE__ */ e("div", { className: "space-y-3", children: f.map((l) => /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-5 gap-2 items-end", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "Bank / Wallet" }),
-            /* @__PURE__ */ e("input", { value: d.name || "", onChange: (k) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((x) => x.id === d.id ? { ...x, name: k.target.value } : x) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: l.name || "", onChange: (w) => n((g) => ({ ...g, localAccounts: { ...g.localAccounts, customMethods: g.localAccounts.customMethods.map((A) => A.id === l.id ? { ...A, name: w.target.value } : A) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "Account Title" }),
-            /* @__PURE__ */ e("input", { value: d.title || "", onChange: (k) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((x) => x.id === d.id ? { ...x, title: k.target.value } : x) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: l.title || "", onChange: (w) => n((g) => ({ ...g, localAccounts: { ...g.localAccounts, customMethods: g.localAccounts.customMethods.map((A) => A.id === l.id ? { ...A, title: w.target.value } : A) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "Account / Wallet #" }),
-            /* @__PURE__ */ e("input", { value: d.number || "", onChange: (k) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((x) => x.id === d.id ? { ...x, number: k.target.value } : x) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { value: l.number || "", onChange: (w) => n((g) => ({ ...g, localAccounts: { ...g.localAccounts, customMethods: g.localAccounts.customMethods.map((A) => A.id === l.id ? { ...A, number: w.target.value } : A) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "IBAN / Note" }),
-            /* @__PURE__ */ e("input", { value: d.iban || d.note || "", onChange: (k) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((x) => x.id === d.id ? { ...x, iban: k.target.value } : x) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { value: l.iban || l.note || "", onChange: (w) => n((g) => ({ ...g, localAccounts: { ...g.localAccounts, customMethods: g.localAccounts.customMethods.map((A) => A.id === l.id ? { ...A, iban: w.target.value } : A) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] }),
           /* @__PURE__ */ e(
             "button",
             {
               type: "button",
-              onClick: () => n((k) => ({ ...k, localAccounts: { ...k.localAccounts, customMethods: k.localAccounts.customMethods.filter((y) => y.id !== d.id) } })),
+              onClick: () => n((w) => ({ ...w, localAccounts: { ...w.localAccounts, customMethods: w.localAccounts.customMethods.filter((g) => g.id !== l.id) } })),
               className: "px-2.5 py-1.5 rounded-md dn-ent-btn-secondary text-rose-600 cursor-pointer justify-self-start sm:justify-self-end",
               children: /* @__PURE__ */ e(ct, { className: "w-3.5 h-3.5" })
             }
           )
-        ] }, d.id)) }),
+        ] }, l.id)) }),
         /* @__PURE__ */ e("div", { className: "flex justify-end", children: /* @__PURE__ */ e("button", { type: "submit", disabled: r, className: "px-5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: r ? "Saving..." : "Save Payment Gateway Settings" }) })
       ] })
     ] })
@@ -5118,8 +5118,8 @@ function ar({ safeCronLogs: a = [], onTriggerMidnightCron: n }) {
               r(!0), i("");
               try {
                 await n(), i("Midnight subscription cycle cron executed cleanly.");
-              } catch (c) {
-                i(`Error: ${c.message}`);
+              } catch (m) {
+                i(`Error: ${m.message}`);
               } finally {
                 r(!1);
               }
@@ -5136,25 +5136,25 @@ function ar({ safeCronLogs: a = [], onTriggerMidnightCron: n }) {
     o && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: o }),
     /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 flex items-center justify-between gap-3 text-xs", children: [
       /* @__PURE__ */ t("div", { className: "flex items-center gap-3", children: [
-        /* @__PURE__ */ e("span", { className: "w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center", children: /* @__PURE__ */ e(Ts, { className: "w-4 h-4" }) }),
+        /* @__PURE__ */ e("span", { className: "w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center", children: /* @__PURE__ */ e(Rs, { className: "w-4 h-4" }) }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-white", children: "HMAC & Sync Webhook Endpoints" }),
           /* @__PURE__ */ e("div", { className: "text-slate-500 dark:text-slate-400", children: "Signed commercial webhooks (`/api/nova-saas.php?action=billing_webhook`) & POS lifecycle hooks active." })
         ] })
       ] }),
-      /* @__PURE__ */ e(E, { tone: "emerald", children: "Listening" })
+      /* @__PURE__ */ e(O, { tone: "emerald", children: "Listening" })
     ] }),
     /* @__PURE__ */ e(
       be,
       {
         rows: a,
-        rowKey: (c, f) => c.id || f,
+        rowKey: (m, f) => m.id || f,
         emptyTitle: "No cron runs logged in this session",
         emptyDescription: "Trigger the midnight cron above to audit billing cycle transitions and grace-period checks.",
         columns: [
-          { key: "time", header: "Timestamp", render: (c) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(c.timestamp || c.createdAt || "").slice(0, 19).replace("T", " ") }) },
-          { key: "type", header: "Job", render: (c) => /* @__PURE__ */ e(E, { tone: "indigo", children: c.type || "CRON" }) },
-          { key: "msg", header: "Execution Detail", render: (c) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-700 dark:text-slate-300", children: c.message || c.details || JSON.stringify(c) }) }
+          { key: "time", header: "Timestamp", render: (m) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(m.timestamp || m.createdAt || "").slice(0, 19).replace("T", " ") }) },
+          { key: "type", header: "Job", render: (m) => /* @__PURE__ */ e(O, { tone: "indigo", children: m.type || "CRON" }) },
+          { key: "msg", header: "Execution Detail", render: (m) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-700 dark:text-slate-300", children: m.message || m.details || JSON.stringify(m) }) }
         ]
       }
     )
@@ -5167,16 +5167,16 @@ function sr({
   onSaveRemoteConfig: r,
   onOpenInstallModal: o
 }) {
-  const [i, c] = h(a?.name || "DigitalsNova"), [f, d] = h(a?.logoUrl || "/assets/logo.png"), [k, y] = h({
+  const [i, m] = h(a?.name || "DigitalsNova"), [f, l] = h(a?.logoUrl || "/assets/logo.png"), [w, g] = h({
     globalNoticeActive: !1,
     globalNotice: "",
     globalNoticeType: "INFO",
     maintenanceMode: !1,
     maintenanceMessage: "Scheduled system maintenance in progress. Offline POS records remain safe.",
     ...s || {}
-  }), [x, m] = h(!1), [g, P] = h("");
+  }), [A, c] = h(!1), [y, L] = h("");
   return ne(() => {
-    s && typeof s == "object" && y((l) => ({ ...l, ...s }));
+    s && typeof s == "object" && g((d) => ({ ...d, ...s }));
   }, [s]), /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
@@ -5191,36 +5191,36 @@ function sr({
             onClick: o,
             className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
             children: [
-              /* @__PURE__ */ e(ot, { className: "w-3.5 h-3.5" }),
+              /* @__PURE__ */ e(qe, { className: "w-3.5 h-3.5" }),
               /* @__PURE__ */ e("span", { children: "Install Desktop / Mobile App" })
             ]
           }
         )
       }
     ),
-    g && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300", children: g }),
+    y && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300", children: y }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: async (l) => {
-        if (l.preventDefault(), !!n) {
-          m(!0);
+      /* @__PURE__ */ t("form", { onSubmit: async (d) => {
+        if (d.preventDefault(), !!n) {
+          c(!0);
           try {
-            await n({ ...a || {}, name: i, logoUrl: f }), P("Platform branding saved cleanly.");
+            await n({ ...a || {}, name: i, logoUrl: f }), L("Platform branding saved cleanly.");
           } finally {
-            m(!1);
+            c(!1);
           }
         }
       }, className: "dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "Platform Branding & Logo" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Platform Display Name" }),
-          /* @__PURE__ */ e("input", { value: i, onChange: (l) => c(l.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { value: i, onChange: (d) => m(d.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Official Logo URL / Data URI" }),
           /* @__PURE__ */ t("div", { className: "flex gap-2 items-center", children: [
-            /* @__PURE__ */ e("input", { value: f, onChange: (l) => d(l.target.value), className: "flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" }),
+            /* @__PURE__ */ e("input", { value: f, onChange: (d) => l(d.target.value), className: "flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" }),
             /* @__PURE__ */ t("label", { className: "px-3 py-2 rounded-lg dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1 font-semibold", children: [
-              /* @__PURE__ */ e(Dn, { className: "w-3.5 h-3.5" }),
+              /* @__PURE__ */ e($n, { className: "w-3.5 h-3.5" }),
               /* @__PURE__ */ e("span", { children: "Upload" }),
               /* @__PURE__ */ e(
                 "input",
@@ -5228,28 +5228,28 @@ function sr({
                   type: "file",
                   accept: "image/*",
                   className: "hidden",
-                  onChange: (l) => {
-                    const C = l.target.files?.[0];
-                    if (!C) return;
+                  onChange: (d) => {
+                    const v = d.target.files?.[0];
+                    if (!v) return;
                     const b = new FileReader();
-                    b.onload = (R) => typeof R.target?.result == "string" && d(R.target.result), b.readAsDataURL(C);
+                    b.onload = (E) => typeof E.target?.result == "string" && l(E.target.result), b.readAsDataURL(v);
                   }
                 }
               )
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: x, className: "px-4 py-2 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: "Save Platform Identity" })
+        /* @__PURE__ */ e("button", { type: "submit", disabled: A, className: "px-4 py-2 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: "Save Platform Identity" })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "Remote Portal Broadcast & Maintenance" }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 cursor-pointer font-semibold", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!k.globalNoticeActive, onChange: (l) => y({ ...k, globalNoticeActive: l.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!w.globalNoticeActive, onChange: (d) => g({ ...w, globalNoticeActive: d.target.checked }) }),
           /* @__PURE__ */ e("span", { children: "Broadcast announcement inside client POS & Admin portals" })
         ] }),
-        /* @__PURE__ */ e("input", { value: k.globalNotice || "", onChange: (l) => y({ ...k, globalNotice: l.target.value }), placeholder: "Client broadcast message...", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" }),
+        /* @__PURE__ */ e("input", { value: w.globalNotice || "", onChange: (d) => g({ ...w, globalNotice: d.target.value }), placeholder: "Client broadcast message...", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 cursor-pointer font-semibold text-rose-600 dark:text-rose-400", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!k.maintenanceMode, onChange: (l) => y({ ...k, maintenanceMode: l.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!w.maintenanceMode, onChange: (d) => g({ ...w, maintenanceMode: d.target.checked }) }),
           /* @__PURE__ */ t("span", { className: "inline-flex items-center gap-1", children: [
             /* @__PURE__ */ e(Et, { className: "w-3.5 h-3.5" }),
             " Enable Scheduled Maintenance Lock (non-SuperAdmin)"
@@ -5259,13 +5259,13 @@ function sr({
           "button",
           {
             type: "button",
-            disabled: x,
+            disabled: A,
             onClick: async () => {
-              m(!0);
+              c(!0);
               try {
-                await r({ ...k, pushUpdate: !1 }), P("Remote portal configuration synced cleanly.");
+                await r({ ...w, pushUpdate: !1 }), L("Remote portal configuration synced cleanly.");
               } finally {
-                m(!1);
+                c(!1);
               }
             },
             className: "px-4 py-2 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer",
@@ -5282,24 +5282,24 @@ function sr({
           /* @__PURE__ */ e("div", { className: "text-slate-500 dark:text-slate-400", children: "Controlled Beta Commercial SaaS mode · IndexedDB offline queue active." })
         ] })
       ] }),
-      /* @__PURE__ */ e(E, { tone: "emerald", children: "Lifetime Master License Active" })
+      /* @__PURE__ */ e(O, { tone: "emerald", children: "Lifetime Master License Active" })
     ] })
   ] });
 }
 async function G(a, { method: n = "GET", params: s = null, body: r = null } = {}) {
   const o = new URLSearchParams({ action: a });
   if (s && typeof s == "object")
-    for (const [y, x] of Object.entries(s))
-      x != null && x !== "" && o.set(y, String(x));
-  const i = localStorage.getItem("dn_nova_auth_token") || "", c = localStorage.getItem("dn_nova_sa_local_key") || "", f = {};
-  i && (f.Authorization = `Bearer ${i}`), c && (f["X-Nova-Sa-Key"] = c), n !== "GET" && (f["Content-Type"] = "application/json");
-  const d = await fetch(`/api/nova-saas.php?${o.toString()}`, {
+    for (const [g, A] of Object.entries(s))
+      A != null && A !== "" && o.set(g, String(A));
+  const i = localStorage.getItem("dn_nova_auth_token") || "", m = localStorage.getItem("dn_nova_sa_local_key") || "", f = {};
+  i && (f.Authorization = `Bearer ${i}`), m && (f["X-Nova-Sa-Key"] = m), n !== "GET" && (f["Content-Type"] = "application/json");
+  const l = await fetch(`/api/nova-saas.php?${o.toString()}`, {
     method: n,
     headers: f,
     credentials: "include",
     body: n === "GET" ? void 0 : JSON.stringify(r || {})
-  }), k = await d.json().catch(() => ({ ok: !1, error: "Invalid server response" }));
-  return !d.ok && k.ok !== !1 && (k.ok = !1), k;
+  }), w = await l.json().catch(() => ({ ok: !1, error: "Invalid server response" }));
+  return !l.ok && w.ok !== !1 && (w.ok = !1), w;
 }
 function Ne(a) {
   try {
@@ -5328,68 +5328,68 @@ const nr = [
   { id: "enterprise", label: "Enterprise Subscription" }
 ];
 function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
-  const [r, o] = h([]), [i, c] = h(!0), [f, d] = h(""), [k, y] = h("ALL"), [x, m] = h("ALL"), [g, P] = h(1), [T, l] = h(null), [C, b] = h(null), [R, $] = h(!1), [F, _] = h(""), [D, N] = h(null), [w, I] = h(null), [p, M] = h(null), [A, K] = h(null), ge = async () => {
-    c(!0);
-    const v = await G("sa_customers_list");
-    v?.ok && Array.isArray(v.customers) && o(v.customers), c(!1);
+  const [r, o] = h([]), [i, m] = h(!0), [f, l] = h(""), [w, g] = h("ALL"), [A, c] = h("ALL"), [y, L] = h(1), [R, d] = h(null), [v, b] = h(null), [E, C] = h(!1), [$, S] = h(""), [D, N] = h(null), [x, P] = h(null), [p, I] = h(null), [M, q] = h(null), ge = async () => {
+    m(!0);
+    const k = await G("sa_customers_list");
+    k?.ok && Array.isArray(k.customers) && o(k.customers), m(!1);
   };
   ne(() => {
     ge();
   }, []);
-  const se = async (v) => {
-    l(v), b(null), N(null), I(null), M(null);
-    const O = await G("sa_customer_detail", { params: { organizationId: v } });
-    O?.ok && b(O);
+  const se = async (k) => {
+    d(k), b(null), N(null), P(null), I(null);
+    const z = await G("sa_customer_detail", { params: { organizationId: k } });
+    z?.ok && b(z);
   }, de = pe(() => {
-    const v = f.trim().toLowerCase();
-    return r.filter((O) => {
-      const H = String(O.accountType || O.account_type || "trial").toLowerCase();
-      return !(k !== "ALL" && H !== k || x !== "ALL" && String(O.status || "active").toLowerCase() !== x || v && !`${O.id} ${O.name} ${O.ownerName} ${O.username} ${O.ownerEmail} ${O.primary_domain} ${O.detected_industry} ${O.phone} ${O.country}`.toLowerCase().includes(v));
+    const k = f.trim().toLowerCase();
+    return r.filter((z) => {
+      const H = String(z.accountType || z.account_type || "trial").toLowerCase();
+      return !(w !== "ALL" && H !== w || A !== "ALL" && String(z.status || "active").toLowerCase() !== A || k && !`${z.id} ${z.name} ${z.ownerName} ${z.username} ${z.ownerEmail} ${z.primary_domain} ${z.detected_industry} ${z.phone} ${z.country}`.toLowerCase().includes(k));
     });
-  }, [r, k, x, f]), le = async () => {
-    if (A) {
-      $(!0), _("");
+  }, [r, w, A, f]), le = async () => {
+    if (M) {
+      C(!0), S("");
       try {
-        const { kind: v, org: O } = A;
-        if (v === "reset_password") {
-          const H = await G("sa_customer_reset_password", { method: "POST", body: { organizationId: O.id } });
+        const { kind: k, org: z } = M;
+        if (k === "reset_password") {
+          const H = await G("sa_customer_reset_password", { method: "POST", body: { organizationId: z.id } });
           if (!H.ok) throw new Error(H.error || "Failed");
-          N(H), _(`One-time temporary password generated and active sessions revoked for ${H.email}.`);
-        } else if (v === "revoke_sessions") {
-          const H = await G("sa_customer_revoke_sessions", { method: "POST", body: { organizationId: O.id } });
+          N(H), S(`One-time temporary password generated and active sessions revoked for ${H.email}.`);
+        } else if (k === "revoke_sessions") {
+          const H = await G("sa_customer_revoke_sessions", { method: "POST", body: { organizationId: z.id } });
           if (!H.ok) throw new Error(H.error || "Failed");
-          _(`Revoked active sessions (${H.revokedUsers || 1} user).`);
-        } else if (v === "toggle_lock") {
-          const H = !O.userLocked, me = await G("sa_customer_update", { method: "POST", body: { organizationId: O.id, locked: H, status: H ? "suspended" : "active" } });
+          S(`Revoked active sessions (${H.revokedUsers || 1} user).`);
+        } else if (k === "toggle_lock") {
+          const H = !z.userLocked, me = await G("sa_customer_update", { method: "POST", body: { organizationId: z.id, locked: H, status: H ? "suspended" : "active" } });
           if (!me.ok) throw new Error(me.error || "Failed");
-          _(H ? "Customer account locked." : "Customer account unlocked.");
-        } else if (v === "send_invite") {
-          const H = await G("sa_customer_send_invite", { method: "POST", body: { organizationId: O.id, validDays: 7 } });
+          S(H ? "Customer account locked." : "Customer account unlocked.");
+        } else if (k === "send_invite") {
+          const H = await G("sa_customer_send_invite", { method: "POST", body: { organizationId: z.id, validDays: 7 } });
           if (!H.ok) throw new Error(H.error || "Failed");
-          I(H), _(`Expiring account invitation generated for ${H.email}.`);
+          P(H), S(`Expiring account invitation generated for ${H.email}.`);
         }
-        await ge(), T && await se(T), n && n();
-      } catch (v) {
-        _(`Error: ${v.message}`);
+        await ge(), R && await se(R), n && n();
+      } catch (k) {
+        S(`Error: ${k.message}`);
       } finally {
-        $(!1), K(null);
+        C(!1), q(null);
       }
     }
-  }, ce = async (v) => {
-    $(!0);
+  }, ce = async (k) => {
+    C(!0);
     try {
-      const O = await G("sa_support_enter", {
+      const z = await G("sa_support_enter", {
         method: "POST",
-        body: { organizationId: v, reason: "Platform Owner workspace inspection", readOnly: !0, durationMinutes: 30 }
+        body: { organizationId: k, reason: "Platform Owner workspace inspection", readOnly: !0, durationMinutes: 30 }
       });
-      if (!O.ok) throw new Error(O.error || "Could not launch support session");
-      M(O), _(`Support mode session started for ${O.organizationName} (Read-Only, expires in 30 mins).`);
-    } catch (O) {
-      _(`Error: ${O.message}`);
+      if (!z.ok) throw new Error(z.error || "Could not launch support session");
+      I(z), S(`Support mode session started for ${z.organizationName} (Read-Only, expires in 30 mins).`);
+    } catch (z) {
+      S(`Error: ${z.message}`);
     } finally {
-      $(!1);
+      C(!1);
     }
-  }, u = a?.commercialMetrics || {}, j = r.filter((v) => v.isComplimentary || v.account_type === "complimentary").length, Z = r.filter((v) => v.registration_source === "manual_super_admin").length;
+  }, u = a?.commercialMetrics || {}, B = r.filter((k) => k.isComplimentary || k.account_type === "complimentary").length, Z = r.filter((k) => k.registration_source === "manual_super_admin").length;
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
@@ -5397,7 +5397,7 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
         category: "Business Management · Platform Owner",
         title: "Customer Management",
         subtitle: "Complete directory of registered, manually created, complimentary, partner, demo and paid NOVA AI customers.",
-        badge: /* @__PURE__ */ t(E, { tone: "indigo", children: [
+        badge: /* @__PURE__ */ t(O, { tone: "indigo", children: [
           r.length,
           " Organizations"
         ] }),
@@ -5408,7 +5408,7 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
               href: "/api/nova-saas.php?action=sa_export_csv&type=customers",
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary inline-flex items-center gap-1.5",
               children: [
-                /* @__PURE__ */ e(ot, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e(qe, { className: "w-3.5 h-3.5" }),
                 /* @__PURE__ */ e("span", { children: "Export CSV" })
               ]
             }
@@ -5430,41 +5430,41 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4", children: [
       /* @__PURE__ */ e(W, { label: "Total Customers", value: r.length, subtext: `${Z} manual · ${r.length - Z} self-reg`, icon: ut, tone: "indigo" }),
-      /* @__PURE__ */ e(W, { label: "Active Paid Customers", value: Number(u.activePaidCustomers || 0), subtext: "Excludes free & sandbox", icon: Ke, tone: "emerald" }),
-      /* @__PURE__ */ e(W, { label: "Complimentary / Lifetime", value: j, subtext: "$0 paid revenue contribution", icon: Ie, tone: "amber" }),
+      /* @__PURE__ */ e(W, { label: "Active Paid Customers", value: Number(u.activePaidCustomers || 0), subtext: "Excludes free & sandbox", icon: Je, tone: "emerald" }),
+      /* @__PURE__ */ e(W, { label: "Complimentary / Lifetime", value: B, subtext: "$0 paid revenue contribution", icon: Ie, tone: "amber" }),
       /* @__PURE__ */ e(W, { label: "Free Trials", value: Number(u.freeTrialCustomers || 0), subtext: "14-day sandbox workspaces", icon: dt, tone: "slate" })
     ] }),
-    F && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800 flex items-center justify-between", children: [
-      /* @__PURE__ */ e("span", { children: F }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => _(""), className: "text-slate-500 hover:text-slate-900 dark:text-slate-300", children: "×" })
+    $ && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800 flex items-center justify-between", children: [
+      /* @__PURE__ */ e("span", { children: $ }),
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => S(""), className: "text-slate-500 hover:text-slate-900 dark:text-slate-300", children: "×" })
     ] }),
     /* @__PURE__ */ e(
       bt,
       {
         search: f,
-        onSearchChange: (v) => {
-          d(v), P(1);
+        onSearchChange: (k) => {
+          l(k), L(1);
         },
         searchPlaceholder: "Search ID, name, business, username, email, domain, country...",
         filters: /* @__PURE__ */ t("div", { className: "flex flex-wrap items-center gap-1.5", children: [
-          nr.map((v) => /* @__PURE__ */ e(
+          nr.map((k) => /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               onClick: () => {
-                y(v.id), P(1);
+                g(k.id), L(1);
               },
-              className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${k === v.id ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
-              children: v.label
+              className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${w === k.id ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
+              children: k.label
             },
-            v.id
+            k.id
           )),
           /* @__PURE__ */ t(
             "select",
             {
-              value: x,
-              onChange: (v) => {
-                m(v.target.value), P(1);
+              value: A,
+              onChange: (k) => {
+                c(k.target.value), L(1);
               },
               className: "px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200",
               children: [
@@ -5481,97 +5481,97 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
       be,
       {
         rows: de,
-        page: g,
+        page: y,
         pageSize: 10,
-        onPageChange: P,
-        rowKey: (v) => v.id,
+        onPageChange: L,
+        rowKey: (k) => k.id,
         emptyTitle: i ? "Loading registered customers..." : "No customers match current filter",
         emptyDescription: "Self-registered businesses and manually provisioned accounts appear here.",
         columns: [
           {
             key: "identity",
             header: "Customer / Business",
-            render: (v) => /* @__PURE__ */ t("div", { className: "min-w-[190px]", children: [
-              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: v.name }),
+            render: (k) => /* @__PURE__ */ t("div", { className: "min-w-[190px]", children: [
+              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: k.name }),
               /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-200", children: [
-                v.ownerName || "—",
+                k.ownerName || "—",
                 " · @",
-                v.username || "user"
+                k.username || "user"
               ] }),
               /* @__PURE__ */ t("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: [
-                v.id,
+                k.id,
                 " · ",
-                v.ownerEmail
+                k.ownerEmail
               ] })
             ] })
           },
           {
             key: "domain",
             header: "Website & Industry",
-            render: (v) => /* @__PURE__ */ t("div", { className: "text-xs min-w-[140px]", children: [
-              /* @__PURE__ */ e("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: v.primary_domain || "Pending URL" }),
-              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: v.detected_industry || "Not scanned" }),
-              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: [v.phone, v.country].filter(Boolean).join(" · ") || "No phone/country" })
+            render: (k) => /* @__PURE__ */ t("div", { className: "text-xs min-w-[140px]", children: [
+              /* @__PURE__ */ e("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: k.primary_domain || "Pending URL" }),
+              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: k.detected_industry || "Not scanned" }),
+              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: [k.phone, k.country].filter(Boolean).join(" · ") || "No phone/country" })
             ] })
           },
           {
             key: "source",
             header: "Source & Access",
-            render: (v) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              /* @__PURE__ */ e(E, { tone: v.isComplimentary ? "amber" : v.account_type === "paid" ? "emerald" : "indigo", children: (v.accessType || v.account_type || "trial").replace(/_/g, " ") }),
+            render: (k) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
+              /* @__PURE__ */ e(O, { tone: k.isComplimentary ? "amber" : k.account_type === "paid" ? "emerald" : "indigo", children: (k.accessType || k.account_type || "trial").replace(/_/g, " ") }),
               /* @__PURE__ */ t("div", { className: "text-[10px] text-slate-600 dark:text-slate-300", children: [
-                v.registration_source === "manual_super_admin" ? "Manual Admin" : "Self-Registered",
+                k.registration_source === "manual_super_admin" ? "Manual Admin" : "Self-Registered",
                 " · ",
-                v.emailVerified ? "Email Verified" : "Unverified"
+                k.emailVerified ? "Email Verified" : "Unverified"
               ] })
             ] })
           },
           {
             key: "subscription",
             header: "Plan & Expiry",
-            render: (v) => /* @__PURE__ */ t("div", { className: "text-xs", children: [
-              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50 uppercase", children: v.plan_id || "trial" }),
-              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: v.isLifetime ? "Lifetime Validity" : String(v.periodEnd || "").slice(0, 10) || "—" })
+            render: (k) => /* @__PURE__ */ t("div", { className: "text-xs", children: [
+              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50 uppercase", children: k.plan_id || "trial" }),
+              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: k.isLifetime ? "Lifetime Validity" : String(k.periodEnd || "").slice(0, 10) || "—" })
             ] })
           },
           {
             key: "usage",
             header: "Bots / Usage",
-            render: (v) => /* @__PURE__ */ t("div", { className: "text-xs dn-ent-tabular", children: [
+            render: (k) => /* @__PURE__ */ t("div", { className: "text-xs dn-ent-tabular", children: [
               /* @__PURE__ */ t("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: [
-                v.assistantsCount || 0,
+                k.assistantsCount || 0,
                 " bots · ",
-                v.installationsCount || 0,
+                k.installationsCount || 0,
                 " installs"
               ] }),
               /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: [
-                v.monthlyMessages || 0,
+                k.monthlyMessages || 0,
                 " / ",
-                v.msgLimit || 50,
+                k.msgLimit || 50,
                 " msgs"
               ] }),
               /* @__PURE__ */ t("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: [
                 "Paid: $",
-                Number(v.verifiedPaidUsd || 0).toFixed(2)
+                Number(k.verifiedPaidUsd || 0).toFixed(2)
               ] })
             ] })
           },
           {
             key: "status",
             header: "Status / Login",
-            render: (v) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              /* @__PURE__ */ e(E, { tone: v.status === "suspended" || v.userLocked ? "rose" : "emerald", children: v.userLocked ? "LOCKED" : String(v.status || "active").toUpperCase() }),
-              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: v.lastLoginAt ? `Login ${String(v.lastLoginAt).slice(0, 10)}` : `Reg ${String(v.created_at || "").slice(0, 10)}` })
+            render: (k) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
+              /* @__PURE__ */ e(O, { tone: k.status === "suspended" || k.userLocked ? "rose" : "emerald", children: k.userLocked ? "LOCKED" : String(k.status || "active").toUpperCase() }),
+              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: k.lastLoginAt ? `Login ${String(k.lastLoginAt).slice(0, 10)}` : `Reg ${String(k.created_at || "").slice(0, 10)}` })
             ] })
           },
           {
             key: "actions",
             header: "Actions",
-            render: (v) => /* @__PURE__ */ t(
+            render: (k) => /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => se(v.id),
+                onClick: () => se(k.id),
                 className: "px-2.5 py-1.5 rounded-md dn-ent-btn-secondary text-xs font-semibold cursor-pointer inline-flex items-center gap-1",
                 children: [
                   /* @__PURE__ */ e(Sa, { className: "w-3.5 h-3.5" }),
@@ -5586,16 +5586,16 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     /* @__PURE__ */ e(
       We,
       {
-        open: !!T,
-        onClose: () => l(null),
-        title: C?.organization?.name || "Customer Account",
-        subtitle: C?.users?.[0] ? `${C.users[0].name} (@${C.users[0].username || "user"}) · ${C.users[0].email}` : "Loading details...",
-        footer: C && /* @__PURE__ */ t(
+        open: !!R,
+        onClose: () => d(null),
+        title: v?.organization?.name || "Customer Account",
+        subtitle: v?.users?.[0] ? `${v.users[0].name} (@${v.users[0].username || "user"}) · ${v.users[0].email}` : "Loading details...",
+        footer: v && /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            disabled: R,
-            onClick: () => ce(C.organization.id),
+            disabled: E,
+            onClick: () => ce(v.organization.id),
             className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
             children: [
               /* @__PURE__ */ e(Oe, { className: "w-3.5 h-3.5" }),
@@ -5603,13 +5603,13 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
             ]
           }
         ),
-        children: C && /* @__PURE__ */ t("div", { className: "space-y-4 text-xs", children: [
+        children: v && /* @__PURE__ */ t("div", { className: "space-y-4 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-2.5", children: [
             /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => K({ kind: "reset_password", org: C.organization, title: "Reset Customer Password", msg: "Generate a cryptographically random temporary password (displayed once) and require password change on next login? Existing sessions will be revoked immediately." }),
+                onClick: () => q({ kind: "reset_password", org: v.organization, title: "Reset Customer Password", msg: "Generate a cryptographically random temporary password (displayed once) and require password change on next login? Existing sessions will be revoked immediately." }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
                   /* @__PURE__ */ e(Ie, { className: "w-3.5 h-3.5 text-indigo-600" }),
@@ -5621,7 +5621,7 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
               "button",
               {
                 type: "button",
-                onClick: () => K({ kind: "send_invite", org: C.organization, title: "Generate Account Invitation", msg: "Create a single-use expiring activation link (valid 7 days) so this customer can set their own password securely?" }),
+                onClick: () => q({ kind: "send_invite", org: v.organization, title: "Generate Account Invitation", msg: "Create a single-use expiring activation link (valid 7 days) so this customer can set their own password securely?" }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
                   /* @__PURE__ */ e(_n, { className: "w-3.5 h-3.5 text-indigo-600" }),
@@ -5633,7 +5633,7 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
               "button",
               {
                 type: "button",
-                onClick: () => K({ kind: "revoke_sessions", org: C.organization, title: "Revoke Active Sessions", msg: "Invalidate all active JWT sessions for all users in this customer workspace?" }),
+                onClick: () => q({ kind: "revoke_sessions", org: v.organization, title: "Revoke Active Sessions", msg: "Invalidate all active JWT sessions for all users in this customer workspace?" }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
                   /* @__PURE__ */ e(Ba, { className: "w-3.5 h-3.5 text-amber-600" }),
@@ -5645,16 +5645,16 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
               "button",
               {
                 type: "button",
-                onClick: () => K({
+                onClick: () => q({
                   kind: "toggle_lock",
-                  org: { ...C.organization, userLocked: C.users?.[0]?.locked },
-                  title: C.users?.[0]?.locked ? "Unlock Account" : "Lock Customer Account",
-                  msg: C.users?.[0]?.locked ? "Restore customer login and workspace access?" : "Immediately block customer login and suspend this workspace?"
+                  org: { ...v.organization, userLocked: v.users?.[0]?.locked },
+                  title: v.users?.[0]?.locked ? "Unlock Account" : "Lock Customer Account",
+                  msg: v.users?.[0]?.locked ? "Restore customer login and workspace access?" : "Immediately block customer login and suspend this workspace?"
                 }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
-                  C.users?.[0]?.locked ? /* @__PURE__ */ e(za, { className: "w-3.5 h-3.5 text-emerald-600" }) : /* @__PURE__ */ e(Lt, { className: "w-3.5 h-3.5 text-rose-600" }),
-                  /* @__PURE__ */ e("span", { children: C.users?.[0]?.locked ? "Unlock Account" : "Lock / Suspend" })
+                  v.users?.[0]?.locked ? /* @__PURE__ */ e(za, { className: "w-3.5 h-3.5 text-emerald-600" }) : /* @__PURE__ */ e(Lt, { className: "w-3.5 h-3.5 text-rose-600" }),
+                  /* @__PURE__ */ e("span", { children: v.users?.[0]?.locked ? "Unlock Account" : "Lock / Suspend" })
                 ]
               }
             )
@@ -5676,17 +5676,17 @@ Temp Password: ${D.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
               /* @__PURE__ */ e("span", { children: "Copy Once" })
             ] })
           ] }),
-          w && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5", children: [
+          x && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5", children: [
             /* @__PURE__ */ t("div", { className: "font-bold text-indigo-900 dark:text-indigo-200", children: [
               "Single-Use Activation Invitation (Expires ",
-              String(w.expiresAt).slice(0, 10),
+              String(x.expiresAt).slice(0, 10),
               ")"
             ] }),
             /* @__PURE__ */ t("div", { className: "font-mono break-all text-slate-900 dark:text-slate-100", children: [
               location.origin,
-              w.inviteUrl
+              x.inviteUrl
             ] }),
-            /* @__PURE__ */ t("button", { type: "button", onClick: () => Ne(`${location.origin}${w.inviteUrl}`), className: "px-2.5 py-1 rounded dn-ent-btn-primary text-xs font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+            /* @__PURE__ */ t("button", { type: "button", onClick: () => Ne(`${location.origin}${x.inviteUrl}`), className: "px-2.5 py-1 rounded dn-ent-btn-primary text-xs font-semibold cursor-pointer inline-flex items-center gap-1", children: [
               /* @__PURE__ */ e(fe, { className: "w-3 h-3" }),
               /* @__PURE__ */ e("span", { children: "Copy Invitation URL" })
             ] })
@@ -5702,30 +5702,30 @@ Temp Password: ${D.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
             /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-50", children: "Subscription & Entitlements" }),
             /* @__PURE__ */ t("div", { className: "text-slate-700 dark:text-slate-300", children: [
               "Plan: ",
-              /* @__PURE__ */ e("strong", { className: "uppercase", children: C.subscription?.plan_id }),
+              /* @__PURE__ */ e("strong", { className: "uppercase", children: v.subscription?.plan_id }),
               " · Mode: ",
-              /* @__PURE__ */ e("strong", { children: C.subscription?.access_type || C.subscription?.mode })
+              /* @__PURE__ */ e("strong", { children: v.subscription?.access_type || v.subscription?.mode })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-700 dark:text-slate-300", children: [
               "Messages Used: ",
               /* @__PURE__ */ t("strong", { children: [
-                C.usageMonth?.messages || 0,
+                v.usageMonth?.messages || 0,
                 " / ",
-                C.subscription?.msg_limit || 50
+                v.subscription?.msg_limit || 50
               ] }),
               " · Spend Cap: ",
               /* @__PURE__ */ t("strong", { children: [
                 "$",
-                C.subscription?.spend_cap_usd ?? 25
+                v.subscription?.spend_cap_usd ?? 25
               ] })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-700 dark:text-slate-300", children: [
               "Assistants (",
-              C.assistants?.length || 0,
+              v.assistants?.length || 0,
               " / ",
-              C.subscription?.bot_limit || 1,
+              v.subscription?.bot_limit || 1,
               "): ",
-              (C.assistants || []).map((v) => v.name).join(", ") || "None yet"
+              (v.assistants || []).map((k) => k.name).join(", ") || "None yet"
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5", children: [
@@ -5735,19 +5735,19 @@ Temp Password: ${D.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
               {
                 type: "button",
                 onClick: () => {
-                  const v = C.subscription || {}, O = C.users?.[0] || {}, H = C.assistants?.[0], me = [
-                    `Business: ${C.organization.name}`,
-                    `Username: ${O.username || ""}`,
-                    `Email: ${O.email || ""}`,
+                  const k = v.subscription || {}, z = v.users?.[0] || {}, H = v.assistants?.[0], me = [
+                    `Business: ${v.organization.name}`,
+                    `Username: ${z.username || ""}`,
+                    `Email: ${z.email || ""}`,
                     `Studio Login URL: ${location.origin}/nova-ai/studio/`,
-                    `Plan: ${v.plan_id} (${v.access_type || v.mode})`,
-                    `Validity: ${v.is_lifetime ? "Lifetime" : String(v.current_period_end || "").slice(0, 10)}`,
-                    `Limits: ${v.bot_limit} assistants, ${v.msg_limit} msgs/mo, $${v.spend_cap_usd ?? 25} AI spend cap`,
+                    `Plan: ${k.plan_id} (${k.access_type || k.mode})`,
+                    `Validity: ${k.is_lifetime ? "Lifetime" : String(k.current_period_end || "").slice(0, 10)}`,
+                    `Limits: ${k.bot_limit} assistants, ${k.msg_limit} msgs/mo, $${k.spend_cap_usd ?? 25} AI spend cap`,
                     `Assistant: ${H?.name || "Not created yet"}`,
                     H?.widget_id ? `Embed Snippet: <script src="https://digitalsnova.com/nova/embed.js" data-widget-id="${H.widget_id}" async><\/script>` : ""
                   ].filter(Boolean).join(`
 `);
-                  Ne(me), _("Onboarding summary copied (credentials excluded cleanly).");
+                  Ne(me), S("Onboarding summary copied (credentials excluded cleanly).");
                 },
                 className: "px-3 py-1.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer inline-flex items-center gap-1.5",
                 children: [
@@ -5763,12 +5763,12 @@ Temp Password: ${D.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
     /* @__PURE__ */ e(
       zt,
       {
-        open: !!A,
-        onClose: () => K(null),
+        open: !!M,
+        onClose: () => q(null),
         onConfirm: le,
-        busy: R,
-        title: A?.title || "Confirm Action",
-        message: A?.msg || "",
+        busy: E,
+        title: M?.title || "Confirm Action",
+        message: M?.msg || "",
         confirmLabel: "Proceed",
         tone: "indigo"
       }
@@ -5803,7 +5803,7 @@ function or({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     credentialMode: "temp_password",
     createInitialAssistant: !0,
     assistantName: ""
-  }), [c, f] = h(!1), [d, k] = h(""), [y, x] = h(null);
+  }), [m, f] = h(!1), [l, w] = h(""), [g, A] = h(null);
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
@@ -5822,16 +5822,16 @@ function or({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
         )
       }
     ),
-    d && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800", children: d }),
+    l && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800", children: l }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: async (g) => {
-        g.preventDefault(), f(!0), k(""), x(null);
+      /* @__PURE__ */ t("form", { onSubmit: async (y) => {
+        y.preventDefault(), f(!0), w(""), A(null);
         try {
-          const P = await G("sa_customer_create", { method: "POST", body: o });
-          if (!P.ok) throw new Error(P.error || "Failed to create customer");
-          x(P), n && n();
-        } catch (P) {
-          k(P.message);
+          const L = await G("sa_customer_create", { method: "POST", body: o });
+          if (!L.ok) throw new Error(L.error || "Failed to create customer");
+          A(L), n && n();
+        } catch (L) {
+          w(L.message);
         } finally {
           f(!1);
         }
@@ -5840,118 +5840,118 @@ function or({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
         /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Customer Full Name *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: o.customerName, onChange: (g) => i({ ...o, customerName: g.target.value }), placeholder: "Ayesha Siddiqui", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, value: o.customerName, onChange: (y) => i({ ...o, customerName: y.target.value }), placeholder: "Ayesha Siddiqui", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Business Name *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: o.businessName, onChange: (g) => i({ ...o, businessName: g.target.value }), placeholder: "Luxe Atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, value: o.businessName, onChange: (y) => i({ ...o, businessName: y.target.value }), placeholder: "Luxe Atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Username *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: o.username, onChange: (g) => i({ ...o, username: g.target.value }), placeholder: "luxe_atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { required: !0, value: o.username, onChange: (y) => i({ ...o, username: y.target.value }), placeholder: "luxe_atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Registered Email *" }),
-            /* @__PURE__ */ e("input", { required: !0, type: "email", value: o.email, onChange: (g) => i({ ...o, email: g.target.value }), placeholder: "owner@luxeatelier.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, type: "email", value: o.email, onChange: (y) => i({ ...o, email: y.target.value }), placeholder: "owner@luxeatelier.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Phone Number" }),
-            /* @__PURE__ */ e("input", { value: o.phone, onChange: (g) => i({ ...o, phone: g.target.value }), placeholder: "+92 300 0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: o.phone, onChange: (y) => i({ ...o, phone: y.target.value }), placeholder: "+92 300 0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Country" }),
-            /* @__PURE__ */ e("input", { value: o.country, onChange: (g) => i({ ...o, country: g.target.value }), placeholder: "Pakistan", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: o.country, onChange: (y) => i({ ...o, country: y.target.value }), placeholder: "Pakistan", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { className: "sm:col-span-2", children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Website URL" }),
-            /* @__PURE__ */ e("input", { type: "url", value: o.websiteUrl, onChange: (g) => i({ ...o, websiteUrl: g.target.value }), placeholder: "https://example-business.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "url", value: o.websiteUrl, onChange: (y) => i({ ...o, websiteUrl: y.target.value }), placeholder: "https://example-business.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50 pt-2", children: "2. Subscription, Quota & Spend Caps" }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Tier" }),
-            /* @__PURE__ */ e("select", { value: o.planId, onChange: (g) => i({ ...o, planId: g.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: r.map((g) => /* @__PURE__ */ e("option", { value: g.id, children: g.name }, g.id)) })
+            /* @__PURE__ */ e("select", { value: o.planId, onChange: (y) => i({ ...o, planId: y.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: r.map((y) => /* @__PURE__ */ e("option", { value: y.id, children: y.name }, y.id)) })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Access Type" }),
-            /* @__PURE__ */ e("select", { value: o.accessType, onChange: (g) => i({ ...o, accessType: g.target.value, isLifetime: g.target.value === "complimentary_lifetime" }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: rr.map((g) => /* @__PURE__ */ e("option", { value: g.id, children: g.label }, g.id)) })
+            /* @__PURE__ */ e("select", { value: o.accessType, onChange: (y) => i({ ...o, accessType: y.target.value, isLifetime: y.target.value === "complimentary_lifetime" }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: rr.map((y) => /* @__PURE__ */ e("option", { value: y.id, children: y.label }, y.id)) })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Duration (Days)" }),
-            /* @__PURE__ */ e("input", { type: "number", disabled: o.isLifetime, value: o.durationDays, onChange: (g) => i({ ...o, durationDays: Number(g.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", disabled: o.isLifetime, value: o.durationDays, onChange: (y) => i({ ...o, durationDays: Number(y.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Messages Cap" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "10", value: o.monthlyMessages, onChange: (g) => i({ ...o, monthlyMessages: Number(g.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "10", value: o.monthlyMessages, onChange: (y) => i({ ...o, monthlyMessages: Number(y.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assistants Allowed" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "1", value: o.maxAssistants, onChange: (g) => i({ ...o, maxAssistants: Number(g.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "1", value: o.maxAssistants, onChange: (y) => i({ ...o, maxAssistants: Number(y.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly AI Spend Cap ($)" }),
-            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: o.spendCapUsd, onChange: (g) => i({ ...o, spendCapUsd: Number(g.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: o.spendCapUsd, onChange: (y) => i({ ...o, spendCapUsd: Number(y.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50 pt-2", children: "3. Credentials & Assistant Setup" }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Credential Delivery Method" }),
-            /* @__PURE__ */ t("select", { value: o.credentialMode, onChange: (g) => i({ ...o, credentialMode: g.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: o.credentialMode, onChange: (y) => i({ ...o, credentialMode: y.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "temp_password", children: "Generate One-Time Temporary Password (Force Change)" }),
               /* @__PURE__ */ e("option", { value: "invite", children: "Send Single-Use Activation Invitation Link" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Account Status" }),
-            /* @__PURE__ */ t("select", { value: o.accountStatus, onChange: (g) => i({ ...o, accountStatus: g.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: o.accountStatus, onChange: (y) => i({ ...o, accountStatus: y.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "active", children: "Active Immediately" }),
               /* @__PURE__ */ e("option", { value: "suspended", children: "Suspended (Pre-Provisioned)" })
             ] })
           ] })
         ] }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: o.createInitialAssistant, onChange: (g) => i({ ...o, createInitialAssistant: g.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: o.createInitialAssistant, onChange: (y) => i({ ...o, createInitialAssistant: y.target.checked }) }),
           /* @__PURE__ */ e("span", { children: "Also provision an initial AI Assistant for Platform Owner Onboarding" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: c, className: "w-full py-2.5 px-4 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-2", children: [
+        /* @__PURE__ */ t("button", { type: "submit", disabled: m, className: "w-full py-2.5 px-4 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-2", children: [
           /* @__PURE__ */ e(mt, { className: "w-4 h-4" }),
-          /* @__PURE__ */ e("span", { children: c ? "Creating Account..." : "Create Customer Account & Grant Access" })
+          /* @__PURE__ */ e("span", { children: m ? "Creating Account..." : "Create Customer Account & Grant Access" })
         ] })
       ] }),
       /* @__PURE__ */ t("div", { className: "lg:col-span-5 dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Onboarding Summary & Credentials" }),
-        y ? /* @__PURE__ */ t("div", { className: "space-y-3", children: [
+        g ? /* @__PURE__ */ t("div", { className: "space-y-3", children: [
           /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-emerald-900 dark:text-emerald-200", children: "Account Created Successfully" }),
             /* @__PURE__ */ t("div", { className: "text-slate-800 dark:text-slate-200", children: [
               "Organization ID: ",
-              /* @__PURE__ */ e("code", { children: y.organization?.id })
+              /* @__PURE__ */ e("code", { children: g.organization?.id })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-800 dark:text-slate-200", children: [
               "Username: ",
-              /* @__PURE__ */ e("code", { children: y.user?.username }),
+              /* @__PURE__ */ e("code", { children: g.user?.username }),
               " · Email: ",
-              /* @__PURE__ */ e("code", { children: y.user?.email })
+              /* @__PURE__ */ e("code", { children: g.user?.email })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-800 dark:text-slate-200", children: [
               "Studio Login: ",
               /* @__PURE__ */ e("code", { children: "/nova-ai/studio/" })
             ] })
           ] }),
-          y.oneTimeTempPassword && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
+          g.oneTimeTempPassword && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-amber-900 dark:text-amber-200", children: "Temporary Password (Shown Once)" }),
-            /* @__PURE__ */ e("div", { className: "font-mono text-sm font-bold text-slate-900 dark:text-white", children: y.oneTimeTempPassword }),
+            /* @__PURE__ */ e("div", { className: "font-mono text-sm font-bold text-slate-900 dark:text-white", children: g.oneTimeTempPassword }),
             /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => Ne(`Business: ${y.onboardingSummary.businessName}
+                onClick: () => Ne(`Business: ${g.onboardingSummary.businessName}
 Studio: ${location.origin}/nova-ai/studio/
-Username: ${y.user.username}
-Email: ${y.user.email}
-Temporary Password: ${y.oneTimeTempPassword}`),
+Username: ${g.user.username}
+Email: ${g.user.email}
+Temporary Password: ${g.oneTimeTempPassword}`),
                 className: "px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer inline-flex items-center gap-1",
                 children: [
                   /* @__PURE__ */ e(fe, { className: "w-3.5 h-3.5" }),
@@ -5960,18 +5960,18 @@ Temporary Password: ${y.oneTimeTempPassword}`),
               }
             )
           ] }),
-          y.inviteUrl && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5", children: [
+          g.inviteUrl && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-indigo-900 dark:text-indigo-200", children: "Single-Use Activation Link" }),
             /* @__PURE__ */ t("div", { className: "font-mono break-all text-slate-900 dark:text-slate-100", children: [
               location.origin,
-              y.inviteUrl
+              g.inviteUrl
             ] }),
-            /* @__PURE__ */ t("button", { type: "button", onClick: () => Ne(`${location.origin}${y.inviteUrl}`), className: "px-3 py-1 rounded dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+            /* @__PURE__ */ t("button", { type: "button", onClick: () => Ne(`${location.origin}${g.inviteUrl}`), className: "px-3 py-1 rounded dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center gap-1", children: [
               /* @__PURE__ */ e(fe, { className: "w-3 h-3" }),
               /* @__PURE__ */ e("span", { children: "Copy Invitation Link" })
             ] })
           ] }),
-          y.assistant && /* @__PURE__ */ e(
+          g.assistant && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
@@ -5989,12 +5989,12 @@ Temporary Password: ${y.oneTimeTempPassword}`),
   ] });
 }
 function lr() {
-  const [a, n] = h([]), [s, r] = h([]), [o, i] = h(""), [c, f] = h("Assist customer with website crawl and robot customization"), [d, k] = h(!0), [y, x] = h(null), [m, g] = h(!1), P = async () => {
-    const [l, C] = await Promise.all([G("sa_customers_list"), G("sa_support_sessions")]);
-    l?.ok && (n(l.customers || []), !o && (l.customers || [])[0] && i(l.customers[0].id)), C?.ok && r(C.sessions || []);
+  const [a, n] = h([]), [s, r] = h([]), [o, i] = h(""), [m, f] = h("Assist customer with website crawl and robot customization"), [l, w] = h(!0), [g, A] = h(null), [c, y] = h(!1), L = async () => {
+    const [d, v] = await Promise.all([G("sa_customers_list"), G("sa_support_sessions")]);
+    d?.ok && (n(d.customers || []), !o && (d.customers || [])[0] && i(d.customers[0].id)), v?.ok && r(v.sessions || []);
   };
   return ne(() => {
-    P();
+    L();
   }, []), /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
@@ -6002,44 +6002,44 @@ function lr() {
         category: "Platform Management · Audited Support",
         title: "Customer Workspace Support Access",
         subtitle: "Inspect any customer's NOVA Studio workspace via time-limited, audited support tokens without ever using their password.",
-        badge: /* @__PURE__ */ e(E, { tone: "amber", children: "Read-Only Default · Audited" })
+        badge: /* @__PURE__ */ e(O, { tone: "amber", children: "Read-Only Default · Audited" })
       }
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: async (l) => {
-        if (l.preventDefault(), !o) return;
-        g(!0);
-        const C = await G("sa_support_enter", {
+      /* @__PURE__ */ t("form", { onSubmit: async (d) => {
+        if (d.preventDefault(), !o) return;
+        y(!0);
+        const v = await G("sa_support_enter", {
           method: "POST",
-          body: { organizationId: o, reason: c, readOnly: d, durationMinutes: 30 }
+          body: { organizationId: o, reason: m, readOnly: l, durationMinutes: 30 }
         });
-        g(!1), C?.ok && (x(C), P());
+        y(!1), v?.ok && (A(v), L());
       }, className: "lg:col-span-5 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Launch Support Session (30 Min TTL)" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Target Customer Organization" }),
-          /* @__PURE__ */ e("select", { value: o, onChange: (l) => i(l.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: a.map((l) => /* @__PURE__ */ t("option", { value: l.id, children: [
-            l.name,
+          /* @__PURE__ */ e("select", { value: o, onChange: (d) => i(d.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: a.map((d) => /* @__PURE__ */ t("option", { value: d.id, children: [
+            d.name,
             " (",
-            l.ownerEmail,
+            d.ownerEmail,
             ")"
-          ] }, l.id)) })
+          ] }, d.id)) })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Audit Reason (Logged)" }),
-          /* @__PURE__ */ e("input", { required: !0, value: c, onChange: (l) => f(l.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, value: m, onChange: (d) => f(d.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: d, onChange: (l) => k(l.target.checked) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: l, onChange: (d) => w(d.target.checked) }),
           /* @__PURE__ */ e("span", { children: "Read-Only Inspection Mode (Recommended)" })
         ] }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: m || !o, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: m ? "Authorizing..." : "Start Support Session" }),
-        y && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5", children: [
+        /* @__PURE__ */ e("button", { type: "submit", disabled: c || !o, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: c ? "Authorizing..." : "Start Support Session" }),
+        g && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5", children: [
           /* @__PURE__ */ t("div", { className: "font-bold text-emerald-900 dark:text-emerald-200", children: [
             "Support Token Ready for ",
-            y.organizationName
+            g.organizationName
           ] }),
-          /* @__PURE__ */ t("a", { href: y.studioUrl, target: "_blank", rel: "noreferrer", className: "inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300 underline", children: [
+          /* @__PURE__ */ t("a", { href: g.studioUrl, target: "_blank", rel: "noreferrer", className: "inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300 underline", children: [
             /* @__PURE__ */ e("span", { children: "Open NOVA Studio Support View" }),
             /* @__PURE__ */ e(lt, { className: "w-3.5 h-3.5" })
           ] })
@@ -6049,14 +6049,14 @@ function lr() {
         be,
         {
           rows: s,
-          rowKey: (l) => l.id,
+          rowKey: (d) => d.id,
           emptyTitle: "No support sessions recorded",
           emptyDescription: "Time-limited Super Admin inspection sessions appear here.",
           columns: [
-            { key: "org", header: "Customer", render: (l) => /* @__PURE__ */ e("span", { className: "font-semibold", children: l.organizationName }) },
-            { key: "reason", header: "Audit Reason", render: (l) => /* @__PURE__ */ e("span", { className: "text-xs", children: l.reason }) },
-            { key: "mode", header: "Mode", render: (l) => /* @__PURE__ */ e(E, { tone: l.read_only ? "indigo" : "amber", children: l.read_only ? "Read-Only" : "Write Allowed" }) },
-            { key: "expires", header: "Expires / Ended", render: (l) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: l.ended_at ? `Ended ${l.ended_at.slice(11, 19)}` : String(l.expires_at).slice(0, 16) }) }
+            { key: "org", header: "Customer", render: (d) => /* @__PURE__ */ e("span", { className: "font-semibold", children: d.organizationName }) },
+            { key: "reason", header: "Audit Reason", render: (d) => /* @__PURE__ */ e("span", { className: "text-xs", children: d.reason }) },
+            { key: "mode", header: "Mode", render: (d) => /* @__PURE__ */ e(O, { tone: d.read_only ? "indigo" : "amber", children: d.read_only ? "Read-Only" : "Write Allowed" }) },
+            { key: "expires", header: "Expires / Ended", render: (d) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: d.ended_at ? `Ended ${d.ended_at.slice(11, 19)}` : String(d.expires_at).slice(0, 16) }) }
           ]
         }
       ) })
@@ -6064,11 +6064,11 @@ function lr() {
   ] });
 }
 function dr({ theme: a = {}, assistantName: n = "NOVA Assistant" }) {
-  const s = a.primaryColor || "#5B46F6", r = a.secondaryColor || "#14B8A6", o = a.robotBodyColor || "#FFFFFF", i = a.visorColor || "#0B1328", c = a.eyeGlowColor || "#60A5FA", f = a.accentGlowColor || s, d = a.surfaceTheme === "dark";
-  return /* @__PURE__ */ t("div", { className: `rounded-2xl border p-4 space-y-3 ${d ? "bg-slate-950 border-slate-800 text-slate-100" : "bg-slate-50 border-slate-200 text-slate-900"}`, children: [
+  const s = a.primaryColor || "#5B46F6", r = a.secondaryColor || "#14B8A6", o = a.robotBodyColor || "#FFFFFF", i = a.visorColor || "#0B1328", m = a.eyeGlowColor || "#60A5FA", f = a.accentGlowColor || s, l = a.surfaceTheme === "dark";
+  return /* @__PURE__ */ t("div", { className: `rounded-2xl border p-4 space-y-3 ${l ? "bg-slate-950 border-slate-800 text-slate-100" : "bg-slate-50 border-slate-200 text-slate-900"}`, children: [
     /* @__PURE__ */ t("div", { className: "flex items-center justify-between text-[11px] font-semibold", children: [
       /* @__PURE__ */ e("span", { children: "Live Robot & Widget Preview" }),
-      /* @__PURE__ */ t(E, { tone: "indigo", children: [
+      /* @__PURE__ */ t(O, { tone: "indigo", children: [
         a.avatarMode || "nova_robot",
         " · ",
         a.position || "right"
@@ -6078,19 +6078,19 @@ function dr({ theme: a = {}, assistantName: n = "NOVA Assistant" }) {
       /* @__PURE__ */ t("div", { style: { background: `linear-gradient(135deg, ${s}, ${r})` }, className: "px-3.5 py-2.5 text-white flex items-center gap-2.5", children: [
         /* @__PURE__ */ e("div", { className: "w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0", children: /* @__PURE__ */ t("svg", { viewBox: "0 0 120 124", width: "28", height: "28", fill: "none", "aria-hidden": "true", children: [
           /* @__PURE__ */ e("rect", { x: "57.5", y: "6", width: "5", height: "11", rx: "2.5", fill: f }),
-          /* @__PURE__ */ e("circle", { cx: "60", cy: "6", r: "4.5", fill: c }),
+          /* @__PURE__ */ e("circle", { cx: "60", cy: "6", r: "4.5", fill: m }),
           /* @__PURE__ */ e("rect", { x: "22", y: "18", width: "76", height: "54", rx: "25", fill: o, stroke: f, strokeWidth: "3" }),
           /* @__PURE__ */ e("rect", { x: "30", y: "26", width: "60", height: "38", rx: "17", fill: i }),
-          /* @__PURE__ */ e("rect", { x: "40", y: "38", width: "11", height: "14", rx: "5.5", fill: c }),
-          /* @__PURE__ */ e("rect", { x: "69", y: "38", width: "11", height: "14", rx: "5.5", fill: c })
+          /* @__PURE__ */ e("rect", { x: "40", y: "38", width: "11", height: "14", rx: "5.5", fill: m }),
+          /* @__PURE__ */ e("rect", { x: "69", y: "38", width: "11", height: "14", rx: "5.5", fill: m })
         ] }) }),
         /* @__PURE__ */ t("div", { className: "min-w-0", children: [
           /* @__PURE__ */ e("div", { className: "text-xs font-bold truncate", style: { fontFamily: a.fontFamily || "Inter" }, children: n }),
           /* @__PURE__ */ e("div", { className: "text-[10px] opacity-90", children: "Online · Branded AI Assistant" })
         ] })
       ] }),
-      /* @__PURE__ */ t("div", { className: `p-3 space-y-2 text-xs ${d ? "bg-slate-900 text-slate-200" : "bg-white text-slate-800"}`, style: { fontFamily: a.fontFamily || "Inter" }, children: [
-        /* @__PURE__ */ e("div", { className: `p-2 rounded-lg border text-[11px] ${d ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`, children: a.launcherGreeting || "Hi! Questions? Ask our AI assistant." }),
+      /* @__PURE__ */ t("div", { className: `p-3 space-y-2 text-xs ${l ? "bg-slate-900 text-slate-200" : "bg-white text-slate-800"}`, style: { fontFamily: a.fontFamily || "Inter" }, children: [
+        /* @__PURE__ */ e("div", { className: `p-2 rounded-lg border text-[11px] ${l ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`, children: a.launcherGreeting || "Hi! Questions? Ask our AI assistant." }),
         /* @__PURE__ */ e("div", { className: "flex justify-end", children: /* @__PURE__ */ e(
           "div",
           {
@@ -6099,8 +6099,8 @@ function dr({ theme: a = {}, assistantName: n = "NOVA Assistant" }) {
             children: /* @__PURE__ */ t("svg", { viewBox: "0 0 120 124", width: "30", height: "30", fill: "none", "aria-hidden": "true", children: [
               /* @__PURE__ */ e("rect", { x: "22", y: "20", width: "76", height: "54", rx: "26", fill: o, stroke: f, strokeWidth: "3" }),
               /* @__PURE__ */ e("rect", { x: "30", y: "28", width: "60", height: "38", rx: "17", fill: i }),
-              /* @__PURE__ */ e("rect", { x: "40", y: "39", width: "11", height: "14", rx: "5.5", fill: c }),
-              /* @__PURE__ */ e("rect", { x: "69", y: "39", width: "11", height: "14", rx: "5.5", fill: c })
+              /* @__PURE__ */ e("rect", { x: "40", y: "39", width: "11", height: "14", rx: "5.5", fill: m }),
+              /* @__PURE__ */ e("rect", { x: "69", y: "39", width: "11", height: "14", rx: "5.5", fill: m })
             ] })
           }
         ) })
@@ -6109,7 +6109,7 @@ function dr({ theme: a = {}, assistantName: n = "NOVA Assistant" }) {
   ] });
 }
 function cr({ onRefreshSaas: a }) {
-  const [n, s] = h([]), [r, o] = h([]), [i, c] = h({
+  const [n, s] = h([]), [r, o] = h([]), [i, m] = h({
     organizationId: "",
     planId: "business",
     accessType: "complimentary_lifetime",
@@ -6122,23 +6122,23 @@ function cr({ onRefreshSaas: a }) {
     spendCapUsd: 25,
     allowedDomainsText: "",
     assignImmediately: !0
-  }), [f, d] = h(""), [k, y] = h(!1), [x, m] = h(""), g = async () => {
-    const [l, C] = await Promise.all([G("sa_licenses_list"), G("sa_customers_list")]);
-    l?.ok && s(l.licenses || []), C?.ok && o(C.customers || []);
+  }), [f, l] = h(""), [w, g] = h(!1), [A, c] = h(""), y = async () => {
+    const [d, v] = await Promise.all([G("sa_licenses_list"), G("sa_customers_list")]);
+    d?.ok && s(d.licenses || []), v?.ok && o(v.customers || []);
   };
   ne(() => {
-    g();
+    y();
   }, []);
-  const P = async (l) => {
-    l.preventDefault(), y(!0), m("");
-    const C = i.allowedDomainsText.split(",").map((R) => R.trim()).filter(Boolean), b = await G("sa_license_generate", {
+  const L = async (d) => {
+    d.preventDefault(), g(!0), c("");
+    const v = i.allowedDomainsText.split(",").map((E) => E.trim()).filter(Boolean), b = await G("sa_license_generate", {
       method: "POST",
-      body: { ...i, allowedDomains: C }
+      body: { ...i, allowedDomains: v }
     });
-    if (y(!1), !b.ok) return m(`Error: ${b.error}`);
-    d(b.oneTimeActivationCode || ""), m("Cryptographic license generated cleanly."), g(), a && a();
-  }, T = async (l, C) => {
-    (await G("sa_license_update", { method: "POST", body: { licenseId: l, ...C } }))?.ok && (m(`License ${l} updated.`), g(), a && a());
+    if (g(!1), !b.ok) return c(`Error: ${b.error}`);
+    l(b.oneTimeActivationCode || ""), c("Cryptographic license generated cleanly."), y(), a && a();
+  }, R = async (d, v) => {
+    (await G("sa_license_update", { method: "POST", body: { licenseId: d, ...v } }))?.ok && (c(`License ${d} updated.`), y(), a && a());
   };
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
@@ -6147,35 +6147,35 @@ function cr({ onRefreshSaas: a }) {
         category: "Business Management · Licensing",
         title: "License & Access Generator",
         subtitle: "Generate cryptographically secure complimentary or custom SaaS licenses with explicit quotas and AI spend caps.",
-        badge: /* @__PURE__ */ t(E, { tone: "indigo", children: [
+        badge: /* @__PURE__ */ t(O, { tone: "indigo", children: [
           n.length,
           " Licenses"
         ] })
       }
     ),
-    x && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
-      /* @__PURE__ */ e("span", { children: x }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => m(""), children: "×" })
+    A && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
+      /* @__PURE__ */ e("span", { children: A }),
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => c(""), children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: P, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: L, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Generate Cryptographic License" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assign Customer Organization (Optional)" }),
-          /* @__PURE__ */ t("select", { value: i.organizationId, onChange: (l) => c({ ...i, organizationId: l.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+          /* @__PURE__ */ t("select", { value: i.organizationId, onChange: (d) => m({ ...i, organizationId: d.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
             /* @__PURE__ */ e("option", { value: "", children: "Unassigned (Customer Redeems Later)" }),
-            r.map((l) => /* @__PURE__ */ t("option", { value: l.id, children: [
-              l.name,
+            r.map((d) => /* @__PURE__ */ t("option", { value: d.id, children: [
+              d.name,
               " (",
-              l.ownerEmail,
+              d.ownerEmail,
               ")"
-            ] }, l.id))
+            ] }, d.id))
           ] })
         ] }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-2.5", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Tier" }),
-            /* @__PURE__ */ t("select", { value: i.planId, onChange: (l) => c({ ...i, planId: l.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.planId, onChange: (d) => m({ ...i, planId: d.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "starter", children: "Starter" }),
               /* @__PURE__ */ e("option", { value: "pro", children: "Professional" }),
               /* @__PURE__ */ e("option", { value: "business", children: "Business" })
@@ -6183,7 +6183,7 @@ function cr({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Access Type" }),
-            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (l) => c({ ...i, accessType: l.target.value, isLifetime: l.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (d) => m({ ...i, accessType: d.target.value, isLifetime: d.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "complimentary_lifetime", children: "Complimentary Lifetime" }),
               /* @__PURE__ */ e("option", { value: "complimentary_annual", children: "Complimentary Yearly" }),
               /* @__PURE__ */ e("option", { value: "complimentary_monthly", children: "Complimentary Monthly" }),
@@ -6193,36 +6193,36 @@ function cr({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assistants Limit" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.maxAssistants, onChange: (l) => c({ ...i, maxAssistants: Number(l.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.maxAssistants, onChange: (d) => m({ ...i, maxAssistants: Number(d.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Messages" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "50", value: i.monthlyMessages, onChange: (l) => c({ ...i, monthlyMessages: Number(l.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "50", value: i.monthlyMessages, onChange: (d) => m({ ...i, monthlyMessages: Number(d.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Token Cap / mo" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "10000", value: i.tokenLimit, onChange: (l) => c({ ...i, tokenLimit: Number(l.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "10000", value: i.tokenLimit, onChange: (d) => m({ ...i, tokenLimit: Number(d.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Spend Cap ($)" }),
-            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (l) => c({ ...i, spendCapUsd: Number(l.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (d) => m({ ...i, spendCapUsd: Number(d.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         !i.isLifetime && /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Validity Days" }),
-          /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.durationDays, onChange: (l) => c({ ...i, durationDays: Number(l.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.durationDays, onChange: (d) => m({ ...i, durationDays: Number(d.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Allowed Domains (comma separated, optional)" }),
-          /* @__PURE__ */ e("input", { value: i.allowedDomainsText, onChange: (l) => c({ ...i, allowedDomainsText: l.target.value }), placeholder: "example.com, shop.example.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { value: i.allowedDomainsText, onChange: (d) => m({ ...i, allowedDomainsText: d.target.value }), placeholder: "example.com, shop.example.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: i.assignImmediately, onChange: (l) => c({ ...i, assignImmediately: l.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: i.assignImmediately, onChange: (d) => m({ ...i, assignImmediately: d.target.checked }) }),
           /* @__PURE__ */ e("span", { children: "Activate immediately if organization selected" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: k, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
+        /* @__PURE__ */ t("button", { type: "submit", disabled: w, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
           /* @__PURE__ */ e(Ie, { className: "w-3.5 h-3.5" }),
-          /* @__PURE__ */ e("span", { children: k ? "Generating..." : "Generate Server-Signed License" })
+          /* @__PURE__ */ e("span", { children: w ? "Generating..." : "Generate Server-Signed License" })
         ] }),
         f && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
           /* @__PURE__ */ e("div", { className: "font-bold text-amber-900 dark:text-amber-200", children: "One-Time Activation Code (Stored Hashed via SHA-256)" }),
@@ -6237,49 +6237,49 @@ function cr({ onRefreshSaas: a }) {
         be,
         {
           rows: n,
-          rowKey: (l) => l.id,
+          rowKey: (d) => d.id,
           emptyTitle: "No SaaS licenses generated yet",
           emptyDescription: "Generate a complimentary or enterprise license code to get started.",
           columns: [
             {
               key: "code",
               header: "Masked Code",
-              render: (l) => /* @__PURE__ */ t("div", { children: [
-                /* @__PURE__ */ e("div", { className: "font-mono font-bold text-slate-900 dark:text-slate-50", children: l.masked_code }),
+              render: (d) => /* @__PURE__ */ t("div", { children: [
+                /* @__PURE__ */ e("div", { className: "font-mono font-bold text-slate-900 dark:text-slate-50", children: d.masked_code }),
                 /* @__PURE__ */ t("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: [
-                  l.access_type,
+                  d.access_type,
                   " · ",
-                  l.plan_id
+                  d.plan_id
                 ] })
               ] })
             },
-            { key: "org", header: "Customer", render: (l) => /* @__PURE__ */ e("span", { className: "font-semibold", children: l.organizationName || "Unassigned" }) },
+            { key: "org", header: "Customer", render: (d) => /* @__PURE__ */ e("span", { className: "font-semibold", children: d.organizationName || "Unassigned" }) },
             {
               key: "quotas",
               header: "Quotas & Cap",
-              render: (l) => /* @__PURE__ */ t("div", { className: "text-xs dn-ent-tabular", children: [
+              render: (d) => /* @__PURE__ */ t("div", { className: "text-xs dn-ent-tabular", children: [
                 /* @__PURE__ */ t("div", { children: [
-                  l.max_assistants,
+                  d.max_assistants,
                   " bots · ",
-                  Number(l.monthly_messages).toLocaleString(),
+                  Number(d.monthly_messages).toLocaleString(),
                   " msgs"
                 ] }),
                 /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: [
                   "Cap: $",
-                  Number(l.spend_cap_usd || 25).toFixed(2),
+                  Number(d.spend_cap_usd || 25).toFixed(2),
                   "/mo"
                 ] })
               ] })
             },
-            { key: "exp", header: "Validity", render: (l) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: l.is_lifetime ? "Lifetime" : String(l.expiry_date || "").slice(0, 10) }) },
-            { key: "status", header: "Status", render: (l) => /* @__PURE__ */ e(E, { tone: l.status === "active" ? "emerald" : "rose", children: String(l.status).toUpperCase() }) },
+            { key: "exp", header: "Validity", render: (d) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: d.is_lifetime ? "Lifetime" : String(d.expiry_date || "").slice(0, 10) }) },
+            { key: "status", header: "Status", render: (d) => /* @__PURE__ */ e(O, { tone: d.status === "active" ? "emerald" : "rose", children: String(d.status).toUpperCase() }) },
             {
               key: "actions",
               header: "Controls",
-              render: (l) => /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => T(l.id, { extendDays: 30 }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "+30d" }),
-                l.status === "active" ? /* @__PURE__ */ e("button", { type: "button", onClick: () => T(l.id, { status: "suspended" }), className: "px-2 py-1 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold cursor-pointer", children: "Suspend" }) : /* @__PURE__ */ e("button", { type: "button", onClick: () => T(l.id, { status: "active" }), className: "px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold cursor-pointer", children: "Reactivate" }),
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => T(l.id, { status: "revoked" }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "Revoke" })
+              render: (d) => /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => R(d.id, { extendDays: 30 }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "+30d" }),
+                d.status === "active" ? /* @__PURE__ */ e("button", { type: "button", onClick: () => R(d.id, { status: "suspended" }), className: "px-2 py-1 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold cursor-pointer", children: "Suspend" }) : /* @__PURE__ */ e("button", { type: "button", onClick: () => R(d.id, { status: "active" }), className: "px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold cursor-pointer", children: "Reactivate" }),
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => R(d.id, { status: "revoked" }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "Revoke" })
               ] })
             }
           ]
@@ -6299,18 +6299,18 @@ function mr() {
     discountAmountUsd: 0,
     maxRedemptions: 1,
     allowedDomain: ""
-  }), [o, i] = h(""), c = async () => {
-    const d = await G("sa_vouchers_list");
-    d?.ok && n(d.vouchers || []);
+  }), [o, i] = h(""), m = async () => {
+    const l = await G("sa_vouchers_list");
+    l?.ok && n(l.vouchers || []);
   };
   ne(() => {
-    c();
+    m();
   }, []);
-  const f = async (d) => {
-    d.preventDefault();
-    const k = await G("sa_voucher_create", { method: "POST", body: s });
-    if (!k.ok) return i(`Error: ${k.error}`);
-    i(`Created activation/discount code: ${k.voucher.code}`), r({ ...s, code: "" }), c();
+  const f = async (l) => {
+    l.preventDefault();
+    const w = await G("sa_voucher_create", { method: "POST", body: s });
+    if (!w.ok) return i(`Error: ${w.error}`);
+    i(`Created activation/discount code: ${w.voucher.code}`), r({ ...s, code: "" }), m();
   };
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
@@ -6319,7 +6319,7 @@ function mr() {
         category: "Finance & Billing · Promotions & Codes",
         title: "Activation Codes & Discount Coupons",
         subtitle: "Issue single-use complimentary activation codes, partner codes, trial extensions and percentage or fixed-amount coupons.",
-        badge: /* @__PURE__ */ t(E, { tone: "indigo", children: [
+        badge: /* @__PURE__ */ t(O, { tone: "indigo", children: [
           a.length,
           " Codes"
         ] })
@@ -6334,11 +6334,11 @@ function mr() {
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Create Voucher / Activation Code" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Custom Code (Blank = Random Secure)" }),
-          /* @__PURE__ */ e("input", { value: s.code, onChange: (d) => r({ ...s, code: d.target.value.toUpperCase() }), placeholder: "NOVA-BIZ-2026", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono uppercase" })
+          /* @__PURE__ */ e("input", { value: s.code, onChange: (l) => r({ ...s, code: l.target.value.toUpperCase() }), placeholder: "NOVA-BIZ-2026", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono uppercase" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Voucher Type" }),
-          /* @__PURE__ */ t("select", { value: s.voucherType, onChange: (d) => r({ ...s, voucherType: d.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+          /* @__PURE__ */ t("select", { value: s.voucherType, onChange: (l) => r({ ...s, voucherType: l.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
             /* @__PURE__ */ e("option", { value: "complimentary_single", children: "Single-Use Complimentary Activation" }),
             /* @__PURE__ */ e("option", { value: "promo_limited", children: "Limited-Use Promotional Code" }),
             /* @__PURE__ */ e("option", { value: "discount_100", children: "100% Discount Voucher" }),
@@ -6352,7 +6352,7 @@ function mr() {
         /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-2.5", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Target Plan" }),
-            /* @__PURE__ */ t("select", { value: s.planId, onChange: (d) => r({ ...s, planId: d.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: s.planId, onChange: (l) => r({ ...s, planId: l.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "starter", children: "Starter" }),
               /* @__PURE__ */ e("option", { value: "pro", children: "Professional" }),
               /* @__PURE__ */ e("option", { value: "business", children: "Business" })
@@ -6360,23 +6360,23 @@ function mr() {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Max Redemptions" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "1", value: s.maxRedemptions, onChange: (d) => r({ ...s, maxRedemptions: Number(d.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "1", value: s.maxRedemptions, onChange: (l) => r({ ...s, maxRedemptions: Number(l.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Duration (Days)" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "1", value: s.durationDays, onChange: (d) => r({ ...s, durationDays: Number(d.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "1", value: s.durationDays, onChange: (l) => r({ ...s, durationDays: Number(l.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Discount (%)" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "0", max: "100", value: s.discountPercent, onChange: (d) => r({ ...s, discountPercent: Number(d.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "0", max: "100", value: s.discountPercent, onChange: (l) => r({ ...s, discountPercent: Number(l.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Allowed Domain Restriction (Optional)" }),
-          /* @__PURE__ */ e("input", { value: s.allowedDomain, onChange: (d) => r({ ...s, allowedDomain: d.target.value }), placeholder: "domain.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { value: s.allowedDomain, onChange: (l) => r({ ...s, allowedDomain: l.target.value }), placeholder: "domain.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("button", { type: "submit", className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
-          /* @__PURE__ */ e($t, { className: "w-3.5 h-3.5" }),
+          /* @__PURE__ */ e(Dt, { className: "w-3.5 h-3.5" }),
           /* @__PURE__ */ e("span", { children: "Generate Code" })
         ] })
       ] }),
@@ -6384,41 +6384,41 @@ function mr() {
         be,
         {
           rows: a,
-          rowKey: (d) => d.id,
+          rowKey: (l) => l.id,
           emptyTitle: "No vouchers or activation codes created",
           emptyDescription: "Generated codes can be redeemed immediately inside NOVA Studio Billing.",
           columns: [
             {
               key: "code",
               header: "Code",
-              render: (d) => /* @__PURE__ */ t("div", { className: "flex items-center gap-2", children: [
-                /* @__PURE__ */ e("span", { className: "font-mono font-bold text-slate-900 dark:text-slate-50", children: d.code }),
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => Ne(d.code), className: "p-1 rounded dn-ent-btn-secondary cursor-pointer", title: "Copy code", children: /* @__PURE__ */ e(fe, { className: "w-3 h-3" }) })
+              render: (l) => /* @__PURE__ */ t("div", { className: "flex items-center gap-2", children: [
+                /* @__PURE__ */ e("span", { className: "font-mono font-bold text-slate-900 dark:text-slate-50", children: l.code }),
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => Ne(l.code), className: "p-1 rounded dn-ent-btn-secondary cursor-pointer", title: "Copy code", children: /* @__PURE__ */ e(fe, { className: "w-3 h-3" }) })
               ] })
             },
-            { key: "type", header: "Type & Plan", render: (d) => /* @__PURE__ */ t("span", { className: "text-xs", children: [
-              d.voucher_type,
+            { key: "type", header: "Type & Plan", render: (l) => /* @__PURE__ */ t("span", { className: "text-xs", children: [
+              l.voucher_type,
               " · ",
-              /* @__PURE__ */ e("strong", { children: d.plan_id })
+              /* @__PURE__ */ e("strong", { children: l.plan_id })
             ] }) },
-            { key: "usage", header: "Redemptions", render: (d) => /* @__PURE__ */ t("span", { className: "font-mono text-xs dn-ent-tabular", children: [
-              d.redemption_count,
+            { key: "usage", header: "Redemptions", render: (l) => /* @__PURE__ */ t("span", { className: "font-mono text-xs dn-ent-tabular", children: [
+              l.redemption_count,
               " / ",
-              d.max_redemptions
+              l.max_redemptions
             ] }) },
-            { key: "status", header: "Status", render: (d) => /* @__PURE__ */ e(E, { tone: d.status === "active" ? "emerald" : "neutral", children: String(d.status).toUpperCase() }) },
+            { key: "status", header: "Status", render: (l) => /* @__PURE__ */ e(O, { tone: l.status === "active" ? "emerald" : "neutral", children: String(l.status).toUpperCase() }) },
             {
               key: "action",
               header: "Toggle",
-              render: (d) => /* @__PURE__ */ e(
+              render: (l) => /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
                   onClick: async () => {
-                    await G("sa_voucher_toggle", { method: "POST", body: { voucherId: d.id } }), c();
+                    await G("sa_voucher_toggle", { method: "POST", body: { voucherId: l.id } }), m();
                   },
                   className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-xs font-semibold cursor-pointer",
-                  children: d.status === "active" ? "Disable" : "Enable"
+                  children: l.status === "active" ? "Disable" : "Enable"
                 }
               )
             }
@@ -6429,7 +6429,7 @@ function mr() {
   ] });
 }
 function ur({ onRefreshSaas: a }) {
-  const [n, s] = h({ accounts: [], summary: {}, paidRevenueContributionUsd: 0 }), [r, o] = h([]), [i, c] = h({
+  const [n, s] = h({ accounts: [], summary: {}, paidRevenueContributionUsd: 0 }), [r, o] = h([]), [i, m] = h({
     organizationId: "",
     planId: "business",
     accessType: "complimentary_lifetime",
@@ -6438,19 +6438,19 @@ function ur({ onRefreshSaas: a }) {
     msgLimit: 15e3,
     tokenLimit: 2e6,
     spendCapUsd: 25
-  }), [f, d] = h(""), k = async () => {
-    const [m, g] = await Promise.all([G("sa_complimentary_usage"), G("sa_customers_list")]);
-    m?.ok && s(m), g?.ok && (o(g.customers || []), !i.organizationId && (g.customers || [])[0] && c((P) => ({ ...P, organizationId: g.customers[0].id })));
+  }), [f, l] = h(""), w = async () => {
+    const [c, y] = await Promise.all([G("sa_complimentary_usage"), G("sa_customers_list")]);
+    c?.ok && s(c), y?.ok && (o(y.customers || []), !i.organizationId && (y.customers || [])[0] && m((L) => ({ ...L, organizationId: y.customers[0].id })));
   };
   ne(() => {
-    k();
+    w();
   }, []);
-  const y = async (m) => {
-    m.preventDefault();
-    const g = await G("sa_complimentary_grant", { method: "POST", body: i });
-    if (!g.ok) return d(`Error: ${g.error}`);
-    d("Complimentary entitlement & monthly AI spend cap applied ($0 paid revenue recorded)."), k(), a && a();
-  }, x = n.summary || {};
+  const g = async (c) => {
+    c.preventDefault();
+    const y = await G("sa_complimentary_grant", { method: "POST", body: i });
+    if (!y.ok) return l(`Error: ${y.error}`);
+    l("Complimentary entitlement & monthly AI spend cap applied ($0 paid revenue recorded)."), w(), a && a();
+  }, A = n.summary || {};
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
@@ -6458,35 +6458,35 @@ function ur({ onRefreshSaas: a }) {
         category: "Finance & Billing · Non-Revenue Access",
         title: "Complimentary Access & Cost Controls",
         subtitle: "Grant free or lifetime plans while strictly excluding them from paid revenue and enforcing monthly AI cost caps.",
-        badge: /* @__PURE__ */ e(E, { tone: "emerald", children: "Paid Revenue Contribution: $0.00" })
+        badge: /* @__PURE__ */ e(O, { tone: "emerald", children: "Paid Revenue Contribution: $0.00" })
       }
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-4 gap-4", children: [
-      /* @__PURE__ */ e(W, { label: "Complimentary / Free Orgs", value: Number(x.orgsCount || n.accounts?.length || 0), icon: je, tone: "indigo" }),
-      /* @__PURE__ */ e(W, { label: "Paid Revenue Counted", value: "$0.00", subtext: "Strictly excluded from MRR/ARR", icon: Ke, tone: "emerald" }),
-      /* @__PURE__ */ e(W, { label: "Complimentary Messages", value: Number(x.messages || 0).toLocaleString(), icon: it, tone: "amber" }),
-      /* @__PURE__ */ e(W, { label: "Actual Free Account AI Cost", value: `$${Number(x.aiCostUsd || 0).toFixed(5)}`, subtext: "Tracked directly from usage_events", icon: Et, tone: "rose" })
+      /* @__PURE__ */ e(W, { label: "Complimentary / Free Orgs", value: Number(A.orgsCount || n.accounts?.length || 0), icon: je, tone: "indigo" }),
+      /* @__PURE__ */ e(W, { label: "Paid Revenue Counted", value: "$0.00", subtext: "Strictly excluded from MRR/ARR", icon: Je, tone: "emerald" }),
+      /* @__PURE__ */ e(W, { label: "Complimentary Messages", value: Number(A.messages || 0).toLocaleString(), icon: ot, tone: "amber" }),
+      /* @__PURE__ */ e(W, { label: "Actual Free Account AI Cost", value: `$${Number(A.aiCostUsd || 0).toFixed(5)}`, subtext: "Tracked directly from usage_events", icon: Et, tone: "rose" })
     ] }),
     f && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
       /* @__PURE__ */ e("span", { children: f }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => d(""), children: "×" })
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => l(""), children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: y, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: g, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Grant Complimentary Entitlement" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Customer Organization" }),
-          /* @__PURE__ */ e("select", { value: i.organizationId, onChange: (m) => c({ ...i, organizationId: m.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: r.map((m) => /* @__PURE__ */ t("option", { value: m.id, children: [
-            m.name,
+          /* @__PURE__ */ e("select", { value: i.organizationId, onChange: (c) => m({ ...i, organizationId: c.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: r.map((c) => /* @__PURE__ */ t("option", { value: c.id, children: [
+            c.name,
             " (",
-            m.ownerEmail,
+            c.ownerEmail,
             ")"
-          ] }, m.id)) })
+          ] }, c.id)) })
         ] }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-2.5", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan" }),
-            /* @__PURE__ */ t("select", { value: i.planId, onChange: (m) => c({ ...i, planId: m.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.planId, onChange: (c) => m({ ...i, planId: c.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "starter", children: "Starter" }),
               /* @__PURE__ */ e("option", { value: "pro", children: "Professional" }),
               /* @__PURE__ */ e("option", { value: "business", children: "Business" })
@@ -6494,7 +6494,7 @@ function ur({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Access Type" }),
-            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (m) => c({ ...i, accessType: m.target.value, isLifetime: m.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (c) => m({ ...i, accessType: c.target.value, isLifetime: c.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "complimentary_lifetime", children: "Complimentary Lifetime" }),
               /* @__PURE__ */ e("option", { value: "complimentary_annual", children: "Complimentary Annual" }),
               /* @__PURE__ */ e("option", { value: "complimentary_monthly", children: "Complimentary Monthly" }),
@@ -6505,11 +6505,11 @@ function ur({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Messages Cap" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "10", value: i.msgLimit, onChange: (m) => c({ ...i, msgLimit: Number(m.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "10", value: i.msgLimit, onChange: (c) => m({ ...i, msgLimit: Number(c.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly AI Spend Cap ($)" }),
-            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (m) => c({ ...i, spendCapUsd: Number(m.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (c) => m({ ...i, spendCapUsd: Number(c.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         /* @__PURE__ */ e("button", { type: "submit", className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: "Apply Bounded Free Entitlement" })
@@ -6518,29 +6518,29 @@ function ur({ onRefreshSaas: a }) {
         be,
         {
           rows: n.accounts || [],
-          rowKey: (m) => m.organizationId,
+          rowKey: (c) => c.organizationId,
           emptyTitle: "No complimentary accounts active",
           emptyDescription: "Grant complimentary or trial access to monitor actual AI costs separately from revenue.",
           columns: [
-            { key: "org", header: "Customer", render: (m) => /* @__PURE__ */ e("span", { className: "font-semibold", children: m.organizationName }) },
-            { key: "access", header: "Plan & Type", render: (m) => /* @__PURE__ */ t("span", { className: "text-xs uppercase font-medium", children: [
-              m.planId,
+            { key: "org", header: "Customer", render: (c) => /* @__PURE__ */ e("span", { className: "font-semibold", children: c.organizationName }) },
+            { key: "access", header: "Plan & Type", render: (c) => /* @__PURE__ */ t("span", { className: "text-xs uppercase font-medium", children: [
+              c.planId,
               " · ",
-              String(m.accessType).replace(/_/g, " ")
+              String(c.accessType).replace(/_/g, " ")
             ] }) },
-            { key: "usage", header: "Usage vs Quota", render: (m) => /* @__PURE__ */ t("span", { className: "text-xs dn-ent-tabular", children: [
-              m.messagesUsed,
+            { key: "usage", header: "Usage vs Quota", render: (c) => /* @__PURE__ */ t("span", { className: "text-xs dn-ent-tabular", children: [
+              c.messagesUsed,
               " / ",
-              m.msgLimit,
+              c.msgLimit,
               " msgs · $",
-              Number(m.spendCapUsd).toFixed(2),
+              Number(c.spendCapUsd).toFixed(2),
               " cap"
             ] }) },
-            { key: "cost", header: "AI Cost (USD)", render: (m) => /* @__PURE__ */ t("span", { className: "font-mono font-semibold text-rose-600 dark:text-rose-400", children: [
+            { key: "cost", header: "AI Cost (USD)", render: (c) => /* @__PURE__ */ t("span", { className: "font-mono font-semibold text-rose-600 dark:text-rose-400", children: [
               "$",
-              Number(m.aiCostUsd || 0).toFixed(5)
+              Number(c.aiCostUsd || 0).toFixed(5)
             ] }) },
-            { key: "rev", header: "Paid Revenue", render: () => /* @__PURE__ */ e(E, { tone: "neutral", children: "$0.00 (Free)" }) }
+            { key: "rev", header: "Paid Revenue", render: () => /* @__PURE__ */ e(O, { tone: "neutral", children: "$0.00 (Free)" }) }
           ]
         }
       ) })
@@ -6548,7 +6548,7 @@ function ur({ onRefreshSaas: a }) {
   ] });
 }
 function pr({ saasOverview: a, onRefreshSaas: n }) {
-  const [s, r] = h([]), [o, i] = h([]), [c, f] = h({ organizationId: "", name: "", websiteUrl: "" }), [d, k] = h(null), [y, x] = h(null), [m, g] = h({
+  const [s, r] = h([]), [o, i] = h([]), [m, f] = h({ organizationId: "", name: "", websiteUrl: "" }), [l, w] = h(null), [g, A] = h(null), [c, y] = h({
     primaryColor: "#5B46F6",
     secondaryColor: "#14B8A6",
     robotBodyColor: "#FFFFFF",
@@ -6562,33 +6562,33 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
     avatarMode: "nova_robot",
     launcherGreeting: "Hi! Questions? Ask our AI assistant.",
     animationEnabled: !0
-  }), [P, T] = h(!1), [l, C] = h(""), b = async () => {
-    const [N, w] = await Promise.all([G("sa_assistants_list"), G("sa_customers_list")]);
-    N?.ok && r(N.assistants || []), w?.ok && (i(w.customers || []), !c.organizationId && (w.customers || [])[0] && f((I) => ({ ...I, organizationId: w.customers[0].id })));
+  }), [L, R] = h(!1), [d, v] = h(""), b = async () => {
+    const [N, x] = await Promise.all([G("sa_assistants_list"), G("sa_customers_list")]);
+    N?.ok && r(N.assistants || []), x?.ok && (i(x.customers || []), !m.organizationId && (x.customers || [])[0] && f((P) => ({ ...P, organizationId: x.customers[0].id })));
   };
   ne(() => {
     b();
   }, []);
-  const R = async (N) => {
-    N.preventDefault(), T(!0);
-    const w = await G("sa_assistant_create", { method: "POST", body: c });
-    if (T(!1), !w.ok) return C(`Error: ${w.error}`);
-    C(`Created assistant "${w.assistant.name}". You can now run autonomous website research & customize the NOVA robot.`), k(w.assistant), b(), n && n();
-  }, $ = async (N) => {
-    T(!0), C("Running SSRF-hardened autonomous website research...");
-    const w = await G("sa_research_start", {
+  const E = async (N) => {
+    N.preventDefault(), R(!0), v("Running plug-and-play setup: research, catalog extraction, branded robot & knowledge validation...");
+    const x = await G("sa_assistant_one_click_setup", { method: "POST", body: { organizationId: m.organizationId, name: m.name, websiteUrl: m.websiteUrl } });
+    if (R(!1), !x.ok) return v(`Error: ${x.error}`);
+    A(x), v(`Auto setup ready for "${x.assistant.name}" — ${x.readiness?.pagesCrawled || 0} pages, ${x.readiness?.productsCount || 0} products (${x.readiness?.platform || "Custom HTML"}).`), w(x.assistant), b(), n && n();
+  }, C = async (N) => {
+    R(!0), v("Running SSRF-hardened autonomous website research...");
+    const x = await G("sa_research_start", {
       method: "POST",
       body: { assistantId: N.id, url: N.website_url, maxPages: 8, sandboxPreview: !0 }
     });
-    T(!1), x(w), C(w.ok ? `Indexed ${w.pagesIndexed} page(s) (${w.businessProfile?.platform} · ${w.structuredProducts?.length || 0} structured products discovered).` : `Error: ${w.error}`), b();
-  }, F = async () => {
-    if (!d) return;
-    T(!0);
+    R(!1), A(x), v(x.ok ? `Indexed ${x.pagesIndexed} page(s) (${x.businessProfile?.platform} · ${x.structuredProducts?.length || 0} structured products discovered).` : `Error: ${x.error}`), b();
+  }, $ = async () => {
+    if (!l) return;
+    R(!0);
     const N = await G("sa_assistant_save_config", {
       method: "POST",
-      body: { assistantId: d.id, theme: m, onboardingStep: 8 }
+      body: { assistantId: l.id, theme: c, onboardingStep: 8 }
     });
-    T(!1), C(N.ok ? `Published animated NOVA robot branding to ${d.name} (live embeds update automatically).` : `Error: ${N.error}`);
+    R(!1), v(N.ok ? `Published animated NOVA robot branding to ${l.name} (live embeds update automatically).` : `Error: ${N.error}`);
   }, D = !!(a?.saasSettings || {}).globalKillSwitch;
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
@@ -6597,7 +6597,7 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
         category: "Business Management · Assisted Onboarding",
         title: "AI Assistants, Research & Robot Studio",
         subtitle: "Create customer assistants, run autonomous website & product discovery, and customize the animated NOVA robot.",
-        badge: /* @__PURE__ */ e(E, { tone: D ? "rose" : "emerald", children: D ? "Global Kill Switch ON" : `${s.length} Assistants` }),
+        badge: /* @__PURE__ */ e(O, { tone: D ? "rose" : "emerald", children: D ? "Global Kill Switch ON" : `${s.length} Assistants` }),
         actions: /* @__PURE__ */ e(
           "button",
           {
@@ -6611,16 +6611,16 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
         )
       }
     ),
-    l && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
-      /* @__PURE__ */ e("span", { children: l }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => C(""), children: "×" })
+    d && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
+      /* @__PURE__ */ e("span", { children: d }),
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => v(""), children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: R, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: E, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Platform Owner Assisted Onboarding" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Select Customer" }),
-          /* @__PURE__ */ e("select", { value: c.organizationId, onChange: (N) => f({ ...c, organizationId: N.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: o.map((N) => /* @__PURE__ */ t("option", { value: N.id, children: [
+          /* @__PURE__ */ e("select", { value: m.organizationId, onChange: (N) => f({ ...m, organizationId: N.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: o.map((N) => /* @__PURE__ */ t("option", { value: N.id, children: [
             N.name,
             " (",
             N.ownerEmail,
@@ -6629,14 +6629,14 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assistant Name" }),
-          /* @__PURE__ */ e("input", { required: !0, value: c.name, onChange: (N) => f({ ...c, name: N.target.value }), placeholder: "Acme Concierge AI", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, value: m.name, onChange: (N) => f({ ...m, name: N.target.value }), placeholder: "Acme Concierge AI", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Customer Website URL" }),
-          /* @__PURE__ */ e("input", { required: !0, type: "url", value: c.websiteUrl, onChange: (N) => f({ ...c, websiteUrl: N.target.value }), placeholder: "https://example-client.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, type: "url", value: m.websiteUrl, onChange: (N) => f({ ...m, websiteUrl: N.target.value }), placeholder: "https://example-client.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: P, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
-          /* @__PURE__ */ e(it, { className: "w-3.5 h-3.5" }),
+        /* @__PURE__ */ t("button", { type: "submit", disabled: L, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
+          /* @__PURE__ */ e(ot, { className: "w-3.5 h-3.5" }),
           /* @__PURE__ */ e("span", { children: "Create Customer Assistant" })
         ] })
       ] }),
@@ -6658,17 +6658,17 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
             },
             { key: "org", header: "Customer", render: (N) => /* @__PURE__ */ e("span", { className: "font-medium", children: N.organizationName }) },
             { key: "domain", header: "Domain", render: (N) => /* @__PURE__ */ e("span", { className: "text-xs", children: N.primary_domain || "—" }) },
-            { key: "status", header: "Status", render: (N) => /* @__PURE__ */ e(E, { tone: N.status === "active" ? "emerald" : "amber", children: N.status }) },
+            { key: "status", header: "Status", render: (N) => /* @__PURE__ */ e(O, { tone: N.status === "active" ? "emerald" : "amber", children: N.status }) },
             {
               key: "actions",
               header: "Onboarding Actions",
               render: (N) => /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
-                /* @__PURE__ */ t("button", { type: "button", onClick: () => $(N), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+                /* @__PURE__ */ t("button", { type: "button", onClick: () => C(N), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                   /* @__PURE__ */ e(Pn, { className: "w-3 h-3 text-indigo-600" }),
                   /* @__PURE__ */ e("span", { children: "Research" })
                 ] }),
                 /* @__PURE__ */ t("button", { type: "button", onClick: () => {
-                  k(N), x(null);
+                  w(N), A(null);
                 }, className: "px-2.5 py-1 rounded dn-ent-btn-primary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                   /* @__PURE__ */ e(ms, { className: "w-3 h-3" }),
                   /* @__PURE__ */ e("span", { children: "Robot Studio" })
@@ -6682,37 +6682,37 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
     /* @__PURE__ */ e(
       We,
       {
-        open: !!d,
-        onClose: () => k(null),
-        title: `Robot Customizer & Research: ${d?.name || ""}`,
-        subtitle: d?.primary_domain || d?.website_url || "Configure animated robot & inspect indexed products",
-        footer: /* @__PURE__ */ e("button", { type: "button", disabled: P, onClick: F, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer", children: "Publish Robot Appearance" }),
-        children: d && /* @__PURE__ */ t("div", { className: "space-y-4 text-xs", children: [
-          /* @__PURE__ */ e(dr, { theme: m, assistantName: d.name }),
+        open: !!l,
+        onClose: () => w(null),
+        title: `Robot Customizer & Research: ${l?.name || ""}`,
+        subtitle: l?.primary_domain || l?.website_url || "Configure animated robot & inspect indexed products",
+        footer: /* @__PURE__ */ e("button", { type: "button", disabled: L, onClick: $, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer", children: "Publish Robot Appearance" }),
+        children: l && /* @__PURE__ */ t("div", { className: "space-y-4 text-xs", children: [
+          /* @__PURE__ */ e(dr, { theme: c, assistantName: l.name }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Primary Accent" }),
-              /* @__PURE__ */ e("input", { type: "color", value: m.primaryColor, onChange: (N) => g({ ...m, primaryColor: N.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: c.primaryColor, onChange: (N) => y({ ...c, primaryColor: N.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Secondary Gradient" }),
-              /* @__PURE__ */ e("input", { type: "color", value: m.secondaryColor, onChange: (N) => g({ ...m, secondaryColor: N.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: c.secondaryColor, onChange: (N) => y({ ...c, secondaryColor: N.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Robot Body Color" }),
-              /* @__PURE__ */ e("input", { type: "color", value: m.robotBodyColor, onChange: (N) => g({ ...m, robotBodyColor: N.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: c.robotBodyColor, onChange: (N) => y({ ...c, robotBodyColor: N.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Visor Color" }),
-              /* @__PURE__ */ e("input", { type: "color", value: m.visorColor, onChange: (N) => g({ ...m, visorColor: N.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: c.visorColor, onChange: (N) => y({ ...c, visorColor: N.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Eye Glow Color" }),
-              /* @__PURE__ */ e("input", { type: "color", value: m.eyeGlowColor, onChange: (N) => g({ ...m, eyeGlowColor: N.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: c.eyeGlowColor, onChange: (N) => y({ ...c, eyeGlowColor: N.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Surface Theme" }),
-              /* @__PURE__ */ t("select", { value: m.surfaceTheme, onChange: (N) => g({ ...m, surfaceTheme: N.target.value }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+              /* @__PURE__ */ t("select", { value: c.surfaceTheme, onChange: (N) => y({ ...c, surfaceTheme: N.target.value }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
                 /* @__PURE__ */ e("option", { value: "light", children: "Light Mode" }),
                 /* @__PURE__ */ e("option", { value: "dark", children: "Dark Mode" })
               ] })
@@ -6720,28 +6720,28 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Launcher Greeting Pill" }),
-            /* @__PURE__ */ e("input", { value: m.launcherGreeting, onChange: (N) => g({ ...m, launcherGreeting: N.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: c.launcherGreeting, onChange: (N) => y({ ...c, launcherGreeting: N.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-            /* @__PURE__ */ e("input", { type: "checkbox", checked: m.animationEnabled !== !1, onChange: (N) => g({ ...m, animationEnabled: N.target.checked }) }),
+            /* @__PURE__ */ e("input", { type: "checkbox", checked: c.animationEnabled !== !1, onChange: (N) => y({ ...c, animationEnabled: N.target.checked }) }),
             /* @__PURE__ */ e("span", { children: "Enable smooth GPU levitation & blink animation" })
           ] }),
-          y && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5", children: [
+          g && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-50", children: "Autonomous Research Profile" }),
             /* @__PURE__ */ t("div", { children: [
               "Platform: ",
-              /* @__PURE__ */ e("strong", { children: y.businessProfile?.platform }),
+              /* @__PURE__ */ e("strong", { children: g.businessProfile?.platform }),
               " · Industry: ",
-              /* @__PURE__ */ e("strong", { children: y.businessProfile?.industry }),
+              /* @__PURE__ */ e("strong", { children: g.businessProfile?.industry }),
               " · Coverage: ",
               /* @__PURE__ */ t("strong", { children: [
-                y.businessProfile?.coverageScore || 0,
+                g.businessProfile?.coverageScore || 0,
                 "%"
               ] })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               "Structured Products Found: ",
-              /* @__PURE__ */ e("strong", { children: y.structuredProducts?.length || 0 })
+              /* @__PURE__ */ e("strong", { children: g.structuredProducts?.length || 0 })
             ] })
           ] })
         ] })
@@ -6750,28 +6750,51 @@ function pr({ saasOverview: a, onRefreshSaas: n }) {
   ] });
 }
 function hr() {
-  const [a, n] = h([]), [s, r] = h([]), [o, i] = h(""), [c, f] = h(null), [d, k] = h(""), y = async () => {
-    const [x, m] = await Promise.all([G("sa_assistants_list"), G("sa_installations_list")]);
-    if (x?.ok) {
-      const g = x.assistants || [];
-      n(g), !o && g[0] && i(g[0].id);
+  const [a, n] = h([]), [s, r] = h([]), [o, i] = h(""), [m, f] = h(""), [l, w] = h(null), [g, A] = h(""), c = async () => {
+    const [C, $] = await Promise.all([G("sa_assistants_list"), G("sa_installations_list")]);
+    if (C?.ok) {
+      const S = C.assistants || [];
+      n(S), !o && S[0] && i(S[0].id);
     }
-    m?.ok && r(m.installations || []);
+    $?.ok && r($.installations || []);
   };
-  return ne(() => {
-    y();
+  ne(() => {
+    c();
   }, []), ne(() => {
-    o && G("sa_widget_code", { params: { assistantId: o } }).then((x) => {
-      x?.ok && f(x);
+    o && G("sa_widget_code", { params: { assistantId: o } }).then((C) => {
+      C?.ok && (w(C), f(($) => $ || C.recommendedPlatform || "html"));
     });
-  }, [o]), /* @__PURE__ */ t("div", { className: "space-y-5", children: [
+  }, [o]);
+  const y = async (C, $ = "package") => {
+    if (!o) return;
+    const S = localStorage.getItem("dn_nova_auth_token") || "", D = localStorage.getItem("dn_nova_sa_local_key") || "", N = {};
+    S && (N.Authorization = `Bearer ${S}`), D && (N["X-Nova-Sa-Key"] = D);
+    const x = await fetch(`/api/nova-saas.php?action=sa_install_kit_download&assistantId=${encodeURIComponent(o)}&platform=${encodeURIComponent(C)}&mode=${encodeURIComponent($)}`, { headers: N, credentials: "include" });
+    if (!x.ok) return;
+    const p = (x.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/i), I = p ? p[1] : `nova-ai-${C}-${$}.zip`, M = await x.blob(), q = document.createElement("a");
+    q.href = URL.createObjectURL(M), q.download = I, q.click();
+  }, L = l?.installCatalog?.platforms || {}, R = ["shopify", "wordpress", "woocommerce", "html", "react", "nextjs", "wix", "webflow", "other"], d = L[m] ? m : l?.recommendedPlatform || "html", v = L[d] || null, b = l?.readiness || {}, E = () => !l || !v ? "" : `NOVA AI Client Installation Instructions
+==========================================
+Assistant: ${l.assistantName}
+Website: ${l.primaryDomain || "Not set"}
+Platform: ${v.name}
+Public Widget ID: ${l.widgetId}
+
+Code:
+${v.code}
+
+Steps:
+${(v.steps || []).map((C, $) => `${$ + 1}. ${C}`).join(`
+`)}
+`;
+  return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       ae,
       {
         category: "Business Management · Embed Distribution",
         title: "Website Installations & Widget Code Generator",
-        subtitle: "Generate install snippets, WordPress shortcodes and verify live website heartbeats without exposing secrets.",
-        badge: /* @__PURE__ */ t(E, { tone: "emerald", children: [
+        subtitle: "Select a client and website platform to generate preconfigured plugins, React/Next.js components, Shopify snippets, and kits without exposing secrets.",
+        badge: /* @__PURE__ */ t(O, { tone: "emerald", children: [
           s.length,
           " Verified Pings"
         ] })
@@ -6782,96 +6805,112 @@ function hr() {
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ t("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5", children: [
             /* @__PURE__ */ e(kn, { className: "w-4 h-4 text-indigo-600" }),
-            /* @__PURE__ */ e("span", { children: "Direct Website Widget Code Generator" })
+            /* @__PURE__ */ e("span", { children: "Platform Owner Installation Center & Code Generator" })
           ] }),
-          /* @__PURE__ */ e("p", { className: "dn-ent-secondary text-slate-600 dark:text-slate-300 mt-0.5", children: "Public widget IDs load verified robot branding & isolated knowledge without leaking credentials." })
+          /* @__PURE__ */ e("p", { className: "dn-ent-secondary text-slate-600 dark:text-slate-300 mt-0.5", children: "Generates prefilled customer installation packages & Preconfigured WordPress ZIPs with zero credentials." })
         ] }),
-        /* @__PURE__ */ t("select", { value: o, onChange: (x) => i(x.target.value), className: "px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold", children: [
+        /* @__PURE__ */ t("select", { value: o, onChange: (C) => {
+          i(C.target.value), f("");
+        }, className: "px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold", children: [
           a.length === 0 && /* @__PURE__ */ e("option", { value: "", children: "No assistant selected" }),
-          a.map((x) => /* @__PURE__ */ t("option", { value: x.id, children: [
-            x.name,
+          a.map((C) => /* @__PURE__ */ t("option", { value: C.id, children: [
+            C.name,
             " (",
-            x.organizationName,
+            C.organizationName,
             ")"
-          ] }, x.id))
+          ] }, C.id))
         ] })
       ] }),
-      c && /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-4", children: [
-        /* @__PURE__ */ t("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
-            /* @__PURE__ */ e("span", { className: "font-bold text-slate-900 dark:text-slate-100", children: "Universal Async Script Tag" }),
-            /* @__PURE__ */ t("button", { type: "button", onClick: () => {
-              Ne(c.embedScript), k("script");
-            }, className: "px-2.5 py-1 rounded dn-ent-btn-primary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
-              /* @__PURE__ */ e(fe, { className: "w-3 h-3" }),
-              /* @__PURE__ */ e("span", { children: d === "script" ? "Copied" : "Copy Embed Script" })
-            ] })
+      l && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
+        /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-2 items-center", children: [
+          /* @__PURE__ */ e(O, { tone: b.readyForInstall ? "emerald" : "amber", children: b.readyForInstall ? `Knowledge Ready (${b.pagesCrawled} pages · ${b.productsCount} items)` : "Research Incomplete" }),
+          /* @__PURE__ */ e(O, { tone: l.domainVerified ? "emerald" : "amber", children: l.domainVerified ? "Domain Verified" : "Domain Pending Verification" }),
+          /* @__PURE__ */ t(O, { tone: "indigo", children: [
+            "Detected: ",
+            b.platform || "Custom HTML"
           ] }),
-          /* @__PURE__ */ e("pre", { className: "p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all", children: c.embedScript }),
-          /* @__PURE__ */ t("div", { className: "flex items-center justify-between pt-2", children: [
-            /* @__PURE__ */ e("span", { className: "font-bold text-slate-900 dark:text-slate-100", children: "WordPress Shortcode" }),
-            /* @__PURE__ */ t("div", { className: "flex gap-2", children: [
+          /* @__PURE__ */ t(O, { tone: "indigo", children: [
+            "Config v",
+            l.configVersion
+          ] }),
+          /* @__PURE__ */ t(O, { tone: b.installationState === "live_verified" ? "emerald" : "neutral", children: [
+            "Install: ",
+            l.installationStatus
+          ] })
+        ] }),
+        /* @__PURE__ */ t("div", { children: [
+          /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-100 mb-2", children: "1. Select Target Website Platform" }),
+          /* @__PURE__ */ e("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2", children: R.filter((C) => L[C]).map((C) => {
+            const $ = L[C], S = C === d, D = C === l.recommendedPlatform;
+            return /* @__PURE__ */ t(
+              "button",
+              {
+                type: "button",
+                onClick: () => f(C),
+                className: `p-2.5 rounded-xl border text-left cursor-pointer transition ${S ? "border-[#5145E5] bg-indigo-50 dark:bg-indigo-950/40" : "border-slate-200 dark:border-slate-800 hover:border-indigo-400"}`,
+                children: [
+                  /* @__PURE__ */ t("div", { className: "flex items-center justify-between gap-1", children: [
+                    /* @__PURE__ */ e("span", { className: "font-bold text-slate-900 dark:text-slate-50", children: $.name }),
+                    D && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold", children: "Rec" })
+                  ] }),
+                  /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-500 dark:text-slate-400 mt-0.5", children: $.badge })
+                ]
+              },
+              C
+            );
+          }) })
+        ] }),
+        v && /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-4", children: [
+          /* @__PURE__ */ t("div", { className: "space-y-2", children: [
+            /* @__PURE__ */ t("div", { className: "flex items-center justify-between flex-wrap gap-2", children: [
+              /* @__PURE__ */ t("span", { className: "font-bold text-slate-900 dark:text-slate-100", children: [
+                v.name,
+                " Installation Code"
+              ] }),
+              /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
+                /* @__PURE__ */ t("button", { type: "button", onClick: () => {
+                  Ne(v.code), A("code");
+                }, className: "px-2.5 py-1 rounded dn-ent-btn-primary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+                  /* @__PURE__ */ e(fe, { className: "w-3 h-3" }),
+                  /* @__PURE__ */ e("span", { children: g === "code" ? "Copied Code" : "Copy Code" })
+                ] }),
+                /* @__PURE__ */ t("button", { type: "button", onClick: () => y(d, "package"), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+                  /* @__PURE__ */ e(qe, { className: "w-3 h-3" }),
+                  /* @__PURE__ */ e("span", { children: v.packageLabel })
+                ] }),
+                /* @__PURE__ */ t("button", { type: "button", onClick: () => y(d, "kit"), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+                  /* @__PURE__ */ e(qe, { className: "w-3 h-3" }),
+                  /* @__PURE__ */ e("span", { children: "Complete Kit (.zip)" })
+                ] })
+              ] })
+            ] }),
+            /* @__PURE__ */ e("p", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: v.disclosure }),
+            /* @__PURE__ */ e("pre", { className: "p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all max-h-60", children: v.code })
+          ] }),
+          /* @__PURE__ */ t("div", { className: "p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5", children: [
+            /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
+              /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-50", children: "Client Installation Steps & Share Brief" }),
               /* @__PURE__ */ t("button", { type: "button", onClick: () => {
-                Ne(c.wordpressShortcode), k("wp");
+                Ne(E()), A("brief");
               }, className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                 /* @__PURE__ */ e(fe, { className: "w-3 h-3" }),
-                /* @__PURE__ */ e("span", { children: d === "wp" ? "Copied" : "Copy Shortcode" })
-              ] }),
-              /* @__PURE__ */ t("a", { href: c.wordpressPluginUrl, download: !0, className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold inline-flex items-center gap-1", children: [
-                /* @__PURE__ */ e(ot, { className: "w-3 h-3" }),
-                /* @__PURE__ */ e("span", { children: "WP Plugin ZIP" })
+                /* @__PURE__ */ e("span", { children: g === "brief" ? "Copied Brief" : "Copy Client Brief" })
               ] })
-            ] })
-          ] }),
-          /* @__PURE__ */ e("pre", { className: "p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all", children: c.wordpressShortcode })
-        ] }),
-        /* @__PURE__ */ t("div", { className: "p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2", children: [
-          /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-50", children: "Installation Telemetry & Guides" }),
-          /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-2", children: [
-            /* @__PURE__ */ e(E, { tone: c.domainVerified ? "emerald" : "amber", children: c.domainVerified ? "Domain Verified" : "Domain Pending Verification" }),
-            /* @__PURE__ */ t(E, { tone: "indigo", children: [
-              "Config v",
-              c.configVersion
             ] }),
-            /* @__PURE__ */ t(E, { tone: c.installationStatus === "verified" ? "emerald" : "neutral", children: [
-              "Ping: ",
-              c.installationStatus
-            ] })
-          ] }),
-          /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-300 space-y-1 pt-1", children: [
-            /* @__PURE__ */ t("div", { children: [
-              /* @__PURE__ */ e("strong", { children: "Public Widget ID:" }),
-              " ",
-              /* @__PURE__ */ e("code", { className: "font-mono", children: c.widgetId })
-            ] }),
-            /* @__PURE__ */ t("div", { children: [
-              /* @__PURE__ */ e("strong", { children: "Last Heartbeat:" }),
-              " ",
-              c.lastHeartbeat || "Awaiting live site load"
-            ] }),
-            /* @__PURE__ */ t("div", { children: [
-              /* @__PURE__ */ e("strong", { children: "Shopify:" }),
-              " Paste embed snippet before ",
-              /* @__PURE__ */ e("code", { children: "</body>" }),
-              " in ",
-              /* @__PURE__ */ e("code", { children: "layout/theme.liquid" }),
-              "."
-            ] }),
-            /* @__PURE__ */ t("div", { children: [
-              /* @__PURE__ */ e("strong", { children: "React / Next.js:" }),
-              " Use ",
-              /* @__PURE__ */ t("code", { children: [
-                '<Script src=".../nova/embed.js" data-widget-id="',
-                c.widgetId,
-                '" strategy="afterInteractive" />'
+            /* @__PURE__ */ e("ol", { className: "list-decimal pl-4 text-[11.5px] text-slate-700 dark:text-slate-300 space-y-1", children: (v.steps || []).map((C, $) => /* @__PURE__ */ e("li", { children: C }, $)) }),
+            /* @__PURE__ */ t("div", { className: "pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400", children: [
+              /* @__PURE__ */ t("div", { children: [
+                /* @__PURE__ */ e("strong", { children: "Public Widget ID:" }),
+                " ",
+                /* @__PURE__ */ e("code", { className: "font-mono", children: l.widgetId })
               ] }),
-              "."
-            ] }),
-            /* @__PURE__ */ t("div", { children: [
-              /* @__PURE__ */ e("strong", { children: "Webflow / Wix / HTML:" }),
-              " Paste in Custom Code Footer before ",
-              /* @__PURE__ */ e("code", { children: "</body>" }),
-              "."
+              /* @__PURE__ */ t("div", { children: [
+                /* @__PURE__ */ e("strong", { children: "Last Heartbeat:" }),
+                " ",
+                l.lastHeartbeat || "Awaiting live site load",
+                " ",
+                l.installedDomain ? `(${l.installedDomain})` : ""
+              ] })
             ] })
           ] })
         ] })
@@ -6881,19 +6920,19 @@ function hr() {
       be,
       {
         rows: s,
-        rowKey: (x) => x.id,
+        rowKey: (C) => C.id,
         emptyTitle: "No verified website installations yet",
         emptyDescription: "When a customer's website loads embed.js, its verified domain heartbeat appears here.",
         columns: [
-          { key: "domain", header: "Installed Domain", render: (x) => /* @__PURE__ */ e("span", { className: "font-semibold", children: x.installed_domain || "—" }) },
-          { key: "asst", header: "Assistant / Widget", render: (x) => /* @__PURE__ */ t("div", { children: [
-            /* @__PURE__ */ e("div", { className: "font-medium", children: x.assistantName }),
-            /* @__PURE__ */ e("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: x.widgetId })
+          { key: "domain", header: "Installed Domain", render: (C) => /* @__PURE__ */ e("span", { className: "font-semibold", children: C.installed_domain || "—" }) },
+          { key: "asst", header: "Assistant / Widget", render: (C) => /* @__PURE__ */ t("div", { children: [
+            /* @__PURE__ */ e("div", { className: "font-medium", children: C.assistantName }),
+            /* @__PURE__ */ e("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: C.widgetId })
           ] }) },
-          { key: "org", header: "Customer", render: (x) => /* @__PURE__ */ e("span", { className: "text-xs", children: x.organizationName }) },
-          { key: "plat", header: "Platform", render: (x) => /* @__PURE__ */ e(E, { tone: "neutral", children: x.platform || "html" }) },
-          { key: "ping", header: "Last Heartbeat", render: (x) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(x.last_ping_at || "").slice(0, 19) }) },
-          { key: "st", header: "Status", render: (x) => /* @__PURE__ */ e(E, { tone: x.ping_status === "verified" ? "emerald" : "amber", children: x.ping_status }) }
+          { key: "org", header: "Customer", render: (C) => /* @__PURE__ */ e("span", { className: "text-xs", children: C.organizationName }) },
+          { key: "plat", header: "Platform", render: (C) => /* @__PURE__ */ e(O, { tone: "neutral", children: C.platform || "html" }) },
+          { key: "ping", header: "Last Heartbeat", render: (C) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(C.last_ping_at || "").slice(0, 19) }) },
+          { key: "st", header: "Status", render: (C) => /* @__PURE__ */ e(O, { tone: C.ping_status === "verified" ? "emerald" : "amber", children: C.ping_status }) }
         ]
       }
     )
@@ -6944,16 +6983,16 @@ function gr(a = [], n = []) {
   } catch {
   }
   return Array.from(s.values()).map((r) => {
-    const o = r.name || r.subdomain || "Store", i = String(r.subdomain || "").toLowerCase(), c = String(r.businessType || r.business_type || r.vertical || r.sector || "").toLowerCase();
+    const o = r.name || r.subdomain || "Store", i = String(r.subdomain || "").toLowerCase(), m = String(r.businessType || r.business_type || r.vertical || r.sector || "").toLowerCase();
     let f = "RETAIL_MART";
-    r.vertical && ["RESTAURANT", "CLINIC_HMS", "PHARMACY", "RETAIL_MART"].includes(String(r.vertical).toUpperCase()) ? f = String(r.vertical).toUpperCase() : /restaurant|cafe|food|dining|kitchen/.test(o + " " + i + " " + c) ? f = "RESTAURANT" : /pharmacy|pharma|medical store|chemist/.test(o + " " + i + " " + c) ? f = "PHARMACY" : /clinic|hospital|hms|dental/.test(o + " " + i + " " + c) && (f = "CLINIC_HMS");
-    const d = f === "RESTAURANT" ? 6999 : f === "PHARMACY" ? 5999 : f === "CLINIC_HMS" ? 7999 : 4999, k = Number(r.monthlyFee || r.monthly_fee || 0);
+    r.vertical && ["RESTAURANT", "CLINIC_HMS", "PHARMACY", "RETAIL_MART"].includes(String(r.vertical).toUpperCase()) ? f = String(r.vertical).toUpperCase() : /restaurant|cafe|food|dining|kitchen/.test(o + " " + i + " " + m) ? f = "RESTAURANT" : /pharmacy|pharma|medical store|chemist/.test(o + " " + i + " " + m) ? f = "PHARMACY" : /clinic|hospital|hms|dental/.test(o + " " + i + " " + m) && (f = "CLINIC_HMS");
+    const l = f === "RESTAURANT" ? 6999 : f === "PHARMACY" ? 5999 : f === "CLINIC_HMS" ? 7999 : 4999, w = Number(r.monthlyFee || r.monthly_fee || 0);
     return {
       ...r,
       name: o,
       vertical: f,
       sector: f,
-      monthlyFee: k > 0 ? k : d
+      monthlyFee: w > 0 ? w : l
     };
   });
 }
@@ -6964,87 +7003,87 @@ function yr({
   cronLogs: r = [],
   licenseKeys: o = [],
   passwordResetRequests: i = [],
-  remoteConfig: c,
+  remoteConfig: m,
   onSaveRemoteConfig: f,
-  onSavePlatformBrand: d,
-  onSelectTenant: k,
-  onCreateTenant: y,
-  onUpdateTenant: x,
-  onDeleteTenant: m,
-  onResolvePasswordReset: g,
-  onGenerateLicenseKey: P,
-  onToggleLicenseKeyStatus: T,
-  onDeleteLicenseKey: l,
-  onTriggerMidnightCron: C,
+  onSavePlatformBrand: l,
+  onSelectTenant: w,
+  onCreateTenant: g,
+  onUpdateTenant: A,
+  onDeleteTenant: c,
+  onResolvePasswordReset: y,
+  onGenerateLicenseKey: L,
+  onToggleLicenseKeyStatus: R,
+  onDeleteLicenseKey: d,
+  onTriggerMidnightCron: v,
   resetTrigger: b,
-  activePage: R,
-  onNavigatePage: $,
-  onSwitchWorkspaceRole: F,
-  onOpenInstallModal: _,
+  activePage: E,
+  onNavigatePage: C,
+  onSwitchWorkspaceRole: $,
+  onOpenInstallModal: S,
   canViewSuperAdmin: D = !0,
   saasOverview: N,
-  novaDashboard: w,
-  onRefreshCommercialData: I
+  novaDashboard: x,
+  onRefreshCommercialData: P
 }) {
-  const [p, M] = h(
-    () => rt(window.location.pathname, window.location.search)
-  ), A = R || p, [K, ge] = h(""), [se, de] = h("analytics"), [le, ce] = h("saas"), [u, j] = h([]), [Z, v] = h([]), [O, H] = h(null), [me, ie] = h(null), [Pe, re] = h(null), [z, V] = h(() => {
+  const [p, I] = h(
+    () => it(window.location.pathname, window.location.search)
+  ), M = E || p, [q, ge] = h(""), [se, de] = h("analytics"), [le, ce] = h("saas"), [u, B] = h([]), [Z, k] = h([]), [z, H] = h(null), [me, ie] = h(null), [Pe, re] = h(null), [U, V] = h(() => {
     try {
-      const L = JSON.parse(localStorage.getItem("digitalsnova_global_pricing") || "null");
-      if (L) return { ...Ht, ...L };
+      const T = JSON.parse(localStorage.getItem("digitalsnova_global_pricing") || "null");
+      if (T) return { ...Ht, ...T };
     } catch {
     }
     return Ht;
-  }), [Q, q] = h(""), [ve, Le] = h(() => {
+  }), [Q, Y] = h(""), [ve, Le] = h(() => {
     try {
-      const L = JSON.parse(localStorage.getItem("digitalsnova_payment_settings") || "null");
-      if (L) return L;
+      const T = JSON.parse(localStorage.getItem("digitalsnova_payment_settings") || "null");
+      if (T) return T;
     } catch {
     }
     return {
       cardGateway: { provider: "STRIPE", mode: "TEST", publishableKey: "", secretKey: "" },
       localAccounts: { customMethods: [] }
     };
-  }), [Ae, Te] = h(!1), [J, ye] = h(""), Be = Ve(null), B = Ve(null), Y = (L, U = {}) => {
-    const ee = xe[L] || xe.overview;
-    ge(U.filter || ""), $ ? $(ee.id, U) : M(ee.id);
+  }), [Ae, Re] = h(!1), [J, ye] = h(""), Be = Ve(null), F = Ve(null), K = (T, j = {}) => {
+    const ee = xe[T] || xe.overview;
+    ge(j.filter || ""), C ? C(ee.id, j) : I(ee.id);
     try {
-      const te = U.filter ? `${ee.path}?filter=${encodeURIComponent(U.filter)}` : ee.path;
+      const te = j.filter ? `${ee.path}?filter=${encodeURIComponent(j.filter)}` : ee.path;
       window.history.pushState(null, "", te);
     } catch {
     }
-    window.dispatchEvent(new CustomEvent("dn-ent-page-changed", { detail: { pageId: ee.id, meta: ee, filter: U.filter || "" } }));
+    window.dispatchEvent(new CustomEvent("dn-ent-page-changed", { detail: { pageId: ee.id, meta: ee, filter: j.filter || "" } }));
   };
   ne(() => {
-    b && Y("overview");
+    b && K("overview");
   }, [b]), ne(() => (document.body.classList.add("dn-superadmin-enterprise-active"), () => {
     document.body.classList.remove("dn-superadmin-enterprise-active");
   }), []), ne(() => {
-    const L = (te) => {
-      te?.detail?.pageId && Y(te.detail.pageId, te.detail);
-    }, U = (te) => {
+    const T = (te) => {
+      te?.detail?.pageId && K(te.detail.pageId, te.detail);
+    }, j = (te) => {
       const we = Ge(te.type, te.detail || {});
-      we?.pageId && (te.type === "dn-nova-navigate" && ["analytics", "conversations", "portals"].includes(we.novaSubpage) && de(we.novaSubpage), Y(we.pageId, { filter: we.filter || "" }));
+      we?.pageId && (te.type === "dn-nova-navigate" && ["analytics", "conversations", "portals"].includes(we.novaSubpage) && de(we.novaSubpage), K(we.pageId, { filter: we.filter || "" }));
     }, ee = () => {
-      const te = rt(window.location.pathname, window.location.search);
-      $ ? $(te) : M(te);
+      const te = it(window.location.pathname, window.location.search);
+      C ? C(te) : I(te);
     };
-    return window.addEventListener("dn-ent-navigate", L), window.addEventListener("dn-sa-navigate", U), window.addEventListener("dn-nova-navigate", U), window.addEventListener("dn-saas-navigate", U), window.addEventListener("popstate", ee), () => {
-      window.removeEventListener("dn-ent-navigate", L), window.removeEventListener("dn-sa-navigate", U), window.removeEventListener("dn-nova-navigate", U), window.removeEventListener("dn-saas-navigate", U), window.removeEventListener("popstate", ee);
+    return window.addEventListener("dn-ent-navigate", T), window.addEventListener("dn-sa-navigate", j), window.addEventListener("dn-nova-navigate", j), window.addEventListener("dn-saas-navigate", j), window.addEventListener("popstate", ee), () => {
+      window.removeEventListener("dn-ent-navigate", T), window.removeEventListener("dn-sa-navigate", j), window.removeEventListener("dn-nova-navigate", j), window.removeEventListener("dn-saas-navigate", j), window.removeEventListener("popstate", ee);
     };
-  }, [$]);
+  }, [C]);
   const oe = async () => {
     try {
-      const L = localStorage.getItem("dn_nova_auth_token") || "", U = L ? { Authorization: `Bearer ${L}` } : {}, [ee, te, we, gt, yt, xt, _e] = await Promise.all([
-        fetch("/api/nova-saas.php?action=sa_commercial_overview", { headers: U, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
-        fetch("/api/nova-saas.php?action=sa_notifications_list", { headers: U, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
-        fetch("/api/nova-saas.php?action=sa_usage_costs", { headers: U, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
-        fetch("/api/nova-saas.php?action=sa_purchases_list", { headers: U, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
-        fetch("/api/nova-saas.php?action=sa_customers_list", { headers: U, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
-        fetch("/api/nova-ai.php?action=admin_dashboard", { headers: U, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
+      const T = localStorage.getItem("dn_nova_auth_token") || "", j = T ? { Authorization: `Bearer ${T}` } : {}, [ee, te, we, gt, yt, xt, _e] = await Promise.all([
+        fetch("/api/nova-saas.php?action=sa_commercial_overview", { headers: j, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
+        fetch("/api/nova-saas.php?action=sa_notifications_list", { headers: j, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
+        fetch("/api/nova-saas.php?action=sa_usage_costs", { headers: j, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
+        fetch("/api/nova-saas.php?action=sa_purchases_list", { headers: j, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
+        fetch("/api/nova-saas.php?action=sa_customers_list", { headers: j, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
+        fetch("/api/nova-ai.php?action=admin_dashboard", { headers: j, credentials: "include" }).then((X) => X.ok ? X.json() : null).catch(() => null),
         fetch("/api/sync.php?action=get_all", { cache: "no-store" }).then((X) => X.ok ? X.json() : null).catch(() => null)
       ]);
-      if (_e && (Array.isArray(_e.tenants) && j(_e.tenants), Array.isArray(_e.password_reset_requests) && v(_e.password_reset_requests)), xt && xt.success && ie(xt), ee && ee.ok) {
+      if (_e && (Array.isArray(_e.tenants) && B(_e.tenants), Array.isArray(_e.password_reset_requests) && k(_e.password_reset_requests)), xt && xt.success && ie(xt), ee && ee.ok) {
         const X = {
           ...ee,
           notifications: te && Array.isArray(te.notifications) ? te.notifications : ee.notifications || [],
@@ -7062,64 +7101,64 @@ function yr({
     }
   };
   ne(() => {
-    fetch("/api/sync.php?action=get_pricing_plans").then((L) => L.json()).then((L) => {
-      L?.plans && V((U) => ({ ...U, ...L.plans }));
+    fetch("/api/sync.php?action=get_pricing_plans").then((T) => T.json()).then((T) => {
+      T?.plans && V((j) => ({ ...j, ...T.plans }));
     }).catch(() => {
-    }), fetch("/api/sync.php?action=get_payment_settings&admin=1").then((L) => L.json()).then((L) => {
-      L?.success && L.settings && Le(L.settings);
+    }), fetch("/api/sync.php?action=get_payment_settings&admin=1").then((T) => T.json()).then((T) => {
+      T?.success && T.settings && Le(T.settings);
     }).catch(() => {
     }), oe();
   }, []);
-  const ke = O || N, Hs = me || w, Se = () => {
-    oe(), I && I();
-  }, Qe = pe(
+  const ke = z || N, Hs = me || x, Se = () => {
+    oe(), P && P();
+  }, Xe = pe(
     () => gr(n, u),
     [n, u]
   ), Vs = Array.isArray(o) ? o : [], Gs = Array.isArray(r) ? r : [], Ut = pe(() => {
-    const L = /* @__PURE__ */ new Map();
-    return [...Array.isArray(i) ? i : [], ...Z].forEach((U) => {
-      U && U.id && !L.has(U.id) && L.set(U.id, U);
-    }), Array.from(L.values());
-  }, [i, Z]), qs = Ut.filter((L) => L?.status === "PENDING").length, ue = xe[A] || xe.overview, Xe = pe(() => A === "platform-security-audit" && le === "saas" ? "security" : br.includes(A) ? null : ue.saasModule || null, [A, ue, le]), Ze = pe(() => A === "platform-security-audit" && le === "nova" ? "security" : A === "nova-analytics" ? se : ue.novaSubpage || null, [A, ue, le, se]);
+    const T = /* @__PURE__ */ new Map();
+    return [...Array.isArray(i) ? i : [], ...Z].forEach((j) => {
+      j && j.id && !T.has(j.id) && T.set(j.id, j);
+    }), Array.from(T.values());
+  }, [i, Z]), qs = Ut.filter((T) => T?.status === "PENDING").length, ue = xe[M] || xe.overview, Ze = pe(() => M === "platform-security-audit" && le === "saas" ? "security" : br.includes(M) ? null : ue.saasModule || null, [M, ue, le]), et = pe(() => M === "platform-security-audit" && le === "nova" ? "security" : M === "nova-analytics" ? se : ue.novaSubpage || null, [M, ue, le, se]);
   ne(() => {
-    Xe && Be.current && typeof window.dsMountNovaSaasSuperAdmin == "function" && window.dsMountNovaSaasSuperAdmin(
+    Ze && Be.current && typeof window.dsMountNovaSaasSuperAdmin == "function" && window.dsMountNovaSaasSuperAdmin(
       Be.current,
-      Xe,
-      (L) => {
-        const U = Ge("dn-saas-navigate", { module: L });
-        U?.pageId && Y(U.pageId);
-      },
-      { embedded: !0, filter: K || "" }
-    );
-  }, [Xe, K]), ne(() => {
-    Ze && B.current && typeof window.dsMountNovaSuperAdminSection == "function" && window.dsMountNovaSuperAdminSection(
-      B.current,
       Ze,
-      (L) => {
-        if (["analytics", "conversations", "portals"].includes(L)) {
-          de(L), Y("nova-analytics");
+      (T) => {
+        const j = Ge("dn-saas-navigate", { module: T });
+        j?.pageId && K(j.pageId);
+      },
+      { embedded: !0, filter: q || "" }
+    );
+  }, [Ze, q]), ne(() => {
+    et && F.current && typeof window.dsMountNovaSuperAdminSection == "function" && window.dsMountNovaSuperAdminSection(
+      F.current,
+      et,
+      (T) => {
+        if (["analytics", "conversations", "portals"].includes(T)) {
+          de(T), K("nova-analytics");
           return;
         }
-        const U = Ge("dn-nova-navigate", { subpage: L });
-        U?.pageId && Y(U.pageId);
+        const j = Ge("dn-nova-navigate", { subpage: T });
+        j?.pageId && K(j.pageId);
       },
       { embedded: !0 }
     );
-  }, [Ze]);
-  const Ys = async (L) => {
-    L.preventDefault();
+  }, [et]);
+  const Ys = async (T) => {
+    T.preventDefault();
     try {
-      localStorage.setItem("digitalsnova_global_pricing", JSON.stringify(z)), await fetch("/api/sync.php?action=save_pricing_plans", {
+      localStorage.setItem("digitalsnova_global_pricing", JSON.stringify(U)), await fetch("/api/sync.php?action=save_pricing_plans", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plans: z })
+        body: JSON.stringify({ plans: U })
       }).catch(() => {
-      }), q("POS & HMS 4-sector pricing saved and synced cleanly."), setTimeout(() => q(""), 3500);
-    } catch (U) {
-      q(`Error: ${U.message}`);
+      }), Y("POS & HMS 4-sector pricing saved and synced cleanly."), setTimeout(() => Y(""), 3500);
+    } catch (j) {
+      Y(`Error: ${j.message}`);
     }
-  }, Ws = async (L) => {
-    L.preventDefault(), Te(!0);
+  }, Ks = async (T) => {
+    T.preventDefault(), Re(!0);
     try {
       const ee = await (await fetch("/api/sync.php?action=save_payment_settings", {
         method: "POST",
@@ -7130,195 +7169,195 @@ function yr({
     } catch {
       localStorage.setItem("digitalsnova_payment_settings", JSON.stringify(ve)), ye("Saved locally (offline fallback).");
     } finally {
-      Te(!1);
+      Re(!1);
     }
-  }, Ks = async (L) => {
+  }, Ws = async (T) => {
     try {
-      const U = localStorage.getItem("dn_nova_auth_token") || "";
+      const j = localStorage.getItem("dn_nova_auth_token") || "";
       await fetch("/api/nova-saas.php?action=sa_notifications_read", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...U ? { Authorization: `Bearer ${U}` } : {} },
+        headers: { "Content-Type": "application/json", ...j ? { Authorization: `Bearer ${j}` } : {} },
         credentials: "include",
-        body: JSON.stringify({ notificationId: L })
-      }), I && I();
+        body: JSON.stringify({ notificationId: T })
+      }), P && P();
     } catch {
     }
   }, Js = async () => {
     try {
-      const L = localStorage.getItem("dn_nova_auth_token") || "";
+      const T = localStorage.getItem("dn_nova_auth_token") || "";
       await fetch("/api/nova-saas.php?action=sa_notifications_read", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...L ? { Authorization: `Bearer ${L}` } : {} },
+        headers: { "Content-Type": "application/json", ...T ? { Authorization: `Bearer ${T}` } : {} },
         credentials: "include",
         body: JSON.stringify({ markAll: !0 })
-      }), I && I();
+      }), P && P();
     } catch {
     }
   };
-  return /* @__PURE__ */ t("div", { className: "space-y-5 pb-12", "data-enterprise-superadmin": "true", "data-active-page": A, children: [
-    A === "overview" && /* @__PURE__ */ e(
+  return /* @__PURE__ */ t("div", { className: "space-y-5 pb-12", "data-enterprise-superadmin": "true", "data-active-page": M, children: [
+    M === "overview" && /* @__PURE__ */ e(
       Yn,
       {
-        safeTenants: Qe,
+        safeTenants: Xe,
         saasOverview: ke,
         novaDashboard: Hs,
         pendingResetCount: qs,
-        onNavigate: Y,
+        onNavigate: K,
         onRefreshAll: Se
       }
     ),
-    ["pos-all", "pos-restaurant", "pos-clinic", "pos-pharmacy", "pos-retail"].includes(A) && /* @__PURE__ */ e(
+    ["pos-all", "pos-restaurant", "pos-clinic", "pos-pharmacy", "pos-retail"].includes(M) && /* @__PURE__ */ e(
       Jn,
       {
         sectorFilter: ue.sectorFilter || "ALL",
-        safeTenants: Qe,
-        onSelectTenant: k,
-        onCreateTenant: y,
-        onUpdateTenant: x,
-        onDeleteTenant: m,
-        onOpenPreview: () => Y("software-preview"),
-        onOpenKeyGenerator: (L) => {
-          re(L), Y("pos-licenses");
+        safeTenants: Xe,
+        onSelectTenant: w,
+        onCreateTenant: g,
+        onUpdateTenant: A,
+        onDeleteTenant: c,
+        onOpenPreview: () => K("software-preview"),
+        onOpenKeyGenerator: (T) => {
+          re(T), K("pos-licenses");
         }
       }
     ),
-    A === "pos-pricing" && /* @__PURE__ */ e(
+    M === "pos-pricing" && /* @__PURE__ */ e(
       Qn,
       {
-        globalPricing: z,
+        globalPricing: U,
         setGlobalPricing: V,
         onSaveGlobalPricing: Ys,
         notice: Q
       }
     ),
-    A === "pos-licenses" && /* @__PURE__ */ e(
+    M === "pos-licenses" && /* @__PURE__ */ e(
       Xn,
       {
-        safeTenants: Qe,
+        safeTenants: Xe,
         safeLicenseKeys: Vs,
-        onGenerateLicenseKey: P,
-        onToggleLicenseKeyStatus: T,
-        onDeleteLicenseKey: l,
+        onGenerateLicenseKey: L,
+        onToggleLicenseKeyStatus: R,
+        onDeleteLicenseKey: d,
         presetTenant: Pe
       }
     ),
-    A === "software-preview" && /* @__PURE__ */ e(
-      Wn,
+    M === "software-preview" && /* @__PURE__ */ e(
+      Kn,
       {
-        safeTenants: Qe,
+        safeTenants: Xe,
         currentTenant: s,
-        onSelectTenant: k,
-        onSwitchWorkspaceRole: F,
+        onSelectTenant: w,
+        onSwitchWorkspaceRole: $,
         canViewSuperAdmin: D
       }
     ),
-    A === "saas-nova-business" && /* @__PURE__ */ e(Zn, { saasOverview: ke, onNavigate: Y }),
-    A === "saas-customers" && /* @__PURE__ */ e(
+    M === "saas-nova-business" && /* @__PURE__ */ e(Zn, { saasOverview: ke, onNavigate: K }),
+    M === "saas-customers" && /* @__PURE__ */ e(
       ir,
       {
         saasOverview: ke,
         onRefreshSaas: Se,
-        onNavigate: Y
+        onNavigate: K
       }
     ),
-    A === "saas-create-customer" && /* @__PURE__ */ e(
+    M === "saas-create-customer" && /* @__PURE__ */ e(
       or,
       {
         saasOverview: ke,
         onRefreshSaas: Se,
-        onNavigate: Y
+        onNavigate: K
       }
     ),
-    A === "saas-licenses" && /* @__PURE__ */ e(cr, { onRefreshSaas: Se }),
-    A === "finance-coupons" && /* @__PURE__ */ e(mr, {}),
-    A === "saas-complimentary" && /* @__PURE__ */ e(ur, { onRefreshSaas: Se }),
-    A === "saas-assistants" && /* @__PURE__ */ e(
+    M === "saas-licenses" && /* @__PURE__ */ e(cr, { onRefreshSaas: Se }),
+    M === "finance-coupons" && /* @__PURE__ */ e(mr, {}),
+    M === "saas-complimentary" && /* @__PURE__ */ e(ur, { onRefreshSaas: Se }),
+    M === "saas-assistants" && /* @__PURE__ */ e(
       pr,
       {
         saasOverview: ke,
         onRefreshSaas: Se
       }
     ),
-    A === "saas-installations" && /* @__PURE__ */ e(hr, {}),
-    A === "platform-support-access" && /* @__PURE__ */ e(lr, {}),
-    A === "finance-expenses" && /* @__PURE__ */ e(er, { saasOverview: ke, onRefreshSaas: Se }),
-    A === "finance-gateway" && /* @__PURE__ */ e(
+    M === "saas-installations" && /* @__PURE__ */ e(hr, {}),
+    M === "platform-support-access" && /* @__PURE__ */ e(lr, {}),
+    M === "finance-expenses" && /* @__PURE__ */ e(er, { saasOverview: ke, onRefreshSaas: Se }),
+    M === "finance-gateway" && /* @__PURE__ */ e(
       tr,
       {
         paymentSettings: ve,
         setPaymentSettings: Le,
-        onSavePaymentSettings: Ws,
+        onSavePaymentSettings: Ks,
         savingPayment: Ae,
         notice: J
       }
     ),
-    A === "platform-support-notifications" && /* @__PURE__ */ e(
-      Kn,
+    M === "platform-support-notifications" && /* @__PURE__ */ e(
+      Wn,
       {
         saasNotifications: ke?.notifications || ke?.recentNotifications || [],
         saasUnreadCount: Number(ke?.commercialMetrics?.unreadNotifications || 0),
         passwordResetRequests: Ut,
-        onResolvePasswordReset: g,
-        onMarkSaasNotificationRead: async (L) => {
-          await Ks(L), oe();
+        onResolvePasswordReset: y,
+        onMarkSaasNotificationRead: async (T) => {
+          await Ws(T), oe();
         },
         onMarkAllSaasRead: async () => {
           await Js(), oe();
         },
         onRefreshSaas: Se,
-        onOpenSaaSSupportModule: () => Y("saas-customers")
+        onOpenSaaSSupportModule: () => K("saas-customers")
       }
     ),
-    A === "platform-webhooks-cron" && /* @__PURE__ */ e(ar, { safeCronLogs: Gs, onTriggerMidnightCron: C }),
-    A === "platform-settings" && /* @__PURE__ */ e(
+    M === "platform-webhooks-cron" && /* @__PURE__ */ e(ar, { safeCronLogs: Gs, onTriggerMidnightCron: v }),
+    M === "platform-settings" && /* @__PURE__ */ e(
       sr,
       {
         platformBrand: a,
-        onSavePlatformBrand: d,
-        remoteConfig: c,
+        onSavePlatformBrand: l,
+        remoteConfig: m,
         onSaveRemoteConfig: f,
-        onOpenInstallModal: _
+        onOpenInstallModal: S
       }
     ),
-    Xe && A !== "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
+    Ze && M !== "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
       /* @__PURE__ */ e(
         ae,
         {
           category: `${ue.groupLabel}${ue.subgroupLabel ? " · " + ue.subgroupLabel : ""}`,
           title: ue.label,
           subtitle: ue.description,
-          badge: /* @__PURE__ */ e(E, { tone: "indigo", children: "USD · Commercial AI SaaS" })
+          badge: /* @__PURE__ */ e(O, { tone: "indigo", children: "USD · Commercial AI SaaS" })
         }
       ),
       /* @__PURE__ */ e("div", { id: "dn-nova-saas-superadmin-mount", ref: Be, className: "dn-ent-embedded w-full min-h-[420px]" })
     ] }),
-    Ze && A !== "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
+    et && M !== "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
       /* @__PURE__ */ e(
         ae,
         {
           category: "Intelligence · NOVA AI Engine",
           title: ue.label,
           subtitle: ue.description,
-          badge: /* @__PURE__ */ e(E, { tone: "emerald", children: "AI Infrastructure" }),
-          actions: A === "nova-analytics" && /* @__PURE__ */ e("div", { className: "flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs", children: [
+          badge: /* @__PURE__ */ e(O, { tone: "emerald", children: "AI Infrastructure" }),
+          actions: M === "nova-analytics" && /* @__PURE__ */ e("div", { className: "flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs", children: [
             { id: "analytics", label: "Analytics" },
             { id: "conversations", label: "Conversations" },
             { id: "portals", label: "Portal Scopes" }
-          ].map((L) => /* @__PURE__ */ e(
+          ].map((T) => /* @__PURE__ */ e(
             "button",
             {
               type: "button",
-              onClick: () => de(L.id),
-              className: `px-2.5 py-1 rounded-md font-semibold cursor-pointer ${se === L.id ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
-              children: L.label
+              onClick: () => de(T.id),
+              className: `px-2.5 py-1 rounded-md font-semibold cursor-pointer ${se === T.id ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
+              children: T.label
             },
-            L.id
+            T.id
           )) })
         }
       ),
-      /* @__PURE__ */ e("div", { id: "dn-nova-superadmin-mount", ref: B, className: "dn-ent-embedded w-full min-h-[420px]" })
+      /* @__PURE__ */ e("div", { id: "dn-nova-superadmin-mount", ref: F, className: "dn-ent-embedded w-full min-h-[420px]" })
     ] }),
-    A === "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
+    M === "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
       /* @__PURE__ */ e(
         ae,
         {
@@ -7347,7 +7386,7 @@ function yr({
           ] })
         }
       ),
-      le === "saas" ? /* @__PURE__ */ e("div", { id: "dn-nova-saas-superadmin-mount", ref: Be, className: "dn-ent-embedded w-full min-h-[420px]" }) : /* @__PURE__ */ e("div", { id: "dn-nova-superadmin-mount", ref: B, className: "dn-ent-embedded w-full min-h-[420px]" })
+      le === "saas" ? /* @__PURE__ */ e("div", { id: "dn-nova-saas-superadmin-mount", ref: Be, className: "dn-ent-embedded w-full min-h-[420px]" }) : /* @__PURE__ */ e("div", { id: "dn-nova-superadmin-mount", ref: F, className: "dn-ent-embedded w-full min-h-[420px]" })
     ] })
   ] });
 }
@@ -7359,7 +7398,7 @@ typeof window < "u" && (window.__DN_ENTERPRISE_UI = {
   SUPERADMIN_FLAT_ITEMS: Ue,
   SUPERADMIN_PAGE_BY_ID: xe,
   OLD_TO_NEW_NAV_MAP: js,
-  resolveSuperAdminPath: rt,
+  resolveSuperAdminPath: it,
   resolveLegacyNavigationEvent: Ge,
   getBreadcrumbForPage: Ot
 });
@@ -7373,5 +7412,5 @@ export {
   xe as SUPERADMIN_PAGE_BY_ID,
   Ot as getBreadcrumbForPage,
   Ge as resolveLegacyNavigationEvent,
-  rt as resolveSuperAdminPath
+  it as resolveSuperAdminPath
 };

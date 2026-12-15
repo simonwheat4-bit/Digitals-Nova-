@@ -150,28 +150,87 @@
     });
     $('st-sb-open').addEventListener('click', () => $('st-sidebar').classList.add('open'));
     $('st-sb-close').addEventListener('click', () => $('st-sidebar').classList.remove('open'));
+    $('st-adv-toggle')?.addEventListener('click', () => $('st-adv-group')?.classList.toggle('open'));
     document.querySelectorAll('.st-nav-item').forEach(b => b.addEventListener('click', () => switchSection(b.dataset.section)));
     document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => switchSection(b.dataset.goto)));
+
+    let selectedInstallPlatform = '';
 
     function renderOverview() {
         const sub = state.me?.subscription || {};
         const usage = state.me?.usage || {};
-        const a = state.activeDetail?.assistant;
+        const d = state.activeDetail;
+        const a = d?.assistant;
+        const r = d?.readiness;
         $('sb-org-name').textContent = state.me?.organization?.name || 'Workspace';
         $('sb-plan-pill').textContent = (sub.plan_id || 'trial').toUpperCase();
         $('top-quota-pill').textContent = `${usage.messages || 0} / ${sub.msg_limit || 50} msgs`;
 
+        const crawled = r ? r.pagesCrawled : (d?.sources || []).length;
+        const docsCnt = r ? r.documentsCount : (d?.documents || []).length;
+        const prodsCnt = r ? r.productsCount : (d?.structuredProducts || []).length;
+
         $('overview-kpis').innerHTML = `
-            <div class="st-kpi"><div class="st-kpi-label">Assistants Deployed</div><div class="st-kpi-val">${state.assistants.length} / ${sub.bot_limit || 1}</div></div>
-            <div class="st-kpi"><div class="st-kpi-label">Monthly Messages Used</div><div class="st-kpi-val">${usage.messages || 0}</div></div>
-            <div class="st-kpi"><div class="st-kpi-label">Crawled Pages (Active Bot)</div><div class="st-kpi-val">${(state.activeDetail?.sources || []).length}</div></div>
-            <div class="st-kpi"><div class="st-kpi-label">KB Documents</div><div class="st-kpi-val">${(state.activeDetail?.documents || []).length}</div></div>
+            <div class="st-kpi"><div class="st-kpi-label">Assistants Active</div><div class="st-kpi-val">${state.assistants.length} / ${sub.bot_limit || 1}</div></div>
+            <div class="st-kpi"><div class="st-kpi-label">Pages Crawled</div><div class="st-kpi-val">${crawled}</div></div>
+            <div class="st-kpi"><div class="st-kpi-label">Products / Services Discovered</div><div class="st-kpi-val">${prodsCnt}</div></div>
+            <div class="st-kpi"><div class="st-kpi-label">Knowledge Docs &amp; Usage</div><div class="st-kpi-val">${docsCnt} <small style="font-size:13px;font-weight:600;color:#64748B;">(${usage.messages || 0} msgs)</small></div></div>
         `;
 
-        const stepsDone = a ? Number(a.onboarding_step || 1) : 1;
-        $('ov-progress-fill').style.width = `${Math.min(100, Math.round((stepsDone / 12) * 100))}%`;
+        if ($('quick-site-url') && a?.website_url && !$('quick-site-url').value) {
+            $('quick-site-url').value = a.website_url;
+        }
+        if ($('quick-asst-name') && a?.name && !$('quick-asst-name').value) {
+            $('quick-asst-name').value = a.name;
+        }
+
+        // Strict backend-verified 3-stage readiness & primary next action (never fake completion on 0 docs/pages!)
+        const stages = r?.stages || [
+            { key: 'researched', title: '1. Business Researched', done: false, detail: 'Waiting for website research' },
+            { key: 'trained', title: '2. AI Trained & Validated', done: false, detail: 'Not enough indexed knowledge' },
+            { key: 'live', title: '3. Live on Website', done: false, detail: 'Not installed yet' }
+        ];
+        if ($('ov-stages-grid')) {
+            $('ov-stages-grid').innerHTML = stages.map(st => `
+                <div class="st-stage-card ${st.done ? 'done' : ''}">
+                    <strong>${st.done ? '✓ ' : ''}${st.title}</strong>
+                    <div class="st-muted" style="margin:4px 0 0;">${st.detail}</div>
+                </div>
+            `).join('');
+        }
+        if ($('ov-ready-badge')) {
+            $('ov-ready-badge').textContent = r?.readyLive ? 'Live on Website' : (r?.readyForInstall ? 'Ready to Install' : 'Research Needed');
+            $('ov-ready-badge').className = `st-badge ${r?.readyLive || r?.readyForInstall ? 'st-badge-ok' : 'st-badge-warn'}`;
+        }
+        if ($('ov-validation-tests') && r?.validationTests) {
+            const tests = Object.values(r.validationTests);
+            $('ov-validation-tests').innerHTML = tests.map(t => `<span class="st-step-chip ${t.passed ? 'done' : ''}">${t.passed ? '✓' : '○'} ${t.label} (${t.hits})</span>`).join('');
+        }
+        if ($('ov-issues-box')) {
+            const iss = r?.issues || [];
+            $('ov-issues-box').hidden = iss.length === 0;
+            $('ov-issues-box').innerHTML = iss.map(i => `• ${String(i).replace(/</g, '&lt;')}`).join('<br>');
+        }
+        if ($('ov-next-title') && r?.primaryNextAction) {
+            $('ov-next-title').textContent = r.primaryNextAction.label;
+            $('ov-next-sub').textContent = r.readyLive
+                ? 'Your branded AI robot is live and verified on your website.'
+                : (r.readyForInstall ? 'Business knowledge validated. Select your website platform and install.' : 'Enter your website URL below to automatically research and train your AI.');
+            $('ov-next-btn').textContent = r.primaryNextAction.label;
+            $('ov-next-btn').onclick = () => {
+                if (r.primaryNextAction.id === 'run_research' || r.primaryNextAction.id === 'create') {
+                    $('quick-site-url')?.focus();
+                } else {
+                    switchSection(r.primaryNextAction.section || 'installation');
+                }
+            };
+        }
+
+        // Honest technical 12-step diagnostics (capped strictly when 0 pages & 0 docs)
+        const realDone = (crawled === 0 && docsCnt === 0) ? (a ? 2 : 1) : Math.min(12, Number(a?.onboarding_step || 2));
+        $('ov-progress-fill').style.width = `${Math.min(100, Math.round((realDone / 12) * 100))}%`;
         const labels = ['Account', 'URL Added', 'Domain Verified', 'Site Crawled', 'Industry Mapped', 'KB Built', 'Behavior Set', 'Theme Styled', 'Playground Tested', 'Plan Chosen', 'Embed Generated', 'Live Active'];
-        $('ov-step-summary').innerHTML = labels.map((lbl, idx) => `<span class="st-step-chip ${idx + 1 <= stepsDone ? 'done' : ''}">${idx + 1}. ${lbl}</span>`).join('');
+        $('ov-step-summary').innerHTML = labels.map((lbl, idx) => `<span class="st-step-chip ${idx + 1 <= realDone ? 'done' : ''}">${idx + 1}. ${lbl}</span>`).join('');
     }
 
     function renderAssistantControls() {
@@ -258,6 +317,13 @@
             ? `<table class="st-table"><thead><tr><th>Page Title</th><th>URL</th><th>Status</th><th>Last Crawled</th></tr></thead><tbody>${d.sources.map(s => `<tr><td>${s.page_title}</td><td>${s.canonical_url}</td><td><span class="st-badge">${s.status}</span></td><td>${(s.last_crawled_at || '').slice(0, 16)}</td></tr>`).join('')}</tbody></table>`
             : '<p class="st-muted">No pages crawled yet.</p>';
 
+        if ($('kb-catalog-wrap')) {
+            const prods = d.structuredProducts || [];
+            $('kb-catalog-wrap').innerHTML = prods.length
+                ? `<table class="st-table"><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Link</th></tr></thead><tbody>${prods.slice(0, 50).map(p => `<tr><td><strong>${String(p.name || '').replace(/</g, '&lt;')}</strong></td><td>${String(p.category || '').replace(/</g, '&lt;')}</td><td>${String((p.currency || '') + ' ' + (p.price || '-')).trim()}</td><td><span class="st-badge ${p.in_stock ? 'st-badge-ok' : ''}">${p.in_stock ? 'Available' : 'Listed'}</span></td><td>${p.source_url ? `<a href="${p.source_url}" target="_blank" rel="noopener">Open</a>` : '-'}</td></tr>`).join('')}</tbody></table>`
+                : '<p class="st-muted">No structured catalog items discovered yet. Enter your website URL on My AI Assistant or upload a CSV.</p>';
+        }
+
         $('kb-docs-wrap').innerHTML = (d.documents || []).length
             ? `<table class="st-table"><thead><tr><th>Title</th><th>Type</th><th>Version</th><th>Action</th></tr></thead><tbody>${d.documents.map(doc => `<tr><td>${doc.title}</td><td>${doc.source_type}</td><td>v${doc.version || 1}</td><td><button type="button" class="st-btn st-btn-ghost st-btn-sm" data-del-doc="${doc.id}">Delete</button></td></tr>`).join('')}</tbody></table>`
             : '<p class="st-muted">No documents indexed yet.</p>';
@@ -268,12 +334,98 @@
             toast('Document removed');
         }));
 
+        renderInstallationCenter(d);
+    }
+
+    function renderInstallationCenter(d) {
+        if (!d || !d.assistant) return;
+        const a = d.assistant;
+        const r = d.readiness || {};
+        const cat = d.installCatalog || {};
         const wid = a.widget_id;
         const embedHost = qs.get('embedOrigin') || 'https://digitalsnova.com';
-        $('install-script-code').textContent = `<script src="${embedHost}/nova/embed.js" data-widget-id="${wid}" async></script>`;
-        $('install-wp-shortcode').textContent = `[nova_ai id="${wid}"]`;
+        const sub = state.me?.subscription || {};
         const inst = (d.installations || [])[0];
-        $('install-ping-status').textContent = inst ? `Verified active on ${inst.installed_domain || 'website'} (${inst.last_ping_at})` : 'Awaiting first live page ping.';
+        if ($('install-script-code')) $('install-script-code').textContent = cat.universalScript || `<script src="${embedHost}/nova/embed.js" data-widget-id="${wid}" async></script>`;
+        if ($('install-wp-shortcode')) $('install-wp-shortcode').textContent = `[nova_ai id="${wid}"]`;
+
+        const stateLabels = {
+            live_verified: ['Live & Verified', 'st-badge-ok'],
+            installed_not_activated: ['Installed (Activate to Go Live)', 'st-badge-warn'],
+            code_generated: ['Ready to Install', 'st-badge'],
+            not_installed: ['Domain Verification Needed', 'st-badge-warn'],
+            domain_mismatch: ['Domain Mismatch', 'st-badge-err'],
+            suspended: ['Subscription Suspended', 'st-badge-err'],
+            training_incomplete: ['Training Incomplete', 'st-badge-warn']
+        };
+        const stInfo = stateLabels[r.installationState || 'not_installed'] || ['Pending', 'st-badge'];
+        if ($('inst-status-summary')) {
+            $('inst-status-summary').innerHTML = `
+                <div class="st-kpi"><div class="st-kpi-label">Assistant &amp; Website</div><div style="font-weight:700;margin-top:6px;">${a.name}</div><div class="st-muted" style="margin:2px 0 0;">${a.primary_domain || 'No domain'}</div></div>
+                <div class="st-kpi"><div class="st-kpi-label">Detected Platform</div><div style="font-weight:700;margin-top:6px;">${r.platform || 'Custom HTML'}</div><div class="st-muted" style="margin:2px 0 0;">Knowledge: ${r.readyForInstall ? `${r.pagesCrawled} pages · Ready` : 'Incomplete'}</div></div>
+                <div class="st-kpi"><div class="st-kpi-label">Ownership &amp; Plan</div><div style="font-weight:700;margin-top:6px;">${r.domainVerified ? '✓ Domain Verified' : 'Pending Verification'}</div><div class="st-muted" style="margin:2px 0 0;">Plan: ${(sub.plan_id || 'trial').toUpperCase()} (${sub.status || 'active'})</div></div>
+                <div class="st-kpi"><div class="st-kpi-label">Installation Status</div><div style="margin-top:6px;"><span class="st-badge ${stInfo[1]}">${stInfo[0]}</span></div><div class="st-muted" style="margin:4px 0 0;">${inst ? `Domain: ${inst.installed_domain || '-'} (${(inst.last_ping_at || '').slice(0, 16)})` : 'Awaiting first heartbeat'}</div></div>
+            `;
+        }
+        if ($('inst-troubleshoot-box')) {
+            const msgs = r.issues || [];
+            $('inst-troubleshoot-box').hidden = msgs.length === 0;
+            $('inst-troubleshoot-box').innerHTML = msgs.map(m => `• ${String(m).replace(/</g, '&lt;')}`).join('<br>');
+        }
+        if ($('inst-domain-verify-card')) {
+            $('inst-domain-verify-card').hidden = Boolean(r.domainVerified);
+            if ($('inst-domain-label')) $('inst-domain-label').textContent = a.primary_domain || a.website_url || 'your website';
+        }
+        if ($('btn-go-live-now')) {
+            $('btn-go-live-now').hidden = !r.readyForInstall || !r.domainVerified || a.status === 'active';
+        }
+        if ($('inst-detected-plat-badge')) {
+            $('inst-detected-plat-badge').textContent = `Recommended: ${(cat.platforms?.[d.recommendedPlatform]?.name) || r.platform || 'HTML / PHP'}`;
+        }
+
+        const plats = cat.platforms || {};
+        if (!selectedInstallPlatform || !plats[selectedInstallPlatform]) {
+            selectedInstallPlatform = plats[d.recommendedPlatform] ? d.recommendedPlatform : 'html';
+        }
+        const orderKeys = ['shopify', 'wordpress', 'woocommerce', 'html', 'react', 'nextjs', 'wix', 'webflow', 'other'];
+        if ($('inst-platforms-grid')) {
+            $('inst-platforms-grid').innerHTML = orderKeys.filter(k => plats[k]).map(k => {
+                const p = plats[k];
+                const isRec = k === d.recommendedPlatform;
+                const isSel = k === selectedInstallPlatform;
+                return `<button type="button" class="st-platform-card ${isSel ? 'active' : ''}" data-inst-plat="${k}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <strong style="font-size:13.5px;">${p.name}</strong>
+                        ${isRec ? '<span class="st-badge st-badge-ok" style="font-size:10px;padding:2px 6px;">Recommended</span>' : ''}
+                    </div>
+                    <span style="font-size:11.5px;color:#64748B;">${p.badge}</span>
+                </button>`;
+            }).join('');
+            document.querySelectorAll('[data-inst-plat]').forEach(btn => btn.addEventListener('click', () => {
+                selectedInstallPlatform = btn.dataset.instPlat;
+                renderInstallationCenter(state.activeDetail);
+            }));
+        }
+
+        const selPlat = plats[selectedInstallPlatform] || plats.html;
+        if (selPlat) {
+            if ($('inst-active-title')) $('inst-active-title').textContent = `2. ${selPlat.name} Installation Code & Package`;
+            if ($('inst-active-badge')) $('inst-active-badge').textContent = selPlat.badge;
+            if ($('inst-active-disclosure')) $('inst-active-disclosure').textContent = selPlat.disclosure || '';
+            if ($('inst-active-code')) $('inst-active-code').textContent = selPlat.code || '';
+            if ($('btn-dl-pkg')) $('btn-dl-pkg').textContent = selPlat.packageLabel || 'Download Package';
+            if ($('btn-dl-kit')) $('btn-dl-kit').textContent = selPlat.kitLabel || 'Download Complete Kit (.zip)';
+            if ($('inst-active-steps')) {
+                $('inst-active-steps').innerHTML = (selPlat.steps || []).map(s => `<li>${String(s).replace(/</g, '&lt;')}</li>`).join('');
+            }
+        }
+        if ($('inst-robot-summary')) $('inst-robot-summary').textContent = `${a.name} · Branded NOVA Robot`;
+        if ($('inst-config-ver-badge')) $('inst-config-ver-badge').textContent = r.readyLive ? 'Live Synced' : 'Sandbox Preview';
+        if ($('install-ping-status')) {
+            $('install-ping-status').textContent = inst
+                ? `Verified active ping on ${inst.installed_domain || 'website'} (${(inst.last_ping_at || '').slice(0, 19)})`
+                : 'Awaiting live widget ping. After installing code on a public page, visit that page once and click Verify Installation.';
+        }
     }
 
     async function loadAssistantDetail(assistantId) {
@@ -596,10 +748,106 @@
     }));
 
     $('btn-copy-embed').addEventListener('click', () => {
-        navigator.clipboard?.writeText($('install-script-code').textContent);
-        toast('Embed snippet copied to clipboard');
+        const codeTxt = $('inst-active-code')?.textContent || $('install-script-code')?.textContent || '';
+        navigator.clipboard?.writeText(codeTxt);
+        toast('Installation code copied to clipboard');
     });
-    $('btn-verify-install').addEventListener('click', () => loadAssistantDetail(state.activeAssistantId));
+    $('btn-verify-install').addEventListener('click', async () => {
+        await loadAssistantDetail(state.activeAssistantId);
+        const st = state.activeDetail?.readiness?.installationState;
+        toast(st === 'live_verified' ? 'Installation verified & live!' : (st === 'installed_not_activated' ? 'Widget detected! Click Go Live Now to activate.' : 'Installation ping not detected yet on your domain.'));
+    });
+
+    async function downloadInstallArtifact(mode) {
+        if (!state.activeAssistantId) return toast('Create an assistant first');
+        const plat = selectedInstallPlatform || 'html';
+        const embedOrigin = qs.get('embedOrigin') || 'https://digitalsnova.com';
+        const url = `${API_BASE}?action=install_kit_download&assistantId=${encodeURIComponent(state.activeAssistantId)}&platform=${encodeURIComponent(plat)}&mode=${encodeURIComponent(mode)}&embedOrigin=${encodeURIComponent(embedOrigin)}`;
+        const res = await fetch(url, { headers: state.token ? { Authorization: `Bearer ${state.token}` } : {} });
+        if (!res.ok) return toast('Download failed');
+        const disp = res.headers.get('Content-Disposition') || '';
+        const fnM = disp.match(/filename="([^"]+)"/i);
+        const filename = fnM ? fnM[1] : `nova-ai-${plat}-${mode}.zip`;
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        toast(`Downloaded ${filename}`);
+    }
+    $('btn-dl-pkg')?.addEventListener('click', () => downloadInstallArtifact('package'));
+    $('btn-dl-kit')?.addEventListener('click', () => downloadInstallArtifact('kit'));
+
+    $('btn-go-live-now')?.addEventListener('click', async () => {
+        const r = await api('assistant_save_config', { method: 'POST', body: { assistantId: state.activeAssistantId, status: 'active', onboardingStep: 12 } });
+        toast(r.ok ? 'Your AI Assistant is now Live on Website!' : (r.error || 'Could not activate'));
+        await loadAssistantDetail(state.activeAssistantId);
+    });
+
+    let instChallengeId = '';
+    $('inst-btn-gen-token')?.addEventListener('click', async () => {
+        if (!state.activeAssistantId) return;
+        const r = await api('domain_challenge', { method: 'POST', body: { assistantId: state.activeAssistantId, domain: state.activeDetail?.assistant?.website_url || '', method: $('inst-verify-method').value } });
+        if (!r.ok) return toast(r.error);
+        instChallengeId = r.challenge.id;
+        $('inst-verify-token-box').textContent = r.instructions || `Token: ${r.challenge.token}`;
+        $('inst-verify-token-box').hidden = false;
+    });
+    $('inst-btn-check-domain')?.addEventListener('click', async () => {
+        if (!instChallengeId) return toast('Click Generate Verification Token first');
+        const r = await api('domain_verify', { method: 'POST', body: { assistantId: state.activeAssistantId, challengeId: instChallengeId } });
+        toast(r.verified ? 'Website ownership verified!' : (r.error || 'Token not detected yet'));
+        await loadAssistantDetail(state.activeAssistantId);
+    });
+
+    $('btn-dev-handoff-open')?.addEventListener('click', async () => {
+        if (!state.activeAssistantId) return toast('Create an assistant first');
+        const plat = selectedInstallPlatform || 'html';
+        const r = await api('install_developer_handoff', { method: 'POST', body: { assistantId: state.activeAssistantId, platform: plat, embedOrigin: qs.get('embedOrigin') || 'https://digitalsnova.com' } });
+        if (!r.ok) return toast(r.error || 'Failed to build brief');
+        $('dev-handoff-text').value = r.handoff.body;
+        if ($('btn-email-handoff')) $('btn-email-handoff').href = r.handoff.mailto;
+        $('dev-handoff-box').hidden = false;
+    });
+    $('btn-close-handoff')?.addEventListener('click', () => { $('dev-handoff-box').hidden = true; });
+    $('btn-copy-handoff')?.addEventListener('click', () => { navigator.clipboard?.writeText($('dev-handoff-text').value); toast('Developer brief copied'); });
+    $('btn-dl-handoff')?.addEventListener('click', () => {
+        const blob = new Blob([$('dev-handoff-text').value], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nova-ai-developer-install-guide.txt'; a.click();
+    });
+
+    $('quick-setup-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = $('quick-site-url').value.trim();
+        if (!url) return toast('Enter your website URL');
+        const prog = $('quick-setup-progress');
+        const btn = $('btn-one-click-setup');
+        if (btn) btn.disabled = true;
+        if (prog) { prog.hidden = false; prog.textContent = '1/3 Reading website & discovering products/services...'; }
+        const r = await api('assistant_one_click_setup', {
+            method: 'POST',
+            body: {
+                websiteUrl: url,
+                assistantName: $('quick-asst-name')?.value.trim() || '',
+                extraNotes: $('quick-extra-notes')?.value.trim() || '',
+                extraSourceUrl: $('quick-extra-url')?.value.trim() || '',
+                embedOrigin: qs.get('embedOrigin') || 'https://digitalsnova.com'
+            }
+        });
+        if (btn) btn.disabled = false;
+        if (!r.ok) {
+            if (prog) prog.textContent = r.error || 'Setup encountered an issue';
+            return toast(r.error || 'Setup failed');
+        }
+        state.activeAssistantId = r.assistant.id;
+        if (prog) {
+            prog.textContent = r.readiness?.readyForInstall
+                ? `Done! Indexed ${r.readiness.pagesCrawled} page(s), ${r.readiness.productsCount} product(s)/offering(s), styled branded robot (${r.businessProfile?.platform || 'Custom HTML'}).`
+                : `Assistant created — check readiness notices below (${r.crawlResult?.error || 'limited access'}).`;
+        }
+        await bootstrapStudio();
+        toast('AI Assistant created & validated!');
+    });
 
     async function loadBillingAndUsage() {
         const [plansRes, invRes] = await Promise.all([api('billing_plans'), api('billing_invoices')]);

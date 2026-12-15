@@ -126,8 +126,12 @@ if (!function_exists('novaSaasSafeFetch')) {
                 CURLOPT_CONNECTTIMEOUT => 6,
                 CURLOPT_TIMEOUT => $timeoutSec,
                 CURLOPT_SSL_VERIFYPEER => true,
-                CURLOPT_USERAGENT => 'DigitalsNova-NOVA-Crawler/2.0 (+https://digitalsnova.com/service-ai-automation)',
-                CURLOPT_HTTPHEADER => ['Accept: text/html,application/xhtml+xml,application/xml,text/plain;q=0.9,*/*;q=0.5'],
+                CURLOPT_ENCODING => '',
+                CURLOPT_USERAGENT => 'DigitalsNova-NOVA-Crawler/2.1 (+https://digitalsnova.com/nova-ai)',
+                CURLOPT_HTTPHEADER => [
+                    'Accept: text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.8',
+                    'Accept-Language: en-US,en;q=0.9'
+                ],
                 CURLOPT_HEADERFUNCTION => function($c, $h) use (&$location) {
                     if (stripos($h, 'Location:') === 0) $location = trim(substr($h, 9));
                     return strlen($h);
@@ -260,6 +264,25 @@ if (!function_exists('novaSaasExtractHtml')) {
         } elseif (preg_match('/--(?:brand|primary|accent)[a-z-]*\s*:\s*(#[0-9a-fA-F]{3,6})/i', $htmlStr, $m)) {
             $themeColor = $m[1];
         }
+        $logoUrl = '';
+        $baseP = parse_url($pageUrl);
+        $baseHost = novaSaasNormalizeHost($baseP['host'] ?? '');
+        $baseOrigin = ($baseP['scheme'] ?? 'https') . '://' . ($baseP['host'] ?? '') . (isset($baseP['port']) ? ':' . $baseP['port'] : '');
+        $resolveRel = function($src) use ($baseP, $baseOrigin) {
+            $s = html_entity_decode(trim((string)$src), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($s === '' || strpos($s, 'data:') === 0) return '';
+            if (strpos($s, '//') === 0) return ($baseP['scheme'] ?? 'https') . ':' . $s;
+            if (strpos($s, '/') === 0) return $baseOrigin . $s;
+            if (strpos($s, '://') === false) return $baseOrigin . '/' . ltrim($s, './');
+            return $s;
+        };
+        if (preg_match('/<img[^>]+(?:class|id|alt)=["\'][^"\']*logo[^"\']*["\'][^>]+src=["\']([^"\']+)["\']/i', $htmlStr, $lm1)) {
+            $logoUrl = $resolveRel($lm1[1]);
+        } elseif (preg_match('/<link[^>]+rel=["\'](?:apple-touch-icon|icon)["\'][^>]+href=["\']([^"\']+)["\']/i', $htmlStr, $lm2)) {
+            $logoUrl = $resolveRel($lm2[1]);
+        } elseif (preg_match('/<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']/i', $htmlStr, $lm3)) {
+            $logoUrl = $resolveRel($lm3[1]);
+        }
 
         // JSON-LD structured data
         $structuredItems = [];
@@ -272,9 +295,6 @@ if (!function_exists('novaSaasExtractHtml')) {
 
         // Collect internal links before stripping tags
         $links = [];
-        $baseP = parse_url($pageUrl);
-        $baseHost = novaSaasNormalizeHost($baseP['host'] ?? '');
-        $baseOrigin = ($baseP['scheme'] ?? 'https') . '://' . ($baseP['host'] ?? '') . (isset($baseP['port']) ? ':' . $baseP['port'] : '');
         if (preg_match_all('/<a[^>]+href=["\']([^"\'#]+)["\']/i', $htmlStr, $lm)) {
             foreach ($lm[1] as $href) {
                 $href = html_entity_decode(trim($href), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -310,6 +330,7 @@ if (!function_exists('novaSaasExtractHtml')) {
             'metaDescription' => $metaDesc,
             'canonicalUrl' => $canonical,
             'themeColor' => $themeColor,
+            'logoUrl' => $logoUrl,
             'platform' => novaSaasDetectPlatform($htmlStr, $pageUrl),
             'structuredData' => $structuredItems,
             'ogPrice' => preg_match('/<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([^"\']+)["\']/i', $htmlStr, $opm) ? trim($opm[1]) : '',
@@ -632,25 +653,30 @@ if (!function_exists('novaSaasAnalyzeBusinessProfile')) {
         $combinedText = '';
         $titles = [];
         $themeColor = '';
-        $emails = []; $phones = []; $prices = []; $faqs = [];
+        $logoUrl = '';
+        $emails = []; $phones = []; $prices = []; $faqs = []; $locations = [];
         foreach ($pages as $pg) {
             if (!empty($pg['title'])) $titles[] = $pg['title'];
             if (!$themeColor && !empty($pg['themeColor'])) $themeColor = $pg['themeColor'];
+            if (!$logoUrl && !empty($pg['logoUrl'])) $logoUrl = $pg['logoUrl'];
             $txt = (string)($pg['text'] ?? '');
-            $combinedText .= "\n" . $pg['title'] . "\n" . $txt;
+            $combinedText .= "\n" . ($pg['title'] ?? '') . "\n" . $txt;
             if (preg_match_all('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', $txt, $em)) {
                 foreach ($em[0] as $e) $emails[strtolower($e)] = true;
             }
             if (preg_match_all('/(?:\+?\d[\d\s\-()]{7,16}\d)/', $txt, $pm)) {
                 foreach (array_slice($pm[0], 0, 5) as $ph) $phones[trim($ph)] = true;
             }
-            if (preg_match_all('/(?:\$|USD|\bEUR|\bGBP|\bPKR|\bRs\.?)[ \t]*\d[\d,]*(?:\.\d{2})?(?:[ \t]*\/[ \t]*(?:mo|month|yr|year))?/i', $txt, $prm)) {
-                foreach (array_slice($prm[0], 0, 8) as $pr) $prices[trim($pr)] = true;
+            if (preg_match_all('/(?:\$|USD|\bEUR|\bGBP|\bPKR|\bRs\.?)[ \t]*\d[\d,]*(?:\.\d{1,2})?(?:[ \t]*\/[ \t]*(?:mo|month|yr|year))?/i', $txt, $prm)) {
+                foreach (array_slice($prm[0], 0, 12) as $pr) $prices[trim($pr)] = true;
             }
             if (preg_match_all('/^([^\n?]{10,120}\?)\s*\n([^\n]{15,300})/m', $txt, $fm, PREG_SET_ORDER)) {
                 foreach (array_slice($fm, 0, 6) as $fq) {
                     $faqs[] = ['q' => trim($fq[1]), 'a' => trim($fq[2])];
                 }
+            }
+            if (preg_match_all('/(?:address|location|office|clinic|store)\s*[:\-]\s*([^\n]{12,120})/i', $txt, $locM)) {
+                foreach (array_slice($locM[1], 0, 4) as $locStr) $locations[trim($locStr)] = true;
             }
         }
         $low = strtolower($combinedText);
@@ -683,11 +709,13 @@ if (!function_exists('novaSaasAnalyzeBusinessProfile')) {
             'industry' => $industry,
             'pagesAnalyzed' => count($pages),
             'productsCount' => count($products),
-            'catalogPreview' => array_slice($products, 0, 20),
+            'catalogPreview' => array_slice($products, 0, 25),
             'detectedThemeColor' => $themeColor ?: '#5B46F6',
+            'logoUrl' => $logoUrl,
             'publicEmails' => array_slice(array_keys($emails), 0, 4),
             'publicPhones' => array_slice(array_keys($phones), 0, 3),
-            'pricingSignals' => array_slice(array_keys($prices), 0, 8),
+            'locations' => array_slice(array_keys($locations), 0, 4),
+            'pricingSignals' => array_slice(array_keys($prices), 0, 10),
             'detectedFaqs' => array_slice($faqs, 0, 5),
             'hasShippingPolicy' => $hasShipping,
             'hasReturnPolicy' => $hasReturn,
@@ -695,6 +723,205 @@ if (!function_exists('novaSaasAnalyzeBusinessProfile')) {
             'coverageScore' => $coverage,
             'reviewRequired' => true,
             'analyzedAt' => date('c')
+        ];
+    }
+}
+
+if (!function_exists('novaSaasBuildBrandedRobot')) {
+    function novaSaasBuildBrandedRobot($profile, $asst, $curTheme = [], $curBehavior = []) {
+        $primary = (string)($profile['detectedThemeColor'] ?? '#5B46F6');
+        if (!preg_match('/^#[0-9a-fA-F]{3,8}$/', $primary)) $primary = '#5B46F6';
+        $industry = (string)($profile['industry'] ?? 'General Business');
+        $biz = trim((string)($profile['businessName'] ?? ($asst['name'] ?? 'Assistant')));
+        $secondaryMap = [
+            'E-Commerce & Retail' => '#0EA5E9',
+            'Healthcare & Clinics' => '#10B981',
+            'Restaurant & Food' => '#F97316',
+            'Agency & B2B Services' => '#14B8A6',
+            'SaaS & Software' => '#6366F1'
+        ];
+        $secondary = $secondaryMap[$industry] ?? '#14B8A6';
+        $logoUrl = trim((string)($profile['logoUrl'] ?? ($curTheme['customLogoUrl'] ?? '')));
+
+        $theme = array_merge([
+            'primaryColor' => $primary,
+            'secondaryColor' => $secondary,
+            'headerTextColor' => '#FFFFFF',
+            'robotBodyColor' => '#FFFFFF',
+            'visorColor' => '#0B1328',
+            'eyeGlowColor' => $secondary,
+            'accentGlowColor' => $primary,
+            'headerTheme' => 'gradient',
+            'fontFamily' => 'Plus Jakarta Sans',
+            'animationEnabled' => true,
+            'surfaceTheme' => 'light',
+            'position' => 'right',
+            'sizePreset' => 'medium',
+            'avatarMode' => 'nova_robot',
+            'customLogoUrl' => $logoUrl,
+            'launcherGreeting' => "Hi! Welcome to {$biz}. Ask me anything!",
+            'showBrandingBadge' => true,
+            'showSourcesFooter' => true
+        ], is_array($curTheme) ? $curTheme : []);
+        $theme['primaryColor'] = $primary;
+        $theme['secondaryColor'] = $secondary;
+        if ($logoUrl !== '') $theme['customLogoUrl'] = $logoUrl;
+
+        $prods = $profile['catalogPreview'] ?? [];
+        $topProdName = !empty($prods[0]['name']) ? $prods[0]['name'] : '';
+        $chips = ['What products or services do you offer?'];
+        if ($topProdName !== '') {
+            $chips[] = "Tell me pricing and details for {$topProdName}";
+        } else {
+            $chips[] = 'How does your pricing work?';
+        }
+        $chips[] = 'How can I contact or place an order?';
+
+        $tplMap = [
+            'E-Commerce & Retail' => 'ecommerce',
+            'Healthcare & Clinics' => 'healthcare',
+            'Restaurant & Food' => 'restaurant',
+            'SaaS & Software' => 'saas',
+            'Real Estate' => 'realestate'
+        ];
+        $tpl = $tplMap[$industry] ?? 'general';
+        $healthGuard = ($tpl === 'healthcare')
+            ? 'Provide verified published product/service details accurately without diagnosing conditions, prescribing medications, or guaranteeing medical cures.'
+            : '';
+
+        $behavior = array_merge([
+            'assistantName' => "{$biz} AI",
+            'industryTemplate' => $tpl,
+            'responseLength' => 'balanced',
+            'strictGrounding' => true,
+            'autoDetectLanguage' => true,
+            'enableLeadCapture' => true,
+            'enableHumanHandoff' => true,
+            'welcomeMessage' => "Hi! I am the **{$biz}** AI assistant. Ask me about our products, services, pricing, or support in English, Urdu, or Roman Urdu.",
+            'suggestedQuestions' => $chips,
+            'handoffEmail' => (string)($profile['publicEmails'][0] ?? '')
+        ], is_array($curBehavior) ? $curBehavior : []);
+        $behavior['industryTemplate'] = $tpl;
+        if (!empty($profile['publicEmails'][0]) && empty($behavior['handoffEmail'])) {
+            $behavior['handoffEmail'] = $profile['publicEmails'][0];
+        }
+
+        return ['theme' => $theme, 'behavior' => $behavior, 'safetyInstruction' => $healthGuard];
+    }
+}
+
+if (!function_exists('novaSaasEvaluateReadiness')) {
+    function novaSaasEvaluateReadiness($store, $asst, $cfg = [], $sources = null, $docs = null, $products = null, $installs = null, $sub = null) {
+        $aid = (string)($asst['id'] ?? '');
+        if ($aid === '') {
+            return ['readyForInstall' => false, 'readyLive' => false, 'stage' => 0, 'stages' => [], 'primaryNextAction' => ['id' => 'create', 'label' => 'Create Your AI', 'section' => 'onboarding']];
+        }
+        if ($sources === null) $sources = $store->findAll('website_sources', ['assistant_id' => $aid, 'status' => 'indexed'], '', 500);
+        if ($docs === null) $docs = $store->findAll('knowledge_documents', ['assistant_id' => $aid], '', 200);
+        if ($products === null) $products = $store->findAll('structured_products', ['assistant_id' => $aid], '', 300);
+        if ($installs === null) $installs = $store->findAll('widget_installations', ['assistant_id' => $aid], 'last_ping_at DESC', 5);
+        $chunks = $store->findAll('knowledge_chunks', ['assistant_id' => $aid], '', 200);
+
+        $prof = json_decode((string)($asst['business_profile_json'] ?? '{}'), true) ?: [];
+        $pagesCrawled = count(array_filter($sources, fn($s) => ($s['status'] ?? 'indexed') !== 'removed'));
+        $docsCount = count($docs);
+        $chunksCount = count($chunks);
+        $productsCount = count($products);
+        $hasWebsite = trim((string)($asst['website_url'] ?? '')) !== '';
+        $hasIdentity = trim((string)($asst['name'] ?? '')) !== '' && $hasWebsite;
+
+        // Run real backend retrieval self-tests against assistant namespace (zero hallucinated checks)
+        $idHits = $chunksCount > 0 ? novaSaasSearchChunks($store, $aid, ($prof['businessName'] ?? $asst['name']) . ' overview services products', 2) : [];
+        $catHits = $productsCount > 0 ? novaSaasSearchCatalog($store, $aid, 'product service price', 2) : ($chunksCount > 0 ? novaSaasSearchChunks($store, $aid, 'pricing service offer', 2) : []);
+        $contactHits = $chunksCount > 0 ? novaSaasSearchChunks($store, $aid, 'contact email phone policy shipping hours', 2) : [];
+
+        $identityOk = ($chunksCount > 0 && !empty($idHits));
+        $offeringsOk = ($productsCount > 0 || !empty($catHits));
+        $policyOk = (!empty($contactHits) || !empty($prof['publicEmails']) || !empty($prof['publicPhones']));
+
+        $hasIndexedKnowledge = ($pagesCrawled > 0 || $docsCount > 0) && $chunksCount > 0;
+        $researchCompleted = $hasIdentity && $hasIndexedKnowledge;
+        $readyForInstall = $researchCompleted && $identityOk;
+
+        $domVerified = intval($asst['domain_verified'] ?? 0) === 1 || trim((string)($asst['primary_domain'] ?? '')) === '';
+        $inst = $installs[0] ?? null;
+        $pingVerified = ($inst && ($inst['ping_status'] ?? '') === 'verified');
+        $installedHost = novaSaasNormalizeHost($inst['installed_domain'] ?? '');
+        $primaryHost = novaSaasNormalizeHost($asst['primary_domain'] ?? '');
+        $domainMismatch = ($pingVerified && $installedHost !== '' && $primaryHost !== '' && $installedHost !== $primaryHost);
+        $subStatus = strtolower((string)($sub['status'] ?? 'active'));
+        $isSuspended = in_array($subStatus, ['suspended', 'canceled', 'cancelled', 'expired'], true);
+
+        $latestJob = $store->findAll('crawl_jobs', ['assistant_id' => $aid], 'started_at DESC', 1)[0] ?? null;
+        $issues = [];
+        if (!$hasIndexedKnowledge) {
+            $issues[] = !empty($latestJob['error_message'])
+                ? (string)$latestJob['error_message']
+                : 'Zero website pages or knowledge documents are indexed yet. Run automatic research to build business knowledge.';
+        }
+        if ($hasIndexedKnowledge && $productsCount === 0 && stripos((string)($prof['industry'] ?? ''), 'commerce') !== false) {
+            $issues[] = 'Website pages were indexed, but no structured product prices were detected. Upload a CSV catalog or ensure product pages are accessible.';
+        }
+        if (!empty($prof['requiresJsWorker'])) {
+            $issues[] = 'JavaScript-rendered SPA detected; static HTML only crawled because external headless worker is not configured.';
+        }
+        if (!$domVerified) {
+            $issues[] = 'Website domain ownership is not verified yet (required before live activation).';
+        }
+        if ($domainMismatch) {
+            $issues[] = "Installed widget reported domain '{$installedHost}' instead of configured '{$primaryHost}'.";
+        }
+        if ($isSuspended) {
+            $issues[] = "Subscription status is '{$subStatus}'. Reactivate billing or redeem an activation code to resume widget replies.";
+        }
+
+        // Installation lifecycle state machine
+        $installState = 'training_incomplete';
+        if ($isSuspended) $installState = 'suspended';
+        elseif ($domainMismatch) $installState = 'domain_mismatch';
+        elseif (!$readyForInstall) $installState = 'training_incomplete';
+        elseif ($pingVerified && ($asst['status'] ?? '') === 'active' && $domVerified) $installState = 'live_verified';
+        elseif ($pingVerified) $installState = 'installed_not_activated';
+        elseif ($domVerified) $installState = 'code_generated';
+        else $installState = 'not_installed';
+
+        $stage1Done = $researchCompleted;
+        $stage2Done = $readyForInstall;
+        $stage3Done = ($readyForInstall && $domVerified && ($asst['status'] ?? '') === 'active' && $pingVerified && !$isSuspended);
+
+        $nextAction = ['id' => 'run_research', 'label' => 'Run Website Research', 'section' => 'home'];
+        if (!$hasWebsite) $nextAction = ['id' => 'create', 'label' => 'Create Your AI', 'section' => 'home'];
+        elseif ($latestJob && ($latestJob['status'] ?? '') === 'running') $nextAction = ['id' => 'wait_research', 'label' => 'Research in Progress', 'section' => 'home'];
+        elseif (!$readyForInstall) $nextAction = ['id' => 'run_research', 'label' => 'Run Website Research', 'section' => 'home'];
+        elseif (!$domVerified) $nextAction = ['id' => 'verify_website', 'label' => 'Verify Your Website', 'section' => 'installation'];
+        elseif (!$pingVerified) $nextAction = ['id' => 'install_on_website', 'label' => 'Install on Your Website', 'section' => 'installation'];
+        elseif (($asst['status'] ?? '') !== 'active') $nextAction = ['id' => 'activate_live', 'label' => 'Go Live on Website', 'section' => 'installation'];
+        else $nextAction = ['id' => 'live', 'label' => 'Your AI Is Live', 'section' => 'installation'];
+
+        return [
+            'readyForInstall' => $readyForInstall,
+            'readyLive' => $stage3Done,
+            'pagesCrawled' => $pagesCrawled,
+            'documentsCount' => $docsCount,
+            'chunksCount' => $chunksCount,
+            'productsCount' => $productsCount,
+            'platform' => (string)($prof['platform'] ?? 'Custom HTML'),
+            'industry' => (string)($prof['industry'] ?? 'General Business'),
+            'domainVerified' => $domVerified,
+            'installationVerified' => $pingVerified,
+            'installationState' => $installState,
+            'validationTests' => [
+                'identity' => ['passed' => $identityOk, 'hits' => count($idHits), 'label' => 'Business identity & summary retrieval'],
+                'offerings' => ['passed' => $offeringsOk, 'hits' => $productsCount > 0 ? $productsCount : count($catHits), 'label' => 'Products, services & pricing retrieval'],
+                'contactOrPolicy' => ['passed' => $policyOk, 'hits' => count($contactHits), 'label' => 'Contact details & business policies']
+            ],
+            'stages' => [
+                ['key' => 'researched', 'title' => '1. Business Researched', 'done' => $stage1Done, 'detail' => $stage1Done ? "{$pagesCrawled} page(s), {$productsCount} item(s)" : 'Waiting for website research'],
+                ['key' => 'trained', 'title' => '2. AI Trained & Validated', 'done' => $stage2Done, 'detail' => $stage2Done ? "{$chunksCount} knowledge chunk(s) verified" : 'Not enough indexed knowledge'],
+                ['key' => 'live', 'title' => '3. Live on Website', 'done' => $stage3Done, 'detail' => $stage3Done ? "Verified on {$installedHost}" : ($domVerified ? 'Ready to install & verify' : 'Verify website ownership to go live')]
+            ],
+            'issues' => $issues,
+            'primaryNextAction' => $nextAction
         ];
     }
 }
@@ -717,29 +944,54 @@ if (!function_exists('novaSaasCrawlSite')) {
         ]);
 
         $queue = [$normStart];
-        // Discover sitemap URLs (bounded)
+        $sp = parse_url($normStart);
+        $baseRoot = ($sp['scheme'] ?? 'https') . '://' . $sp['host'] . (isset($sp['port']) ? ':' . $sp['port'] : '');
+        // Discover sitemap & child product/page sitemaps (bounded)
         $sitemapSeeds = $robots['sitemaps'];
         if (empty($sitemapSeeds)) {
-            $sp = parse_url($normStart);
-            $sitemapSeeds[] = ($sp['scheme'] ?? 'https') . '://' . $sp['host'] . (isset($sp['port']) ? ':' . $sp['port'] : '') . '/sitemap.xml';
+            $sitemapSeeds[] = $baseRoot . '/sitemap.xml';
         }
-        foreach (array_slice($sitemapSeeds, 0, 2) as $smUrl) {
+        $sitemapQueue = array_slice($sitemapSeeds, 0, 2);
+        $seenSm = [];
+        while (!empty($sitemapQueue) && count($seenSm) < 4) {
+            $smUrl = array_shift($sitemapQueue);
+            if (isset($seenSm[$smUrl])) continue;
+            $seenSm[$smUrl] = true;
             $smRes = novaSaasSafeFetch($smUrl, 262144, 6, $allowLocalMock);
-            if (!empty($smRes['ok']) && preg_match_all('/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/i', (string)$smRes['body'], $locs)) {
-                foreach (array_slice($locs[1], 0, $maxPages * 2) as $loc) {
+            if (empty($smRes['ok'])) continue;
+            $smBody = (string)$smRes['body'];
+            if (preg_match_all('/<sitemap>\s*<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/is', $smBody, $childSm)) {
+                foreach (array_slice($childSm[1], 0, 3) as $csm) {
+                    if (novaSaasNormalizeHost($csm) === $startHost && !isset($seenSm[trim($csm)])) {
+                        $sitemapQueue[] = trim($csm);
+                    }
+                }
+            }
+            if (preg_match_all('/<url>\s*<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/is', $smBody, $locs) || preg_match_all('/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/i', $smBody, $locs)) {
+                foreach (array_slice($locs[1], 0, $maxPages * 3) as $loc) {
+                    $loc = trim($loc);
+                    if (preg_match('/\.xml(\?|$)/i', $loc)) continue;
                     if (novaSaasNormalizeHost($loc) === $startHost && !novaSaasIsBlockedPath(parse_url($loc, PHP_URL_PATH) ?: '/')) {
-                        $queue[] = trim($loc);
+                        $queue[] = $loc;
                     }
                 }
             }
         }
 
+        // Fallback discovery paths used only if homepage links + sitemap yield fewer pages than maxPages
+        $fallbackPaths = ['/collections/all', '/collections', '/products', '/shop', '/services', '/pricing', '/about', '/contact', '/faq'];
+
         $visited = [];
         $crawledPages = [];
         $indexedCount = 0; $changedCount = 0; $jsNeeded = false;
         $seenUrlsThisRun = [];
+        $apiCatalogProducts = [];
+        $detectedCurrency = 'USD';
 
-        while (!empty($queue) && count($crawledPages) < $maxPages) {
+        while ((!empty($queue) || !empty($fallbackPaths)) && count($crawledPages) < $maxPages) {
+            if (empty($queue) && !empty($fallbackPaths)) {
+                $queue[] = $baseRoot . array_shift($fallbackPaths);
+            }
             // Check cancellation flag between pages
             $curJob = $store->findOne('crawl_jobs', ['id' => $jobId]);
             if ($curJob && ($curJob['status'] ?? '') === 'cancelled') {
@@ -836,7 +1088,100 @@ if (!function_exists('novaSaasCrawlSite')) {
         $profile = novaSaasAnalyzeBusinessProfile($crawledPages, $normStart);
         $asstRow = $store->findOne('ai_assistants', ['id' => $assistantId]);
         $orgId = (string)($asstRow['organization_id'] ?? '');
-        $products = novaSaasExtractStructuredProducts($crawledPages);
+
+        // Safe public Shopify & WooCommerce catalog discovery (same-origin read-only JSON feeds, honoring robots.txt)
+        $robotsAllows = function($p) use ($robots) {
+            foreach ($robots['disallow'] as $dis) {
+                if ($dis === '/' || ($dis !== '' && strpos($p, $dis) === 0)) return false;
+            }
+            return true;
+        };
+        if (stripos((string)$profile['platform'], 'Shopify') !== false || $robotsAllows('/products.json')) {
+            $pMax = ($maxPages >= 10) ? 2 : 1;
+            for ($pageNum = 1; $pageNum <= $pMax; $pageNum++) {
+                $pjRes = novaSaasSafeFetch($baseRoot . "/products.json?limit=50&page={$pageNum}", 1572864, 10, $allowLocalMock);
+                if (empty($pjRes['ok'])) break;
+                $pj = json_decode((string)$pjRes['body'], true);
+                if (empty($pj['products']) || !is_array($pj['products'])) break;
+                $profile['platform'] = 'Shopify';
+                foreach ($pj['products'] as $spItem) {
+                    $v0 = $spItem['variants'][0] ?? [];
+                    $avail = false;
+                    foreach (($spItem['variants'] ?? []) as $vv) {
+                        if (!empty($vv['available'])) { $avail = true; break; }
+                    }
+                    $priceStr = (string)($v0['price'] ?? '');
+                    $descClean = trim(html_entity_decode(strip_tags((string)($spItem['body_html'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    $descClean = preg_replace('/\s+/', ' ', $descClean);
+                    $handle = (string)($spItem['handle'] ?? '');
+                    $prodUrl = $handle !== '' ? ($baseRoot . '/products/' . $handle) : $normStart;
+                    $imgUrl = (string)($spItem['images'][0]['src'] ?? '');
+                    $apiCatalogProducts[] = [
+                        'name' => substr((string)($spItem['title'] ?? ''), 0, 160),
+                        'category' => substr((string)($spItem['product_type'] ?: 'Shopify Product'), 0, 80),
+                        'price' => $priceStr,
+                        'currency' => $detectedCurrency,
+                        'description' => substr($descClean, 0, 500),
+                        'specs' => array_filter([
+                            'vendor' => (string)($spItem['vendor'] ?? ''),
+                            'sku' => (string)($v0['sku'] ?? ''),
+                            'tags' => is_array($spItem['tags'] ?? null) ? implode(', ', array_slice($spItem['tags'], 0, 6)) : (string)($spItem['tags'] ?? ''),
+                            'imageUrl' => $imgUrl
+                        ]),
+                        'sourceUrl' => $prodUrl,
+                        'inStock' => $avail
+                    ];
+                }
+                if (count($pj['products']) < 50) break;
+            }
+            if ($robotsAllows('/collections.json')) {
+                $colRes = novaSaasSafeFetch($baseRoot . '/collections.json?limit=25', 524288, 8, $allowLocalMock);
+                $colJson = !empty($colRes['ok']) ? json_decode((string)$colRes['body'], true) : null;
+                if (!empty($colJson['collections']) && is_array($colJson['collections'])) {
+                    $colLines = [];
+                    foreach ($colJson['collections'] as $col) {
+                        $cTitle = trim((string)($col['title'] ?? ''));
+                        if ($cTitle === '') continue;
+                        $colLines[] = $cTitle . ' (' . $baseRoot . '/collections/' . ($col['handle'] ?? '') . '): ' . trim(strip_tags((string)($col['body_html'] ?? '')));
+                    }
+                    if (!empty($colLines)) {
+                        novaSaasIndexDocument($store, $assistantId, 'collections', 'Store Collections & Categories', implode("\n", $colLines), $baseRoot . '/collections', ['platform' => 'Shopify']);
+                    }
+                }
+            }
+        }
+        if (empty($apiCatalogProducts) && stripos((string)$profile['platform'], 'WooCommerce') !== false && $robotsAllows('/wp-json/wc/store')) {
+            $wcRes = novaSaasSafeFetch($baseRoot . '/wp-json/wc/store/v1/products?per_page=40', 1048576, 10, $allowLocalMock);
+            $wcArr = !empty($wcRes['ok']) ? json_decode((string)$wcRes['body'], true) : null;
+            if (is_array($wcArr)) {
+                foreach ($wcArr as $wp) {
+                    if (empty($wp['name'])) continue;
+                    $prObj = $wp['prices'] ?? [];
+                    $minor = intval($prObj['currency_minor_unit'] ?? 2);
+                    $rawPrice = floatval($prObj['price'] ?? 0) / pow(10, $minor);
+                    $apiCatalogProducts[] = [
+                        'name' => substr((string)$wp['name'], 0, 160),
+                        'category' => substr((string)($wp['categories'][0]['name'] ?? 'WooCommerce Product'), 0, 80),
+                        'price' => $rawPrice > 0 ? number_format($rawPrice, $minor > 0 ? 2 : 0, '.', '') : '',
+                        'currency' => (string)($prObj['currency_code'] ?? ''),
+                        'description' => substr(trim(strip_tags((string)($wp['short_description'] ?? ($wp['description'] ?? '')))), 0, 500),
+                        'specs' => array_filter(['sku' => (string)($wp['sku'] ?? ''), 'imageUrl' => (string)($wp['images'][0]['src'] ?? '')]),
+                        'sourceUrl' => (string)($wp['permalink'] ?? $normStart),
+                        'inStock' => !empty($wp['is_in_stock'])
+                    ];
+                }
+            }
+        }
+
+        // Merge structured HTML + JSON-LD + API catalog products uniquely
+        $mergedMap = [];
+        foreach (array_merge($apiCatalogProducts, novaSaasExtractStructuredProducts($crawledPages)) as $item) {
+            $k = strtolower(preg_replace('/\s+/', ' ', (string)($item['name'] ?? '')));
+            if ($k !== '' && !isset($mergedMap[$k])) $mergedMap[$k] = $item;
+        }
+        $products = array_values($mergedMap);
+        $profile['productsCount'] = count($products);
+        $profile['catalogPreview'] = array_slice($products, 0, 25);
         if (!empty($products)) {
             $store->deleteWhere('structured_products', ['assistant_id' => $assistantId]);
             $catalogLines = [];
@@ -855,10 +1200,12 @@ if (!function_exists('novaSaasCrawlSite')) {
                     'in_stock' => !empty($pr['inStock']) ? 1 : 0,
                     'created_at' => date('c')
                 ]);
-                $catalogLines[] = $pr['name'] . ($pr['price'] !== '' ? ' (' . trim($pr['currency'] . ' ' . $pr['price']) . ')' : '') . ($pr['description'] !== '' ? ': ' . $pr['description'] : '');
+                $catalogLines[] = $pr['name'] . ($pr['price'] !== '' ? ' (' . trim($pr['currency'] . ' ' . $pr['price']) . ')' : '') . ($pr['sourceUrl'] !== '' ? ' [Link: ' . $pr['sourceUrl'] . ']' : '') . ($pr['description'] !== '' ? ': ' . $pr['description'] : '');
             }
-            novaSaasIndexDocument($store, $assistantId, 'catalog', 'Extracted Products & Services Catalog', implode("\n", $catalogLines), $normStart, ['count' => count($products)]);
+            novaSaasIndexDocument($store, $assistantId, 'catalog', 'Extracted Products & Services Catalog', implode("\n", $catalogLines), $normStart, ['count' => count($products), 'platform' => $profile['platform']]);
+            if ($indexedCount === 0) $indexedCount = 1;
         }
+        $profile['requiresJsWorker'] = $jsNeeded && $usedMode !== 'js_worker';
         $store->updateWhere('ai_assistants', ['id' => $assistantId], [
             'business_profile_json' => json_encode($profile, JSON_UNESCAPED_UNICODE),
             'updated_at' => date('c')
@@ -871,18 +1218,18 @@ if (!function_exists('novaSaasCrawlSite')) {
         }
 
         $store->updateWhere('crawl_jobs', ['id' => $jobId], [
-            'status' => empty($crawledPages) ? 'failed' : 'completed',
+            'status' => ($indexedCount === 0 && empty($crawledPages)) ? 'failed' : 'completed',
             'mode' => $usedMode,
             'pages_found' => count($visited),
             'pages_indexed' => $indexedCount,
             'pages_changed' => $changedCount,
             'pages_removed' => $removedCount,
-            'error_message' => empty($crawledPages) ? 'No public readable text content found (site may block bots or require isolated JS worker).' : '',
+            'error_message' => ($indexedCount === 0 && empty($crawledPages)) ? 'No public readable text content found (site may block bots or require isolated JS worker).' : '',
             'finished_at' => date('c')
         ]);
 
         return [
-            'ok' => !empty($crawledPages),
+            'ok' => ($indexedCount > 0 || !empty($crawledPages)),
             'jobId' => $jobId,
             'mode' => $usedMode,
             'jsWorkerAvailable' => ($workerUrl !== ''),
@@ -891,6 +1238,7 @@ if (!function_exists('novaSaasCrawlSite')) {
             'pagesIndexed' => $indexedCount,
             'pagesChanged' => $changedCount,
             'pagesRemoved' => $removedCount,
+            'structuredProducts' => array_slice($products, 0, 50),
             'businessProfile' => $profile
         ];
     }
