@@ -487,10 +487,14 @@
         }
 
         window.addEventListener('resize', () => applyHostIsolationStyles(host, isLeft));
-        // Re-assert host visibility after first layout frame in case a site script alters empty/newly-mounted nodes, then measure actual proof.
+        window.addEventListener('load', () => applyHostIsolationStyles(host, isLeft), { once: true });
+        // Re-assert host visibility after first layout frame and after deferred theme toolbars settle, then measure actual proof.
         requestAnimationFrame(() => {
             applyHostIsolationStyles(host, isLeft);
-            setTimeout(() => reportRenderDiagnostics(false), 320);
+            setTimeout(() => {
+                applyHostIsolationStyles(host, isLeft);
+                reportRenderDiagnostics(false);
+            }, 420);
         });
     }
 
