@@ -494,6 +494,16 @@
         btn.type = 'button';
         btn.className = 'nv-btn';
         btn.setAttribute('aria-label', `Open ${cfg.assistantName || 'AI Assistant'}`);
+        const syncBtnDims = (curW, curH, curMobW, curMobH) => {
+            const mob = window.innerWidth <= 520;
+            const w = mob ? curMobW : curW;
+            const h = mob ? curMobH : curH;
+            btn.style.setProperty('width', `${w}px`, 'important');
+            btn.style.setProperty('height', `${h}px`, 'important');
+            btn.style.setProperty('min-width', `${w}px`, 'important');
+            btn.style.setProperty('min-height', `${h}px`, 'important');
+        };
+        syncBtnDims(btnW, btnH, mobW, mobH);
 
         const avatarWrap = document.createElement('div');
         avatarWrap.className = 'nv-robot';
@@ -571,9 +581,28 @@
             if (ev.data.type === 'nova_widget_ready') {
                 frameReady = true;
                 pushContextToFrame();
-                if (!renderPingSent) reportRenderDiagnostics(true);
             }
         });
+
+        function detectEnvironment() {
+            if (previewMode) return 'studio_preview';
+            try {
+                const ref = String(document.referrer || '');
+                if ((window.Shopify && window.Shopify.designMode === true) || /[?&]preview_theme_id=/i.test(location.search) || /admin\.shopify\.com|shopifypreview\.com/i.test(ref)) {
+                    return 'shopify_theme_editor';
+                }
+                if (/\.shopifypreview\.com$/i.test(location.hostname)) return 'preview';
+                if (window.innerWidth < 60 || window.innerHeight < 60 || document.visibilityState === 'hidden') return 'hidden_viewport';
+                if (/\.myshopify\.com$/i.test(location.hostname)) {
+                    const canon = document.querySelector('link[rel="canonical"]')?.href || '';
+                    if (canon && !canon.toLowerCase().includes(location.hostname.toLowerCase())) {
+                        return 'preview';
+                    }
+                    return 'shopify_domain_alias';
+                }
+            } catch { /* ignore */ }
+            return 'live_storefront';
+        }
 
         function measureRenderDiagnostics() {
             const hostRect = host.getBoundingClientRect();
@@ -610,6 +639,9 @@
                 launcherVisible: Boolean(hostVisible && btnVisible && hasBox && inViewport && hitVisible),
                 chatFunctional: Boolean(frame.isConnected && (frameReady || frameBox.contains(frame))),
                 transparentBackground: bs.backgroundColor === 'rgba(0, 0, 0, 0)' || bs.backgroundColor === 'transparent',
+                shopifyDesignMode: Boolean(window.Shopify && window.Shopify.designMode === true),
+                documentHidden: document.visibilityState === 'hidden' || Boolean(document.hidden),
+                environment: detectEnvironment(),
                 boundingBox: {
                     width: Math.round(btnRect.width),
                     height: Math.round(btnRect.height),
@@ -623,12 +655,35 @@
             };
         }
 
+        let deferredRetryDone = false;
+        let deferredVisBound = false;
         function reportRenderDiagnostics(forceUpdate) {
             if (previewMode) return;
+            const env = detectEnvironment();
+            if (env === 'hidden_viewport' || window.innerWidth < 60 || window.innerHeight < 60 || document.visibilityState === 'hidden') {
+                if (!deferredVisBound) {
+                    deferredVisBound = true;
+                    const wake = () => {
+                        if (window.innerWidth >= 60 && window.innerHeight >= 60 && document.visibilityState !== 'hidden') {
+                            reapply();
+                            setTimeout(() => reportRenderDiagnostics(true), 350);
+                        }
+                    };
+                    document.addEventListener('visibilitychange', wake, { once: true });
+                    window.addEventListener('resize', wake, { once: true });
+                }
+                return;
+            }
             if (renderPingSent && !forceUpdate) return;
+            const diag = measureRenderDiagnostics();
+            if (!diag.launcherVisible && !deferredRetryDone && env === 'live_storefront') {
+                deferredRetryDone = true;
+                reapply();
+                setTimeout(() => reportRenderDiagnostics(forceUpdate), 550);
+                return;
+            }
             renderPingSent = true;
             try {
-                const diag = measureRenderDiagnostics();
                 fetch(`${apiBase}?action=widget_verify_install`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -636,6 +691,7 @@
                         widgetId: activeWidgetId,
                         domain: location.hostname,
                         platform: platformHint,
+                        environment: env,
                         renderDiagnostics: diag
                     }),
                     keepalive: true
@@ -721,22 +777,30 @@
             } catch { /* ignore */ }
         }
 
-        const reapply = () => applyHostIsolationStyles(host, currentCfg.theme.position === 'left', clampSpacing(currentCfg.theme.bottomOffset, 20), clampSpacing(currentCfg.theme.sideOffset, 20));
+        const reapply = () => {
+            const curT = currentCfg.theme || {};
+            const cW = resolveRobotSize(curT);
+            const cH = Math.round(cW * 1.08);
+            syncBtnDims(cW, cH, Math.min(cW, 74), Math.round(Math.min(cW, 74) * 1.08));
+            applyHostIsolationStyles(host, curT.position === 'left', clampSpacing(curT.bottomOffset, 20), clampSpacing(curT.sideOffset, 20));
+        };
         window.addEventListener('resize', reapply);
         if (!previewMode) {
             window.addEventListener('load', () => {
                 reapply();
-                reportRenderDiagnostics(true);
+                requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => reportRenderDiagnostics(true), 250)));
             }, { once: true });
         }
 
         requestAnimationFrame(() => {
             reapply();
             if (!previewMode) {
-                setTimeout(() => {
-                    reapply();
-                    reportRenderDiagnostics(false);
-                }, 420);
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        reapply();
+                        reportRenderDiagnostics(false);
+                    }, 450);
+                });
             }
         });
 

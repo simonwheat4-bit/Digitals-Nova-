@@ -877,6 +877,9 @@ export function InstallationsAndCodeGenView() {
                 ].map(([lbl, ok]) => (
                   <StatusBadge key={lbl} tone={ok ? 'emerald' : 'neutral'}>{ok ? '✓' : '○'} {lbl}</StatusBadge>
                 ))}
+                {Array.isArray(rd.installDiagnostics.authorizedDomains) && rd.installDiagnostics.authorizedDomains.length > 0 && (
+                  <span className="text-slate-600 dark:text-slate-300 ml-1">Authorized: <strong>{rd.installDiagnostics.authorizedDomains.join(', ')}</strong></span>
+                )}
                 {rd.installDiagnostics.reason && <span className="text-rose-600 font-semibold ml-1">{rd.installDiagnostics.reason}</span>}
               </div>
             )}

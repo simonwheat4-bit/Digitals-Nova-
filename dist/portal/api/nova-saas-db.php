@@ -445,6 +445,23 @@ SQL;
             $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
             $stmt->execute(['v006_draft_theme_column', date('c')]);
         }
+        if (empty($applied['v007_domain_aliases_and_env_installs'])) {
+            $ensureCol = function($tbl, $col, $defSql) {
+                $exists = false;
+                foreach ($this->pdo->query("PRAGMA table_info(\"{$tbl}\")") as $ci) {
+                    if (strcasecmp((string)($ci['name'] ?? ''), $col) === 0) { $exists = true; break; }
+                }
+                if (!$exists) {
+                    $this->pdo->exec("ALTER TABLE \"{$tbl}\" ADD COLUMN \"{$col}\" {$defSql}");
+                }
+            };
+            $ensureCol('ai_assistants', 'domain_aliases_json', "TEXT DEFAULT '[]'");
+            $ensureCol('widget_installations', 'environment', "TEXT DEFAULT 'live_storefront'");
+            $ensureCol('widget_installations', 'is_live_storefront', "INTEGER DEFAULT 1");
+            $ensureCol('widget_installations', 'last_verified_at', "TEXT DEFAULT ''");
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v007_domain_aliases_and_env_installs', date('c')]);
+        }
     }
 
     private function bootstrapJsonDb() {
@@ -839,10 +856,15 @@ SQL;
             if (strtolower((string)($a['status'] ?? 'sandbox')) === 'active') $activeAssistants++;
         }
         $verifiedInstalls = 0;
+        $verifiedAsstSet = [];
         $installedDomainSet = [];
         foreach ($installs as $i) {
             if (strtolower((string)($i['ping_status'] ?? '')) === 'verified') {
-                $verifiedInstalls++;
+                $aidKey = (string)($i['assistant_id'] ?? '');
+                if ($aidKey !== '' && !isset($verifiedAsstSet[$aidKey])) {
+                    $verifiedAsstSet[$aidKey] = true;
+                    $verifiedInstalls++;
+                }
                 $dom = strtolower(trim((string)($i['installed_domain'] ?? '')));
                 if ($dom !== '') $installedDomainSet[$dom] = true;
             }

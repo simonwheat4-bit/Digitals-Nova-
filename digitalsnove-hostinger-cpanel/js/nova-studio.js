@@ -413,13 +413,17 @@
             ['Chat functional', diag.chatFunctional],
             ['AI response verified', diag.aiResponseSuccessful]
         ];
+        const authDoms = Array.isArray(diag.authorizedDomains) && diag.authorizedDomains.length ? diag.authorizedDomains.join(', ') : (a.primary_domain || 'No domain');
+        const otherEnvsHtml = Array.isArray(diag.otherEnvironments) && diag.otherEnvironments.length
+            ? `<div class="st-muted" style="margin-top:6px;font-size:11.5px;">Isolated non-live environments: ${diag.otherEnvironments.map(e => `${String(e.environment).replace(/</g, '&lt;')} (${String(e.domain || '-').replace(/</g, '&lt;')}: ${String(e.pingStatus).replace(/</g, '&lt;')})`).join(' · ')}</div>`
+            : '';
         if ($('inst-status-summary')) {
             $('inst-status-summary').innerHTML = `
-                <div class="st-kpi"><div class="st-kpi-label">Assistant &amp; Website</div><div style="font-weight:700;margin-top:6px;">${a.name}</div><div class="st-muted" style="margin:2px 0 0;">${a.primary_domain || 'No domain'}</div></div>
+                <div class="st-kpi"><div class="st-kpi-label">Assistant &amp; Website</div><div style="font-weight:700;margin-top:6px;">${a.name}</div><div class="st-muted" style="margin:2px 0 0;">${authDoms}</div></div>
                 <div class="st-kpi"><div class="st-kpi-label">Detected Platform</div><div style="font-weight:700;margin-top:6px;">${r.platform || 'Custom HTML'}</div><div class="st-muted" style="margin:2px 0 0;">Knowledge: ${r.readyForInstall ? `${r.pagesCrawled} pages · Ready` : 'Incomplete'}</div></div>
                 <div class="st-kpi"><div class="st-kpi-label">Ownership &amp; Plan</div><div style="font-weight:700;margin-top:6px;">${r.domainVerified ? '✓ Domain Verified' : 'Pending Verification'}</div><div class="st-muted" style="margin:2px 0 0;">Plan: ${(sub.plan_id || 'trial').toUpperCase()} (${sub.status || 'active'})</div></div>
-                <div class="st-kpi"><div class="st-kpi-label">Installation Status</div><div style="margin-top:6px;"><span class="st-badge ${stInfo[1]}">${stInfo[0]}</span></div><div class="st-muted" style="margin:4px 0 0;">${inst ? `${inst.installed_domain || '-'} · ${diag.boundingBox ? `${diag.boundingBox.width}×${diag.boundingBox.height}px` : 'no box'} (${(inst.last_ping_at || '').slice(0, 16)})` : 'Awaiting browser render verification'}</div></div>
-                <div class="st-kpi" style="grid-column:1 / -1;"><div class="st-kpi-label">Live Rendering &amp; AI Verification Diagnostics</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${diagSteps.map(([lbl, ok]) => `<span class="st-badge ${ok ? 'st-badge-ok' : 'st-badge'}">${ok ? '✓' : '○'} ${lbl}</span>`).join('')}</div>${diag.reason ? `<div style="margin-top:6px;font-size:12px;color:#B91C1C;">Block diagnostic: ${String(diag.reason).replace(/</g, '&lt;')}</div>` : ''}</div>
+                <div class="st-kpi"><div class="st-kpi-label">Live Storefront Status</div><div style="margin-top:6px;"><span class="st-badge ${stInfo[1]}">${stInfo[0]}</span></div><div class="st-muted" style="margin:4px 0 0;">${diag.activeDomain || (inst ? inst.installed_domain : '') || '-'} · ${diag.boundingBox ? `${diag.boundingBox.width}×${diag.boundingBox.height}px` : 'awaiting box'} (${(diag.lastCheckedAt || inst?.last_ping_at || '').slice(0, 16)})</div></div>
+                <div class="st-kpi" style="grid-column:1 / -1;"><div class="st-kpi-label">Live Rendering &amp; AI Verification Diagnostics</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${diagSteps.map(([lbl, ok]) => `<span class="st-badge ${ok ? 'st-badge-ok' : 'st-badge'}">${ok ? '✓' : '○'} ${lbl}</span>`).join('')}</div>${diag.reason ? `<div style="margin-top:6px;font-size:12px;color:#B91C1C;">Block diagnostic: ${String(diag.reason).replace(/</g, '&lt;')}</div>` : ''}${otherEnvsHtml}</div>
             `;
         }
         if ($('inst-troubleshoot-box')) {

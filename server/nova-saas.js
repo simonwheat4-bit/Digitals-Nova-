@@ -99,7 +99,8 @@ export function computeCommercialMetricsFromDb(db, filters = {}) {
 
     const activeAssistants = db.ai_assistants.filter(a => String(a.status || 'sandbox').toLowerCase() === 'active').length;
     const verifiedInstalls = db.widget_installations.filter(i => String(i.ping_status || '').toLowerCase() === 'verified');
-    const verifiedDomainsCount = new Set(verifiedInstalls.map(i => (i.installed_domain || '').toLowerCase()).filter(Boolean)).size || verifiedInstalls.length;
+    const verifiedAsstIds = new Set(verifiedInstalls.map(i => i.assistant_id).filter(Boolean));
+    const verifiedDomainsCount = new Set(verifiedInstalls.map(i => (i.installed_domain || '').toLowerCase()).filter(Boolean)).size || verifiedAsstIds.size;
 
     let todaysPurchases = 0, monthlyPurchases = 0, todaysSandboxPurchases = 0, collectedRevenueUsd = 0, sandboxVolumeUsd = 0, refundsUsd = 0, refundsCount = 0;
     const dailyMap = {};
@@ -187,7 +188,7 @@ export function computeCommercialMetricsFromDb(db, filters = {}) {
         },
         activeAssistants,
         totalAssistants: db.ai_assistants.length,
-        verifiedInstallations: verifiedInstalls.length,
+        verifiedInstallations: verifiedAsstIds.size,
         verifiedDomainsCount,
         todaysPurchases,
         todaysSandboxPurchases,
@@ -542,25 +543,71 @@ export function createSaasRouter(dataFilePath) {
         const researchCompleted = hasWebsite && (pagesCrawled > 0 || docs.length > 0) && chunksCount > 0;
         const readyForInstall = researchCompleted && identityOk;
         const domVerified = Number(asst.domain_verified) === 1 || !String(asst.primary_domain || '').trim();
-        const inst = installs[0] || null;
-        let instDiag = {};
-        try { instDiag = JSON.parse(String(inst?.diagnostics_json || '{}')); } catch {}
-        const hasRenderProof = Boolean(instDiag.containerMounted && instDiag.robotRendered && instDiag.launcherVisible);
-        const pingStatusRaw = String(inst?.ping_status || '');
-        const pingVerified = Boolean(inst && pingStatusRaw === 'verified' && hasRenderProof);
-        const installedHost = normalizeHost(inst?.installed_domain || '');
         const primaryHost = normalizeHost(asst.primary_domain || '');
-        const domainMismatch = Boolean(inst && ['verified', 'heartbeat_only', 'render_blocked'].includes(pingStatusRaw) && installedHost && primaryHost && installedHost !== primaryHost);
+        const aliases = [primaryHost];
+        try {
+            const arr = JSON.parse(asst.domain_aliases_json || '[]');
+            if (Array.isArray(arr)) arr.forEach(a => { const n = normalizeHost(a); if (n && !aliases.includes(n)) aliases.push(n); });
+        } catch {}
+        if (prof.shopifyPermanentDomain) {
+            const sp = normalizeHost(prof.shopifyPermanentDomain);
+            if (sp && !aliases.includes(sp)) aliases.push(sp);
+        }
+        (db.verified_domains || []).filter(vd => vd.assistant_id === aid && Number(vd.verified) === 1).forEach(vd => {
+            const n = normalizeHost(vd.domain);
+            if (n && !aliases.includes(n)) aliases.push(n);
+        });
+        const cleanAliases = aliases.filter(Boolean);
+
+        const liveRows = [];
+        const otherEnvs = [];
+        let anyAiVerifiedAt = '';
+        for (const r of installs) {
+            if (r.ai_verified_at && !anyAiVerifiedAt) anyAiVerifiedAt = r.ai_verified_at;
+            let rDiag = {};
+            try { rDiag = JSON.parse(String(r.diagnostics_json || '{}')); } catch {}
+            let rEnv = String(r.environment || 'live_storefront').toLowerCase() || 'live_storefront';
+            const rPing = String(r.ping_status || '').toLowerCase();
+            const vp = rDiag.viewport || {};
+            const isHiddenVp = rPing === 'hidden_viewport' || rEnv === 'hidden_viewport' || Boolean(rDiag.documentHidden) || Boolean(rDiag.shopifyDesignMode) || (vp.width === 0 && vp.height === 0 && 'width' in vp);
+            if (isHiddenVp && rEnv === 'live_storefront') rEnv = 'shopify_theme_editor';
+            const rHost = normalizeHost(r.installed_domain || '');
+            const rIsLive = ['live_storefront', 'shopify_domain_alias'].includes(rEnv) && !isHiddenVp;
+            const hostOk = !rHost || !primaryHost || cleanAliases.includes(rHost);
+            const hasProof = Boolean(rDiag.containerMounted && rDiag.robotRendered && rDiag.launcherVisible);
+            const enriched = { ...r, _diag: rDiag, _env: rEnv, _host: rHost, _hostOk: hostOk, _hasRenderProof: hasProof, _isVerifiedLive: rIsLive && rPing === 'verified' && hasProof && hostOk };
+            if (rIsLive) liveRows.push(enriched);
+            else otherEnvs.push({ domain: rHost, environment: rEnv, pingStatus: rPing || 'hidden_viewport', lastPingAt: r.last_ping_at || '', reason: rDiag.reason || '' });
+        }
+        let verifiedLive = null;
+        for (const lr of liveRows) {
+            if (lr._isVerifiedLive && (lr._host === primaryHost || !verifiedLive)) {
+                verifiedLive = lr;
+                if (lr._host === primaryHost) break;
+            }
+        }
+        const inst = verifiedLive || liveRows[0] || installs[0] || null;
+        const instDiag = inst?._diag || {};
+        const hasRenderProof = Boolean(inst?._hasRenderProof);
+        const pingStatusRaw = String(inst?.ping_status || '');
+        const pingVerified = Boolean(inst && pingStatusRaw === 'verified' && hasRenderProof && inst._hostOk);
+        const installedHost = inst?._host || normalizeHost(inst?.installed_domain || '');
+        let unauthHost = '';
+        if (!verifiedLive) {
+            const bad = liveRows.find(lr => !lr._hostOk && ['verified', 'heartbeat_only', 'render_blocked'].includes(String(lr.ping_status).toLowerCase()));
+            if (bad) unauthHost = bad._host;
+        }
+        const domainMismatch = Boolean(unauthHost && primaryHost);
         const subSt = String(sub?.status || 'active').toLowerCase();
         const isSuspended = ['suspended', 'canceled', 'cancelled', 'expired'].includes(subSt);
 
         let installState = 'training_incomplete';
         if (isSuspended) installState = 'suspended';
         else if (domainMismatch) installState = 'domain_mismatch';
-        else if (inst && pingStatusRaw === 'render_blocked') installState = 'render_blocked';
-        else if (inst && (pingStatusRaw === 'heartbeat_only' || (pingStatusRaw === 'verified' && !hasRenderProof))) installState = 'heartbeat_only';
+        else if (verifiedLive && pingVerified && asst.status === 'active' && domVerified) installState = 'live_verified';
+        else if (!verifiedLive && inst && inst._env === 'live_storefront' && pingStatusRaw === 'render_blocked') installState = 'render_blocked';
+        else if (!verifiedLive && inst && inst._env === 'live_storefront' && (pingStatusRaw === 'heartbeat_only' || (pingStatusRaw === 'verified' && !hasRenderProof))) installState = 'heartbeat_only';
         else if (!readyForInstall) installState = 'training_incomplete';
-        else if (pingVerified && asst.status === 'active' && domVerified) installState = 'live_verified';
         else if (pingVerified) installState = 'installed_not_activated';
         else if (domVerified) installState = 'code_generated';
         else installState = 'not_installed';
@@ -569,9 +616,11 @@ export function createSaasRouter(dataFilePath) {
         const issues = [];
         if (!researchCompleted) issues.push('Zero website pages or knowledge documents are indexed yet. Run automatic research to build business knowledge.');
         if (!domVerified) issues.push('Website domain ownership is not verified yet.');
-        if (domainMismatch) issues.push(`Installed widget reported domain '${installedHost}' instead of '${primaryHost}'.`);
-        if (inst && pingStatusRaw === 'render_blocked') issues.push(`Embed script loaded, but launcher is hidden or blocked (${instDiag.reason || 'CSS rule'}).`);
-        else if (inst && (pingStatusRaw === 'heartbeat_only' || (pingStatusRaw === 'verified' && !hasRenderProof))) issues.push('Heartbeat ping received without visible launcher render proof yet.');
+        if (domainMismatch) issues.push(`Installed widget reported unauthorized domain '${unauthHost}' instead of '${primaryHost}'.`);
+        if (!verifiedLive && inst && ['live_storefront', 'shopify_domain_alias'].includes(inst._env)) {
+            if (pingStatusRaw === 'render_blocked') issues.push(`Embed script loaded, but launcher is hidden or blocked (${instDiag.reason || 'CSS rule'}).`);
+            else if (pingStatusRaw === 'heartbeat_only' || (pingStatusRaw === 'verified' && !hasRenderProof)) issues.push('Heartbeat ping received without visible launcher render proof yet.');
+        }
         if (isSuspended) issues.push(`Subscription is '${subSt}'.`);
 
         let primaryNextAction = { id: 'run_research', label: 'Run Website Research', section: 'home' };
@@ -592,11 +641,15 @@ export function createSaasRouter(dataFilePath) {
                 containerMounted: Boolean(instDiag.containerMounted),
                 robotRendered: Boolean(instDiag.robotRendered),
                 launcherVisible: Boolean(instDiag.launcherVisible),
-                chatFunctional: Boolean(instDiag.chatFunctional || inst?.ai_verified_at),
-                aiResponseSuccessful: Boolean(inst?.ai_verified_at || instDiag.aiResponseSuccessful),
+                chatFunctional: Boolean(instDiag.chatFunctional || anyAiVerifiedAt),
+                aiResponseSuccessful: Boolean(anyAiVerifiedAt || instDiag.aiResponseSuccessful),
                 boundingBox: instDiag.boundingBox || null,
-                reason: instDiag.reason || '',
-                lastCheckedAt: inst?.last_ping_at || ''
+                reason: !verifiedLive ? (instDiag.reason || '') : '',
+                activeDomain: installedHost,
+                activeEnvironment: inst?._env || 'live_storefront',
+                authorizedDomains: cleanAliases,
+                otherEnvironments: otherEnvs,
+                lastCheckedAt: inst?.last_verified_at || inst?.last_ping_at || ''
             },
             validationTests: {
                 identity: { passed: identityOk, hits: idHits.length, label: 'Business identity & summary retrieval' },
@@ -998,13 +1051,44 @@ export function createSaasRouter(dataFilePath) {
             const wid = body.widgetId || '';
             const asst = db.ai_assistants.find(a => a.widget_id === wid);
             if (!asst) return send(404, { ok: false, error: 'Widget not found' });
+            const dom = normalizeHost(body.domain || req.headers.origin || '');
+            let reqEnv = String(body.environment || 'live_storefront').toLowerCase();
+            if (!['live_storefront', 'shopify_domain_alias', 'shopify_theme_editor', 'preview', 'studio_preview', 'hidden_viewport'].includes(reqEnv)) reqEnv = 'live_storefront';
+            if (reqEnv === 'studio_preview') return send(200, { ok: true, ignored: true, reason: 'studio_preview_isolated' });
             const rawDiag = body.renderDiagnostics && typeof body.renderDiagnostics === 'object' ? body.renderDiagnostics : {};
-            const existingInst = db.widget_installations.find(i => i.assistant_id === asst.id);
+            const vpW = Number(rawDiag.viewport?.width || 0), vpH = Number(rawDiag.viewport?.height || 0);
+            const isHiddenVp = Boolean(rawDiag.documentHidden) || Boolean(rawDiag.shopifyDesignMode) || (rawDiag.viewport && (vpW < 60 || vpH < 60));
+            if (rawDiag.shopifyDesignMode) reqEnv = 'shopify_theme_editor';
+            else if (isHiddenVp && ['live_storefront', 'shopify_domain_alias'].includes(reqEnv)) reqEnv = 'hidden_viewport';
+
+            const primaryHost = normalizeHost(asst.primary_domain || '');
+            let aliases = [primaryHost];
+            try { JSON.parse(asst.domain_aliases_json || '[]').forEach(a => { const n = normalizeHost(a); if (n && !aliases.includes(n)) aliases.push(n); }); } catch {}
+            const prof = JSON.parse(asst.business_profile_json || '{}');
+            if (prof.shopifyPermanentDomain) { const sp = normalizeHost(prof.shopifyPermanentDomain); if (sp && !aliases.includes(sp)) aliases.push(sp); }
+            (db.verified_domains || []).filter(vd => vd.assistant_id === asst.id && Number(vd.verified) === 1).forEach(vd => { const n = normalizeHost(vd.domain); if (n && !aliases.includes(n)) aliases.push(n); });
+            if (dom && dom !== primaryHost && /\.myshopify\.com$/i.test(dom) && Number(asst.domain_verified) === 1 && !aliases.includes(dom) && primaryHost) {
+                try {
+                    const fRes = await safeFetch(`https://${primaryHost}/`);
+                    const shM = String(fRes?.body || '').match(/Shopify\.shop\s*=\s*["']([a-z0-9][a-z0-9\-]{1,80}\.myshopify\.com)["']/i);
+                    const realShop = normalizeHost(shM?.[1] || '');
+                    if (realShop && realShop === dom) {
+                        aliases.push(realShop);
+                        asst.domain_aliases_json = JSON.stringify(aliases.filter(x => x && x !== primaryHost));
+                    }
+                } catch {}
+            }
+            const isAuthDom = !dom || !primaryHost || aliases.includes(dom);
+            if (isAuthDom && dom && dom !== primaryHost && reqEnv === 'live_storefront') reqEnv = 'shopify_domain_alias';
+            const isLiveEnv = ['live_storefront', 'shopify_domain_alias'].includes(reqEnv) && !isHiddenVp;
+
+            const existingInst = db.widget_installations.find(i => i.assistant_id === asst.id && normalizeHost(i.installed_domain || '') === dom && String(i.environment || 'live_storefront').toLowerCase() === reqEnv);
             let prevDiag = {};
             try { prevDiag = JSON.parse(existingInst?.diagnostics_json || '{}'); } catch {}
-            let pingStatus = 'heartbeat_only';
+            let pingStatus = isHiddenVp ? 'hidden_viewport' : 'heartbeat_only';
             let verifiedBool = false;
             let diag = {};
+            const nowIso = new Date().toISOString();
             if (Object.keys(rawDiag).length > 0) {
                 diag = {
                     scriptLoaded: Boolean(rawDiag.scriptLoaded),
@@ -1015,23 +1099,22 @@ export function createSaasRouter(dataFilePath) {
                     chatFunctional: Boolean(rawDiag.chatFunctional || prevDiag.chatFunctional),
                     aiResponseSuccessful: Boolean(prevDiag.aiResponseSuccessful || existingInst?.ai_verified_at),
                     boundingBox: rawDiag.boundingBox || null,
+                    viewport: rawDiag.viewport || null,
+                    environment: reqEnv,
                     reason: String(rawDiag.reason || '')
                 };
-                if (diag.containerMounted && diag.robotRendered && diag.launcherVisible) {
-                    pingStatus = 'verified';
-                    verifiedBool = true;
-                } else {
-                    pingStatus = 'render_blocked';
-                }
+                if (isHiddenVp) pingStatus = 'hidden_viewport';
+                else if (diag.containerMounted && diag.robotRendered && diag.launcherVisible) { pingStatus = 'verified'; verifiedBool = true; }
+                else pingStatus = 'render_blocked';
             }
-            const row = { id: existingInst?.id || `inst_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, platform: body.platform || 'html', installed_domain: normalizeHost(body.domain || req.headers.origin || ''), ping_status: pingStatus, diagnostics_json: JSON.stringify(diag), ai_verified_at: existingInst?.ai_verified_at || '', last_ping_at: new Date().toISOString() };
-            db.widget_installations = db.widget_installations.filter(i => i.assistant_id !== asst.id);
+            const row = { id: existingInst?.id || `inst_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, platform: body.platform || 'html', installed_domain: dom, environment: reqEnv, is_live_storefront: isLiveEnv ? 1 : 0, ping_status: pingStatus, diagnostics_json: JSON.stringify(diag), ai_verified_at: existingInst?.ai_verified_at || '', last_verified_at: verifiedBool ? nowIso : (existingInst?.last_verified_at || ''), last_ping_at: nowIso };
+            db.widget_installations = db.widget_installations.filter(i => i.id !== row.id);
             db.widget_installations.push(row);
-            if (verifiedBool) {
+            if (verifiedBool && isAuthDom && isLiveEnv) {
                 pushAdminNotif(db, { eventType: 'widget_installed', title: 'Website Widget Visually Verified', message: `Widget ${asst.name} visibly rendered on ${row.installed_domain || 'external site'}.`, organizationId: asst.organization_id, assistantId: asst.id, targetModule: 'installations', severity: 'success' });
             }
             writeDb(db);
-            return send(200, { ok: true, verified: verifiedBool, pingStatus, diagnostics: diag, installation: row });
+            return send(200, { ok: true, verified: verifiedBool, pingStatus, environment: reqEnv, authorizedDomain: isAuthDom, authorizedDomains: aliases.filter(Boolean), diagnostics: diag, installation: row });
         }
 
         if (action === 'widget_lead_submit') {

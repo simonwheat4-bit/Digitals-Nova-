@@ -1685,12 +1685,52 @@ if ($action === 'widget_verify_install') {
     $asst = $store->findOne('ai_assistants', ['widget_id' => $wid]);
     if (!$asst) novaSaasJsonErr('Widget not found', 404);
     $dom = novaSaasNormalizeHost($body['domain'] ?? ($_SERVER['HTTP_ORIGIN'] ?? ''));
-    $existing = $store->findOne('widget_installations', ['assistant_id' => $asst['id']]);
+    $reqEnv = strtolower(trim((string)($body['environment'] ?? 'live_storefront')));
+    $allowedEnvs = ['live_storefront', 'shopify_domain_alias', 'shopify_theme_editor', 'preview', 'studio_preview', 'hidden_viewport'];
+    if (!in_array($reqEnv, $allowedEnvs, true)) $reqEnv = 'live_storefront';
+
+    // Never allow Studio internal previews to pollute or overwrite customer storefront installation diagnostics.
+    if ($reqEnv === 'studio_preview') {
+        echo json_encode(['ok' => true, 'ignored' => true, 'reason' => 'studio_preview_isolated']);
+        exit;
+    }
+
     $rawDiag = is_array($body['renderDiagnostics'] ?? null) ? $body['renderDiagnostics'] : [];
+    $vpW = intval($rawDiag['viewport']['width'] ?? 0);
+    $vpH = intval($rawDiag['viewport']['height'] ?? 0);
+    $isHiddenVp = !empty($rawDiag['documentHidden']) || !empty($rawDiag['shopifyDesignMode']) || (isset($rawDiag['viewport']) && ($vpW < 60 || $vpH < 60));
+    if (!empty($rawDiag['shopifyDesignMode'])) {
+        $reqEnv = 'shopify_theme_editor';
+    } elseif ($isHiddenVp && in_array($reqEnv, ['live_storefront', 'shopify_domain_alias'], true)) {
+        $reqEnv = 'hidden_viewport';
+    }
+
+    // Authorize Shopify .myshopify.com aliases strictly by verifying against the customer's verified primary domain's own live HTML.
+    $primaryHost = novaSaasNormalizeHost($asst['primary_domain'] ?? '');
+    $needRemoteCheck = ($dom !== '' && $dom !== $primaryHost && preg_match('/\.myshopify\.com$/i', $dom));
+    $authorizedAliases = novaSaasGetAuthorizedDomainAliases($store, $asst, $needRemoteCheck, false);
+    $isAuthorizedDomain = ($dom === '' || $primaryHost === '' || in_array($dom, $authorizedAliases, true));
+    if ($isAuthorizedDomain && $dom !== '' && $dom !== $primaryHost && $reqEnv === 'live_storefront') {
+        $reqEnv = 'shopify_domain_alias';
+    }
+
+    $isLiveEnv = in_array($reqEnv, ['live_storefront', 'shopify_domain_alias'], true) && !$isHiddenVp;
+
+    // Look up existing installation strictly per (assistant_id, installed_domain, environment) so non-live pings never clobber production.
+    $allInsts = $store->findAll('widget_installations', ['assistant_id' => $asst['id']], 'last_ping_at DESC', 20);
+    $existing = null;
+    foreach ($allInsts as $cand) {
+        $cDom = novaSaasNormalizeHost($cand['installed_domain'] ?? '');
+        $cEnv = strtolower(trim((string)($cand['environment'] ?? 'live_storefront')));
+        if ($cEnv === '') $cEnv = 'live_storefront';
+        if ($cDom === $dom && $cEnv === $reqEnv) { $existing = $cand; break; }
+    }
     $prevDiag = $existing ? (json_decode((string)($existing['diagnostics_json'] ?? '{}'), true) ?: []) : [];
     $diag = [];
-    $pingStatus = 'heartbeat_only';
+    $pingStatus = $isHiddenVp ? 'hidden_viewport' : 'heartbeat_only';
     $verifiedBool = false;
+    $nowIso = date('c');
+
     if (!empty($rawDiag)) {
         $diag = [
             'scriptLoaded' => !empty($rawDiag['scriptLoaded']),
@@ -1700,12 +1740,18 @@ if ($action === 'widget_verify_install') {
             'launcherVisible' => !empty($rawDiag['launcherVisible']),
             'chatFunctional' => !empty($rawDiag['chatFunctional']) || !empty($prevDiag['chatFunctional']),
             'aiResponseSuccessful' => !empty($prevDiag['aiResponseSuccessful']) || !empty($existing['ai_verified_at']),
+            'transparentBackground' => !empty($rawDiag['transparentBackground']),
             'boundingBox' => is_array($rawDiag['boundingBox'] ?? null) ? $rawDiag['boundingBox'] : null,
             'viewport' => is_array($rawDiag['viewport'] ?? null) ? $rawDiag['viewport'] : null,
             'occludedBy' => substr((string)($rawDiag['occludedBy'] ?? ''), 0, 120),
             'reason' => substr((string)($rawDiag['reason'] ?? ''), 0, 240),
+            'environment' => $reqEnv,
+            'shopifyDesignMode' => !empty($rawDiag['shopifyDesignMode']),
+            'documentHidden' => !empty($rawDiag['documentHidden'])
         ];
-        if ($diag['containerMounted'] && $diag['robotRendered'] && $diag['launcherVisible']) {
+        if ($isHiddenVp) {
+            $pingStatus = 'hidden_viewport';
+        } elseif ($diag['containerMounted'] && $diag['robotRendered'] && $diag['launcherVisible']) {
             $pingStatus = 'verified';
             $verifiedBool = true;
         } else {
@@ -1714,21 +1760,29 @@ if ($action === 'widget_verify_install') {
     }
     $row = [
         'id' => $existing ? $existing['id'] : 'inst_' . bin2hex(random_bytes(5)),
-        'assistant_id' => $asst['id'], 'platform' => substr((string)($body['platform'] ?? 'html'), 0, 40),
-        'installed_domain' => $dom, 'last_ping_at' => date('c'), 'ping_status' => $pingStatus,
+        'assistant_id' => $asst['id'],
+        'platform' => substr((string)($body['platform'] ?? 'html'), 0, 40),
+        'installed_domain' => $dom,
+        'environment' => $reqEnv,
+        'is_live_storefront' => $isLiveEnv ? 1 : 0,
+        'last_ping_at' => $nowIso,
+        'last_verified_at' => $verifiedBool ? $nowIso : (string)($existing['last_verified_at'] ?? ''),
+        'ping_status' => $pingStatus,
         'diagnostics_json' => json_encode($diag, JSON_UNESCAPED_UNICODE),
         'ai_verified_at' => (string)($existing['ai_verified_at'] ?? ''),
         'user_agent_sample' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 120)
     ];
     $store->upsert('widget_installations', 'id', $row);
-    if ($verifiedBool) {
+
+    // Notify only on real live storefront verification or live render block (never on hidden Theme Editor viewports)
+    if ($verifiedBool && $isAuthorizedDomain && $isLiveEnv) {
         $store->pushAdminNotification(
             'widget_installed',
             'Website Widget Visually Verified',
             "Widget {$asst['name']} visibly rendered & verified on domain: " . ($dom ?: 'external site'),
-            $asst['organization_id'], $asst['id'], 'installations', 'success', ['domain' => $dom]
+            $asst['organization_id'], $asst['id'], 'installations', 'success', ['domain' => $dom, 'environment' => $reqEnv]
         );
-    } elseif ($pingStatus === 'render_blocked') {
+    } elseif ($pingStatus === 'render_blocked' && $isLiveEnv && $isAuthorizedDomain) {
         $store->pushAdminNotification(
             'widget_render_blocked',
             'Website Widget Hidden or Blocked',
@@ -1736,7 +1790,7 @@ if ($action === 'widget_verify_install') {
             $asst['organization_id'], $asst['id'], 'installations', 'warning', ['domain' => $dom]
         );
     }
-    echo json_encode(['ok' => true, 'verified' => $verifiedBool, 'pingStatus' => $pingStatus, 'diagnostics' => $diag, 'installation' => $row]);
+    echo json_encode(['ok' => true, 'verified' => $verifiedBool, 'pingStatus' => $pingStatus, 'environment' => $reqEnv, 'authorizedDomain' => $isAuthorizedDomain, 'authorizedDomains' => $authorizedAliases, 'diagnostics' => $diag, 'installation' => $row]);
     exit;
 }
 
@@ -1940,15 +1994,24 @@ if ($action === 'widget_chat') {
     ]);
     $store->recordUsageEvent($org['id'], $asst['id'], 'widget_chat', 1, $tokIn, $tokOut, $latMs);
     $store->updateWhere('conversations', ['id' => $cid], ['updated_at' => date('c'), 'lang' => $lang['code']]);
-    $curInst = $store->findOne('widget_installations', ['assistant_id' => $asst['id']]);
-    if ($curInst) {
-        $iDiag = json_decode((string)($curInst['diagnostics_json'] ?? '{}'), true) ?: [];
-        $iDiag['chatFunctional'] = true;
-        $iDiag['aiResponseSuccessful'] = true;
-        $store->updateWhere('widget_installations', ['id' => $curInst['id']], [
-            'ai_verified_at' => date('c'),
-            'diagnostics_json' => json_encode($iDiag, JSON_UNESCAPED_UNICODE)
-        ]);
+    if (empty($body['studioPreview'])) {
+        $allInsts = $store->findAll('widget_installations', ['assistant_id' => $asst['id']], 'last_ping_at DESC', 10);
+        $curInst = null;
+        foreach ($allInsts as $cand) {
+            if (($cand['environment'] ?? 'live_storefront') === 'live_storefront' && ($cand['ping_status'] ?? '') === 'verified') {
+                $curInst = $cand; break;
+            }
+        }
+        if (!$curInst && !empty($allInsts[0])) $curInst = $allInsts[0];
+        if ($curInst) {
+            $iDiag = json_decode((string)($curInst['diagnostics_json'] ?? '{}'), true) ?: [];
+            $iDiag['chatFunctional'] = true;
+            $iDiag['aiResponseSuccessful'] = true;
+            $store->updateWhere('widget_installations', ['id' => $curInst['id']], [
+                'ai_verified_at' => date('c'),
+                'diagnostics_json' => json_encode($iDiag, JSON_UNESCAPED_UNICODE)
+            ]);
+        }
     }
     $limitMsgs = max(1, intval($sub['msg_limit'] ?? 50));
     $usedNow = intval($usage['messages'] ?? 0) + 1;

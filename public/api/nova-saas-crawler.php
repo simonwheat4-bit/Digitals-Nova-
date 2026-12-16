@@ -287,6 +287,60 @@ if (!function_exists('novaSaasVerifyDomain')) {
     }
 }
 
+if (!function_exists('novaSaasExtractShopifyShopFromHtml')) {
+    function novaSaasExtractShopifyShopFromHtml($html) {
+        $s = (string)$html;
+        if ($s === '') return '';
+        $cand = '';
+        if (preg_match('/Shopify\.shop\s*=\s*["\']([a-z0-9][a-z0-9\-]{1,80}\.myshopify\.com)["\']/i', $s, $m)) {
+            $cand = strtolower($m[1]);
+        } elseif (preg_match('/"myshopify_domain"\s*:\s*"([a-z0-9][a-z0-9\-]{1,80}\.myshopify\.com)"/i', $s, $m2)) {
+            $cand = strtolower($m2[1]);
+        }
+        return $cand !== '' ? preg_replace('/^www\./', '', $cand) : '';
+    }
+}
+
+if (!function_exists('novaSaasGetAuthorizedDomainAliases')) {
+    function novaSaasGetAuthorizedDomainAliases($store, $asst, $verifyRemote = false, $allowLocalMock = false) {
+        $aid = (string)($asst['id'] ?? '');
+        $primaryHost = novaSaasNormalizeHost($asst['primary_domain'] ?? ($asst['website_url'] ?? ''));
+        $aliases = [];
+        $push = function($h) use (&$aliases) {
+            $n = novaSaasNormalizeHost($h);
+            if ($n !== '' && !in_array($n, $aliases, true)) $aliases[] = $n;
+        };
+        if ($primaryHost !== '') $push($primaryHost);
+        $stored = json_decode((string)($asst['domain_aliases_json'] ?? '[]'), true);
+        if (is_array($stored)) {
+            foreach ($stored as $al) $push($al);
+        }
+        $prof = json_decode((string)($asst['business_profile_json'] ?? '{}'), true);
+        if (is_array($prof) && !empty($prof['shopifyPermanentDomain'])) {
+            $push($prof['shopifyPermanentDomain']);
+        }
+        if ($aid !== '') {
+            foreach ($store->findAll('verified_domains', ['assistant_id' => $aid, 'verified' => 1], '', 20) as $vd) {
+                $push($vd['domain'] ?? '');
+            }
+        }
+        if ($verifyRemote && $primaryHost !== '' && intval($asst['domain_verified'] ?? 0) === 1 && strpos($primaryHost, '.') !== false) {
+            $res = novaSaasSafeFetch('https://' . $primaryHost . '/', 1048576, 6, $allowLocalMock);
+            if (!empty($res['ok']) && !empty($res['body'])) {
+                $shopDom = novaSaasExtractShopifyShopFromHtml($res['body']);
+                if ($shopDom !== '' && !in_array($shopDom, $aliases, true)) {
+                    $push($shopDom);
+                    if ($aid !== '') {
+                        $savedOnly = array_values(array_filter($aliases, fn($x) => $x !== $primaryHost));
+                        $store->updateWhere('ai_assistants', ['id' => $aid], ['domain_aliases_json' => json_encode($savedOnly)]);
+                    }
+                }
+            }
+        }
+        return $aliases;
+    }
+}
+
 if (!function_exists('novaSaasExtractHtml')) {
     function novaSaasExtractHtml($html, $pageUrl) {
         $htmlStr = (string)$html;
@@ -302,6 +356,7 @@ if (!function_exists('novaSaasExtractHtml')) {
         if (preg_match('/<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)["\']/is', $htmlStr, $m)) {
             $canonical = trim($m[1]);
         }
+        $shopifyShop = novaSaasExtractShopifyShopFromHtml($htmlStr);
         $themeColor = '';
         if (preg_match('/<meta[^>]+name=["\']theme-color["\'][^>]+content=["\'](#[0-9a-fA-F]{3,8})["\']/i', $htmlStr, $m)) {
             $themeColor = $m[1];
@@ -435,6 +490,7 @@ if (!function_exists('novaSaasExtractHtml')) {
             'canonicalUrl' => $canonical,
             'themeColor' => $themeColor,
             'logoUrl' => $logoUrl,
+            'shopifyShop' => $shopifyShop,
             'platform' => novaSaasDetectPlatform($htmlStr, $pageUrl),
             'detectedCurrency' => $siteCurrency,
             'structuredData' => $structuredItems,
@@ -768,6 +824,7 @@ if (!function_exists('novaSaasAnalyzeBusinessProfile')) {
     function novaSaasAnalyzeBusinessProfile($pages, $startUrl) {
         $combinedText = '';
         $titles = [];
+        $shopifyShop = novaSaasExtractShopifyShopFromHtml($htmlStr);
         $themeColor = '';
         $logoUrl = '';
         $emails = []; $phones = []; $prices = []; $faqs = []; $locations = [];
@@ -940,7 +997,7 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
         if ($sources === null) $sources = $store->findAll('website_sources', ['assistant_id' => $aid, 'status' => 'indexed'], '', 500);
         if ($docs === null) $docs = $store->findAll('knowledge_documents', ['assistant_id' => $aid], '', 200);
         if ($products === null) $products = $store->findAll('structured_products', ['assistant_id' => $aid], '', 300);
-        if ($installs === null) $installs = $store->findAll('widget_installations', ['assistant_id' => $aid], 'last_ping_at DESC', 5);
+        if ($installs === null) $installs = $store->findAll('widget_installations', ['assistant_id' => $aid], 'last_ping_at DESC', 20);
         $chunks = $store->findAll('knowledge_chunks', ['assistant_id' => $aid], '', 200);
 
         $prof = json_decode((string)($asst['business_profile_json'] ?? '{}'), true) ?: [];
@@ -965,15 +1022,75 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
         $readyForInstall = $researchCompleted && $identityOk;
 
         $domVerified = intval($asst['domain_verified'] ?? 0) === 1 || trim((string)($asst['primary_domain'] ?? '')) === '';
-        $inst = $installs[0] ?? null;
-        $instDiag = json_decode((string)($inst['diagnostics_json'] ?? '{}'), true);
-        if (!is_array($instDiag)) $instDiag = [];
-        $hasRenderProof = !empty($instDiag['containerMounted']) && !empty($instDiag['robotRendered']) && !empty($instDiag['launcherVisible']);
-        $pingVerified = ($inst && ($inst['ping_status'] ?? '') === 'verified' && $hasRenderProof);
-        $rawPingStatus = strtolower((string)($inst['ping_status'] ?? ''));
-        $installedHost = novaSaasNormalizeHost($inst['installed_domain'] ?? '');
         $primaryHost = novaSaasNormalizeHost($asst['primary_domain'] ?? '');
-        $domainMismatch = ($inst && in_array($rawPingStatus, ['verified', 'heartbeat_only', 'render_blocked'], true) && $installedHost !== '' && $primaryHost !== '' && $installedHost !== $primaryHost);
+        $authorizedDomains = novaSaasGetAuthorizedDomainAliases($store, $asst, false, false);
+
+        // Partition installations by environment so Shopify Theme Editor / 0x0 hidden viewports never overwrite verified production storefronts.
+        $liveRows = [];
+        $otherEnvs = [];
+        $anyAiVerifiedAt = '';
+        foreach ($installs as $rowItem) {
+            if (!empty($rowItem['ai_verified_at']) && $anyAiVerifiedAt === '') {
+                $anyAiVerifiedAt = (string)$rowItem['ai_verified_at'];
+            }
+            $rDiag = json_decode((string)($rowItem['diagnostics_json'] ?? '{}'), true);
+            if (!is_array($rDiag)) $rDiag = [];
+            $rEnv = strtolower(trim((string)($rowItem['environment'] ?? 'live_storefront')));
+            if ($rEnv === '') $rEnv = 'live_storefront';
+            $rPing = strtolower((string)($rowItem['ping_status'] ?? ''));
+            $vp = $rDiag['viewport'] ?? [];
+            $isHiddenVp = ($rPing === 'hidden_viewport' || $rEnv === 'hidden_viewport' || !empty($rDiag['documentHidden']) || !empty($rDiag['shopifyDesignMode']) || (isset($vp['width'], $vp['height']) && intval($vp['width']) === 0 && intval($vp['height']) === 0));
+            if ($isHiddenVp && $rEnv === 'live_storefront') {
+                $rEnv = 'shopify_theme_editor';
+            }
+            $rHost = novaSaasNormalizeHost($rowItem['installed_domain'] ?? '');
+            $rIsLive = in_array($rEnv, ['live_storefront', 'shopify_domain_alias'], true) && !$isHiddenVp;
+            $rowItem['_diag'] = $rDiag;
+            $rowItem['_env'] = $rEnv;
+            $rowItem['_host'] = $rHost;
+            $rowItem['_hostOk'] = ($rHost === '' || $primaryHost === '' || in_array($rHost, $authorizedDomains, true));
+            $rowItem['_hasRenderProof'] = !empty($rDiag['containerMounted']) && !empty($rDiag['robotRendered']) && !empty($rDiag['launcherVisible']);
+            $rowItem['_isVerifiedLive'] = $rIsLive && $rPing === 'verified' && $rowItem['_hasRenderProof'] && $rowItem['_hostOk'];
+            if ($rIsLive) {
+                $liveRows[] = $rowItem;
+            } else {
+                $otherEnvs[] = [
+                    'domain' => $rHost,
+                    'environment' => $rEnv,
+                    'pingStatus' => $rPing ?: 'hidden_viewport',
+                    'lastPingAt' => (string)($rowItem['last_ping_at'] ?? ''),
+                    'reason' => (string)($rDiag['reason'] ?? ($isHiddenVp ? 'Collapsed / Theme Editor viewport' : ''))
+                ];
+            }
+        }
+
+        // Prefer verified live primary storefront row over alias rows, then any live row
+        $verifiedLiveInst = null;
+        foreach ($liveRows as $lr) {
+            if ($lr['_isVerifiedLive']) {
+                if ($lr['_host'] === $primaryHost || $verifiedLiveInst === null) {
+                    $verifiedLiveInst = $lr;
+                    if ($lr['_host'] === $primaryHost) break;
+                }
+            }
+        }
+        $inst = $verifiedLiveInst ?: ($liveRows[0] ?? ($installs[0] ?? null));
+        $instDiag = $inst['_diag'] ?? [];
+        $hasRenderProof = !empty($inst['_hasRenderProof']);
+        $pingVerified = ($inst && ($inst['ping_status'] ?? '') === 'verified' && $hasRenderProof && !empty($inst['_hostOk']));
+        $rawPingStatus = strtolower((string)($inst['ping_status'] ?? ''));
+        $installedHost = $inst['_host'] ?? novaSaasNormalizeHost($inst['installed_domain'] ?? '');
+
+        $unauthorizedLiveHost = '';
+        if (!$verifiedLiveInst) {
+            foreach ($liveRows as $lr) {
+                if (!$lr['_hostOk'] && in_array(strtolower((string)$lr['ping_status']), ['verified', 'heartbeat_only', 'render_blocked'], true)) {
+                    $unauthorizedLiveHost = $lr['_host'];
+                    break;
+                }
+            }
+        }
+        $domainMismatch = ($unauthorizedLiveHost !== '' && $primaryHost !== '');
         $subStatus = strtolower((string)($sub['status'] ?? 'active'));
         $isSuspended = in_array($subStatus, ['suspended', 'canceled', 'cancelled', 'expired'], true);
 
@@ -994,12 +1111,14 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
             $issues[] = 'Website domain ownership is not verified yet (required before live activation).';
         }
         if ($domainMismatch) {
-            $issues[] = "Installed widget reported domain '{$installedHost}' instead of configured '{$primaryHost}'.";
+            $issues[] = "Installed widget reported unauthorized domain '{$unauthorizedLiveHost}' instead of configured '{$primaryHost}'.";
         }
-        if ($inst && $rawPingStatus === 'render_blocked') {
-            $issues[] = 'Widget script loaded on ' . ($installedHost ?: 'external site') . ', but visible launcher rendering failed' . (!empty($instDiag['reason']) ? ': ' . $instDiag['reason'] : '.');
-        } elseif ($inst && ($rawPingStatus === 'heartbeat_only' || ($rawPingStatus === 'verified' && !$hasRenderProof))) {
-            $issues[] = 'Heartbeat ping received without visible launcher render proof yet. Open the website in a real browser to verify visible rendering.';
+        if (!$verifiedLiveInst && $inst && in_array($inst['_env'] ?? '', ['live_storefront', 'shopify_domain_alias'], true)) {
+            if ($rawPingStatus === 'render_blocked') {
+                $issues[] = 'Widget script loaded on ' . ($installedHost ?: 'external site') . ', but visible launcher rendering failed' . (!empty($instDiag['reason']) ? ': ' . $instDiag['reason'] : '.');
+            } elseif ($rawPingStatus === 'heartbeat_only' || ($rawPingStatus === 'verified' && !$hasRenderProof)) {
+                $issues[] = 'Heartbeat ping received without visible launcher render proof yet. Open the website in a real browser to verify visible rendering.';
+            }
         }
         if ($isSuspended) {
             $issues[] = "Subscription status is '{$subStatus}'. Reactivate billing or redeem an activation code to resume widget replies.";
@@ -1009,10 +1128,10 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
         $installState = 'training_incomplete';
         if ($isSuspended) $installState = 'suspended';
         elseif ($domainMismatch) $installState = 'domain_mismatch';
-        elseif ($inst && $rawPingStatus === 'render_blocked') $installState = 'render_blocked';
-        elseif ($inst && ($rawPingStatus === 'heartbeat_only' || ($rawPingStatus === 'verified' && !$hasRenderProof))) $installState = 'heartbeat_only';
+        elseif ($verifiedLiveInst && $pingVerified && ($asst['status'] ?? '') === 'active' && $domVerified) $installState = 'live_verified';
+        elseif (!$verifiedLiveInst && $inst && ($inst['_env'] ?? '') === 'live_storefront' && $rawPingStatus === 'render_blocked') $installState = 'render_blocked';
+        elseif (!$verifiedLiveInst && $inst && ($inst['_env'] ?? '') === 'live_storefront' && ($rawPingStatus === 'heartbeat_only' || ($rawPingStatus === 'verified' && !$hasRenderProof))) $installState = 'heartbeat_only';
         elseif (!$readyForInstall) $installState = 'training_incomplete';
-        elseif ($pingVerified && ($asst['status'] ?? '') === 'active' && $domVerified) $installState = 'live_verified';
         elseif ($pingVerified) $installState = 'installed_not_activated';
         elseif ($domVerified) $installState = 'code_generated';
         else $installState = 'not_installed';
@@ -1048,14 +1167,18 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
                 'containerMounted' => !empty($instDiag['containerMounted']),
                 'robotRendered' => !empty($instDiag['robotRendered']),
                 'launcherVisible' => !empty($instDiag['launcherVisible']),
-                'chatFunctional' => !empty($instDiag['chatFunctional']) || !empty($inst['ai_verified_at']),
-                'aiResponseSuccessful' => !empty($inst['ai_verified_at']) || !empty($instDiag['aiResponseSuccessful']),
+                'chatFunctional' => !empty($instDiag['chatFunctional']) || $anyAiVerifiedAt !== '',
+                'aiResponseSuccessful' => $anyAiVerifiedAt !== '' || !empty($instDiag['aiResponseSuccessful']),
                 'boundingBox' => $instDiag['boundingBox'] ?? null,
                 'viewport' => $instDiag['viewport'] ?? null,
                 'occludedBy' => (string)($instDiag['occludedBy'] ?? ''),
-                'reason' => (string)($instDiag['reason'] ?? ''),
-                'lastCheckedAt' => (string)($inst['last_ping_at'] ?? ''),
-                'aiVerifiedAt' => (string)($inst['ai_verified_at'] ?? '')
+                'reason' => (!$verifiedLiveInst ? (string)($instDiag['reason'] ?? '') : ''),
+                'activeDomain' => $installedHost,
+                'activeEnvironment' => (string)($inst['_env'] ?? 'live_storefront'),
+                'authorizedDomains' => $authorizedDomains,
+                'otherEnvironments' => $otherEnvs,
+                'lastCheckedAt' => (string)(($inst['last_verified_at'] ?? '') ?: ($inst['last_ping_at'] ?? '')),
+                'aiVerifiedAt' => $anyAiVerifiedAt
             ],
             'validationTests' => [
                 'identity' => ['passed' => $identityOk, 'hits' => count($idHits), 'label' => 'Business identity & summary retrieval'],
@@ -1390,10 +1513,26 @@ if (!function_exists('novaSaasCrawlSite')) {
             if ($indexedCount === 0) $indexedCount = 1;
         }
         $profile['requiresJsWorker'] = $jsNeeded && $usedMode !== 'js_worker';
-        $store->updateWhere('ai_assistants', ['id' => $assistantId], [
+        $detectedShopifyDom = '';
+        foreach ($crawledPages as $cp) {
+            if (!empty($cp['shopifyShop'])) { $detectedShopifyDom = (string)$cp['shopifyShop']; break; }
+        }
+        if ($detectedShopifyDom !== '') {
+            $profile['shopifyPermanentDomain'] = $detectedShopifyDom;
+        }
+        $asstUpdData = [
             'business_profile_json' => json_encode($profile, JSON_UNESCAPED_UNICODE),
             'updated_at' => date('c')
-        ]);
+        ];
+        if ($detectedShopifyDom !== '' && $asstRow) {
+            $curAliases = json_decode((string)($asstRow['domain_aliases_json'] ?? '[]'), true);
+            if (!is_array($curAliases)) $curAliases = [];
+            if (!in_array($detectedShopifyDom, $curAliases, true)) {
+                $curAliases[] = $detectedShopifyDom;
+                $asstUpdData['domain_aliases_json'] = json_encode(array_values($curAliases));
+            }
+        }
+        $store->updateWhere('ai_assistants', ['id' => $assistantId], $asstUpdData);
         if ($orgId !== '' && !empty($profile['industry'])) {
             $store->updateWhere('ai_organizations', ['id' => $orgId], [
                 'detected_industry' => $profile['industry'],
