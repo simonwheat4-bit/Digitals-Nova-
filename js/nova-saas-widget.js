@@ -49,7 +49,9 @@
 
     function formatMarkdownSafe(text) {
         let h = escHtml(text);
+        h = h.replace(/^\s*[\*-]\s+/gm, '• ');
         h = h.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
         h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
         h = h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
         h = h.replace(/\n/g, '<br>');

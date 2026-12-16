@@ -1,6 +1,6 @@
 (function () {
     'use strict';
-    const currentScript = document.currentScript;
+    const currentScript = document.currentScript || document.querySelector('script[data-widget-id][src*="embed"]') || document.querySelector('script[data-widget-id]');
     const scriptSrc = currentScript && currentScript.src ? currentScript.src : 'https://digitalsnova.com/nova/embed.js';
     const baseOrigin = new URL(scriptSrc, location.href).origin;
     const qs = new URL(scriptSrc, location.href).searchParams;
@@ -81,14 +81,39 @@
         </svg>`;
     }
 
+    function detectBottomOffset() {
+        let base = window.innerWidth <= 520 ? 14 : 20;
+        try {
+            if (window.innerWidth <= 900 && typeof document.elementFromPoint === 'function') {
+                const probe = document.elementFromPoint(Math.round(window.innerWidth * 0.5), window.innerHeight - 16);
+                let cur = probe;
+                let steps = 0;
+                while (cur && cur !== document.body && cur !== document.documentElement && steps < 6) {
+                    if (cur.id === 'nova-saas-widget-root') break;
+                    const cs = getComputedStyle(cur);
+                    const r = cur.getBoundingClientRect();
+                    if ((cs.position === 'fixed' || cs.position === 'sticky') && r.width > window.innerWidth * 0.55 && r.height >= 36 && r.height <= 96 && r.bottom >= window.innerHeight - 8) {
+                        base = Math.max(base, Math.round(r.height) + 14);
+                        break;
+                    }
+                    cur = cur.parentElement;
+                    steps++;
+                }
+            }
+        } catch { /* ignore */ }
+        return base;
+    }
+
     function applyHostIsolationStyles(host, isLeft) {
+        const bottomPx = detectBottomOffset();
+        const sidePx = window.innerWidth <= 520 ? 12 : 20;
         const rules = [
             ['all', 'initial'],
             ['position', 'fixed'],
-            ['bottom', '20px'],
+            ['bottom', `${bottomPx}px`],
             ['top', 'auto'],
-            ['left', isLeft ? '20px' : 'auto'],
-            ['right', isLeft ? 'auto' : '20px'],
+            ['left', isLeft ? `${sidePx}px` : 'auto'],
+            ['right', isLeft ? 'auto' : `${sidePx}px`],
             ['display', 'block'],
             ['visibility', 'visible'],
             ['opacity', '1'],
@@ -289,7 +314,7 @@
                 }
                 .nv-frame-box {
                     width: calc(100vw - 24px) !important;
-                    height: min(76vh, 560px) !important;
+                    height: min(72vh, calc(100vh - 150px)) !important;
                 }
                 .nv-pill { display: none !important; }
             }
@@ -461,6 +486,7 @@
             } catch { /* ignore */ }
         }
 
+        window.addEventListener('resize', () => applyHostIsolationStyles(host, isLeft));
         // Re-assert host visibility after first layout frame in case a site script alters empty/newly-mounted nodes, then measure actual proof.
         requestAnimationFrame(() => {
             applyHostIsolationStyles(host, isLeft);
