@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const qs = new URLSearchParams(location.search);
-    const API_BASE = window.NOVA_SAAS_API_BASE || qs.get('apiBase') || '../../api/nova-saas.php';
+    const API_BASE = window.NOVA_SAAS_API_BASE || qs.get('apiBase') || '/api/nova-saas.php';
     const STORAGE_TOKEN_KEY = 'nova_saas_studio_token';
 
     const state = {
@@ -288,14 +288,19 @@
         $('prof-phones').value = (prof.publicPhones || []).join(', ');
 
         const cfg = d.configuration || {};
-        const theme = JSON.parse(cfg.theme_json || '{}');
+        const theme = d.draftTheme || JSON.parse(cfg.draft_theme_json || cfg.theme_json || '{}');
         const beh = JSON.parse(cfg.behavior_json || '{}');
-        $('app-primary').value = theme.primaryColor || '#5B46F6';
-        $('app-secondary').value = theme.secondaryColor || '#14B8A6';
-        if ($('app-robot-body')) $('app-robot-body').value = theme.robotBodyColor || '#FFFFFF';
-        if ($('app-robot-visor')) $('app-robot-visor').value = theme.visorColor || '#0B1328';
-        if ($('app-robot-eye')) $('app-robot-eye').value = theme.eyeGlowColor || '#60A5FA';
-        if ($('app-robot-glow')) $('app-robot-glow').value = theme.accentGlowColor || theme.primaryColor || '#5B46F6';
+        const setHexPair = (colorId, hexId, val) => {
+            const c = /^#[0-9a-f]{3,8}$/i.test(String(val || '').trim()) ? String(val).trim() : '#FFFFFF';
+            if ($(colorId)) $(colorId).value = c.slice(0, 7);
+            if ($(hexId)) $(hexId).value = c.toUpperCase();
+        };
+        setHexPair('app-primary', 'app-primary-hex', theme.primaryColor || '#5B46F6');
+        setHexPair('app-secondary', 'app-secondary-hex', theme.secondaryColor || '#14B8A6');
+        setHexPair('app-robot-body', 'app-robot-body-hex', theme.robotBodyColor || '#FFFFFF');
+        setHexPair('app-robot-visor', 'app-robot-visor-hex', theme.visorColor || '#0B1328');
+        setHexPair('app-robot-eye', 'app-robot-eye-hex', theme.eyeGlowColor || '#60A5FA');
+        setHexPair('app-robot-glow', 'app-robot-glow-hex', theme.accentGlowColor || theme.primaryColor || '#5B46F6');
         if ($('app-header-theme')) $('app-header-theme').value = theme.headerTheme || 'gradient';
         if ($('app-font')) $('app-font').value = theme.fontFamily || 'Plus Jakarta Sans';
         if ($('app-animations')) $('app-animations').checked = theme.animationEnabled !== false;
@@ -313,7 +318,11 @@
         if ($('app-show-greeting')) $('app-show-greeting').checked = theme.showLauncherGreeting === true;
         $('app-greeting').value = theme.launcherGreeting || 'Hi! Questions? Ask our AI assistant.';
         $('app-branding').checked = theme.showBrandingBadge !== false;
-        if ($('studio-preview-domain')) $('studio-preview-domain').textContent = a.primary_domain || a.website_url || 'yourwebsite.com';
+        if ($('app-publish-status')) {
+            const unpub = Boolean(d.hasUnpublishedChanges);
+            $('app-publish-status').textContent = unpub ? 'Unpublished Draft Changes' : 'Published & Live on Website';
+            $('app-publish-status').className = `st-badge ${unpub ? 'st-badge-warn' : 'st-badge-ok'}`;
+        }
         renderStandalonePreview();
 
         $('beh-name').value = beh.assistantName || a.name || '';
@@ -493,6 +502,9 @@
             state.activeDetail = r;
             renderOverview();
             hydrateDetailForms();
+            if (document.querySelector('.st-panel[data-panel="appearance"]')?.classList.contains('active')) {
+                refreshPreviewIframe();
+            }
         }
     }
 
@@ -712,95 +724,67 @@
         };
     }
 
-    function studioRobot3dMarkup(t, wPx, hPx) {
-        const body = /^#[0-9a-f]{3,8}$/i.test(t.robotBodyColor) ? t.robotBodyColor : '#FFFFFF';
-        const visor = /^#[0-9a-f]{3,8}$/i.test(t.visorColor) ? t.visorColor : '#0B1328';
-        const eye = /^#[0-9a-f]{3,8}$/i.test(t.eyeGlowColor) ? t.eyeGlowColor : '#60A5FA';
-        const glow = /^#[0-9a-f]{3,8}$/i.test(t.accentGlowColor) ? t.accentGlowColor : '#5B46F6';
-        return `<svg viewBox="0 0 120 132" width="${wPx}" height="${hPx}" fill="none" style="display:block;overflow:visible;">
-            <defs>
-                <radialGradient id="stNvGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="${glow}" stop-opacity="0.48"/>
-                    <stop offset="50%" stop-color="${eye}" stop-opacity="0.22"/>
-                    <stop offset="100%" stop-color="${glow}" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="stNvShell" x1="20" y1="16" x2="100" y2="112" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="${body.toUpperCase() === '#FFFFFF' ? 1 : 0.2}"/>
-                    <stop offset="45%" stop-color="${body}"/>
-                    <stop offset="100%" stop-color="${body.toUpperCase() === '#FFFFFF' ? '#CBD5E1' : body}"/>
-                </linearGradient>
-                <linearGradient id="stNvVisor" x1="32" y1="28" x2="88" y2="68" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="${visor}"/>
-                    <stop offset="100%" stop-color="#050914"/>
-                </linearGradient>
-            </defs>
-            <ellipse cx="60" cy="122" rx="28" ry="6" fill="#0F172A" opacity="0.24"/>
-            <circle cx="60" cy="64" r="56" fill="url(#stNvGlow)"/>
-            <g class="st-nv-float">
-                <rect x="57.5" y="10" width="5" height="12" rx="2.5" fill="#94A3B8"/>
-                <circle cx="60" cy="9" r="5.3" fill="${eye}"/>
-                <path d="M35 79 C35 72, 85 72, 85 79 L89 96 C89 109, 31 109, 31 96 Z" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.5"/>
-                <circle cx="60" cy="91" r="7.8" fill="${visor}" stroke="#94A3B8" stroke-width="1.3"/>
-                <circle cx="60" cy="91" r="4.5" fill="${eye}"/>
-                <ellipse cx="26" cy="90" rx="6" ry="10" transform="rotate(14 26 90)" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.35"/>
-                <ellipse cx="94" cy="90" rx="6" ry="10" transform="rotate(-14 94 90)" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.35"/>
-                <rect x="22" y="21" width="76" height="54" rx="26" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.65"/>
-                <rect x="16.5" y="40" width="7.5" height="16" rx="3.75" fill="${glow}"/>
-                <rect x="96" y="40" width="7.5" height="16" rx="3.75" fill="${glow}"/>
-                <rect x="30" y="29" width="60" height="38" rx="17" fill="url(#stNvVisor)" stroke="#475569" stroke-width="1.4"/>
-                <path d="M38 33 C48 30, 70 30, 82 34 C72 35, 50 35, 38 33 Z" fill="#FFFFFF" opacity="0.26"/>
-                <rect x="39.5" y="39.5" width="11.5" height="14.5" rx="5.75" fill="${eye}" class="st-nv-eye"/>
-                <rect x="69" y="39.5" width="11.5" height="14.5" rx="5.75" fill="${eye}" class="st-nv-eye"/>
-                <circle cx="43.5" cy="43.8" r="2.1" fill="#FFFFFF" opacity="0.95"/>
-                <circle cx="73" cy="43.8" r="2.1" fill="#FFFFFF" opacity="0.95"/>
-            </g>
-        </svg>`;
-    }
-
     function renderStandalonePreview() {
-        const wrap = $('studio-preview-launcher-wrap');
-        const btn = $('studio-preview-launcher');
-        const pill = $('studio-preview-pill');
-        const chatBox = $('studio-preview-chat-box');
-        if (!wrap || !btn) return;
-        const t = readFormThemeSnapshot();
-        const isMob = $('appearance-preview-frame')?.classList.contains('mobile');
-        const wPx = isMob ? Math.min(t.robotSizePx, 74) : t.robotSizePx;
-        const hPx = Math.round(wPx * 1.08);
-        const isLeft = t.position === 'left';
-
-        wrap.style.bottom = `${isMob ? Math.min(t.bottomOffset, 120) : t.bottomOffset}px`;
-        wrap.style.left = isLeft ? `${isMob ? Math.min(t.sideOffset, 60) : t.sideOffset}px` : 'auto';
-        wrap.style.right = isLeft ? 'auto' : `${isMob ? Math.min(t.sideOffset, 60) : t.sideOffset}px`;
-        wrap.style.flexDirection = isLeft ? 'row-reverse' : 'row';
-
-        btn.className = `st-preview-robot-btn ${t.animationEnabled ? 'animated' : ''}`;
-        btn.style.filter = `drop-shadow(0 12px 20px ${t.accentGlowColor}55)`;
-        if (t.avatarMode === 'custom_logo' && t.customLogoUrl) {
-            btn.innerHTML = `<img src="${t.customLogoUrl.replace(/"/g, '')}" alt="" style="width:62px;height:62px;object-fit:cover;border-radius:999px;box-shadow:0 10px 24px ${t.accentGlowColor}55;">`;
-        } else if (t.avatarMode === 'geometric') {
-            btn.innerHTML = `<span style="width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,${t.primaryColor},${t.eyeGlowColor});display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;">${(state.activeDetail?.assistant?.name || 'N').charAt(0).toUpperCase()}</span>`;
-        } else {
-            btn.innerHTML = studioRobot3dMarkup(t, wPx, hPx);
-        }
-
-        if (pill) {
-            pill.hidden = !t.showLauncherGreeting || !t.launcherGreeting;
-            pill.textContent = t.launcherGreeting;
-            pill.style.borderColor = t.accentGlowColor;
-        }
-        if (chatBox) {
-            chatBox.style.left = isLeft ? `${Math.min(t.sideOffset, 24)}px` : 'auto';
-            chatBox.style.right = isLeft ? 'auto' : `${Math.min(t.sideOffset, 24)}px`;
-            chatBox.style.bottom = `${Math.min(180, t.bottomOffset + hPx + 8)}px`;
-        }
+        const frame = $('studio-preview-iframe');
+        if (!frame || !frame.contentWindow) return;
+        try {
+            frame.contentWindow.postMessage({
+                type: 'nova_studio_theme_patch',
+                theme: readFormThemeSnapshot()
+            }, location.origin);
+        } catch { /* ignore */ }
     }
 
-    function refreshPreviewIframe() {
+    let previewLoadedWid = '';
+    async function refreshPreviewIframe(forceReload) {
+        const aid = state.activeAssistantId || state.activeDetail?.assistant?.id || '';
         const wid = state.activeDetail?.assistant?.widget_id || '';
         const frame = $('studio-preview-iframe');
-        frame.src = `../../nova/frame.html?widgetId=${encodeURIComponent(wid)}&apiBase=${encodeURIComponent(API_BASE)}`;
+        if (!frame || !aid || !wid) return;
+        if (!forceReload && previewLoadedWid === wid && frame.src && frame.src.includes('/nova/preview.html')) {
+            renderStandalonePreview();
+            return;
+        }
+        const pv = await api('preview_session', { qs: `assistantId=${encodeURIComponent(aid)}` });
+        if (!pv || !pv.ok || !pv.previewToken) {
+            toast((pv && pv.error) || 'Unable to authorize live preview session.');
+            return;
+        }
+        previewLoadedWid = wid;
+        frame.src = `/nova/preview.html?widgetId=${encodeURIComponent(wid)}&previewToken=${encodeURIComponent(pv.previewToken)}&_=${Date.now()}`;
     }
+
+    window.addEventListener('message', (ev) => {
+        if (ev.origin !== location.origin || !ev.data || typeof ev.data !== 'object') return;
+        if (ev.data.type === 'nova_preview_mounted') renderStandalonePreview();
+        if (ev.data.type === 'nova_preview_chat_state' && $('prev-toggle-chat')) {
+            $('prev-toggle-chat').textContent = ev.data.open ? 'Close Chat' : 'Open Chat';
+        }
+    });
+
+    // Two-way swatch <-> editable HEX sync
+    const colorPairs = [
+        ['app-primary', 'app-primary-hex'],
+        ['app-secondary', 'app-secondary-hex'],
+        ['app-robot-body', 'app-robot-body-hex'],
+        ['app-robot-visor', 'app-robot-visor-hex'],
+        ['app-robot-eye', 'app-robot-eye-hex'],
+        ['app-robot-glow', 'app-robot-glow-hex']
+    ];
+    colorPairs.forEach(([cId, hId]) => {
+        $(cId)?.addEventListener('input', () => {
+            if ($(hId)) $(hId).value = $(cId).value.toUpperCase();
+            renderStandalonePreview();
+        });
+        $(hId)?.addEventListener('input', () => {
+            const raw = $(hId).value.trim();
+            const v = raw.startsWith('#') ? raw : ('#' + raw);
+            if (/^#[0-9a-fA-F]{6}$/.test(v) && $(cId)) {
+                $(cId).value = v;
+                renderStandalonePreview();
+            }
+        });
+    });
 
     $('app-size')?.addEventListener('change', () => {
         const pxMap = { small: 68, medium: 87, large: 108 };
@@ -816,34 +800,29 @@
     $('appearance-form')?.addEventListener('input', renderStandalonePreview);
     $('appearance-form')?.addEventListener('change', renderStandalonePreview);
 
-    const togglePreviewChat = () => {
-        const box = $('studio-preview-chat-box');
-        const btn = $('studio-preview-toggle-chat');
-        if (!box) return;
-        const willOpen = !box.classList.contains('open');
-        box.classList.toggle('open', willOpen);
-        if (btn) btn.textContent = willOpen ? 'Close Chat' : 'Open Chat';
-        if (willOpen && !$('studio-preview-iframe')?.src) refreshPreviewIframe();
-    };
-    $('studio-preview-launcher')?.addEventListener('click', togglePreviewChat);
-    $('studio-preview-toggle-chat')?.addEventListener('click', togglePreviewChat);
+    $('prev-toggle-chat')?.addEventListener('click', () => {
+        const frame = $('studio-preview-iframe');
+        if (!frame || !frame.contentWindow) return;
+        frame.contentWindow.postMessage({ type: 'nova_studio_toggle_chat' }, location.origin);
+    });
 
     $('prev-mode-desktop').addEventListener('click', () => {
         $('appearance-preview-frame').className = 'st-preview-shell desktop';
         $('prev-mode-desktop').className = 'st-btn st-btn-sm st-btn-primary';
         $('prev-mode-mobile').className = 'st-btn st-btn-sm st-btn-ghost';
-        renderStandalonePreview();
+        setTimeout(renderStandalonePreview, 60);
     });
     $('prev-mode-mobile').addEventListener('click', () => {
         $('appearance-preview-frame').className = 'st-preview-shell mobile';
         $('prev-mode-mobile').className = 'st-btn st-btn-sm st-btn-primary';
         $('prev-mode-desktop').className = 'st-btn st-btn-sm st-btn-ghost';
-        renderStandalonePreview();
+        setTimeout(renderStandalonePreview, 60);
     });
     $('btn-auto-theme').addEventListener('click', () => {
         const prof = JSON.parse(state.activeDetail?.assistant?.business_profile_json || '{}');
         if (prof.detectedThemeColor) {
             $('app-primary').value = prof.detectedThemeColor;
+            if ($('app-primary-hex')) $('app-primary-hex').value = prof.detectedThemeColor.toUpperCase();
             renderStandalonePreview();
             toast(`Imported brand color ${prof.detectedThemeColor}`);
         } else {
@@ -851,20 +830,28 @@
         }
     });
 
-    $('appearance-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
+    async function submitThemeSave(saveMode, extra = {}) {
         const r = await api('assistant_save_config', {
             method: 'POST',
             body: {
                 assistantId: state.activeAssistantId,
                 onboardingStep: 8,
-                theme: readFormThemeSnapshot()
+                saveMode,
+                theme: saveMode === 'reset' ? undefined : readFormThemeSnapshot(),
+                ...extra
             }
         });
-        toast(r.ok ? 'Theme saved & applied!' : r.error);
+        if (!r.ok) return toast(r.error || 'Failed to save theme');
+        toast(saveMode === 'draft' ? 'Draft changes saved for preview!' : (saveMode === 'reset' ? 'Reset to default 3D NOVA robot!' : 'Published live! Installed websites sync automatically.'));
         await loadAssistantDetail(state.activeAssistantId);
-        refreshPreviewIframe();
         renderStandalonePreview();
+    }
+
+    $('btn-app-save-draft')?.addEventListener('click', () => submitThemeSave('draft'));
+    $('btn-app-reset')?.addEventListener('click', () => submitThemeSave('reset', { publishReset: true }));
+    $('appearance-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitThemeSave('publish');
     });
 
     $('behavior-form').addEventListener('submit', async (e) => {

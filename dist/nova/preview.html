@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA AI Live Widget Preview</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, sans-serif;
+            background: linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 100%);
+            color: #0F172A;
+            overflow: hidden;
+        }
+        body.dark-surface {
+            background: linear-gradient(180deg, #0B1120 0%, #111827 100%);
+            color: #F8FAFC;
+        }
+        .pv-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.92);
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 12px;
+        }
+        body.dark-surface .pv-bar {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: #1E293B;
+        }
+        .pv-dots { display: flex; gap: 5px; }
+        .pv-dots i { width: 9px; height: 9px; border-radius: 999px; background: #CBD5E1; display: inline-block; }
+        .pv-domain {
+            font-weight: 700;
+            color: #475569;
+            background: #F1F5F9;
+            padding: 3px 10px;
+            border-radius: 999px;
+            max-width: 65%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        body.dark-surface .pv-domain { background: #1E293B; color: #CBD5E1; }
+        .pv-stage {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .pv-hero {
+            height: 128px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+        body.dark-surface .pv-hero {
+            background: rgba(30, 41, 59, 0.72);
+            border-color: rgba(148, 163, 184, 0.16);
+        }
+        .pv-line-lg { width: 58%; height: 14px; border-radius: 999px; background: rgba(91, 70, 246, 0.18); }
+        .pv-line-sm { width: 38%; height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); }
+        .pv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .pv-card {
+            height: 82px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        body.dark-surface .pv-card { background: rgba(30, 41, 59, 0.55); border-color: rgba(148, 163, 184, 0.14); }
+        .pv-err {
+            margin: 24px;
+            padding: 16px;
+            border-radius: 14px;
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .pv-err[hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <header class="pv-bar">
+        <span class="pv-dots"><i></i><i></i><i></i></span>
+        <span class="pv-domain" id="pv-domain">Website Preview</span>
+        <span style="font-weight:600;opacity:0.75;" id="pv-hint">Click Robot</span>
+    </header>
+    <main class="pv-stage">
+        <div class="pv-hero">
+            <div class="pv-line-lg"></div>
+            <div class="pv-line-sm"></div>
+        </div>
+        <div class="pv-grid">
+            <div class="pv-card"></div>
+            <div class="pv-card"></div>
+            <div class="pv-card"></div>
+        </div>
+    </main>
+    <div id="pv-err" class="pv-err" hidden></div>
+
+    <script src="/nova/embed.js" data-preview-only="1"></script>
+    <script>
+        (function () {
+            'use strict';
+            const qs = new URLSearchParams(location.search);
+            const widgetId = qs.get('widgetId') || '';
+            const previewToken = qs.get('previewToken') || '';
+            const apiBase = location.origin + '/api/nova-saas.php';
+            const errBox = document.getElementById('pv-err');
+            let controller = null;
+
+            function showErr(msg) {
+                errBox.textContent = msg;
+                errBox.hidden = false;
+            }
+
+            async function bootPreview() {
+                if (!widgetId) {
+                    showErr('Select or create an assistant to preview your NOVA AI robot.');
+                    return;
+                }
+                if (!previewToken) {
+                    showErr('Studio preview session required. Reload NOVA Studio to authenticate.');
+                    return;
+                }
+                try {
+                    const url = `${apiBase}?action=widget_config&widgetId=${encodeURIComponent(widgetId)}&previewToken=${encodeURIComponent(previewToken)}&previewDraft=1&_=${Date.now()}`;
+                    const cfg = await fetch(url, { cache: 'no-store' }).then(r => r.json());
+                    if (!cfg || !cfg.ok) {
+                        showErr((cfg && cfg.error) || 'Unable to authorize Studio preview.');
+                        return;
+                    }
+                    document.getElementById('pv-domain').textContent = cfg.primaryDomain || cfg.assistantName || 'Your Website';
+                    document.body.classList.toggle('dark-surface', cfg.theme?.surfaceTheme === 'dark');
+                    controller = window.NovaEmbedWidget.mount(cfg, {
+                        previewMode: true,
+                        previewToken,
+                        onOpenChange: (isOpen) => {
+                            try {
+                                window.parent.postMessage({ type: 'nova_preview_chat_state', open: isOpen }, location.origin);
+                            } catch {}
+                        }
+                    });
+                    if (window.parent && window.parent !== window) {
+                        window.parent.postMessage({ type: 'nova_preview_mounted', ok: true, diagnostics: controller?.getDiagnostics?.() || null }, location.origin);
+                    }
+                } catch (err) {
+                    showErr('Failed to initialize live preview widget.');
+                }
+            }
+
+            window.addEventListener('message', (ev) => {
+                if (ev.origin !== location.origin || !ev.data || typeof ev.data !== 'object') return;
+                if (ev.data.type === 'nova_studio_theme_patch' && ev.data.theme && controller) {
+                    controller.updateTheme(ev.data.theme);
+                    document.body.classList.toggle('dark-surface', ev.data.theme.surfaceTheme === 'dark');
+                }
+                if (ev.data.type === 'nova_studio_toggle_chat' && controller) {
+                    const next = typeof ev.data.open === 'boolean' ? ev.data.open : !controller.isOpen();
+                    controller.setOpen(next);
+                }
+            });
+
+            bootPreview();
+        })();
+    </script>
+</body>
+</html>

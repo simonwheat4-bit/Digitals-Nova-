@@ -340,18 +340,24 @@
                 <!-- 8. Appearance (Real-time Desktop/Mobile Visual Customizer) -->
                 <section class="st-panel" data-panel="appearance">
                     <div class="st-panel-head">
-                        <div><h1>Widget Appearance Customizer</h1><p>Real-time desktop & mobile preview. Colors and avatars update live.</p></div>
-                        <button type="button" id="btn-auto-theme" class="st-btn st-btn-ghost">Import Website Brand Color</button>
+                        <div>
+                            <h1>Customize Robot &amp; Widget</h1>
+                            <p>Uses the exact external embed widget engine with authenticated preview. Edit swatches or HEX codes, preview Desktop &amp; Mobile, save drafts, or publish live.</p>
+                        </div>
+                        <div class="st-row">
+                            <span id="app-publish-status" class="st-badge st-badge-ok">Published &amp; Live</span>
+                            <button type="button" id="btn-auto-theme" class="st-btn st-btn-ghost">Import Website Brand Color</button>
+                        </div>
                     </div>
                     <div class="st-wizard-grid">
                         <form id="appearance-form" class="st-card st-form">
                             <div class="st-grid-2">
-                                <label>Primary Color<input type="color" id="app-primary" value="#5B46F6"></label>
-                                <label>Secondary Gradient<input type="color" id="app-secondary" value="#14B8A6"></label>
-                                <label>Robot Body Color<input type="color" id="app-robot-body" value="#FFFFFF"></label>
-                                <label>Robot Visor Color<input type="color" id="app-robot-visor" value="#0B1328"></label>
-                                <label>Robot Eye &amp; Glow Color<input type="color" id="app-robot-eye" value="#60A5FA"></label>
-                                <label>Accent Glow Rim<input type="color" id="app-robot-glow" value="#5B46F6"></label>
+                                <label>Primary Color<div class="st-color-pair"><input type="color" id="app-primary" value="#5B46F6"><input type="text" id="app-primary-hex" class="st-hex-input" value="#5B46F6" maxlength="9" aria-label="Primary Color HEX"></div></label>
+                                <label>Secondary Gradient<div class="st-color-pair"><input type="color" id="app-secondary" value="#14B8A6"><input type="text" id="app-secondary-hex" class="st-hex-input" value="#14B8A6" maxlength="9" aria-label="Secondary Color HEX"></div></label>
+                                <label>Robot Body Color<div class="st-color-pair"><input type="color" id="app-robot-body" value="#FFFFFF"><input type="text" id="app-robot-body-hex" class="st-hex-input" value="#FFFFFF" maxlength="9" aria-label="Robot Body HEX"></div></label>
+                                <label>Robot Visor Color<div class="st-color-pair"><input type="color" id="app-robot-visor" value="#0B1328"><input type="text" id="app-robot-visor-hex" class="st-hex-input" value="#0B1328" maxlength="9" aria-label="Robot Visor HEX"></div></label>
+                                <label>Robot Eye Glow<div class="st-color-pair"><input type="color" id="app-robot-eye" value="#60A5FA"><input type="text" id="app-robot-eye-hex" class="st-hex-input" value="#60A5FA" maxlength="9" aria-label="Eye Glow HEX"></div></label>
+                                <label>Accent Aura Rim<div class="st-color-pair"><input type="color" id="app-robot-glow" value="#5B46F6"><input type="text" id="app-robot-glow-hex" class="st-hex-input" value="#5B46F6" maxlength="9" aria-label="Accent Glow HEX"></div></label>
                             </div>
                             <div class="st-grid-2">
                                 <label>Header Theme
@@ -366,7 +372,7 @@
                             </label>
                             <label>Avatar Style
                                 <select id="app-avatar">
-                                    <option value="nova_robot">NOVA Animated Robot</option>
+                                    <option value="nova_robot">NOVA 3D Animated Robot</option>
                                     <option value="geometric">Minimal Chat Icon</option>
                                     <option value="custom_logo">Custom Business Logo URL</option>
                                 </select>
@@ -381,41 +387,31 @@
                                 <label>Bottom Spacing (px)<input type="number" id="app-bottom-offset" min="0" max="180" value="20"></label>
                                 <label>Side Spacing (px)<input type="number" id="app-side-offset" min="0" max="180" value="20"></label>
                             </div>
-                            <label class="st-check"><input type="checkbox" id="app-show-greeting"> Show optional greeting pill beside robot (off by default)</label>
+                            <label class="st-check"><input type="checkbox" id="app-show-greeting"> Show persistent greeting pill beside robot (off by default)</label>
                             <label>Greeting Pill Text (optional)<input type="text" id="app-greeting" value="Hi! Questions? Ask our AI assistant."></label>
                             <label class="st-check"><input type="checkbox" id="app-animations" checked> Enable smooth 3D NOVA robot levitation &amp; blink</label>
                             <label class="st-check"><input type="checkbox" id="app-branding" checked> Show "Powered by NOVA AI" footer (Professional+ plans can hide)</label>
                             <div id="contrast-badge" class="st-badge">Contrast Check: AAA Ready</div>
-                            <button type="submit" class="st-btn st-btn-primary">Save Visual Theme</button>
+                            <div class="st-row" style="margin-top:4px;">
+                                <button type="button" id="btn-app-save-draft" class="st-btn st-btn-ghost">Save Changes</button>
+                                <button type="submit" id="btn-app-publish" class="st-btn st-btn-primary">Publish Changes</button>
+                                <button type="button" id="btn-app-reset" class="st-btn st-btn-ghost">Reset to Default</button>
+                            </div>
                         </form>
                         <div class="st-card">
                             <div class="st-panel-head" style="margin-bottom:10px;">
                                 <div>
-                                    <h3>Live Desktop &amp; Mobile Preview</h3>
-                                    <p class="st-muted" style="margin:2px 0 0;">Click the floating 3D NOVA robot below to toggle the chat window.</p>
+                                    <h3>Live Interactive Widget Preview</h3>
+                                    <p class="st-muted" style="margin:2px 0 0;">Click the floating 3D NOVA robot inside the preview to open &amp; test chat.</p>
                                 </div>
                                 <div class="st-row">
+                                    <button type="button" id="prev-toggle-chat" class="st-btn st-btn-sm st-btn-ghost">Toggle Chat</button>
                                     <button type="button" id="prev-mode-desktop" class="st-btn st-btn-sm st-btn-primary">Desktop</button>
                                     <button type="button" id="prev-mode-mobile" class="st-btn st-btn-sm st-btn-ghost">Mobile (375px)</button>
                                 </div>
                             </div>
                             <div id="appearance-preview-frame" class="st-preview-shell desktop">
-                                <div class="st-preview-site-bar">
-                                    <span class="st-preview-dots"><i></i><i></i><i></i></span>
-                                    <span id="studio-preview-domain" class="st-preview-url">yourwebsite.com</span>
-                                    <button type="button" id="studio-preview-toggle-chat" class="st-btn st-btn-sm st-btn-ghost" style="padding:3px 9px;font-size:11px;">Open Chat</button>
-                                </div>
-                                <div class="st-preview-site-body">
-                                    <div class="st-preview-skel-hero"></div>
-                                    <div class="st-preview-skel-row"><span></span><span></span><span></span></div>
-                                </div>
-                                <div id="studio-preview-chat-box" class="st-preview-chat-box">
-                                    <iframe id="studio-preview-iframe" title="Live Widget Preview"></iframe>
-                                </div>
-                                <div id="studio-preview-launcher-wrap" class="st-preview-launcher-wrap">
-                                    <span id="studio-preview-pill" class="st-preview-pill" hidden></span>
-                                    <button type="button" id="studio-preview-launcher" class="st-preview-robot-btn" aria-label="Toggle preview chat window"></button>
-                                </div>
+                                <iframe id="studio-preview-iframe" title="Live Widget Preview" allow="microphone"></iframe>
                             </div>
                         </div>
                     </div>

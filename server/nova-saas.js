@@ -965,17 +965,33 @@ export function createSaasRouter(dataFilePath) {
             const asst = db.ai_assistants.find(a => a.widget_id === wid);
             if (!asst) return send(404, { ok: false, error: 'Widget not found' });
             const org = db.ai_organizations.find(o => o.id === asst.organization_id);
-            if (db.saasSettings.globalKillSwitch || org?.kill_switched || org?.status === 'suspended') {
+            const pvTok = urlObj.searchParams.get('previewToken') || body.previewToken || '';
+            let isStudioPreview = false;
+            if (pvTok) {
+                const pvDec = verifyTok('NOVA_PREVIEW', pvTok);
+                if (!pvDec || pvDec.wid !== wid || pvDec.orgId !== org?.id) {
+                    return send(403, { ok: false, error: 'Invalid or expired Studio preview session', previewForbidden: true });
+                }
+                isStudioPreview = true;
+            }
+            if (!isStudioPreview && (db.saasSettings.globalKillSwitch || org?.kill_switched || org?.status === 'suspended')) {
                 return send(503, { ok: false, error: 'Assistant paused by administrator', paused: true });
             }
             const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id) || {};
-            const theme = { ...defaultTheme(), ...(JSON.parse(cfg.theme_json || '{}') || {}) };
+            const pubTheme = { ...defaultTheme(), ...(JSON.parse(cfg.theme_json || '{}') || {}) };
+            let theme = pubTheme;
+            if (isStudioPreview && urlObj.searchParams.get('previewDraft')) {
+                try {
+                    const dr = JSON.parse(cfg.draft_theme_json || '{}');
+                    if (dr && Object.keys(dr).length) theme = { ...defaultTheme(), ...dr };
+                } catch {}
+            }
             theme.customLogoUrl = normalizeAssetUrl(theme.customLogoUrl || '');
             const beh = JSON.parse(cfg.behavior_json || `{"assistantName":"${asst.name}","welcomeMessage":"Hi! Ask me anything about ${asst.name}.","suggestedQuestions":["What do you offer?","How does pricing work?"],"enableLeadCapture":true,"enableHumanHandoff":true}`);
             const cfgVersion = crypto.createHash('sha256').update(String(cfg.updated_at || asst.updated_at || '')).digest('hex').slice(0, 10);
             const convId = `conv_${crypto.randomBytes(6).toString('hex')}`;
             const visitorToken = signTok('NOVA_VISITOR', { wid, cid: convId, exp: Math.floor(Date.now() / 1000) + 86400 });
-            return send(200, { ok: true, widgetId: wid, configVersion: cfgVersion, visitorToken, conversationId: convId, assistantName: beh.assistantName || asst.name, primaryDomain: asst.primary_domain, domainVerified: !!asst.domain_verified, theme, behavior: beh });
+            return send(200, { ok: true, widgetId: wid, configVersion: cfgVersion, isStudioPreview, visitorToken, conversationId: convId, assistantName: beh.assistantName || asst.name, primaryDomain: asst.primary_domain, domainVerified: !!asst.domain_verified, theme, behavior: beh });
         }
 
         if (action === 'widget_verify_install') {
@@ -1852,6 +1868,20 @@ export function createSaasRouter(dataFilePath) {
             return res.end(single[1]);
         }
 
+        if (action === 'preview_session') {
+            const asst = db.ai_assistants.find(a => a.id === (urlObj.searchParams.get('assistantId') || body.assistantId) && a.organization_id === auth.org.id);
+            if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
+            const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id) || {};
+            const pubTheme = { ...defaultTheme(), ...(JSON.parse(cfg.theme_json || '{}') || {}) };
+            let draftTheme = pubTheme;
+            try {
+                const dr = JSON.parse(cfg.draft_theme_json || '{}');
+                if (dr && Object.keys(dr).length) draftTheme = { ...defaultTheme(), ...dr };
+            } catch {}
+            const previewToken = signTok('NOVA_PREVIEW', { wid: asst.widget_id, aid: asst.id, orgId: auth.org.id, exp: Math.floor(Date.now() / 1000) + 7200 });
+            return send(200, { ok: true, previewToken, widgetId: asst.widget_id, assistantId: asst.id, publishedTheme: pubTheme, draftTheme });
+        }
+
         if (action === 'assistant_save_config') {
             const asst = db.ai_assistants.find(a => a.id === body.assistantId && a.organization_id === auth.org.id);
             if (!asst) return send(404, { ok: false, error: 'Assistant not found' });
@@ -1864,25 +1894,46 @@ export function createSaasRouter(dataFilePath) {
                 asst.status = body.status;
             }
             const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id);
-            const curT = JSON.parse(cfg.theme_json || '{}');
+            let pubTheme = { ...defaultTheme(), ...(JSON.parse(cfg.theme_json || '{}') || {}) };
+            let draftTheme = pubTheme;
+            try {
+                const dr = JSON.parse(cfg.draft_theme_json || '{}');
+                if (dr && Object.keys(dr).length) draftTheme = { ...defaultTheme(), ...dr };
+            } catch {}
             const curB = JSON.parse(cfg.behavior_json || '{}');
-            if (body.theme) {
-                Object.assign(curT, body.theme);
-                curT.customLogoUrl = normalizeAssetUrl(curT.customLogoUrl || '');
-                curT.robotSizePx = Number(curT.robotSizePx) > 0 ? Math.max(48, Math.min(140, Math.round(Number(curT.robotSizePx)))) : 0;
-                curT.bottomOffset = Number.isFinite(Number(curT.bottomOffset)) ? Math.max(0, Math.min(180, Math.round(Number(curT.bottomOffset)))) : 20;
-                curT.sideOffset = Number.isFinite(Number(curT.sideOffset)) ? Math.max(0, Math.min(180, Math.round(Number(curT.sideOffset)))) : 20;
-                curT.showLauncherGreeting = Boolean(curT.showLauncherGreeting);
+            const saveMode = String(body.saveMode || 'publish').toLowerCase();
+            const isDraftOnly = saveMode === 'draft';
+            const san = (t) => {
+                t.customLogoUrl = normalizeAssetUrl(t.customLogoUrl || '');
+                t.robotSizePx = Number(t.robotSizePx) > 0 ? Math.max(48, Math.min(140, Math.round(Number(t.robotSizePx)))) : 0;
+                t.bottomOffset = Number.isFinite(Number(t.bottomOffset)) ? Math.max(0, Math.min(180, Math.round(Number(t.bottomOffset)))) : 20;
+                t.sideOffset = Number.isFinite(Number(t.sideOffset)) ? Math.max(0, Math.min(180, Math.round(Number(t.sideOffset)))) : 20;
+                t.showLauncherGreeting = Boolean(t.showLauncherGreeting);
+                return t;
+            };
+            if (saveMode === 'reset') {
+                draftTheme = san(defaultTheme());
+                if (body.publishReset) pubTheme = { ...draftTheme };
+            } else if (body.theme) {
+                const merged = san({ ...(isDraftOnly ? draftTheme : pubTheme), ...body.theme });
+                draftTheme = merged;
+                if (!isDraftOnly) pubTheme = merged;
+            } else if (!isDraftOnly && body.publishDraft) {
+                pubTheme = san({ ...draftTheme });
             }
             if (body.behavior) Object.assign(curB, body.behavior);
             if (body.systemInstructions !== undefined) {
                 cfg.system_instructions = body.systemInstructions;
                 if (body.systemInstructions.trim()) indexDoc(db, asst.id, 'instruction', 'Custom Instructions', body.systemInstructions);
             }
-            cfg.theme_json = JSON.stringify(curT);
+            cfg.draft_theme_json = JSON.stringify(draftTheme);
+            if (!isDraftOnly) {
+                cfg.theme_json = JSON.stringify(pubTheme);
+                cfg.updated_at = new Date().toISOString();
+            }
             cfg.behavior_json = JSON.stringify(curB);
             writeDb(db);
-            return send(200, { ok: true, assistant: asst, theme: curT, behavior: curB });
+            return send(200, { ok: true, saveMode, assistant: asst, theme: isDraftOnly ? draftTheme : pubTheme, publishedTheme: pubTheme, draftTheme, behavior: curB });
         }
 
         if (action === 'domain_challenge') {

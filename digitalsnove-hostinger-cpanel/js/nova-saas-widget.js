@@ -2,6 +2,7 @@
     'use strict';
     const qs = new URLSearchParams(location.search);
     const widgetId = qs.get('widgetId') || '';
+    const previewToken = qs.get('previewToken') || '';
     const apiBase = qs.get('apiBase') || (location.origin + '/api/nova-saas.php');
     const parentOrigin = qs.get('parentOrigin') || '*';
 
@@ -40,6 +41,15 @@
                     console.warn('[NOVA] initMsg error:', err && err.message ? err.message : err);
                 }
             }
+            if (ev.data.previewTheme && state.config) {
+                applyTheme({ ...state.config, theme: ev.data.previewTheme });
+            }
+        }
+        if (ev.data && ev.data.type === 'nova_preview_theme' && ev.data.theme) {
+            const baseCfg = state.config || { assistantName: 'AI Assistant', theme: {}, behavior: {} };
+            baseCfg.theme = { ...(baseCfg.theme || {}), ...ev.data.theme };
+            state.config = baseCfg;
+            applyTheme(baseCfg);
         }
     });
 
@@ -197,6 +207,8 @@
                     widgetId,
                     visitorToken: state.visitorToken,
                     conversationId: state.conversationId,
+                    studioPreview: Boolean(previewToken),
+                    previewToken: previewToken || undefined,
                     message: msg,
                     pageContext: state.pageContext
                 })
@@ -233,6 +245,15 @@
     $('nv-close-btn').addEventListener('click', () => {
         if (window.parent && window.parent !== window) {
             window.parent.postMessage({ type: 'nova_widget_close' }, parentOrigin || '*');
+            if (ev.data.previewTheme && state.config) {
+                applyTheme({ ...state.config, theme: ev.data.previewTheme });
+            }
+        }
+        if (ev.data && ev.data.type === 'nova_preview_theme' && ev.data.theme) {
+            const baseCfg = state.config || { assistantName: 'AI Assistant', theme: {}, behavior: {} };
+            baseCfg.theme = { ...(baseCfg.theme || {}), ...ev.data.theme };
+            state.config = baseCfg;
+            applyTheme(baseCfg);
         }
     });
 
@@ -262,6 +283,15 @@
             appendMessage('bot', 'Thank you! Your request has been sent securely to our team.');
         } else {
             alert(res.error || 'Please enter a valid email or phone and confirm consent.');
+            if (ev.data.previewTheme && state.config) {
+                applyTheme({ ...state.config, theme: ev.data.previewTheme });
+            }
+        }
+        if (ev.data && ev.data.type === 'nova_preview_theme' && ev.data.theme) {
+            const baseCfg = state.config || { assistantName: 'AI Assistant', theme: {}, behavior: {} };
+            baseCfg.theme = { ...(baseCfg.theme || {}), ...ev.data.theme };
+            state.config = baseCfg;
+            applyTheme(baseCfg);
         }
     });
 
@@ -288,7 +318,8 @@
             return;
         }
         try {
-            const cfg = await fetch(`${apiBase}?action=widget_config&widgetId=${encodeURIComponent(widgetId)}&_=${Date.now()}`, { cache: 'no-store' }).then(r => r.json());
+            const pvQs = previewToken ? `&previewToken=${encodeURIComponent(previewToken)}&previewDraft=1` : '';
+            const cfg = await fetch(`${apiBase}?action=widget_config&widgetId=${encodeURIComponent(widgetId)}${pvQs}&_=${Date.now()}`, { cache: 'no-store' }).then(r => r.json());
             if (!cfg.ok) {
                 if (!state.config) appendMessage('bot', cfg.error || 'Assistant unavailable.');
                 return;

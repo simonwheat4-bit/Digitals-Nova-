@@ -434,6 +434,17 @@ SQL;
             $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
             $stmt->execute(['v005_install_render_diagnostics', date('c')]);
         }
+        if (empty($applied['v006_draft_theme_column'])) {
+            $exists = false;
+            foreach ($this->pdo->query('PRAGMA table_info("assistant_configurations")') as $ci) {
+                if (strcasecmp((string)($ci['name'] ?? ''), 'draft_theme_json') === 0) { $exists = true; break; }
+            }
+            if (!$exists) {
+                $this->pdo->exec('ALTER TABLE "assistant_configurations" ADD COLUMN "draft_theme_json" TEXT DEFAULT \'\'');
+            }
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v006_draft_theme_column', date('c')]);
+        }
     }
 
     private function bootstrapJsonDb() {

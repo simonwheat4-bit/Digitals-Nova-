@@ -150,6 +150,32 @@ function novaSaasVerifyVisitorToken($tok, $widgetId, $dataDir) {
     return $dec;
 }
 
+function novaSaasIssuePreviewToken($widgetId, $assistantId, $orgId, $dataDir, $ttl = 7200) {
+    $now = time();
+    $h = dnBase64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'NOVA_PREVIEW']));
+    $p = dnBase64UrlEncode(json_encode([
+        'wid' => $widgetId,
+        'aid' => $assistantId,
+        'orgId' => $orgId,
+        'iat' => $now,
+        'exp' => $now + $ttl
+    ]));
+    $sig = dnBase64UrlEncode(hash_hmac('sha256', $h . '.' . $p, dnGetNovaAuthSecret($dataDir), true));
+    return $h . '.' . $p . '.' . $sig;
+}
+
+function novaSaasVerifyPreviewToken($tok, $widgetId, $dataDir) {
+    if (!is_string($tok) || substr_count($tok, '.') !== 2) return null;
+    [$h, $p, $sig] = explode('.', $tok, 3);
+    $hdrArr = json_decode((string)dnBase64UrlDecode($h), true);
+    if (($hdrArr['typ'] ?? '') !== 'NOVA_PREVIEW') return null;
+    $expSig = dnBase64UrlEncode(hash_hmac('sha256', $h . '.' . $p, dnGetNovaAuthSecret($dataDir), true));
+    if (!hash_equals($expSig, $sig)) return null;
+    $dec = json_decode((string)dnBase64UrlDecode($p), true);
+    if (!is_array($dec) || ($dec['wid'] ?? '') !== $widgetId || intval($dec['exp'] ?? 0) < time()) return null;
+    return $dec;
+}
+
 function novaSaasDefaultTheme() {
     return [
         'primaryColor' => '#5B46F6',
@@ -586,11 +612,39 @@ if ($action === 'assistant_get') {
     $embedHost = trim((string)($_GET['embedOrigin'] ?? 'https://digitalsnova.com'));
     $installCatalog = novaSaasBuildInstallCatalog($asst, $embedHost);
     $recommendedPlatform = novaSaasRecommendPlatformKey($readiness['platform'] ?? '');
+    $pubThemeRaw = json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: [];
+    $draftThemeRaw = json_decode((string)($cfg['draft_theme_json'] ?? ''), true);
+    $pubTheme = array_merge(novaSaasDefaultTheme(), $pubThemeRaw);
+    $draftTheme = is_array($draftThemeRaw) && !empty($draftThemeRaw) ? array_merge(novaSaasDefaultTheme(), $draftThemeRaw) : $pubTheme;
     echo json_encode([
         'ok' => true, 'assistant' => $asst, 'configuration' => $cfg,
+        'publishedTheme' => $pubTheme, 'draftTheme' => $draftTheme,
+        'hasUnpublishedChanges' => json_encode($draftTheme) !== json_encode($pubTheme),
         'verifiedDomains' => $domains, 'sources' => $sources, 'crawlJobs' => $jobs,
         'documents' => $docs, 'installations' => $installs, 'structuredProducts' => $products,
         'readiness' => $readiness, 'recommendedPlatform' => $recommendedPlatform, 'installCatalog' => $installCatalog
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'preview_session') {
+    $auth = novaSaasRequireAuth($dataDir, $store);
+    $aid = trim((string)($_GET['assistantId'] ?? ($body['assistantId'] ?? '')));
+    $asst = novaSaasAssertAssistantAccess($store, $auth, $aid);
+    $cfg = $store->findOne('assistant_configurations', ['assistant_id' => $aid]) ?: [];
+    $pubTheme = array_merge(novaSaasDefaultTheme(), json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: []);
+    $draftRaw = json_decode((string)($cfg['draft_theme_json'] ?? ''), true);
+    $draftTheme = is_array($draftRaw) && !empty($draftRaw) ? array_merge(novaSaasDefaultTheme(), $draftRaw) : $pubTheme;
+    $ttl = 7200;
+    $pToken = novaSaasIssuePreviewToken($asst['widget_id'], $aid, $auth['org']['id'], $dataDir, $ttl);
+    echo json_encode([
+        'ok' => true,
+        'previewToken' => $pToken,
+        'widgetId' => $asst['widget_id'],
+        'assistantId' => $aid,
+        'expiresAt' => date('c', time() + $ttl),
+        'publishedTheme' => $pubTheme,
+        'draftTheme' => $draftTheme
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -830,27 +884,42 @@ if ($action === 'assistant_save_config') {
     }
     $store->updateWhere('ai_assistants', ['id' => $aid], $updAsst);
 
-    $curTheme = json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: novaSaasDefaultTheme();
+    $pubTheme = array_merge(novaSaasDefaultTheme(), json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: []);
+    $draftRaw = json_decode((string)($cfg['draft_theme_json'] ?? ''), true);
+    $draftTheme = is_array($draftRaw) && !empty($draftRaw) ? array_merge(novaSaasDefaultTheme(), $draftRaw) : $pubTheme;
     $curBehavior = json_decode((string)($cfg['behavior_json'] ?? '{}'), true) ?: novaSaasDefaultBehavior($asst['name']);
-    if (isset($body['theme']) && is_array($body['theme'])) {
-        $curTheme = array_merge($curTheme, $body['theme']);
-        $curTheme['customLogoUrl'] = novaSaasNormalizeAssetUrl($curTheme['customLogoUrl'] ?? '');
-        $curTheme['robotSizePx'] = isset($curTheme['robotSizePx']) && intval($curTheme['robotSizePx']) > 0 ? max(48, min(140, intval($curTheme['robotSizePx']))) : 0;
-        $curTheme['bottomOffset'] = max(0, min(180, intval($curTheme['bottomOffset'] ?? 20)));
-        $curTheme['sideOffset'] = max(0, min(180, intval($curTheme['sideOffset'] ?? 20)));
-        $curTheme['showLauncherGreeting'] = !empty($curTheme['showLauncherGreeting']);
-        // Respect plan entitlement for branding removal
+    $saveMode = strtolower(trim((string)($body['saveMode'] ?? 'publish')));
+    $isDraftOnly = ($saveMode === 'draft');
+
+    $sanitizeTheme = function($t) use ($store, $auth) {
+        $t['customLogoUrl'] = novaSaasNormalizeAssetUrl($t['customLogoUrl'] ?? '');
+        $t['robotSizePx'] = isset($t['robotSizePx']) && intval($t['robotSizePx']) > 0 ? max(48, min(140, intval($t['robotSizePx']))) : 0;
+        $t['bottomOffset'] = max(0, min(180, intval($t['bottomOffset'] ?? 20)));
+        $t['sideOffset'] = max(0, min(180, intval($t['sideOffset'] ?? 20)));
+        $t['showLauncherGreeting'] = !empty($t['showLauncherGreeting']);
         $sub = $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']]);
         $plans = $store->loadSaasSettings()['plans'];
         $canRemove = !empty($plans[$sub['plan_id'] ?? 'trial']['removeBranding']);
-        if (!$canRemove) $curTheme['showBrandingBadge'] = true;
+        if (!$canRemove) $t['showBrandingBadge'] = true;
+        return $t;
+    };
+
+    if ($saveMode === 'reset') {
+        $draftTheme = $sanitizeTheme(novaSaasDefaultTheme());
+        if (!empty($body['publishReset'])) {
+            $pubTheme = $draftTheme;
+        }
+    } elseif (isset($body['theme']) && is_array($body['theme'])) {
+        $merged = $sanitizeTheme(array_merge($isDraftOnly ? $draftTheme : $pubTheme, $body['theme']));
+        $draftTheme = $merged;
+        if (!$isDraftOnly) $pubTheme = $merged;
+    } elseif (!$isDraftOnly && !empty($body['publishDraft'])) {
+        $pubTheme = $sanitizeTheme($draftTheme);
     } else {
-        $curTheme['customLogoUrl'] = novaSaasNormalizeAssetUrl($curTheme['customLogoUrl'] ?? '');
-        $curTheme['robotSizePx'] = isset($curTheme['robotSizePx']) && intval($curTheme['robotSizePx']) > 0 ? max(48, min(140, intval($curTheme['robotSizePx']))) : 0;
-        $curTheme['bottomOffset'] = max(0, min(180, intval($curTheme['bottomOffset'] ?? 20)));
-        $curTheme['sideOffset'] = max(0, min(180, intval($curTheme['sideOffset'] ?? 20)));
-        $curTheme['showLauncherGreeting'] = !empty($curTheme['showLauncherGreeting']);
+        $pubTheme = $sanitizeTheme($pubTheme);
+        $draftTheme = $sanitizeTheme($draftTheme);
     }
+    $curTheme = $pubTheme;
     if (isset($body['behavior']) && is_array($body['behavior'])) {
         $curBehavior = array_merge($curBehavior, $body['behavior']);
     }
@@ -858,15 +927,26 @@ if ($action === 'assistant_save_config') {
     if ($sysInstr !== '') {
         novaSaasIndexDocument($store, $aid, 'instruction', 'Custom Assistant Instructions', $sysInstr, '', ['priority' => 'high']);
     }
-    $store->updateWhere('assistant_configurations', ['assistant_id' => $aid], [
-        'theme_json' => json_encode($curTheme, JSON_UNESCAPED_UNICODE),
+    $updCfg = [
+        'draft_theme_json' => json_encode($draftTheme, JSON_UNESCAPED_UNICODE),
         'behavior_json' => json_encode($curBehavior, JSON_UNESCAPED_UNICODE),
         'system_instructions' => $sysInstr,
         'branding_enabled' => !empty($curTheme['showBrandingBadge']) ? 1 : 0,
-        'updated_at' => date('c')
-    ]);
-    $store->logAudit($auth['org']['id'], $aid, $auth['user']['id'], 'assistant.config_save', $aid, 'ok');
-    echo json_encode(['ok' => true, 'assistant' => $store->findOne('ai_assistants', ['id' => $aid]), 'theme' => $curTheme, 'behavior' => $curBehavior], JSON_UNESCAPED_UNICODE);
+    ];
+    if (!$isDraftOnly) {
+        $updCfg['theme_json'] = json_encode($pubTheme, JSON_UNESCAPED_UNICODE);
+        $updCfg['updated_at'] = date('c');
+    }
+    $store->updateWhere('assistant_configurations', ['assistant_id' => $aid], $updCfg);
+    $store->logAudit($auth['org']['id'], $aid, $auth['user']['id'], $isDraftOnly ? 'assistant.theme_draft_save' : 'assistant.config_save', $aid, 'ok');
+    echo json_encode([
+        'ok' => true, 'saveMode' => $saveMode,
+        'assistant' => $store->findOne('ai_assistants', ['id' => $aid]),
+        'theme' => $isDraftOnly ? $draftTheme : $pubTheme,
+        'publishedTheme' => $pubTheme, 'draftTheme' => $draftTheme,
+        'hasUnpublishedChanges' => json_encode($draftTheme) !== json_encode($pubTheme),
+        'behavior' => $curBehavior
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -1548,11 +1628,25 @@ if ($action === 'widget_config') {
     if (!$asst) novaSaasJsonErr('Assistant widget not found.', 404);
     $org = $store->findOne('ai_organizations', ['id' => $asst['organization_id']]);
     $saas = $store->loadSaasSettings();
-    if (!empty($saas['globalKillSwitch']) || !empty($org['kill_switched']) || ($org['status'] ?? '') === 'suspended') {
+    $previewToken = trim((string)($_GET['previewToken'] ?? ($body['previewToken'] ?? '')));
+    $isStudioPreview = false;
+    if ($previewToken !== '') {
+        $pvDec = novaSaasVerifyPreviewToken($previewToken, $wid, $dataDir);
+        if (!$pvDec || ($pvDec['orgId'] ?? '') !== $org['id']) {
+            novaSaasJsonErr('Invalid or expired Studio preview session.', 403, ['previewForbidden' => true]);
+        }
+        $isStudioPreview = true;
+    }
+    if (!$isStudioPreview && (!empty($saas['globalKillSwitch']) || !empty($org['kill_switched']) || ($org['status'] ?? '') === 'suspended')) {
         novaSaasJsonErr('Assistant is currently paused by workspace administrator.', 503, ['paused' => true]);
     }
     $cfg = $store->findOne('assistant_configurations', ['assistant_id' => $asst['id']]) ?: [];
-    $theme = array_merge(novaSaasDefaultTheme(), json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: []);
+    $pubTheme = array_merge(novaSaasDefaultTheme(), json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: []);
+    $theme = $pubTheme;
+    if ($isStudioPreview && !empty($_GET['previewDraft'])) {
+        $dr = json_decode((string)($cfg['draft_theme_json'] ?? ''), true);
+        if (is_array($dr) && !empty($dr)) $theme = array_merge(novaSaasDefaultTheme(), $dr);
+    }
     $theme['customLogoUrl'] = novaSaasNormalizeAssetUrl($theme['customLogoUrl'] ?? '');
     $beh = array_merge(novaSaasDefaultBehavior($asst['name']), json_decode((string)($cfg['behavior_json'] ?? '{}'), true) ?: []);
     $sub = $store->findOne('subscriptions', ['organization_id' => $org['id']]);
@@ -1567,6 +1661,7 @@ if ($action === 'widget_config') {
         'ok' => true,
         'widgetId' => $wid,
         'configVersion' => $cfgVer,
+        'isStudioPreview' => $isStudioPreview,
         'visitorToken' => $vToken,
         'conversationId' => $convId,
         'assistantName' => $beh['assistantName'] ?: $asst['name'],

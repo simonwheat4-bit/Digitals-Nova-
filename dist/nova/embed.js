@@ -1,19 +1,20 @@
 (function () {
     'use strict';
     const currentScript = document.currentScript || document.querySelector('script[data-widget-id][src*="embed"]') || document.querySelector('script[data-widget-id]');
+    const previewOnly = currentScript && currentScript.getAttribute('data-preview-only') === '1';
     const scriptSrc = currentScript && currentScript.src ? currentScript.src : 'https://digitalsnova.com/nova/embed.js';
     const baseOrigin = new URL(scriptSrc, location.href).origin;
     const qs = new URL(scriptSrc, location.href).searchParams;
 
-    const widgetId = (currentScript && currentScript.getAttribute('data-widget-id'))
+    const widgetIdFromTag = (currentScript && currentScript.getAttribute('data-widget-id'))
         || qs.get('id')
         || qs.get('widgetId')
         || window.NOVA_WIDGET_ID
         || '';
 
-    if (!widgetId) return;
-    if (window.__NOVA_SAAS_INIT__ === widgetId && document.getElementById('nova-saas-widget-root')) return;
-    window.__NOVA_SAAS_INIT__ = widgetId;
+    if (!previewOnly && !widgetIdFromTag) return;
+    if (!previewOnly && window.__NOVA_SAAS_INIT__ === widgetIdFromTag && document.getElementById('nova-saas-widget-root')) return;
+    if (!previewOnly && widgetIdFromTag) window.__NOVA_SAAS_INIT__ = widgetIdFromTag;
 
     const apiBase = (currentScript && currentScript.getAttribute('data-api-base')) || `${baseOrigin}/api/nova-saas.php`;
     const frameBase = (currentScript && currentScript.getAttribute('data-frame-url')) || `${baseOrigin}/nova/frame.html`;
@@ -231,17 +232,23 @@
         }
     }
 
-    function mount(cfg) {
-        if (!document.body) {
-            setTimeout(() => mount(cfg), 40);
-            return;
+    function mount(cfg, opts) {
+        opts = opts || {};
+        const activeWidgetId = cfg.widgetId || widgetIdFromTag;
+        const previewMode = Boolean(opts.previewMode);
+        const previewToken = opts.previewToken || '';
+        const mountContainer = opts.container || document.body;
+        if (!mountContainer) {
+            setTimeout(() => mount(cfg, opts), 40);
+            return null;
         }
         const existingHost = document.getElementById('nova-saas-widget-root');
         if (existingHost) {
             try { existingHost.remove(); } catch { /* ignore */ }
         }
 
-        const theme = cfg.theme || {};
+        let currentCfg = { ...cfg, theme: { ...(cfg.theme || {}) } };
+        const theme = currentCfg.theme;
         const primary = safeHex(theme.primaryColor, '#5B46F6');
         const eyeColor = safeHex(theme.eyeGlowColor, '#60A5FA');
         const glowColor = safeHex(theme.accentGlowColor, primary);
@@ -264,7 +271,7 @@
         const host = document.createElement('div');
         host.id = 'nova-saas-widget-root';
         host.className = 'nova-saas-widget-host';
-        host.setAttribute('data-widget-id', widgetId);
+        host.setAttribute('data-widget-id', activeWidgetId);
         if (cfg.configVersion) host.setAttribute('data-config-version', cfg.configVersion);
         applyHostIsolationStyles(host, isLeft, bottomSpacing, sideSpacing);
         host.style.setProperty(
@@ -465,7 +472,8 @@
         const frameBox = document.createElement('div');
         frameBox.className = 'nv-frame-box';
         const frame = document.createElement('iframe');
-        frame.src = `${frameBase}?widgetId=${encodeURIComponent(widgetId)}&apiBase=${encodeURIComponent(apiBase)}&parentOrigin=${encodeURIComponent(location.origin)}`;
+        const pvParam = previewToken ? `&previewToken=${encodeURIComponent(previewToken)}` : '';
+        frame.src = `${frameBase}?widgetId=${encodeURIComponent(activeWidgetId)}&apiBase=${encodeURIComponent(apiBase)}&parentOrigin=${encodeURIComponent(location.origin)}${pvParam}`;
         frame.title = cfg.assistantName || 'NOVA AI Assistant';
         frame.setAttribute('allow', 'microphone');
         frameBox.appendChild(frame);
@@ -512,9 +520,13 @@
         wrap.appendChild(frameBox);
         wrap.appendChild(row);
         shadow.appendChild(wrap);
-        document.body.appendChild(host);
+        mountContainer.appendChild(host);
 
-        let open = false;
+        let open = Boolean(opts.preserveOpen);
+        if (open) {
+            frameBox.classList.add('open');
+            if (pill) pill.classList.add('hidden');
+        }
         let frameReady = false;
         let renderPingSent = false;
 
@@ -528,15 +540,17 @@
                         title: document.title,
                         domain: location.hostname
                     },
-                    initialConfig: cfg
+                    initialConfig: currentCfg,
+                    previewTheme: currentCfg.theme
                 }, frameOrigin);
             } catch { /* ignore */ }
         }
 
         function setOpen(next) {
-            open = next;
+            open = Boolean(next);
             frameBox.classList.toggle('open', open);
             if (pill) pill.classList.toggle('hidden', open);
+            if (typeof opts.onOpenChange === 'function') opts.onOpenChange(open);
             if (open) {
                 pushContextToFrame();
                 setTimeout(pushContextToFrame, 120);
@@ -610,6 +624,7 @@
         }
 
         function reportRenderDiagnostics(forceUpdate) {
+            if (previewMode) return;
             if (renderPingSent && !forceUpdate) return;
             renderPingSent = true;
             try {
@@ -618,7 +633,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        widgetId,
+                        widgetId: activeWidgetId,
                         domain: location.hostname,
                         platform: platformHint,
                         renderDiagnostics: diag
@@ -628,26 +643,120 @@
             } catch { /* ignore */ }
         }
 
-        const reapply = () => applyHostIsolationStyles(host, isLeft, bottomSpacing, sideSpacing);
+        function applyLiveThemePatch(nextTheme) {
+            const nt = { ...currentCfg.theme, ...(nextTheme || {}) };
+            currentCfg.theme = nt;
+            const nPrimary = safeHex(nt.primaryColor, '#5B46F6');
+            const nEye = safeHex(nt.eyeGlowColor, '#60A5FA');
+            const nGlow = safeHex(nt.accentGlowColor, nPrimary);
+            const nLeft = nt.position === 'left';
+            const nW = resolveRobotSize(nt);
+            const nH = Math.round(nW * 1.08);
+            const nMobW = Math.min(nW, 74);
+            const nMobH = Math.round(nMobW * 1.08);
+            const nAnim = nt.animationEnabled !== false;
+            const nBottom = clampSpacing(nt.bottomOffset, 20);
+            const nSide = clampSpacing(nt.sideOffset, 20);
+            const nGlowRgb = hexToRgb(nGlow);
+            const nDropRgba = `rgba(${nGlowRgb.r},${nGlowRgb.g},${nGlowRgb.b},0.34)`;
+            const nLogo = normalizeAssetUrl(nt.customLogoUrl);
+
+            applyHostIsolationStyles(host, nLeft, nBottom, nSide);
+            wrap.style.setProperty('align-items', nLeft ? 'flex-start' : 'flex-end', 'important');
+            row.style.setProperty('flex-direction', nLeft ? 'row-reverse' : 'row', 'important');
+
+            const targetW = window.innerWidth <= 520 ? nMobW : nW;
+            const targetH = window.innerWidth <= 520 ? nMobH : nH;
+            btn.style.setProperty('width', `${targetW}px`, 'important');
+            btn.style.setProperty('height', `${targetH}px`, 'important');
+            btn.style.setProperty('min-width', `${targetW}px`, 'important');
+            btn.style.setProperty('min-height', `${targetH}px`, 'important');
+            btn.style.setProperty('filter', `drop-shadow(0 12px 20px ${nDropRgba})`, 'important');
+
+            avatarWrap.innerHTML = '';
+            if (nt.avatarMode === 'custom_logo' && nLogo) {
+                const img = document.createElement('img');
+                img.src = nLogo;
+                img.alt = currentCfg.assistantName || 'Assistant Logo';
+                img.referrerPolicy = 'no-referrer';
+                img.addEventListener('error', () => { avatarWrap.innerHTML = createRobotSvg(nt, nW, nH); }, { once: true });
+                avatarWrap.appendChild(img);
+            } else if (nt.avatarMode === 'geometric') {
+                avatarWrap.innerHTML = `<span style="width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,${nPrimary},${nEye});display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:#fff;box-shadow:0 12px 24px ${nDropRgba};">${(currentCfg.assistantName || 'N').charAt(0).toUpperCase()}</span>`;
+            } else {
+                avatarWrap.innerHTML = createRobotSvg(nt, nW, nH);
+            }
+
+            const floatEl = avatarWrap.querySelector('.nova-bot-float');
+            const shEl = avatarWrap.querySelector('.nova-shadow');
+            const antEls = avatarWrap.querySelectorAll('.nv-ant');
+            const eyeEls = avatarWrap.querySelectorAll('.nv-eye');
+            if (floatEl) floatEl.style.animation = nAnim ? 'nvFloat 3.4s ease-in-out infinite' : 'none';
+            if (shEl) shEl.style.animation = nAnim ? 'nvShadowPulse 3.4s ease-in-out infinite' : 'none';
+            eyeEls.forEach(el => { el.style.animation = nAnim ? 'nvEyeBlink 4.6s infinite' : 'none'; });
+            antEls.forEach(el => { el.style.animation = nAnim ? 'nvPulse 2.2s ease-in-out infinite' : 'none'; });
+
+            const wantPill = nt.showLauncherGreeting === true;
+            const pillTxt = String(nt.launcherGreeting || currentCfg.behavior?.welcomeMessage || `Hi! Need help from ${currentCfg.assistantName || 'us'}?`).replace(/\*\*/g, '').slice(0, 56);
+            if (wantPill && pillTxt) {
+                if (!pill) {
+                    pill = document.createElement('button');
+                    pill.type = 'button';
+                    pill.className = 'nv-pill';
+                    pill.addEventListener('click', () => setOpen(true));
+                    row.insertBefore(pill, btn);
+                }
+                pill.textContent = pillTxt;
+                pill.style.setProperty('border-color', nGlow, 'important');
+                pill.classList.toggle('hidden', open);
+            } else if (pill) {
+                pill.remove();
+                pill = null;
+            }
+
+            try {
+                if (frame.contentWindow) {
+                    frame.contentWindow.postMessage({ type: 'nova_preview_theme', theme: nt }, frameOrigin);
+                }
+            } catch { /* ignore */ }
+        }
+
+        const reapply = () => applyHostIsolationStyles(host, currentCfg.theme.position === 'left', clampSpacing(currentCfg.theme.bottomOffset, 20), clampSpacing(currentCfg.theme.sideOffset, 20));
         window.addEventListener('resize', reapply);
-        window.addEventListener('load', () => {
-            reapply();
-            reportRenderDiagnostics(true);
-        }, { once: true });
+        if (!previewMode) {
+            window.addEventListener('load', () => {
+                reapply();
+                reportRenderDiagnostics(true);
+            }, { once: true });
+        }
 
         requestAnimationFrame(() => {
             reapply();
-            setTimeout(() => {
-                reapply();
-                reportRenderDiagnostics(false);
-            }, 420);
+            if (!previewMode) {
+                setTimeout(() => {
+                    reapply();
+                    reportRenderDiagnostics(false);
+                }, 420);
+            }
         });
+
+        return {
+            host,
+            setOpen,
+            isOpen: () => open,
+            updateTheme: applyLiveThemePatch,
+            getDiagnostics: measureRenderDiagnostics
+        };
     }
 
-    fetch(`${apiBase}?action=widget_config&widgetId=${encodeURIComponent(widgetId)}&_=${Date.now()}`, { cache: 'no-store' })
-        .then(r => r.json())
-        .then(cfg => {
-            if (cfg && cfg.ok) mount(cfg);
-        })
-        .catch(() => {});
+    window.NovaEmbedWidget = { mount, resolveRobotSize, clampSpacing };
+
+    if (!previewOnly && widgetIdFromTag) {
+        fetch(`${apiBase}?action=widget_config&widgetId=${encodeURIComponent(widgetIdFromTag)}&_=${Date.now()}`, { cache: 'no-store' })
+            .then(r => r.json())
+            .then(cfg => {
+                if (cfg && cfg.ok) mount(cfg);
+            })
+            .catch(() => {});
+    }
 })();
