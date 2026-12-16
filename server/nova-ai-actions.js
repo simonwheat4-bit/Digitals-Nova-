@@ -1264,8 +1264,8 @@ export function analyzeActionIntentFallback(message, portalCtx, intentInfo, lang
   const steps = [];
   if (!isPortal) {
     if (/\b(open|go|take|visit|show|khol(?:o|do)?|chalo|jao|le\s*jao|dikhao)\b/i.test(low)) {
-      if (/\b(nova\s*ai|ai\s*chatbot|chatbot\s*saas)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/nova-ai' } });
-      else if (/\b(ai\s*automation|ai\s*tools)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/service-ai-automation' } });
+      if (/\b(nova\s*ai|ai\s*tools|ai\s*chatbot|ai\s*sales\s*assistant|chatbot\s*saas)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/nova-ai' } });
+      else if (/\b(ai\s*automation|workflow\s*automation)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/service-ai-automation' } });
       else if (/\b(pricing|packages?|rates?|plans?|calculator|cost\s*estimator)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/pricing' } });
       else if (/\b(quote|quotation|estimate)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/quote' } });
       else if (/\b(portfolio|work|projects?)\b/i.test(low)) steps.push({ actionId: 'public.navigate_page', params: { path: '/portfolio' } });

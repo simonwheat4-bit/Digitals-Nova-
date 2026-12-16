@@ -1,3 +1,8 @@
+/nova-ai-for-business /nova-ai              301!
+/ai-sales-assistant   /nova-ai              301!
+/ai-chatbot           /nova-ai              301!
+/ai-tools             /nova-ai              301!
+/service-ai-chatbots  /nova-ai              301!
 /admin              /portal/index.html?view=super-admin 200
 /admin/*            /portal/index.html?view=super-admin 200
 /super-admin        /portal/index.html?view=super-admin 200

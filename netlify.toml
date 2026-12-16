@@ -3,6 +3,31 @@
   command = "npm run build"
 
 [[redirects]]
+  from = "/nova-ai-for-business"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/ai-sales-assistant"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/ai-chatbot"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/ai-tools"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-chatbots"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
   from = "/admin"
   to = "/portal/index.html?view=super-admin"
   status = 200

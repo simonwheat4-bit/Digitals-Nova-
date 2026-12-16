@@ -1093,8 +1093,8 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
     $steps = [];
     if (!$isPortal) {
         if (preg_match('/\b(open|go|take|visit|show|khol|chalo|jao|le\s*jao|dikhao)\b/i', $low)) {
-            if (preg_match('/\b(nova\s*ai|ai\s*chatbot|chatbot\s*saas)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/nova-ai']];
-            elseif (preg_match('/\b(ai\s*automation|ai\s*tools)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-ai-automation']];
+            if (preg_match('/\b(nova\s*ai|ai\s*tools|ai\s*chatbot|ai\s*sales\s*assistant|chatbot\s*saas)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/nova-ai']];
+            elseif (preg_match('/\b(ai\s*automation|workflow\s*automation)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/service-ai-automation']];
             elseif (preg_match('/\b(pricing|packages?|rates?|plans?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pricing']];
             elseif (preg_match('/\b(quote|quotation|estimate)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/quote']];
             elseif (preg_match('/\b(portfolio|work|projects?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/portfolio']];
@@ -2400,7 +2400,10 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
         $desc = trim(strip_tags(html_entity_decode($dm[1] ?? '')));
         $text = $title . "\n" . $desc;
         if ($slug === 'service-ai-automation') {
-            $text .= "\nSTATUS: AI Tools & Automation is marked Coming Soon / Early Access.";
+            $text .= "\nAGENCY ENGINEERING SERVICE: Bespoke CRM, ERP, and WhatsApp workflow automation. For the self-service NOVA AI for Business website SaaS, visit /nova-ai.";
+        }
+        if ($slug === 'nova-ai') {
+            $text .= "\nCOMMERCIAL PRODUCT (CONTROLLED BETA): NOVA AI for Business is live in Controlled Beta Sandbox at /nova-ai and /nova-ai/studio/.";
         }
         $docs[] = [
             'id' => 'doc_' . $slug,

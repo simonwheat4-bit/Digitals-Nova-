@@ -139,7 +139,12 @@ if (fs.existsSync('portal/assets')) {
 }
 
 console.log('--- 3. Writing Bulletproof Redirects & Netlify Config ---');
-const redirectRules = `/admin              /portal/index.html?view=super-admin 200
+const redirectRules = `/nova-ai-for-business /nova-ai              301!
+/ai-sales-assistant   /nova-ai              301!
+/ai-chatbot           /nova-ai              301!
+/ai-tools             /nova-ai              301!
+/service-ai-chatbots  /nova-ai              301!
+/admin              /portal/index.html?view=super-admin 200
 /admin/*            /portal/index.html?view=super-admin 200
 /super-admin        /portal/index.html?view=super-admin 200
 /super-admin/*      /portal/index.html?view=super-admin 200
@@ -174,6 +179,31 @@ console.log('✓ Wrote _redirects to root, public/, dist/, and cPanel');
 const tomlContent = `[build]
   publish = "dist"
   command = "npm run build"
+
+[[redirects]]
+  from = "/nova-ai-for-business"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/ai-sales-assistant"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/ai-chatbot"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/ai-tools"
+  to = "/nova-ai"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-chatbots"
+  to = "/nova-ai"
+  status = 301
 
 [[redirects]]
   from = "/admin"
@@ -254,6 +284,13 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Permanent 301 SEO redirects for consolidated AI product aliases
+  RewriteRule ^nova-ai-for-business/?$ /nova-ai [R=301,L]
+  RewriteRule ^ai-sales-assistant/?$ /nova-ai [R=301,L]
+  RewriteRule ^ai-chatbot/?$ /nova-ai [R=301,L]
+  RewriteRule ^ai-tools/?$ /nova-ai [R=301,L]
+  RewriteRule ^service-ai-chatbots/?$ /nova-ai [R=301,L]
 
   # Dedicated Super Admin SaaS Control Panel Routes (including /super-admin/nova-ai/* subpages)
   RewriteRule ^admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]

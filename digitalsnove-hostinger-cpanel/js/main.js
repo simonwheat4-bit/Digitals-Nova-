@@ -361,25 +361,25 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     'nova-ai': {
       title: 'NOVA AI for Business',
-      subtitle: 'Self-service website AI chatbot SaaS & Studio',
-      badge: 'Controlled Beta · From $0',
+      subtitle: 'Your 24/7 AI Sales Representative & Customer Support Agent',
+      badge: 'Standalone AI SaaS · From $0',
       overviewLabel: 'Explore NOVA AI →',
       items: [
-        { name: 'Product Overview & Demo', href: 'nova-ai', desc: 'Multilingual AI chatbot trained on your site' },
-        { name: 'Website URL Analyzer', href: 'nova-ai#nova-website-analyzer', desc: 'Instant public site category & crawl check' },
-        { name: 'Widget Visual Customizer', href: 'nova-ai#nova-live-preview', desc: 'Live brand colors, avatar & tone preview' },
-        { name: 'Beta SaaS Pricing Plans', href: 'nova-ai#saas-pricing', desc: '$0 Free Trial, $19 Starter, $49 Pro, $99 Business' },
-        { name: 'Launch NOVA AI Studio', href: 'nova-ai/studio/', desc: '12-step onboarding, KB, leads & embed code' },
-        { name: 'WordPress & Platform Embeds', href: 'nova-ai/studio/#installation', desc: 'Async JS script tag & WP [nova_ai] plugin' }
+        { name: 'Interactive Animated Robot Demo', href: 'nova-ai#nova-live-demo', desc: 'Test Sales Rep, Support & Lead Capture roles live' },
+        { name: '6-in-1 Sales & Support Capabilities', href: 'nova-ai#nova-capabilities', desc: 'Sales Rep, Support Agent, Consultant & Concierge' },
+        { name: 'Website URL Research & Analyzer', href: 'nova-ai#nova-website-analyzer', desc: 'Automatic business detection & catalog indexing' },
+        { name: 'Robot Branding & Platform Install', href: 'nova-ai#nova-platforms', desc: 'WordPress, WooCommerce, Shopify, HTML, React & Next.js' },
+        { name: 'Subscription Plans & Free Trial', href: 'nova-ai#saas-pricing', desc: '$0 Free Trial, $19 Starter, $49 Pro, $99 Business' },
+        { name: 'Create Your AI Assistant (Studio)', href: 'nova-ai/studio/', desc: 'Enter URL, preview branded robot & go live' }
       ]
     },
     'service-ai-automation.html#custom-automation': {
-      title: 'Custom AI Workflow Automation',
-      subtitle: 'WhatsApp triage, CRM webhooks & ERP pipelines',
-      badge: 'Custom Engineering SOW',
-      overviewLabel: 'Automation Hub →',
+      title: 'Custom AI Workflow Engineering',
+      subtitle: 'Bespoke CRM webhooks, WhatsApp triage & ERP pipelines',
+      badge: 'Agency Consulting SOW',
+      overviewLabel: 'Workflow Engineering →',
       items: [
-        { name: 'NOVA AI for Business (Product)', href: 'nova-ai', desc: 'Self-service website AI assistant platform' },
+        { name: 'Looking for Self-Service Chatbot?', href: 'nova-ai', desc: 'Visit NOVA AI for Business under AI Tools →' },
         { name: 'Multi-App CRM Pipelines', href: 'service-ai-automation.html#custom-automation', desc: 'HubSpot, Sheets, Make, n8n & REST hooks' },
         { name: 'WhatsApp & Lead Triage', href: 'service-ai-automation.html#custom-automation', desc: '24/7 booking & qualified staff handoff' },
         { name: 'DigitalsNova Portal Copilot', href: 'cloud-pos-saas.html', desc: 'Action-capable AI inside Restaurant/Clinic POS' },
@@ -388,16 +388,15 @@ document.addEventListener('DOMContentLoaded', function () {
       ]
     },
     'service-ai-automation.html#service-scopes': {
-      title: 'AI Tools & Automation',
-      subtitle: 'NOVA AI SaaS, Portal Copilot & workflow engineering',
-      badge: 'Products + Custom Builds',
-      overviewLabel: 'AI Hub Overview →',
+      title: 'Custom AI & Automation',
+      subtitle: 'Agency workflow engineering + AEO/GEO consulting',
+      badge: 'Agency Consulting',
+      overviewLabel: 'Automation Overview →',
       items: [
-        { name: 'NOVA AI for Business', href: 'nova-ai', desc: 'Self-service website AI assistant SaaS' },
-        { name: 'NOVA AI Studio', href: 'nova-ai/studio/', desc: 'Crawl URLs, train bot & get embed snippet' },
-        { name: 'Custom Workflow Automation', href: 'service-ai-automation.html#custom-automation', desc: 'Connect ERP, CRM, WhatsApp & POS webhooks' },
-        { name: 'DigitalsNova Portal Copilot', href: 'cloud-pos-saas.html', desc: 'Built-in semantic copilot for POS & HMS' },
+        { name: 'Multi-App Workflow Automation', href: 'service-ai-automation.html#custom-automation', desc: 'Connect ERP, CRM, WhatsApp & POS webhooks' },
+        { name: 'AI Search Optimization (AEO / GEO)', href: 'service-ai-search-optimization.html', desc: 'Rank in AI Overviews, ChatGPT & Perplexity' },
         { name: 'Engineering Packages', href: 'service-ai-automation.html#pricing', desc: 'Workflow Audit, Pilot Bot & Enterprise Pod' },
+        { name: 'NOVA AI for Business (Product)', href: 'nova-ai', desc: 'Turnkey 24/7 website AI Sales & Support SaaS' },
         { name: 'Request Custom Architecture', href: 'quote.html?service=ai-automation', desc: 'Scoped automation SOW inquiry' }
       ]
     },
@@ -573,35 +572,66 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Centralized Global Navigation Config & Progressive Subpage Lookup
   const DS_NAV_CONFIG = {
+    aiToolsMenu: {
+      label: 'AI Tools',
+      defaultHref: '/nova-ai',
+      products: [
+        {
+          id: 'nova-ai',
+          title: 'NOVA AI for Business',
+          badge: '24/7 Sales &amp; Support',
+          icon: '&#129302;',
+          href: '/nova-ai',
+          desc: 'Your 24/7 AI Sales Representative &amp; Customer Support Agent trained automatically on your website.',
+          tags: ['Auto Research', 'Animated Robot', 'Plug &amp; Play']
+        },
+        {
+          id: 'nova-ai-studio',
+          title: 'NOVA AI Studio',
+          badge: 'Customer Portal',
+          icon: '&#9889;',
+          href: '/nova-ai/studio/',
+          desc: 'Enter your website URL, preview your branded AI robot, pick your platform &amp; go live.',
+          tags: ['Create Assistant', 'Customer Login', 'WP &amp; Shopify']
+        }
+      ],
+      quickLinks: [
+        { label: 'Try Live Demo &rarr;', href: '/nova-ai#nova-live-demo' },
+        { label: 'View Pricing &rarr;', href: '/nova-ai#saas-pricing' },
+        { label: 'Create Your AI Assistant &rarr;', href: '/nova-ai/studio/' },
+        { label: 'Customer Login &rarr;', href: '/nova-ai/studio/' }
+      ],
+      futureSlotText: 'Extensible AI Tools suite &mdash; future DigitalsNova commercial AI products will appear here automatically upon release.'
+    },
     aiCategory: {
       key: 'ai',
-      title: 'AI Tools & Automation',
-      shortDesc: 'NOVA AI SaaS, Copilots & Workflows',
+      title: 'AI Consulting &amp; Automation',
+      shortDesc: 'Custom Workflows, AEO SEO &amp; APIs',
       href: 'service-ai-automation.html',
-      paneTitle: 'AI Tools &amp; Automation',
-      paneDesc: 'Self-service NOVA AI for Business SaaS &amp; bespoke workflow automation.',
+      paneTitle: 'AI Consulting &amp; Workflow Automation',
+      paneDesc: 'Bespoke CRM/ERP pipelines &amp; AI Search Optimization. Looking for website AI chatbots? Visit <strong>AI Tools &rarr; NOVA AI</strong>.',
       cards: [
-        {
-          href: 'nova-ai',
-          title: 'NOVA AI for Business',
-          badge: 'Product',
-          desc: 'Self-service website AI chatbot SaaS, Studio &amp; embed'
-        },
-        {
-          href: 'nova-ai/studio/',
-          title: 'NOVA AI Studio',
-          badge: 'SaaS App',
-          desc: 'Verify site, crawl pages, customize widget &amp; test live'
-        },
         {
           href: 'service-ai-automation.html#custom-automation',
           title: 'Custom Workflow Automation',
-          badge: 'Custom',
+          badge: 'Custom SOW',
           desc: 'CRM, WhatsApp Cloud &amp; multi-app REST webhooks'
         },
         {
+          href: 'service-ai-search-optimization.html',
+          title: 'AI Search Optimization (AEO/GEO)',
+          badge: 'SEO Service',
+          desc: 'Brand visibility across ChatGPT, Perplexity &amp; AI Overviews'
+        },
+        {
+          href: 'nova-ai',
+          title: 'NOVA AI for Business (Product)',
+          badge: 'AI Tools SaaS',
+          desc: 'Standalone 24/7 AI Sales &amp; Support website assistant'
+        },
+        {
           href: 'service-ai-automation.html#pricing',
-          title: 'Custom Automation Packages',
+          title: 'Custom Engineering Packages',
           badge: 'Custom Quote',
           desc: 'Workflow Audit, Pilot Bot &amp; Enterprise Pod'
         }
@@ -630,8 +660,110 @@ document.addEventListener('DOMContentLoaded', function () {
     return '';
   }
 
-  // Hydrate AI Tools & Automation menu items uniformly across every page + mobile drawer
+  function buildAiToolsDropdownHtml(cfg) {
+    const cardsHtml = (cfg.products || []).map((p) =>
+      '<a href="' + p.href + '" class="dropdown-item" data-ai-product="' + p.id + '">' +
+        '<span class="icon-box">' + p.icon + '</span>' +
+        '<div class="dropdown-item-content">' +
+          '<div class="dropdown-item-title">' + p.title + '</div>' +
+          '<div class="dropdown-item-sub">' + p.desc + '</div>' +
+          '<div class="dropdown-subtags">' +
+            '<span class="dropdown-subtag" style="background:rgba(79,70,229,0.12);color:#4338CA;font-weight:700;">' + p.badge + '</span>' +
+            (p.tags || []).map((t) => '<span class="dropdown-subtag">' + t + '</span>').join('') +
+          '</div>' +
+        '</div>' +
+      '</a>'
+    ).join('');
+    const quickHtml = (cfg.quickLinks || []).map((q) =>
+      '<a href="' + q.href + '">' + q.label + '</a>'
+    ).join('');
+    return (
+      '<div class="ds-ai-tools-head">' +
+        '<span>DigitalsNova AI Tools</span>' +
+        '<small>Commercial AI Products</small>' +
+      '</div>' +
+      '<div class="ds-ai-tools-products">' + cardsHtml + '</div>' +
+      '<div class="ds-ai-future-slot" aria-label="Upcoming AI tools roadmap note">' +
+        '<span>&#10024; ' + cfg.futureSlotText + '</span>' +
+      '</div>' +
+      '<div class="ds-ai-tools-quick">' + quickHtml + '</div>' +
+      '<div class="dropdown-footer">' +
+        '<a href="/nova-ai">Explore NOVA AI for Business &rarr;</a>' +
+        '<a href="/service-ai-automation" style="color:#64748B;">Custom Agency AI Workflows &rarr;</a>' +
+      '</div>'
+    );
+  }
+
+  function ensureAiToolsNavDom() {
+    const cfg = DS_NAV_CONFIG.aiToolsMenu;
+    if (!cfg) return;
+    const isNovaActive = /\/nova-ai/i.test(window.location.pathname || '');
+
+    // 1. Desktop <nav class="main-nav">
+    document.querySelectorAll('nav.main-nav').forEach((mainNav) => {
+      let aiParent = mainNav.querySelector('.ds-ai-tools-parent');
+      if (!aiParent) {
+        aiParent = document.createElement('div');
+        aiParent.className = 'dropdown-parent ds-ai-tools-parent';
+        aiParent.innerHTML =
+          '<a href="' + cfg.defaultHref + '" class="nav-link' + (isNovaActive ? ' active' : '') + '" aria-haspopup="true" aria-expanded="false">' + cfg.label + ' &#9662;</a>' +
+          '<div class="dropdown-menu dropdown-menu-ai-tools" role="menu"></div>';
+        const servicesParent = Array.from(mainNav.querySelectorAll('.dropdown-parent')).find((d) =>
+          !!d.querySelector('.ds-services-mega') || ((d.textContent || '').includes('Services'))
+        );
+        if (servicesParent && servicesParent.nextSibling) {
+          mainNav.insertBefore(aiParent, servicesParent.nextSibling);
+        } else if (mainNav.firstChild && mainNav.firstChild.nextSibling) {
+          mainNav.insertBefore(aiParent, mainNav.firstChild.nextSibling);
+        } else {
+          mainNav.appendChild(aiParent);
+        }
+      }
+      const triggerLink = aiParent.querySelector(':scope > a.nav-link');
+      if (triggerLink) {
+        triggerLink.setAttribute('href', cfg.defaultHref);
+        triggerLink.setAttribute('aria-haspopup', 'true');
+        if (isNovaActive) triggerLink.classList.add('active');
+      }
+      const menuEl = aiParent.querySelector('.dropdown-menu-ai-tools');
+      if (menuEl) {
+        menuEl.innerHTML = buildAiToolsDropdownHtml(cfg);
+      }
+    });
+
+    // 2. Mobile <nav class="drawer-nav">
+    document.querySelectorAll('nav.drawer-nav').forEach((drawerNav) => {
+      let aiNode = drawerNav.querySelector('.drawer-ai-tools-node');
+      const itemsHtml = (cfg.products || []).map((p) =>
+        '<a href="' + p.href + '">&rarr; ' + p.title + '</a>'
+      ).join('') +
+        '<a href="/nova-ai#nova-live-demo">&rarr; Interactive Robot Demo</a>' +
+        '<a href="/nova-ai#saas-pricing">&rarr; View Subscription Pricing</a>';
+      if (!aiNode) {
+        aiNode = document.createElement('div');
+        aiNode.className = 'drawer-srv-node drawer-ai-tools-node';
+        aiNode.innerHTML =
+          '<div class="drawer-srv-row">' +
+            '<a href="' + cfg.defaultHref + '" style="color:#4F46E5;font-weight:800;">&#129302; ' + cfg.label + ' <span style="background:#EEF2FF;color:#4338CA;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">NOVA AI</span></a>' +
+            '<button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle AI Tools menu">&#9662;</button>' +
+          '</div>' +
+          '<div class="drawer-srv-children">' + itemsHtml + '</div>';
+        const subServices = drawerNav.querySelector('.drawer-sub-services');
+        if (subServices && subServices.nextSibling) {
+          drawerNav.insertBefore(aiNode, subServices.nextSibling);
+        } else {
+          drawerNav.appendChild(aiNode);
+        }
+      } else {
+        const childrenEl = aiNode.querySelector('.drawer-srv-children');
+        if (childrenEl) childrenEl.innerHTML = itemsHtml;
+      }
+    });
+  }
+
+  // Hydrate AI Tools nav + AI Consulting Services uniformly across every page + mobile drawer
   function hydrateCentralizedNav() {
+    ensureAiToolsNavDom();
     const aiCfg = DS_NAV_CONFIG.aiCategory;
     document.querySelectorAll('.ds-srv-trigger[data-srv="ai"]').forEach((tr) => {
       const link = tr.querySelector('a.ds-srv-trigger-link');
@@ -639,11 +771,11 @@ document.addEventListener('DOMContentLoaded', function () {
         link.setAttribute('href', aiCfg.href);
         const strong = link.querySelector('.ds-srv-trigger-text strong');
         const small = link.querySelector('.ds-srv-trigger-text small');
-        if (strong) strong.textContent = aiCfg.title;
-        if (small) small.textContent = aiCfg.shortDesc;
+        if (strong) strong.innerHTML = aiCfg.title;
+        if (small) small.innerHTML = aiCfg.shortDesc;
       }
       const cbtn = tr.querySelector('.ds-srv-caret-btn');
-      if (cbtn) cbtn.setAttribute('aria-label', 'Show ' + aiCfg.title + ' sub-services');
+      if (cbtn) cbtn.setAttribute('aria-label', 'Show AI Consulting & Automation sub-services');
     });
 
     document.querySelectorAll('.ds-sub-pane[data-srv="ai"]').forEach((pane) => {
@@ -655,7 +787,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (headP) headP.innerHTML = aiCfg.paneDesc;
       if (ovLink) {
         ovLink.setAttribute('href', aiCfg.href);
-        ovLink.textContent = 'Category Hub →';
+        ovLink.textContent = 'Engineering Hub →';
       }
       if (grid) {
         grid.innerHTML = aiCfg.cards.map((card) =>
@@ -667,18 +799,18 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    // Update mobile drawer AI accordion links uniformly
-    document.querySelectorAll('.drawer-srv-group').forEach((grp) => {
-      const link = grp.querySelector('a.drawer-srv-link');
-      if (!link || !(link.getAttribute('href') || '').includes('service-ai-automation')) return;
-      link.innerHTML = '&#9889; ' + aiCfg.title;
+    // Update mobile drawer Agency AI Consulting group inside Services accordion
+    document.querySelectorAll('.drawer-srv-node:not(.drawer-ai-tools-node)').forEach((grp) => {
+      const link = grp.querySelector('a[href*="service-ai-automation"]');
+      if (!link) return;
+      link.innerHTML = '&bull; AI Consulting &amp; Automation';
       const childrenWrap = grp.querySelector('.drawer-srv-children');
       if (childrenWrap) {
         childrenWrap.innerHTML =
-          '<a href="nova-ai">&rarr; NOVA AI for Business (Product)</a>' +
-          '<a href="nova-ai/studio/">&rarr; Launch NOVA AI Studio</a>' +
           '<a href="service-ai-automation.html#custom-automation">&rarr; Custom Workflow Automation</a>' +
-          '<a href="service-ai-automation.html#pricing">&rarr; Automation Packages</a>';
+          '<a href="service-ai-search-optimization.html">&rarr; AI Search Optimization (AEO/GEO)</a>' +
+          '<a href="service-ai-automation.html#pricing">&rarr; Engineering Packages</a>' +
+          '<a href="nova-ai">&rarr; NOVA AI for Business (AI Tools Product)</a>';
       }
     });
   }
@@ -721,19 +853,19 @@ document.addEventListener('DOMContentLoaded', function () {
       mega.style.setProperty('left', clampedLeft.toFixed(0) + 'px', 'important');
     }
 
-    function clearCol3() {
+    function clearCol3(preserveHorizontalOffset) {
       mega.classList.remove('ds-mega--has-col3');
       mega.querySelectorAll('.ds-sub-card.is-col2-active').forEach((c) => {
         c.classList.remove('is-col2-active');
         c.setAttribute('aria-expanded', 'false');
       });
       if (col3) col3.innerHTML = '';
-      clampMegaPosition();
+      if (!preserveHorizontalOffset) clampMegaPosition();
     }
 
     function resetMegaSelection() {
       mega.classList.remove('ds-mega--has-col2');
-      clearCol3();
+      clearCol3(true);
       triggers.forEach((tr) => {
         tr.classList.remove('active');
         tr.setAttribute('aria-expanded', 'false');
@@ -801,9 +933,9 @@ document.addEventListener('DOMContentLoaded', function () {
         pn.classList.toggle('active', pn.dataset.srv === key);
       });
       mega.dataset.activeHub = key;
-      // Strict progressive disclosure: switching categories resets Column 3 (never auto-selects!)
+      // Strict progressive disclosure: switching categories resets Column 3 without jumping Col 1 under cursor
       if (changed) {
-        clearCol3();
+        clearCol3(true);
       } else {
         clampMegaPosition();
       }
@@ -842,11 +974,20 @@ document.addEventListener('DOMContentLoaded', function () {
     resetMegaSelection();
 
     if (parentDropdown) {
-      parentDropdown.addEventListener('mouseenter', clampMegaPosition);
+      let leaveTimer = null;
+      parentDropdown.addEventListener('mouseenter', () => {
+        if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+        clampMegaPosition();
+      });
       parentDropdown.addEventListener('mouseleave', () => {
         if (window.matchMedia('(hover: hover)').matches) {
-          parentDropdown.classList.remove('open');
-          resetMegaSelection();
+          if (leaveTimer) clearTimeout(leaveTimer);
+          leaveTimer = setTimeout(() => {
+            if (!parentDropdown.matches(':hover')) {
+              parentDropdown.classList.remove('open');
+              resetMegaSelection();
+            }
+          }, 80);
         }
       });
       parentDropdown.addEventListener('focusout', (e) => {
@@ -965,9 +1106,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // Expandable sub-page links inside Mobile Drawer across ALL service categories
+  // Expandable sub-page links inside Mobile Drawer across Services categories
   document.querySelectorAll('.drawer-srv-children a').forEach((linkEl) => {
-    if (linkEl.closest('.drawer-sub-nested')) return;
+    if (linkEl.closest('.drawer-sub-nested, .drawer-ai-tools-node')) return;
     const subKey = getSubpageKey(linkEl.getAttribute('href') || '');
     const info = SUBPAGE_DRILLDOWN[subKey];
     if (!info || !info.items || !info.items.length) return;
