@@ -255,41 +255,56 @@
                 <!-- 5. Knowledge Base -->
                 <section class="st-panel" data-panel="kb">
                     <div class="st-panel-head">
-                        <div><h1>Isolated Knowledge Base</h1><p>Only uploaded and crawled facts inside this assistant's namespace are retrieved during visitor chats.</p></div>
+                        <div><h1>Business Knowledge</h1><p>Automatically discovered from your website and indexed in an isolated namespace for this assistant.</p></div>
+                        <div class="st-row">
+                            <button type="button" id="btn-kb-research" class="st-btn st-btn-primary st-btn-sm">Re-Run Website Research</button>
+                            <button type="button" class="st-btn st-btn-ghost st-btn-sm" data-goto="playground">Test AI &rarr;</button>
+                        </div>
                     </div>
-                    <div class="st-grid-2">
-                        <div class="st-card">
-                            <h3>Upload Document or Product Catalog</h3>
-                            <form id="kb-upload-form" class="st-form">
-                                <label>Document Type
-                                    <select id="kb-type">
-                                        <option value="text">Plain Text / Policy</option>
-                                        <option value="csv">Product Catalog (CSV)</option>
-                                        <option value="docx">Word Document (.docx)</option>
-                                        <option value="pdf">Text-Layer PDF (.pdf)</option>
-                                    </select>
-                                </label>
-                                <label>Title<input type="text" id="kb-title" placeholder="Return Policy / Price List" required></label>
-                                <label>Upload File (optional)<input type="file" id="kb-file" accept=".txt,.md,.csv,.docx,.pdf"></label>
-                                <label>Or Paste Content<textarea id="kb-text" rows="5" placeholder="Paste verified policies, SKUs, or pricing details..."></textarea></label>
-                                <button type="submit" class="st-btn st-btn-primary">Index Into Isolated KB</button>
-                            </form>
+                    <div class="st-card" id="kb-discovered-summary-card">
+                        <div class="st-panel-head" style="margin-bottom:8px;">
+                            <h3>Automatically Discovered Business Profile</h3>
+                            <span id="kb-profile-badge" class="st-badge">Not Researched</span>
                         </div>
-                        <div class="st-card">
-                            <h3>Add Manual FAQ Pair</h3>
-                            <form id="kb-faq-form" class="st-form">
-                                <label>Visitor Question<input type="text" id="faq-q" placeholder="Do you offer same-day shipping?" required></label>
-                                <label>Verified Answer<textarea id="faq-a" rows="4" placeholder="Yes, orders placed before 2 PM ship same day." required></textarea></label>
-                                <button type="submit" class="st-btn st-btn-primary">Save FAQ Override</button>
-                            </form>
-                        </div>
+                        <div id="kb-discovered-summary" class="st-muted">Run Website Research to automatically extract products, services, prices, policies, and contact channels.</div>
                     </div>
                     <div class="st-card">
                         <h3>Discovered Products, Services &amp; Pricing Catalog</h3>
                         <p class="st-muted">Automatically structured during website research and retrieved alongside knowledge chunks.</p>
                         <div id="kb-catalog-wrap" class="st-table-wrap"></div>
                     </div>
-                    <div class="st-card"><h3>Indexed Knowledge Documents</h3><div id="kb-docs-wrap" class="st-table-wrap"></div></div>
+                    <div class="st-card"><h3>Indexed Website Pages &amp; Knowledge Documents</h3><div id="kb-docs-wrap" class="st-table-wrap"></div></div>
+                    <details class="st-card st-opt-details" id="kb-additional-info-details">
+                        <summary style="cursor:pointer;font-weight:700;font-size:14px;">Additional Information (Optional) &mdash; Manual Document Uploads &amp; FAQ Overrides</summary>
+                        <p class="st-muted" style="margin:8px 0 14px;">Optional: supplement your website research with extra PDF/DOCX/CSV catalogs or custom FAQ overrides not listed on your public website.</p>
+                        <div class="st-grid-2">
+                            <div class="st-card" style="margin:0;">
+                                <h3>Upload Extra Document or CSV</h3>
+                                <form id="kb-upload-form" class="st-form">
+                                    <label>Document Type
+                                        <select id="kb-type">
+                                            <option value="text">Plain Text / Policy</option>
+                                            <option value="csv">Product Catalog (CSV)</option>
+                                            <option value="docx">Word Document (.docx)</option>
+                                            <option value="pdf">Text-Layer PDF (.pdf)</option>
+                                        </select>
+                                    </label>
+                                    <label>Title<input type="text" id="kb-title" placeholder="Return Policy / Price List" required></label>
+                                    <label>Upload File (optional)<input type="file" id="kb-file" accept=".txt,.md,.csv,.docx,.pdf"></label>
+                                    <label>Or Paste Content<textarea id="kb-text" rows="5" placeholder="Paste verified policies, SKUs, or pricing details..."></textarea></label>
+                                    <button type="submit" class="st-btn st-btn-primary">Index Into Isolated KB</button>
+                                </form>
+                            </div>
+                            <div class="st-card" style="margin:0;">
+                                <h3>Add Optional FAQ Override</h3>
+                                <form id="kb-faq-form" class="st-form">
+                                    <label>Visitor Question<input type="text" id="faq-q" placeholder="Do you offer same-day shipping?" required></label>
+                                    <label>Verified Answer<textarea id="faq-a" rows="4" placeholder="Yes, orders placed before 2 PM ship same day." required></textarea></label>
+                                    <button type="submit" class="st-btn st-btn-primary">Save FAQ Override</button>
+                                </form>
+                            </div>
+                        </div>
+                    </details>
                 </section>
 
                 <!-- 6. AI Training / Instructions -->
@@ -623,6 +638,6 @@
         </div>
     </div>
 
-    <script src="../../js/nova-studio.js?v=20261214saas"></script>
+    <script src="../../js/nova-studio.js?v=20261216research"></script>
 </body>
 </html>

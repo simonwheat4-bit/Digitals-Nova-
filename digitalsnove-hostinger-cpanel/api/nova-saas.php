@@ -604,6 +604,20 @@ if ($action === 'assistant_one_click_setup') {
     $now = date('c');
     $sub = $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']]);
 
+    if ($aid === '') {
+        $existing = $store->findAll('ai_assistants', ['organization_id' => $auth['org']['id']]);
+        if (empty($body['createNew'])) {
+            foreach ($existing as $exRow) {
+                if (novaSaasNormalizeHost($exRow['primary_domain'] ?: $exRow['website_url']) === $domain) {
+                    $aid = (string)$exRow['id'];
+                    break;
+                }
+            }
+            if ($aid === '' && count($existing) >= intval($sub['bot_limit'] ?? 1) && count($existing) === 1) {
+                $aid = (string)$existing[0]['id'];
+            }
+        }
+    }
     if ($aid !== '') {
         $asst = novaSaasAssertAssistantAccess($store, $auth, $aid);
         $name = trim((string)($body['name'] ?? ($body['assistantName'] ?? ($asst['name'] ?: ucfirst(explode('.', $domain)[0]) . ' AI'))));
@@ -614,7 +628,7 @@ if ($action === 'assistant_one_click_setup') {
     } else {
         $existing = $store->findAll('ai_assistants', ['organization_id' => $auth['org']['id']]);
         if (count($existing) >= intval($sub['bot_limit'] ?? 1)) {
-            novaSaasJsonErr('Assistant quota reached on your current plan. Upgrade or reuse your existing assistant.', 402);
+            novaSaasJsonErr('Assistant quota reached on your current plan. Select your existing assistant to re-run research.', 402);
         }
         $aid = 'asst_' . bin2hex(random_bytes(6));
         $widgetId = 'pub_nv_' . bin2hex(random_bytes(8));
@@ -887,15 +901,45 @@ if ($action === 'crawl_start') {
     $aid = trim((string)($body['assistantId'] ?? ''));
     $asst = novaSaasAssertAssistantAccess($store, $auth, $aid);
     $url = trim((string)($body['url'] ?? $asst['website_url']));
-    $sub = $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']]);
-    $maxPages = max(1, min(intval($sub['page_limit'] ?? 10), intval($body['maxPages'] ?? 10)));
-    // Enforces ownership check before deep >3 page production crawl unless still testing <=3 preview pages
-    if ($maxPages > 3 && intval($asst['domain_verified'] ?? 0) !== 1 && empty($body['sandboxPreview'])) {
-        novaSaasJsonErr('Verify domain ownership before crawling full site (>3 pages).', 403);
+    if ($url === '') novaSaasJsonErr('Please configure a website URL on this assistant before starting research.');
+    if (strpos($url, '://') === false) $url = 'https://' . ltrim($url, '/');
+    $normDom = novaSaasNormalizeHost($url);
+    if ($normDom !== '' && $normDom !== novaSaasNormalizeHost($asst['primary_domain'] ?: $asst['website_url'])) {
+        $store->updateWhere('ai_assistants', ['id' => $aid], ['website_url' => $url, 'primary_domain' => $normDom, 'updated_at' => date('c')]);
+        $asst = $store->findOne('ai_assistants', ['id' => $aid]);
     }
+    $sub = $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']]);
+    $planCap = max(10, intval($sub['page_limit'] ?? 15));
+    // Permitted public website research works in sandbox mode up to plan/safety limit (unverified sites stay strictly sandboxed)
+    $isVerified = intval($asst['domain_verified'] ?? 0) === 1;
+    $effectiveCap = $isVerified ? $planCap : min($planCap, 25);
+    $maxPages = max(1, min($effectiveCap, intval($body['maxPages'] ?? $effectiveCap)));
     $saasSettings = $store->loadSaasSettings();
     $res = novaSaasCrawlSite($store, $aid, $url, $maxPages, (bool)getenv('NOVA_ALLOW_LOCAL_MOCK'), $saasSettings);
-    $store->logAudit($auth['org']['id'], $aid, $auth['user']['id'], 'crawl.run', $url, !empty($res['ok']) ? 'ok' : 'failed', ['pagesIndexed' => $res['pagesIndexed'] ?? 0]);
+
+    $asst = $store->findOne('ai_assistants', ['id' => $aid]);
+    $cfg = $store->findOne('assistant_configurations', ['assistant_id' => $aid]) ?: [];
+    $profile = json_decode((string)($asst['business_profile_json'] ?? '{}'), true) ?: ($res['businessProfile'] ?? []);
+    if (!empty($res['ok']) && !empty($cfg)) {
+        $curT = json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: novaSaasDefaultTheme();
+        $curB = json_decode((string)($cfg['behavior_json'] ?? '{}'), true) ?: novaSaasDefaultBehavior($asst['name']);
+        $branded = novaSaasBuildBrandedRobot($profile, $asst, $curT, $curB);
+        $combinedInstr = trim(implode("\n", array_filter([trim((string)($cfg['system_instructions'] ?? '')), $branded['safetyInstruction'] ?? ''])));
+        $store->updateWhere('assistant_configurations', ['assistant_id' => $aid], [
+            'theme_json' => json_encode($branded['theme'], JSON_UNESCAPED_UNICODE),
+            'behavior_json' => json_encode($branded['behavior'], JSON_UNESCAPED_UNICODE),
+            'system_instructions' => $combinedInstr,
+            'updated_at' => date('c')
+        ]);
+        $cfg = $store->findOne('assistant_configurations', ['assistant_id' => $aid]) ?: $cfg;
+    }
+    $readiness = novaSaasEvaluateReadiness($store, $asst, $cfg, null, null, null, null, $sub);
+    if (!empty($res['ok']) && intval($asst['onboarding_step'] ?? 2) < 6) {
+        $nextStep = !empty($readiness['readyLive']) ? 12 : (!empty($readiness['readyForInstall']) ? 8 : 4);
+        $store->updateWhere('ai_assistants', ['id' => $aid], ['onboarding_step' => $nextStep, 'updated_at' => date('c')]);
+        $asst = $store->findOne('ai_assistants', ['id' => $aid]);
+    }
+    $store->logAudit($auth['org']['id'], $aid, $auth['user']['id'], 'crawl.run', $url, !empty($res['ok']) ? 'ok' : 'failed', ['pagesIndexed' => $res['pagesIndexed'] ?? 0, 'products' => $res['productsDiscovered'] ?? 0]);
     if (empty($res['ok'])) {
         $store->pushAdminNotification(
             'crawl_failed',
@@ -904,6 +948,12 @@ if ($action === 'crawl_start') {
             $auth['org']['id'], $aid, 'assistants', 'warning'
         );
     }
+    $res['assistant'] = $asst;
+    $res['readiness'] = $readiness;
+    $res['structuredProducts'] = $store->findAll('structured_products', ['assistant_id' => $aid], '', 60);
+    $res['documents'] = $store->findAll('knowledge_documents', ['assistant_id' => $aid], 'created_at DESC', 100);
+    $res['recommendedPlatform'] = novaSaasRecommendPlatformKey($readiness['platform'] ?? '');
+    $res['installCatalog'] = novaSaasBuildInstallCatalog($asst, trim((string)($body['embedOrigin'] ?? 'https://digitalsnova.com')));
     echo json_encode($res, JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -1655,7 +1705,7 @@ if ($action === 'widget_chat') {
     $customInstr = trim((string)($cfg['system_instructions'] ?? ''));
 
     // Build isolated, injection-resistant prompt (NO DigitalsNova internal POS/HMS knowledge)
-    $healthRule = (($beh['industryTemplate'] ?? '') === 'healthcare' || stripos((string)($profile['industry'] ?? ''), 'health') !== false)
+    $healthRule = (($beh['industryTemplate'] ?? '') === 'healthcare' || preg_match('/pharma|nutra|clinic|pharmacy|medical|health/i', (string)($profile['industry'] ?? '')))
         ? 'HEALTHCARE SAFETY: Provide verified product/service facts accurately. NEVER diagnose conditions, prescribe medications, or guarantee cures/treatments.'
         : '';
     $sysLines = [
@@ -2482,18 +2532,28 @@ if (strpos($action, 'sa_') === 0) {
         $url = trim((string)($body['url'] ?? $asst['website_url']));
         if ($url === '') novaSaasJsonErr('Website URL is required to start autonomous research.');
         $sub = $store->findOne('subscriptions', ['organization_id' => $asst['organization_id']]);
-        $maxPages = max(1, min(intval($sub['page_limit'] ?? 20), intval($body['maxPages'] ?? 10)));
-        if ($maxPages > 3 && intval($asst['domain_verified'] ?? 0) !== 1 && empty($body['sandboxPreview'])) {
-            $maxPages = 3; // Enforce ownership cap until domain verification completes
-        }
+        $planCap = max(10, intval($sub['page_limit'] ?? 15));
+        $isVer = intval($asst['domain_verified'] ?? 0) === 1;
+        $effCap = $isVer ? $planCap : min($planCap, 25);
+        $maxPages = max(1, min($effCap, intval($body['maxPages'] ?? $effCap)));
         $res = novaSaasCrawlSite($store, $aid, $url, $maxPages, (bool)getenv('NOVA_ALLOW_LOCAL_MOCK'), $store->loadSaasSettings());
         if (!empty($res['ok'])) {
             $store->pushAdminNotification('research_completed', 'Autonomous Website Research Completed', "Indexed {$res['pagesIndexed']} page(s) for {$asst['name']} ({$res['businessProfile']['platform']} · {$res['businessProfile']['industry']}).", $asst['organization_id'], $aid, 'assistants', 'success');
         } else {
             $store->pushAdminNotification('crawl_failed', 'Website Research Failed', "Research failed for {$asst['name']}: " . ($res['error'] ?? 'Unknown'), $asst['organization_id'], $aid, 'assistants', 'warning');
         }
+        $asstUpd = $store->findOne('ai_assistants', ['id' => $aid]);
+        $cfg = $store->findOne('assistant_configurations', ['assistant_id' => $aid]) ?: [];
+        $readiness = novaSaasEvaluateReadiness($store, $asstUpd, $cfg, null, null, null, null, $sub);
+        if (!empty($res['ok']) && intval($asstUpd['onboarding_step'] ?? 2) < 6) {
+            $store->updateWhere('ai_assistants', ['id' => $aid], ['onboarding_step' => !empty($readiness['readyLive']) ? 12 : (!empty($readiness['readyForInstall']) ? 8 : 4), 'updated_at' => date('c')]);
+            $asstUpd = $store->findOne('ai_assistants', ['id' => $aid]);
+        }
         $products = $store->findAll('structured_products', ['assistant_id' => $aid], '', 100);
         $res['structuredProducts'] = $products;
+        $res['assistant'] = $asstUpd;
+        $res['readiness'] = $readiness;
+        $res['installCatalog'] = novaSaasBuildInstallCatalog($asstUpd, 'https://digitalsnova.com');
         echo json_encode($res, JSON_UNESCAPED_UNICODE);
         exit;
     }

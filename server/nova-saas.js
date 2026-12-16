@@ -1702,6 +1702,11 @@ export function createSaasRouter(dataFilePath) {
             const now = new Date().toISOString();
             const sub = db.subscriptions.find(s => s.organization_id === auth.org.id);
             let asst = body.assistantId ? db.ai_assistants.find(a => a.id === body.assistantId && a.organization_id === auth.org.id) : null;
+            if (!asst && !body.createNew) {
+                const orgAssts = db.ai_assistants.filter(a => a.organization_id === auth.org.id);
+                asst = orgAssts.find(a => normalizeHost(a.primary_domain || a.website_url) === domain)
+                    || (orgAssts.length >= (sub?.bot_limit || 1) && orgAssts.length === 1 ? orgAssts[0] : null);
+            }
             if (!asst) {
                 const count = db.ai_assistants.filter(a => a.organization_id === auth.org.id).length;
                 if (count >= (sub?.bot_limit || 1)) return send(402, { ok: false, error: `Plan limit (${sub.bot_limit} assistant max) reached` });
@@ -1845,8 +1850,18 @@ export function createSaasRouter(dataFilePath) {
             }
             const job = { id: cr.jobId, assistant_id: asst.id, status: 'completed', mode: 'http', pages_found: cr.pagesIndexed, pages_indexed: cr.pagesIndexed, started_at: new Date().toISOString(), finished_at: new Date().toISOString() };
             db.crawl_jobs.push(job);
+            const readiness = evaluateReadiness(db, asst, sub);
+            if (asst.onboarding_step < 6) asst.onboarding_step = readiness.readyLive ? 12 : (readiness.readyForInstall ? 8 : 4);
             writeDb(db);
-            return send(200, { ...cr, jobId: job.id });
+            return send(200, {
+                ...cr,
+                jobId: job.id,
+                assistant: asst,
+                readiness,
+                documents: db.knowledge_documents.filter(d => d.assistant_id === asst.id),
+                recommendedPlatform: recommendPlatformKey(readiness.platform),
+                installCatalog: buildInstallCatalog(asst, body.embedOrigin || 'https://digitalsnova.com')
+            });
         }
 
         if (action === 'kb_list') {

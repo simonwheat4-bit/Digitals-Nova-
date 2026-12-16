@@ -177,11 +177,14 @@
             <div class="st-kpi"><div class="st-kpi-label">Knowledge Docs &amp; Usage</div><div class="st-kpi-val">${docsCnt} <small style="font-size:13px;font-weight:600;color:#64748B;">(${usage.messages || 0} msgs)</small></div></div>
         `;
 
-        if ($('quick-site-url') && a?.website_url && !$('quick-site-url').value) {
+        if ($('quick-site-url') && a?.website_url) {
             $('quick-site-url').value = a.website_url;
         }
-        if ($('quick-asst-name') && a?.name && !$('quick-asst-name').value) {
+        if ($('quick-asst-name') && a?.name) {
             $('quick-asst-name').value = a.name;
+        }
+        if ($('btn-one-click-setup')) {
+            $('btn-one-click-setup').textContent = state.activeAssistantId ? 'Run Website Research' : 'Create My AI Assistant';
         }
 
         // Strict backend-verified 3-stage readiness & primary next action (never fake completion on 0 docs/pages!)
@@ -215,10 +218,12 @@
             $('ov-next-title').textContent = r.primaryNextAction.label;
             $('ov-next-sub').textContent = r.readyLive
                 ? 'Your branded AI robot is live and verified on your website.'
-                : (r.readyForInstall ? 'Business knowledge validated. Select your website platform and install.' : 'Enter your website URL below to automatically research and train your AI.');
+                : (r.readyForInstall ? 'Business knowledge validated. Select your website platform and install.' : (a?.website_url ? `Click "Run Website Research" to automatically scan ${a.website_url}, discover products/policies & train your assistant.` : 'Enter your website URL below to automatically research and train your AI.'));
             $('ov-next-btn').textContent = r.primaryNextAction.label;
             $('ov-next-btn').onclick = () => {
-                if (r.primaryNextAction.id === 'run_research' || r.primaryNextAction.id === 'create') {
+                if (r.primaryNextAction.id === 'run_research') {
+                    runOverviewResearch();
+                } else if (r.primaryNextAction.id === 'create') {
                     $('quick-site-url')?.focus();
                 } else {
                     switchSection(r.primaryNextAction.section || 'installation');
@@ -316,6 +321,25 @@
         $('sources-table-wrap').innerHTML = (d.sources || []).length
             ? `<table class="st-table"><thead><tr><th>Page Title</th><th>URL</th><th>Status</th><th>Last Crawled</th></tr></thead><tbody>${d.sources.map(s => `<tr><td>${s.page_title}</td><td>${s.canonical_url}</td><td><span class="st-badge">${s.status}</span></td><td>${(s.last_crawled_at || '').slice(0, 16)}</td></tr>`).join('')}</tbody></table>`
             : '<p class="st-muted">No pages crawled yet.</p>';
+
+        if ($('kb-discovered-summary')) {
+            const prodsCnt = (d.structuredProducts || []).length;
+            const srcCnt = (d.sources || []).length;
+            const docsCnt = (d.documents || []).length;
+            const esc = (s) => String(s || '').replace(/</g, '&lt;');
+            if ($('kb-profile-badge')) {
+                $('kb-profile-badge').textContent = (srcCnt > 0 || prodsCnt > 0 || docsCnt > 0) ? `${prof.platform || 'Web'} • ${prodsCnt} Items` : 'Not Researched';
+                $('kb-profile-badge').className = `st-badge ${(srcCnt > 0 || prodsCnt > 0 || docsCnt > 0) ? 'st-badge-ok' : 'st-badge-warn'}`;
+            }
+            $('kb-discovered-summary').innerHTML = (srcCnt > 0 || prodsCnt > 0 || docsCnt > 0)
+                ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;color:#0F172A;">
+                    <div><small class="st-muted">Business Name</small><br><strong>${esc(prof.businessName || a.name)}</strong></div>
+                    <div><small class="st-muted">Platform &amp; Industry</small><br><strong>${esc(prof.platform || 'Web')} &bull; ${esc(prof.industry || 'General')}</strong></div>
+                    <div><small class="st-muted">Discovered Coverage</small><br><strong>${srcCnt} Page(s) &bull; ${prodsCnt} Item(s) &bull; ${docsCnt} Doc(s)</strong></div>
+                    <div><small class="st-muted">Public Contacts</small><br><strong>${esc((prof.publicEmails || []).concat(prof.publicPhones || []).slice(0, 2).join(' · ') || 'See indexed pages')}</strong></div>
+                  </div>`
+                : `<p class="st-muted">Zero website pages indexed yet for <strong>${esc(a.website_url || a.name)}</strong>. Click <strong>Re-Run Website Research</strong> above to scan products, services, and policies automatically.</p>`;
+        }
 
         if ($('kb-catalog-wrap')) {
             const prods = d.structuredProducts || [];
@@ -430,6 +454,9 @@
 
     async function loadAssistantDetail(assistantId) {
         if (!assistantId) return;
+        if (state.activeAssistantId !== assistantId) {
+            state.pgToken = ''; state.pgConvId = '';
+        }
         state.activeAssistantId = assistantId;
         localStorage.setItem('nova_saas_active_asst', assistantId);
         const r = await api('assistant_get', { qs: `assistantId=${encodeURIComponent(assistantId)}` });
@@ -503,16 +530,33 @@
     async function runCrawl(sandboxPreview = true) {
         if (!state.activeAssistantId) return toast('Create an assistant first');
         toast('Crawling public website...');
-        const r = await api('crawl_start', { method: 'POST', body: { assistantId: state.activeAssistantId, url: $('wiz-url').value.trim(), sandboxPreview } });
-        let statusText = r.ok ? `Indexed ${r.pagesIndexed} page(s). Detected industry: ${r.businessProfile?.industry || 'General'}.` : (r.error || 'Crawl failed');
+        const r = await api('crawl_start', {
+            method: 'POST',
+            body: {
+                assistantId: state.activeAssistantId,
+                url: ($('wiz-url')?.value.trim() || $('quick-site-url')?.value.trim() || state.activeDetail?.assistant?.website_url || ''),
+                sandboxPreview: sandboxPreview !== false,
+                embedOrigin: qs.get('embedOrigin') || 'https://digitalsnova.com'
+            }
+        });
+        const prodsN = r.productsDiscovered ?? (r.structuredProducts || []).length;
+        let statusText = r.ok
+            ? `Indexed ${r.pagesIndexed} page(s), discovered ${prodsN} product(s)/offering(s). Detected platform: ${r.businessProfile?.platform || 'Web'}.`
+            : (r.error || 'Website research failed');
+        if (Array.isArray(r.failedUrls) && r.failedUrls.length) {
+            statusText += ` Notices (${r.failedUrls.length}): ${r.failedUrls.slice(0, 2).map(f => `${f.url} (${f.error})`).join('; ')}`;
+        }
         if (r.jsWorkerNotice) statusText += ` Note: ${r.jsWorkerNotice}`;
-        $('wiz-crawl-result').textContent = statusText;
+        if ($('wiz-crawl-result')) $('wiz-crawl-result').textContent = statusText;
         if (r.jsWorkerNotice) toast('SPA detected — JS headless worker not configured; upload Docs/FAQ for full coverage.');
         await loadAssistantDetail(state.activeAssistantId);
         renderAssistantControls();
+        renderOverview();
+        toast(r.ok ? `Researched ${r.pagesIndexed} page(s) & ${prodsN} item(s)!` : (r.error || 'Crawl failed'));
     }
     $('btn-wiz-crawl').addEventListener('click', () => runCrawl(true));
-    $('btn-run-sync').addEventListener('click', () => runCrawl(false));
+    $('btn-run-sync').addEventListener('click', () => runCrawl(true));
+    $('btn-kb-research')?.addEventListener('click', () => runOverviewResearch(false));
 
     $('btn-activate-prod').addEventListener('click', async () => {
         const r = await api('assistant_save_config', { method: 'POST', body: { assistantId: state.activeAssistantId, status: 'active', onboardingStep: 12 } });
@@ -816,17 +860,27 @@
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nova-ai-developer-install-guide.txt'; a.click();
     });
 
-    $('quick-setup-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const url = $('quick-site-url').value.trim();
-        if (!url) return toast('Enter your website URL');
+    async function runOverviewResearch(forceCreateNew = false) {
+        const urlInput = $('quick-site-url');
+        const url = (urlInput?.value.trim() || state.activeDetail?.assistant?.website_url || '').trim();
+        if (!url) {
+            urlInput?.focus();
+            return toast('Enter your website URL');
+        }
         const prog = $('quick-setup-progress');
         const btn = $('btn-one-click-setup');
-        if (btn) btn.disabled = true;
-        if (prog) { prog.hidden = false; prog.textContent = '1/3 Reading website & discovering products/services...'; }
+        const nextBtn = $('ov-next-btn');
+        const kbBtn = $('btn-kb-research');
+        [btn, nextBtn, kbBtn].forEach(b => { if (b) b.disabled = true; });
+        if (prog) {
+            prog.hidden = false;
+            prog.textContent = `1/3 Researching ${url}, reading sitemaps & discovering products/services...`;
+        }
         const r = await api('assistant_one_click_setup', {
             method: 'POST',
             body: {
+                assistantId: forceCreateNew ? '' : (state.activeAssistantId || ''),
+                createNew: forceCreateNew,
                 websiteUrl: url,
                 assistantName: $('quick-asst-name')?.value.trim() || '',
                 extraNotes: $('quick-extra-notes')?.value.trim() || '',
@@ -834,19 +888,31 @@
                 embedOrigin: qs.get('embedOrigin') || 'https://digitalsnova.com'
             }
         });
-        if (btn) btn.disabled = false;
+        [btn, nextBtn, kbBtn].forEach(b => { if (b) b.disabled = false; });
         if (!r.ok) {
-            if (prog) prog.textContent = r.error || 'Setup encountered an issue';
-            return toast(r.error || 'Setup failed');
+            if (prog) prog.textContent = `Research failed: ${r.error || 'Request error'}`;
+            return toast(r.error || 'Research failed');
         }
         state.activeAssistantId = r.assistant.id;
+        state.pgToken = ''; state.pgConvId = '';
         if (prog) {
+            const cr = r.crawlResult || {};
+            const failedNote = Array.isArray(cr.failedUrls) && cr.failedUrls.length
+                ? ` | Notices: ${cr.failedUrls.slice(0, 2).map(f => f.error).join('; ')}`
+                : '';
             prog.textContent = r.readiness?.readyForInstall
-                ? `Done! Indexed ${r.readiness.pagesCrawled} page(s), ${r.readiness.productsCount} product(s)/offering(s), styled branded robot (${r.businessProfile?.platform || 'Custom HTML'}).`
-                : `Assistant created — check readiness notices below (${r.crawlResult?.error || 'limited access'}).`;
+                ? `Completed! Indexed ${r.readiness.pagesCrawled} page(s), ${r.readiness.productsCount} product(s)/offering(s), ${r.readiness.documentsCount} doc(s) (${r.businessProfile?.platform || 'Web'}). Install kit prepared.${failedNote}`
+                : `Completed partial scan (${r.readiness?.pagesCrawled || 0} pages, ${r.readiness?.productsCount || 0} products) — ${cr.error || r.readiness?.issues?.[0] || 'Check notices below.'}${failedNote}`;
         }
-        await bootstrapStudio();
-        toast('AI Assistant created & validated!');
+        await loadAssistantDetail(state.activeAssistantId);
+        renderAssistantControls();
+        renderOverview();
+        toast(r.readiness?.readyForInstall ? 'Website research & knowledge indexing complete!' : (r.crawlResult?.error || 'Research finished — inspect notices below.'));
+    }
+
+    $('quick-setup-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await runOverviewResearch(false);
     });
 
     async function loadBillingAndUsage() {
