@@ -114,13 +114,19 @@
         const visor = safeHex(theme.visorColor, '#0B1328');
         const eye = safeHex(theme.eyeGlowColor, '#60A5FA');
         const glow = safeHex(theme.accentGlowColor, safeHex(theme.primaryColor, '#5B46F6'));
-        return `<svg viewBox="0 0 120 124" width="32" height="32" fill="none" aria-hidden="true">
-            <rect x="57.5" y="6" width="5" height="11" rx="2.5" fill="${glow}"/>
-            <circle cx="60" cy="6" r="4.5" fill="${eye}"/>
-            <rect x="22" y="18" width="76" height="54" rx="25" fill="${body}" stroke="${glow}" stroke-width="3"/>
-            <rect x="30" y="26" width="60" height="38" rx="17" fill="${visor}"/>
-            <rect x="40" y="38" width="11" height="14" rx="5.5" fill="${eye}"/>
-            <rect x="69" y="38" width="11" height="14" rx="5.5" fill="${eye}"/>
+        return `<svg viewBox="0 0 120 120" width="32" height="32" fill="none" aria-hidden="true">
+            <rect x="57" y="8" width="6" height="12" rx="3" fill="#CBD5E1"/>
+            <circle cx="60" cy="7" r="5" fill="${eye}"/>
+            <rect x="20" y="20" width="80" height="58" rx="26" fill="${body}" stroke="${glow}" stroke-width="3"/>
+            <rect x="14" y="40" width="7" height="16" rx="3.5" fill="${glow}"/>
+            <rect x="99" y="40" width="7" height="16" rx="3.5" fill="${glow}"/>
+            <rect x="29" y="28" width="62" height="40" rx="17" fill="${visor}"/>
+            <rect x="40" y="39" width="11" height="14" rx="5.5" fill="${eye}"/>
+            <rect x="69" y="39" width="11" height="14" rx="5.5" fill="${eye}"/>
+            <circle cx="43.5" cy="43" r="2" fill="#fff"/>
+            <circle cx="72.5" cy="43" r="2" fill="#fff"/>
+            <path d="M36 82 C36 76, 84 76, 84 82 L88 100 C88 110, 32 110, 32 100 Z" fill="${body}" stroke="${glow}" stroke-width="2.4"/>
+            <circle cx="60" cy="94" r="5" fill="${eye}"/>
         </svg>`;
     }
 

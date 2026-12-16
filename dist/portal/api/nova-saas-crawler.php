@@ -873,9 +873,13 @@ if (!function_exists('novaSaasBuildBrandedRobot')) {
             'surfaceTheme' => 'light',
             'position' => 'right',
             'sizePreset' => 'medium',
+            'robotSizePx' => 0,
+            'bottomOffset' => 20,
+            'sideOffset' => 20,
             'avatarMode' => 'nova_robot',
             'customLogoUrl' => $logoUrl,
             'launcherGreeting' => "Hi! Welcome to {$biz}. Ask me anything!",
+            'showLauncherGreeting' => false,
             'showBrandingBadge' => true,
             'showSourcesFooter' => true
         ], is_array($curTheme) ? $curTheme : []);

@@ -35,6 +35,21 @@
         return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : fallback;
     }
 
+    function hexToRgb(hex) {
+        let h = safeHex(hex, '#FFFFFF').slice(1);
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        const n = parseInt(h.slice(0, 6), 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function mixHex(c1, c2, ratio) {
+        const a = hexToRgb(c1), b = hexToRgb(c2);
+        const r = Math.round(a.r + (b.r - a.r) * ratio);
+        const g = Math.round(a.g + (b.g - a.g) * ratio);
+        const bl = Math.round(a.b + (b.b - a.b) * ratio);
+        return '#' + [r, g, bl].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+    }
+
     function normalizeAssetUrl(rawUrl) {
         const s = String(rawUrl || '').trim();
         if (!s || /^javascript:|^vbscript:|^data:image\/svg\+xml/i.test(s)) return '';
@@ -54,46 +69,120 @@
         }
     }
 
-    function createRobotSvg(theme, sizePx) {
+    function clampSpacing(v, fallback) {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(0, Math.min(180, Math.round(n))) : fallback;
+    }
+
+    function resolveRobotSize(theme) {
+        const custom = Number(theme.robotSizePx);
+        if (Number.isFinite(custom) && custom >= 48 && custom <= 140) return Math.round(custom);
+        const sizeMap = { compact: 68, small: 68, medium: 87, large: 108 };
+        return sizeMap[theme.sizePreset] || 87;
+    }
+
+    function createRobotSvg(theme, sizeW, sizeH) {
+        const uid = 'nv3d_' + Math.random().toString(36).slice(2, 7);
         const body = safeHex(theme.robotBodyColor, '#FFFFFF');
+        const isDefaultWhite = body.toUpperCase() === '#FFFFFF' || body.toUpperCase() === '#FFF';
+        const shell0 = isDefaultWhite ? '#FFFFFF' : mixHex(body, '#FFFFFF', 0.25);
+        const shell1 = isDefaultWhite ? '#F8FAFC' : body;
+        const shell2 = isDefaultWhite ? '#E6ECF5' : mixHex(body, '#64748B', 0.16);
+        const shell3 = isDefaultWhite ? '#CBD5E1' : mixHex(body, '#334155', 0.28);
+
         const visor = safeHex(theme.visorColor, '#0B1328');
+        const visorTop = visor.toUpperCase() === '#0B1328' ? '#131F3D' : mixHex(visor, '#FFFFFF', 0.08);
+        const visorBot = visor.toUpperCase() === '#0B1328' ? '#050914' : mixHex(visor, '#000000', 0.45);
+
         const eye = safeHex(theme.eyeGlowColor, '#60A5FA');
         const glow = safeHex(theme.accentGlowColor, safeHex(theme.primaryColor, '#5B46F6'));
-        const stroke = safeHex(theme.primaryColor, '#5B46F6');
-        const s = Math.max(24, Math.round(sizePx * 0.64));
-        return `<svg class="nv-rsvg" viewBox="0 0 120 124" width="${s}" height="${s}" fill="none" aria-hidden="true" style="display:block;width:${s}px;height:${s}px;flex-shrink:0;">
+        const eyeMid = eye.toUpperCase() === '#60A5FA' ? '#818CF8' : mixHex(eye, glow, 0.45);
+        const eyeEnd = eye.toUpperCase() === '#60A5FA' ? '#A855F7' : mixHex(glow, '#38BDF8', 0.35);
+
+        return `<svg class="nova-robot-svg nv-rsvg" viewBox="0 0 120 132" width="${sizeW}" height="${sizeH}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:${sizeW}px;height:${sizeH}px;overflow:visible;flex-shrink:0;">
             <defs>
-                <radialGradient id="nvHalo" cx="50%" cy="45%" r="55%">
-                    <stop offset="0%" stop-color="${glow}" stop-opacity="0.34"/>
+                <radialGradient id="novaGlow_${uid}" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="${glow}" stop-opacity="0.48"/>
+                    <stop offset="48%" stop-color="${eye}" stop-opacity="0.22"/>
+                    <stop offset="78%" stop-color="#38BDF8" stop-opacity="0.09"/>
                     <stop offset="100%" stop-color="${glow}" stop-opacity="0"/>
                 </radialGradient>
+                <linearGradient id="novaShell_${uid}" x1="20" y1="16" x2="100" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="${shell0}"/>
+                    <stop offset="42%" stop-color="${shell1}"/>
+                    <stop offset="76%" stop-color="${shell2}"/>
+                    <stop offset="100%" stop-color="${shell3}"/>
+                </linearGradient>
+                <linearGradient id="novaShellSheen_${uid}" x1="30" y1="22" x2="88" y2="50" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+                    <stop offset="100%" stop-color="#E0E7FF" stop-opacity="0.1"/>
+                </linearGradient>
+                <linearGradient id="novaMetal_${uid}" x1="25" y1="74" x2="95" y2="118" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#F1F5F9"/>
+                    <stop offset="50%" stop-color="#94A3B8"/>
+                    <stop offset="100%" stop-color="#475569"/>
+                </linearGradient>
+                <linearGradient id="novaVisor_${uid}" x1="32" y1="28" x2="88" y2="68" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="${visorTop}"/>
+                    <stop offset="52%" stop-color="${visor}"/>
+                    <stop offset="100%" stop-color="${visorBot}"/>
+                </linearGradient>
+                <linearGradient id="novaAccent_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="${eye}"/>
+                    <stop offset="50%" stop-color="${glow}"/>
+                    <stop offset="100%" stop-color="${mixHex(glow, '#0F172A', 0.25)}"/>
+                </linearGradient>
+                <linearGradient id="novaEyeGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="${eye}"/>
+                    <stop offset="52%" stop-color="${eyeMid}"/>
+                    <stop offset="100%" stop-color="${eyeEnd}"/>
+                </linearGradient>
+                <filter id="novaEyeGlow_${uid}" x="-45%" y="-45%" width="190%" height="190%">
+                    <feGaussianBlur stdDeviation="2.1" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
             </defs>
-            <circle cx="60" cy="56" r="46" fill="url(#nvHalo)"/>
-            <rect x="57.5" y="7" width="5" height="12" rx="2.5" fill="${stroke}"/>
-            <circle class="nv-ant" cx="60" cy="6" r="5" fill="${eye}"/>
-            <rect x="20" y="18" width="80" height="58" rx="26" fill="${body}" stroke="${stroke}" stroke-width="3.5"/>
-            <rect x="29" y="27" width="62" height="40" rx="18" fill="${visor}"/>
-            <rect class="nv-eye" x="40" y="40" width="11" height="14" rx="5.5" fill="${eye}"/>
-            <rect class="nv-eye" x="69" y="40" width="11" height="14" rx="5.5" fill="${eye}"/>
-            <path d="M46 58c4.5 4.2 23.5 4.2 28 0" stroke="${eye}" stroke-width="3" stroke-linecap="round"/>
-            <rect x="36" y="80" width="48" height="30" rx="14" fill="${body}" stroke="${stroke}" stroke-width="3"/>
-            <circle cx="60" cy="95" r="5.5" fill="${glow}"/>
+            <ellipse cx="60" cy="122" rx="28" ry="6" fill="#0F172A" opacity="0.24" class="nova-shadow"/>
+            <circle cx="60" cy="64" r="56" fill="url(#novaGlow_${uid})" class="nova-aura"/>
+            <g class="nova-bot-float">
+                <rect x="57.5" y="10" width="5" height="12" rx="2.5" fill="url(#novaMetal_${uid})"/>
+                <circle cx="60" cy="9" r="5.3" fill="url(#novaAccent_${uid})" stroke="#E0E7FF" stroke-width="0.9" class="nv-ant"/>
+                <path d="M35 79 C35 72, 85 72, 85 79 L89 96 C89 109, 31 109, 31 96 Z" fill="url(#novaShell_${uid})" stroke="#94A3B8" stroke-width="1.5"/>
+                <circle cx="60" cy="91" r="7.8" fill="${visor}" stroke="#94A3B8" stroke-width="1.3"/>
+                <circle cx="60" cy="91" r="4.5" fill="url(#novaEyeGrad_${uid})" filter="url(#novaEyeGlow_${uid})" class="nv-ant"/>
+                <ellipse cx="26" cy="90" rx="6" ry="10" transform="rotate(14 26 90)" fill="url(#novaShell_${uid})" stroke="#94A3B8" stroke-width="1.35"/>
+                <ellipse cx="94" cy="90" rx="6" ry="10" transform="rotate(-14 94 90)" fill="url(#novaShell_${uid})" stroke="#94A3B8" stroke-width="1.35"/>
+                <rect x="22" y="21" width="76" height="54" rx="26" fill="url(#novaShell_${uid})" stroke="#94A3B8" stroke-width="1.65"/>
+                <path d="M36 24 C48 22, 72 22, 84 24 C74 28, 46 28, 36 24 Z" fill="url(#novaShellSheen_${uid})"/>
+                <rect x="16.5" y="40" width="7.5" height="16" rx="3.75" fill="url(#novaAccent_${uid})" stroke="#C7D2FE" stroke-width="0.8"/>
+                <rect x="96" y="40" width="7.5" height="16" rx="3.75" fill="url(#novaAccent_${uid})" stroke="#C7D2FE" stroke-width="0.8"/>
+                <rect x="30" y="29" width="60" height="38" rx="17" fill="url(#novaVisor_${uid})" stroke="#475569" stroke-width="1.4"/>
+                <rect x="31.5" y="30.5" width="57" height="35" rx="15.5" fill="none" stroke="${eye}" stroke-opacity="0.34" stroke-width="0.9"/>
+                <path d="M38 33 C48 30, 70 30, 82 34 C72 35, 50 35, 38 33 Z" fill="#FFFFFF" opacity="0.26"/>
+                <g class="nova-eyes">
+                    <rect x="39.5" y="39.5" width="11.5" height="14.5" rx="5.75" fill="url(#novaEyeGrad_${uid})" filter="url(#novaEyeGlow_${uid})" class="nv-eye"/>
+                    <rect x="69" y="39.5" width="11.5" height="14.5" rx="5.75" fill="url(#novaEyeGrad_${uid})" filter="url(#novaEyeGlow_${uid})" class="nv-eye"/>
+                    <circle cx="43.5" cy="43.8" r="2.1" fill="#FFFFFF" opacity="0.95"/>
+                    <circle cx="73" cy="43.8" r="2.1" fill="#FFFFFF" opacity="0.95"/>
+                </g>
+            </g>
         </svg>`;
     }
 
-    function detectBottomOffset() {
-        let base = window.innerWidth <= 520 ? 14 : 20;
+    function detectBottomOffset(baseBottom) {
+        let base = window.innerWidth <= 520 ? Math.min(baseBottom, 16) : baseBottom;
+        base = Math.max(base, 0);
         try {
             if (window.innerWidth <= 900 && typeof document.elementFromPoint === 'function') {
                 const probe = document.elementFromPoint(Math.round(window.innerWidth * 0.5), window.innerHeight - 16);
                 let cur = probe;
                 let steps = 0;
-                while (cur && cur !== document.body && cur !== document.documentElement && steps < 6) {
+                while (cur && cur !== document.body && cur !== document.documentElement && steps < 10) {
                     if (cur.id === 'nova-saas-widget-root') break;
                     const cs = getComputedStyle(cur);
                     const r = cur.getBoundingClientRect();
                     if ((cs.position === 'fixed' || cs.position === 'sticky') && r.width > window.innerWidth * 0.55 && r.height >= 36 && r.height <= 96 && r.bottom >= window.innerHeight - 8) {
-                        base = Math.max(base, Math.round(r.height) + 14);
+                        base = Math.max(baseBottom, Math.round(r.height) + 12);
                         break;
                     }
                     cur = cur.parentElement;
@@ -101,12 +190,12 @@
                 }
             }
         } catch { /* ignore */ }
-        return base;
+        return Math.max(base, baseBottom === 20 ? base : baseBottom);
     }
 
-    function applyHostIsolationStyles(host, isLeft) {
-        const bottomPx = detectBottomOffset();
-        const sidePx = window.innerWidth <= 520 ? 12 : 20;
+    function applyHostIsolationStyles(host, isLeft, bottomSpacing, sideSpacing) {
+        const bottomPx = detectBottomOffset(bottomSpacing);
+        const sidePx = window.innerWidth <= 520 ? Math.min(sideSpacing, 14) : sideSpacing;
         const rules = [
             ['all', 'initial'],
             ['position', 'fixed'],
@@ -154,28 +243,37 @@
 
         const theme = cfg.theme || {};
         const primary = safeHex(theme.primaryColor, '#5B46F6');
-        const secondary = safeHex(theme.secondaryColor, '#14B8A6');
+        const eyeColor = safeHex(theme.eyeGlowColor, '#60A5FA');
         const glowColor = safeHex(theme.accentGlowColor, primary);
         const isLeft = theme.position === 'left';
-        const sizeMap = { compact: 54, small: 54, medium: 64, large: 74 };
-        const btnPx = sizeMap[theme.sizePreset] || 64;
+        const btnW = resolveRobotSize(theme);
+        const btnH = Math.round(btnW * 1.08);
+        const mobW = Math.min(btnW, 74);
+        const mobH = Math.round(mobW * 1.08);
         const animEnabled = theme.animationEnabled !== false;
+        const showGreetingBubble = theme.showLauncherGreeting === true;
         const greeting = String(theme.launcherGreeting || cfg.behavior?.welcomeMessage || `Hi! Need help from ${cfg.assistantName || 'us'}?`).replace(/\*\*/g, '').slice(0, 56);
         const safeLogoUrl = normalizeAssetUrl(theme.customLogoUrl);
+        const bottomSpacing = clampSpacing(theme.bottomOffset, 20);
+        const sideSpacing = clampSpacing(theme.sideOffset, 20);
+
+        const glowRgb = hexToRgb(glowColor);
+        const dropRgba = `rgba(${glowRgb.r},${glowRgb.g},${glowRgb.b},0.34)`;
+        const dropHoverRgba = `rgba(${glowRgb.r},${glowRgb.g},${glowRgb.b},0.50)`;
 
         const host = document.createElement('div');
         host.id = 'nova-saas-widget-root';
         host.className = 'nova-saas-widget-host';
         host.setAttribute('data-widget-id', widgetId);
         if (cfg.configVersion) host.setAttribute('data-config-version', cfg.configVersion);
-        applyHostIsolationStyles(host, isLeft);
+        applyHostIsolationStyles(host, isLeft, bottomSpacing, sideSpacing);
         host.style.setProperty(
             'font-family',
             theme.fontFamily || 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif',
             'important'
         );
 
-        // Defeat host CSS rules such as Shopify Halo `div:empty { display: none }` while keeping Shadow DOM clean (no <slot> projects this span).
+        // Defeat host CSS rules such as Shopify Halo `div:empty { display: none }` while keeping Shadow DOM clean.
         const emptyGuard = document.createElement('span');
         emptyGuard.setAttribute('aria-hidden', 'true');
         emptyGuard.style.cssText = 'display:none !important;width:0 !important;height:0 !important;overflow:hidden !important;position:absolute !important;';
@@ -186,16 +284,11 @@
         const style = document.createElement('style');
         style.textContent = `
             :host {
-                all: initial !important;
-                position: fixed !important;
-                bottom: 20px !important;
-                ${isLeft ? 'left: 20px !important; right: auto !important;' : 'right: 20px !important; left: auto !important;'}
-                z-index: 2147483647 !important;
                 display: block !important;
                 visibility: visible !important;
                 opacity: 1 !important;
-                width: auto !important;
-                height: auto !important;
+                background: transparent !important;
+                border: 0 !important;
                 pointer-events: auto !important;
                 overflow: visible !important;
                 font-family: ${theme.fontFamily ? `'${String(theme.fontFamily).replace(/['"]/g, '')}', ` : ''}system-ui, -apple-system, Segoe UI, Roboto, sans-serif !important;
@@ -208,84 +301,124 @@
                 display: flex !important;
                 flex-direction: column !important;
                 align-items: ${isLeft ? 'flex-start' : 'flex-end'} !important;
-                gap: 10px !important;
+                gap: 8px !important;
+                background: transparent !important;
                 visibility: visible !important;
                 opacity: 1 !important;
             }
-            @keyframes nvFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-            @keyframes nvEyeBlink { 0%,92%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.15); } }
-            @keyframes nvPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+            @keyframes nvFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-4.5px); } }
+            @keyframes nvShadowPulse { 0%,100% { transform: scaleX(1); opacity: 0.24; } 50% { transform: scaleX(0.86); opacity: 0.14; } }
+            @keyframes nvEyeBlink { 0%,92%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.14); } }
+            @keyframes nvPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.62; } }
             .nv-row {
                 display: flex !important;
                 align-items: center !important;
                 gap: 10px !important;
                 flex-direction: ${isLeft ? 'row-reverse' : 'row'} !important;
+                background: transparent !important;
                 visibility: visible !important;
                 opacity: 1 !important;
             }
             .nv-pill {
-                background: #FFFFFF !important;
-                color: #0F172A !important;
-                border: 1px solid #E2E8F0 !important;
-                border-radius: 999px !important;
-                padding: 8px 14px !important;
-                font-size: 13px !important;
-                font-weight: 600 !important;
-                line-height: 1.3 !important;
-                box-shadow: 0 10px 26px rgba(15,23,42,.14) !important;
+                background: #0F172A !important;
+                color: #FFFFFF !important;
+                border: 1px solid ${glowColor} !important;
+                border-radius: 14px 14px 4px 14px !important;
+                padding: 8px 13px !important;
+                font-size: 12.5px !important;
+                font-weight: 700 !important;
+                line-height: 1.35 !important;
+                box-shadow: 0 12px 28px rgba(15,23,42,.22) !important;
                 cursor: pointer !important;
-                max-width: min(260px, calc(100vw - 110px)) !important;
+                max-width: min(250px, calc(100vw - 120px)) !important;
                 white-space: nowrap !important;
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
-                transition: opacity .2s ease, transform .2s ease !important;
                 display: block !important;
                 visibility: visible !important;
             }
-            .nv-pill.dark { background: #111827 !important; color: #F8FAFC !important; border-color: #334155 !important; }
             .nv-pill.hidden { display: none !important; }
             .nv-btn {
-                width: ${btnPx}px !important;
-                height: ${btnPx}px !important;
-                min-width: ${btnPx}px !important;
-                min-height: ${btnPx}px !important;
+                width: ${btnW}px !important;
+                height: ${btnH}px !important;
+                min-width: ${btnW}px !important;
+                min-height: ${btnH}px !important;
                 max-width: none !important;
                 max-height: none !important;
-                border-radius: 999px !important;
-                border: 2px solid rgba(255,255,255,.34) !important;
-                padding: 0 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                padding: 2px !important;
                 margin: 0 !important;
-                background: linear-gradient(135deg, ${primary}, ${secondary}) !important;
-                color: #fff !important;
-                box-shadow: 0 12px 30px ${glowColor}55 !important;
+                background: transparent !important;
+                background-color: transparent !important;
+                box-shadow: none !important;
+                outline: none !important;
                 cursor: pointer !important;
-                display: flex !important;
+                display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 position: relative !important;
-                overflow: hidden !important;
+                overflow: visible !important;
                 visibility: visible !important;
                 opacity: 1 !important;
                 pointer-events: auto !important;
-                transition: transform .18s ease, box-shadow .18s ease !important;
-                ${animEnabled ? 'animation: nvFloat 3.6s ease-in-out infinite;' : ''}
+                filter: drop-shadow(0 12px 20px ${dropRgba}) !important;
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease !important;
             }
-            .nv-btn:hover { transform: scale(1.06) !important; box-shadow: 0 16px 36px ${glowColor}70 !important; }
+            .nv-btn:hover, .nv-btn:focus-visible {
+                transform: translateY(-5px) scale(1.06) !important;
+                filter: drop-shadow(0 16px 26px ${dropHoverRgba}) !important;
+            }
+            .nv-btn:focus-visible {
+                outline: 2px solid ${glowColor} !important;
+                outline-offset: 4px !important;
+                border-radius: 50% !important;
+            }
             .nv-robot {
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 width: 100% !important;
                 height: 100% !important;
+                background: transparent !important;
+                overflow: visible !important;
                 pointer-events: none !important;
             }
-            .nv-robot svg { display: block !important; visibility: visible !important; opacity: 1 !important; }
-            .nv-robot img { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 999px !important; display: block !important; }
-            .nv-eye { transform-origin: center; ${animEnabled ? 'animation: nvEyeBlink 4.6s infinite;' : ''} }
-            .nv-ant { ${animEnabled ? 'animation: nvPulse 2.2s ease-in-out infinite;' : ''} }
+            .nv-robot svg {
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                width: 100% !important;
+                height: 100% !important;
+                overflow: visible !important;
+            }
+            .nv-robot img {
+                width: 68px !important;
+                height: 68px !important;
+                object-fit: cover !important;
+                border-radius: 999px !important;
+                display: block !important;
+                background: transparent !important;
+                box-shadow: 0 10px 24px ${dropRgba} !important;
+            }
+            .nova-bot-float {
+                transform-origin: center !important;
+                ${animEnabled ? 'animation: nvFloat 3.4s ease-in-out infinite;' : ''}
+            }
+            .nova-shadow {
+                transform-origin: 60px 122px !important;
+                ${animEnabled ? 'animation: nvShadowPulse 3.4s ease-in-out infinite;' : ''}
+            }
+            .nv-eye {
+                transform-origin: center 47px !important;
+                ${animEnabled ? 'animation: nvEyeBlink 4.6s infinite;' : ''}
+            }
+            .nv-ant {
+                ${animEnabled ? 'animation: nvPulse 2.2s ease-in-out infinite;' : ''}
+            }
             .nv-frame-box {
                 width: min(392px, calc(100vw - 28px)) !important;
-                height: min(600px, calc(100vh - 108px)) !important;
+                height: min(600px, calc(100vh - 124px)) !important;
                 background: #FFFFFF !important;
                 border-radius: 18px !important;
                 overflow: hidden !important;
@@ -308,15 +441,20 @@
                 background: #FFFFFF !important;
             }
             @media (max-width: 520px) {
-                :host {
-                    bottom: 14px !important;
-                    ${isLeft ? 'left: 12px !important; right: auto !important;' : 'right: 12px !important; left: auto !important;'}
+                .nv-btn {
+                    width: ${mobW}px !important;
+                    height: ${mobH}px !important;
+                    min-width: ${mobW}px !important;
+                    min-height: ${mobH}px !important;
                 }
                 .nv-frame-box {
                     width: calc(100vw - 24px) !important;
                     height: min(72vh, calc(100vh - 150px)) !important;
                 }
                 .nv-pill { display: none !important; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .nova-bot-float, .nova-shadow, .nv-eye, .nv-ant { animation: none !important; }
             }
         `;
         shadow.appendChild(style);
@@ -335,10 +473,14 @@
         const row = document.createElement('div');
         row.className = 'nv-row';
 
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = `nv-pill ${theme.surfaceTheme === 'dark' ? 'dark' : ''}`;
-        pill.textContent = greeting;
+        let pill = null;
+        if (showGreetingBubble && greeting) {
+            pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'nv-pill';
+            pill.textContent = greeting;
+            row.appendChild(pill);
+        }
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -349,7 +491,7 @@
         avatarWrap.className = 'nv-robot';
 
         function renderFallbackRobot() {
-            avatarWrap.innerHTML = createRobotSvg(theme, btnPx);
+            avatarWrap.innerHTML = createRobotSvg(theme, btnW, btnH);
         }
 
         if (theme.avatarMode === 'custom_logo' && safeLogoUrl) {
@@ -360,13 +502,12 @@
             img.addEventListener('error', renderFallbackRobot, { once: true });
             avatarWrap.appendChild(img);
         } else if (theme.avatarMode === 'geometric') {
-            avatarWrap.innerHTML = `<span style="font-weight:800;font-size:${Math.round(btnPx * 0.38)}px;color:#fff;">${(cfg.assistantName || 'N').charAt(0).toUpperCase()}</span>`;
+            avatarWrap.innerHTML = `<span style="width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,${primary},${eyeColor});display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:#fff;box-shadow:0 12px 24px ${dropRgba};">${(cfg.assistantName || 'N').charAt(0).toUpperCase()}</span>`;
         } else {
             renderFallbackRobot();
         }
         btn.appendChild(avatarWrap);
 
-        row.appendChild(pill);
         row.appendChild(btn);
         wrap.appendChild(frameBox);
         wrap.appendChild(row);
@@ -395,7 +536,7 @@
         function setOpen(next) {
             open = next;
             frameBox.classList.toggle('open', open);
-            pill.classList.toggle('hidden', open);
+            if (pill) pill.classList.toggle('hidden', open);
             if (open) {
                 pushContextToFrame();
                 setTimeout(pushContextToFrame, 120);
@@ -403,7 +544,7 @@
         }
 
         btn.addEventListener('click', () => setOpen(!open));
-        pill.addEventListener('click', () => setOpen(true));
+        if (pill) pill.addEventListener('click', () => setOpen(true));
         frame.addEventListener('load', () => {
             frameReady = true;
             pushContextToFrame();
@@ -429,7 +570,7 @@
             const bs = window.getComputedStyle(btn);
             const hostVisible = hs.display !== 'none' && hs.visibility !== 'hidden' && parseFloat(hs.opacity || '1') > 0;
             const btnVisible = bs.display !== 'none' && bs.visibility !== 'hidden' && parseFloat(bs.opacity || '1') > 0;
-            const hasBox = btnRect.width >= 24 && btnRect.height >= 24;
+            const hasBox = btnRect.width >= 36 && btnRect.height >= 36;
             const inViewport = btnRect.right > 0 && btnRect.bottom > 0 && btnRect.left < window.innerWidth && btnRect.top < window.innerHeight;
             let hitVisible = true;
             let occludedBy = '';
@@ -451,9 +592,10 @@
                 scriptLoaded: true,
                 configRetrieved: Boolean(cfg && cfg.ok),
                 containerMounted: Boolean(host.isConnected && document.body.contains(host)),
-                robotRendered: Boolean(svgOrImg && (avatarRect.width >= 12 || theme.avatarMode === 'geometric')),
+                robotRendered: Boolean(svgOrImg && (avatarRect.width >= 20 || theme.avatarMode === 'geometric')),
                 launcherVisible: Boolean(hostVisible && btnVisible && hasBox && inViewport && hitVisible),
                 chatFunctional: Boolean(frame.isConnected && (frameReady || frameBox.contains(frame))),
+                transparentBackground: bs.backgroundColor === 'rgba(0, 0, 0, 0)' || bs.backgroundColor === 'transparent',
                 boundingBox: {
                     width: Math.round(btnRect.width),
                     height: Math.round(btnRect.height),
@@ -486,13 +628,17 @@
             } catch { /* ignore */ }
         }
 
-        window.addEventListener('resize', () => applyHostIsolationStyles(host, isLeft));
-        window.addEventListener('load', () => applyHostIsolationStyles(host, isLeft), { once: true });
-        // Re-assert host visibility after first layout frame and after deferred theme toolbars settle, then measure actual proof.
+        const reapply = () => applyHostIsolationStyles(host, isLeft, bottomSpacing, sideSpacing);
+        window.addEventListener('resize', reapply);
+        window.addEventListener('load', () => {
+            reapply();
+            reportRenderDiagnostics(true);
+        }, { once: true });
+
         requestAnimationFrame(() => {
-            applyHostIsolationStyles(host, isLeft);
+            reapply();
             setTimeout(() => {
-                applyHostIsolationStyles(host, isLeft);
+                reapply();
                 reportRenderDiagnostics(false);
             }, 420);
         });

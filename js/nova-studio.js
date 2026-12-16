@@ -304,8 +304,17 @@
         $('app-logo-url').value = theme.customLogoUrl || '';
         $('app-position').value = theme.position || 'right';
         $('app-size').value = theme.sizePreset || 'medium';
+        const pxMap = { small: 68, medium: 87, large: 108 };
+        const curPx = Number(theme.robotSizePx) >= 48 ? Number(theme.robotSizePx) : (pxMap[theme.sizePreset] || 87);
+        if ($('app-robot-size-px')) $('app-robot-size-px').value = String(curPx);
+        if ($('app-size-px-val')) $('app-size-px-val').textContent = String(curPx);
+        if ($('app-bottom-offset')) $('app-bottom-offset').value = String(theme.bottomOffset ?? 20);
+        if ($('app-side-offset')) $('app-side-offset').value = String(theme.sideOffset ?? 20);
+        if ($('app-show-greeting')) $('app-show-greeting').checked = theme.showLauncherGreeting === true;
         $('app-greeting').value = theme.launcherGreeting || 'Hi! Questions? Ask our AI assistant.';
         $('app-branding').checked = theme.showBrandingBadge !== false;
+        if ($('studio-preview-domain')) $('studio-preview-domain').textContent = a.primary_domain || a.website_url || 'yourwebsite.com';
+        renderStandalonePreview();
 
         $('beh-name').value = beh.assistantName || a.name || '';
         $('beh-industry').value = beh.industryTemplate || 'general';
@@ -676,18 +685,166 @@
         box.scrollTop = box.scrollHeight;
     });
 
+    function readFormThemeSnapshot() {
+        const sizePreset = $('app-size')?.value || 'medium';
+        const pxSlider = Number($('app-robot-size-px')?.value || 87);
+        return {
+            primaryColor: $('app-primary')?.value || '#5B46F6',
+            secondaryColor: $('app-secondary')?.value || '#14B8A6',
+            robotBodyColor: $('app-robot-body')?.value || '#FFFFFF',
+            visorColor: $('app-robot-visor')?.value || '#0B1328',
+            eyeGlowColor: $('app-robot-eye')?.value || '#60A5FA',
+            accentGlowColor: $('app-robot-glow')?.value || $('app-primary')?.value || '#5B46F6',
+            headerTheme: $('app-header-theme')?.value || 'gradient',
+            fontFamily: $('app-font')?.value || 'Plus Jakarta Sans',
+            animationEnabled: $('app-animations') ? $('app-animations').checked : true,
+            surfaceTheme: $('app-surface')?.value || 'light',
+            avatarMode: $('app-avatar')?.value || 'nova_robot',
+            customLogoUrl: $('app-logo-url')?.value.trim() || '',
+            position: $('app-position')?.value || 'right',
+            sizePreset,
+            robotSizePx: Math.max(48, Math.min(140, Math.round(pxSlider || 87))),
+            bottomOffset: Math.max(0, Math.min(180, Math.round(Number($('app-bottom-offset')?.value ?? 20)))),
+            sideOffset: Math.max(0, Math.min(180, Math.round(Number($('app-side-offset')?.value ?? 20)))),
+            showLauncherGreeting: Boolean($('app-show-greeting')?.checked),
+            launcherGreeting: $('app-greeting')?.value.trim() || 'Hi! Questions? Ask our AI assistant.',
+            showBrandingBadge: $('app-branding') ? $('app-branding').checked : true
+        };
+    }
+
+    function studioRobot3dMarkup(t, wPx, hPx) {
+        const body = /^#[0-9a-f]{3,8}$/i.test(t.robotBodyColor) ? t.robotBodyColor : '#FFFFFF';
+        const visor = /^#[0-9a-f]{3,8}$/i.test(t.visorColor) ? t.visorColor : '#0B1328';
+        const eye = /^#[0-9a-f]{3,8}$/i.test(t.eyeGlowColor) ? t.eyeGlowColor : '#60A5FA';
+        const glow = /^#[0-9a-f]{3,8}$/i.test(t.accentGlowColor) ? t.accentGlowColor : '#5B46F6';
+        return `<svg viewBox="0 0 120 132" width="${wPx}" height="${hPx}" fill="none" style="display:block;overflow:visible;">
+            <defs>
+                <radialGradient id="stNvGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="${glow}" stop-opacity="0.48"/>
+                    <stop offset="50%" stop-color="${eye}" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="${glow}" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="stNvShell" x1="20" y1="16" x2="100" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="${body.toUpperCase() === '#FFFFFF' ? 1 : 0.2}"/>
+                    <stop offset="45%" stop-color="${body}"/>
+                    <stop offset="100%" stop-color="${body.toUpperCase() === '#FFFFFF' ? '#CBD5E1' : body}"/>
+                </linearGradient>
+                <linearGradient id="stNvVisor" x1="32" y1="28" x2="88" y2="68" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="${visor}"/>
+                    <stop offset="100%" stop-color="#050914"/>
+                </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="122" rx="28" ry="6" fill="#0F172A" opacity="0.24"/>
+            <circle cx="60" cy="64" r="56" fill="url(#stNvGlow)"/>
+            <g class="st-nv-float">
+                <rect x="57.5" y="10" width="5" height="12" rx="2.5" fill="#94A3B8"/>
+                <circle cx="60" cy="9" r="5.3" fill="${eye}"/>
+                <path d="M35 79 C35 72, 85 72, 85 79 L89 96 C89 109, 31 109, 31 96 Z" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.5"/>
+                <circle cx="60" cy="91" r="7.8" fill="${visor}" stroke="#94A3B8" stroke-width="1.3"/>
+                <circle cx="60" cy="91" r="4.5" fill="${eye}"/>
+                <ellipse cx="26" cy="90" rx="6" ry="10" transform="rotate(14 26 90)" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.35"/>
+                <ellipse cx="94" cy="90" rx="6" ry="10" transform="rotate(-14 94 90)" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.35"/>
+                <rect x="22" y="21" width="76" height="54" rx="26" fill="url(#stNvShell)" stroke="#94A3B8" stroke-width="1.65"/>
+                <rect x="16.5" y="40" width="7.5" height="16" rx="3.75" fill="${glow}"/>
+                <rect x="96" y="40" width="7.5" height="16" rx="3.75" fill="${glow}"/>
+                <rect x="30" y="29" width="60" height="38" rx="17" fill="url(#stNvVisor)" stroke="#475569" stroke-width="1.4"/>
+                <path d="M38 33 C48 30, 70 30, 82 34 C72 35, 50 35, 38 33 Z" fill="#FFFFFF" opacity="0.26"/>
+                <rect x="39.5" y="39.5" width="11.5" height="14.5" rx="5.75" fill="${eye}" class="st-nv-eye"/>
+                <rect x="69" y="39.5" width="11.5" height="14.5" rx="5.75" fill="${eye}" class="st-nv-eye"/>
+                <circle cx="43.5" cy="43.8" r="2.1" fill="#FFFFFF" opacity="0.95"/>
+                <circle cx="73" cy="43.8" r="2.1" fill="#FFFFFF" opacity="0.95"/>
+            </g>
+        </svg>`;
+    }
+
+    function renderStandalonePreview() {
+        const wrap = $('studio-preview-launcher-wrap');
+        const btn = $('studio-preview-launcher');
+        const pill = $('studio-preview-pill');
+        const chatBox = $('studio-preview-chat-box');
+        if (!wrap || !btn) return;
+        const t = readFormThemeSnapshot();
+        const isMob = $('appearance-preview-frame')?.classList.contains('mobile');
+        const wPx = isMob ? Math.min(t.robotSizePx, 74) : t.robotSizePx;
+        const hPx = Math.round(wPx * 1.08);
+        const isLeft = t.position === 'left';
+
+        wrap.style.bottom = `${isMob ? Math.min(t.bottomOffset, 120) : t.bottomOffset}px`;
+        wrap.style.left = isLeft ? `${isMob ? Math.min(t.sideOffset, 60) : t.sideOffset}px` : 'auto';
+        wrap.style.right = isLeft ? 'auto' : `${isMob ? Math.min(t.sideOffset, 60) : t.sideOffset}px`;
+        wrap.style.flexDirection = isLeft ? 'row-reverse' : 'row';
+
+        btn.className = `st-preview-robot-btn ${t.animationEnabled ? 'animated' : ''}`;
+        btn.style.filter = `drop-shadow(0 12px 20px ${t.accentGlowColor}55)`;
+        if (t.avatarMode === 'custom_logo' && t.customLogoUrl) {
+            btn.innerHTML = `<img src="${t.customLogoUrl.replace(/"/g, '')}" alt="" style="width:62px;height:62px;object-fit:cover;border-radius:999px;box-shadow:0 10px 24px ${t.accentGlowColor}55;">`;
+        } else if (t.avatarMode === 'geometric') {
+            btn.innerHTML = `<span style="width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,${t.primaryColor},${t.eyeGlowColor});display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;">${(state.activeDetail?.assistant?.name || 'N').charAt(0).toUpperCase()}</span>`;
+        } else {
+            btn.innerHTML = studioRobot3dMarkup(t, wPx, hPx);
+        }
+
+        if (pill) {
+            pill.hidden = !t.showLauncherGreeting || !t.launcherGreeting;
+            pill.textContent = t.launcherGreeting;
+            pill.style.borderColor = t.accentGlowColor;
+        }
+        if (chatBox) {
+            chatBox.style.left = isLeft ? `${Math.min(t.sideOffset, 24)}px` : 'auto';
+            chatBox.style.right = isLeft ? 'auto' : `${Math.min(t.sideOffset, 24)}px`;
+            chatBox.style.bottom = `${Math.min(180, t.bottomOffset + hPx + 8)}px`;
+        }
+    }
+
     function refreshPreviewIframe() {
         const wid = state.activeDetail?.assistant?.widget_id || '';
         const frame = $('studio-preview-iframe');
         frame.src = `../../nova/frame.html?widgetId=${encodeURIComponent(wid)}&apiBase=${encodeURIComponent(API_BASE)}`;
     }
 
-    $('prev-mode-desktop').addEventListener('click', () => { $('appearance-preview-frame').className = 'st-preview-shell desktop'; });
-    $('prev-mode-mobile').addEventListener('click', () => { $('appearance-preview-frame').className = 'st-preview-shell mobile'; });
+    $('app-size')?.addEventListener('change', () => {
+        const pxMap = { small: 68, medium: 87, large: 108 };
+        const px = pxMap[$('app-size').value] || 87;
+        if ($('app-robot-size-px')) $('app-robot-size-px').value = String(px);
+        if ($('app-size-px-val')) $('app-size-px-val').textContent = String(px);
+        renderStandalonePreview();
+    });
+    $('app-robot-size-px')?.addEventListener('input', () => {
+        if ($('app-size-px-val')) $('app-size-px-val').textContent = $('app-robot-size-px').value;
+        renderStandalonePreview();
+    });
+    $('appearance-form')?.addEventListener('input', renderStandalonePreview);
+    $('appearance-form')?.addEventListener('change', renderStandalonePreview);
+
+    const togglePreviewChat = () => {
+        const box = $('studio-preview-chat-box');
+        const btn = $('studio-preview-toggle-chat');
+        if (!box) return;
+        const willOpen = !box.classList.contains('open');
+        box.classList.toggle('open', willOpen);
+        if (btn) btn.textContent = willOpen ? 'Close Chat' : 'Open Chat';
+        if (willOpen && !$('studio-preview-iframe')?.src) refreshPreviewIframe();
+    };
+    $('studio-preview-launcher')?.addEventListener('click', togglePreviewChat);
+    $('studio-preview-toggle-chat')?.addEventListener('click', togglePreviewChat);
+
+    $('prev-mode-desktop').addEventListener('click', () => {
+        $('appearance-preview-frame').className = 'st-preview-shell desktop';
+        $('prev-mode-desktop').className = 'st-btn st-btn-sm st-btn-primary';
+        $('prev-mode-mobile').className = 'st-btn st-btn-sm st-btn-ghost';
+        renderStandalonePreview();
+    });
+    $('prev-mode-mobile').addEventListener('click', () => {
+        $('appearance-preview-frame').className = 'st-preview-shell mobile';
+        $('prev-mode-mobile').className = 'st-btn st-btn-sm st-btn-primary';
+        $('prev-mode-desktop').className = 'st-btn st-btn-sm st-btn-ghost';
+        renderStandalonePreview();
+    });
     $('btn-auto-theme').addEventListener('click', () => {
         const prof = JSON.parse(state.activeDetail?.assistant?.business_profile_json || '{}');
         if (prof.detectedThemeColor) {
             $('app-primary').value = prof.detectedThemeColor;
+            renderStandalonePreview();
             toast(`Imported brand color ${prof.detectedThemeColor}`);
         } else {
             toast('Crawl website first to detect brand theme colors.');
@@ -701,29 +858,13 @@
             body: {
                 assistantId: state.activeAssistantId,
                 onboardingStep: 8,
-                theme: {
-                    primaryColor: $('app-primary').value,
-                    secondaryColor: $('app-secondary').value,
-                    robotBodyColor: $('app-robot-body')?.value || '#FFFFFF',
-                    visorColor: $('app-robot-visor')?.value || '#0B1328',
-                    eyeGlowColor: $('app-robot-eye')?.value || '#60A5FA',
-                    accentGlowColor: $('app-robot-glow')?.value || $('app-primary').value,
-                    headerTheme: $('app-header-theme')?.value || 'gradient',
-                    fontFamily: $('app-font')?.value || 'Plus Jakarta Sans',
-                    animationEnabled: $('app-animations') ? $('app-animations').checked : true,
-                    surfaceTheme: $('app-surface').value,
-                    avatarMode: $('app-avatar').value,
-                    customLogoUrl: $('app-logo-url').value.trim(),
-                    position: $('app-position').value,
-                    sizePreset: $('app-size').value,
-                    launcherGreeting: $('app-greeting').value.trim(),
-                    showBrandingBadge: $('app-branding').checked
-                }
+                theme: readFormThemeSnapshot()
             }
         });
         toast(r.ok ? 'Theme saved & applied!' : r.error);
         await loadAssistantDetail(state.activeAssistantId);
         refreshPreviewIframe();
+        renderStandalonePreview();
     });
 
     $('behavior-form').addEventListener('submit', async (e) => {

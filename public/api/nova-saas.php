@@ -165,9 +165,13 @@ function novaSaasDefaultTheme() {
         'surfaceTheme' => 'light',
         'position' => 'right',
         'sizePreset' => 'medium',
+        'robotSizePx' => 0,
+        'bottomOffset' => 20,
+        'sideOffset' => 20,
         'avatarMode' => 'nova_robot', // nova_robot | geometric | custom_logo
         'customLogoUrl' => '',
         'launcherGreeting' => 'Hi! Questions? Ask our AI assistant.',
+        'showLauncherGreeting' => false,
         'showBrandingBadge' => true,
         'showSourcesFooter' => true
     ];
@@ -831,6 +835,10 @@ if ($action === 'assistant_save_config') {
     if (isset($body['theme']) && is_array($body['theme'])) {
         $curTheme = array_merge($curTheme, $body['theme']);
         $curTheme['customLogoUrl'] = novaSaasNormalizeAssetUrl($curTheme['customLogoUrl'] ?? '');
+        $curTheme['robotSizePx'] = isset($curTheme['robotSizePx']) && intval($curTheme['robotSizePx']) > 0 ? max(48, min(140, intval($curTheme['robotSizePx']))) : 0;
+        $curTheme['bottomOffset'] = max(0, min(180, intval($curTheme['bottomOffset'] ?? 20)));
+        $curTheme['sideOffset'] = max(0, min(180, intval($curTheme['sideOffset'] ?? 20)));
+        $curTheme['showLauncherGreeting'] = !empty($curTheme['showLauncherGreeting']);
         // Respect plan entitlement for branding removal
         $sub = $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']]);
         $plans = $store->loadSaasSettings()['plans'];
@@ -838,6 +846,10 @@ if ($action === 'assistant_save_config') {
         if (!$canRemove) $curTheme['showBrandingBadge'] = true;
     } else {
         $curTheme['customLogoUrl'] = novaSaasNormalizeAssetUrl($curTheme['customLogoUrl'] ?? '');
+        $curTheme['robotSizePx'] = isset($curTheme['robotSizePx']) && intval($curTheme['robotSizePx']) > 0 ? max(48, min(140, intval($curTheme['robotSizePx']))) : 0;
+        $curTheme['bottomOffset'] = max(0, min(180, intval($curTheme['bottomOffset'] ?? 20)));
+        $curTheme['sideOffset'] = max(0, min(180, intval($curTheme['sideOffset'] ?? 20)));
+        $curTheme['showLauncherGreeting'] = !empty($curTheme['showLauncherGreeting']);
     }
     if (isset($body['behavior']) && is_array($body['behavior'])) {
         $curBehavior = array_merge($curBehavior, $body['behavior']);
@@ -2633,6 +2645,10 @@ if (strpos($action, 'sa_') === 0) {
         $curB = array_merge(novaSaasDefaultBehavior($asst['name']), json_decode((string)($cfg['behavior_json'] ?? '{}'), true) ?: []);
         if (isset($body['theme']) && is_array($body['theme'])) $curT = array_merge($curT, $body['theme']);
         $curT['customLogoUrl'] = novaSaasNormalizeAssetUrl($curT['customLogoUrl'] ?? '');
+        $curT['robotSizePx'] = isset($curT['robotSizePx']) && intval($curT['robotSizePx']) > 0 ? max(48, min(140, intval($curT['robotSizePx']))) : 0;
+        $curT['bottomOffset'] = max(0, min(180, intval($curT['bottomOffset'] ?? 20)));
+        $curT['sideOffset'] = max(0, min(180, intval($curT['sideOffset'] ?? 20)));
+        $curT['showLauncherGreeting'] = !empty($curT['showLauncherGreeting']);
         if (isset($body['behavior']) && is_array($body['behavior'])) $curB = array_merge($curB, $body['behavior']);
         $sysInstr = isset($body['systemInstructions']) ? substr(trim((string)$body['systemInstructions']), 0, 3000) : ($cfg['system_instructions'] ?? '');
         $store->updateWhere('assistant_configurations', ['assistant_id' => $aid], [

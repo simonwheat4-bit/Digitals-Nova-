@@ -56,19 +56,28 @@ function RobotLivePreview({ theme = {}, assistantName = 'NOVA Assistant' }) {
           </div>
         </div>
         <div className={`p-3 space-y-2 text-xs ${dark ? 'bg-slate-900 text-slate-200' : 'bg-white text-slate-800'}`} style={{ fontFamily: theme.fontFamily || 'Inter' }}>
-          <div className={`p-2 rounded-lg border text-[11px] ${dark ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            {theme.launcherGreeting || 'Hi! Questions? Ask our AI assistant.'}
-          </div>
+          {theme.showLauncherGreeting && (
+            <div className={`p-2 rounded-lg border text-[11px] ${dark ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+              {theme.launcherGreeting || 'Hi! Questions? Ask our AI assistant.'}
+            </div>
+          )}
           <div className="flex justify-end">
-            <div
-              className="w-12 h-12 rounded-full flex items-center justify-center shadow-md border-2 border-white"
-              style={{ background: `linear-gradient(145deg, ${p}, ${s})` }}
-            >
-              <svg viewBox="0 0 120 124" width="30" height="30" fill="none" aria-hidden="true">
-                <rect x="22" y="20" width="76" height="54" rx="26" fill={body} stroke={glow} strokeWidth="3" />
-                <rect x="30" y="28" width="60" height="38" rx="17" fill={visor} />
-                <rect x="40" y="39" width="11" height="14" rx="5.5" fill={eye} />
-                <rect x="69" y="39" width="11" height="14" rx="5.5" fill={eye} />
+            <div style={{ filter: `drop-shadow(0 10px 16px ${glow}55)` }} className="inline-flex items-center justify-center bg-transparent">
+              <svg viewBox="0 0 120 132" width="66" height="72" fill="none" aria-hidden="true">
+                <ellipse cx="60" cy="122" rx="28" ry="6" fill="#0F172A" opacity="0.22" />
+                <rect x="57.5" y="10" width="5" height="12" rx="2.5" fill="#94A3B8" />
+                <circle cx="60" cy="9" r="5" fill={eye} />
+                <path d="M35 79 C35 72, 85 72, 85 79 L89 96 C89 109, 31 109, 31 96 Z" fill={body} stroke="#94A3B8" strokeWidth="1.5" />
+                <circle cx="60" cy="91" r="7.5" fill={visor} stroke="#94A3B8" strokeWidth="1.3" />
+                <circle cx="60" cy="91" r="4.2" fill={eye} />
+                <ellipse cx="26" cy="90" rx="6" ry="10" transform="rotate(14 26 90)" fill={body} stroke="#94A3B8" strokeWidth="1.35" />
+                <ellipse cx="94" cy="90" rx="6" ry="10" transform="rotate(-14 94 90)" fill={body} stroke="#94A3B8" strokeWidth="1.35" />
+                <rect x="22" y="21" width="76" height="54" rx="26" fill={body} stroke="#94A3B8" strokeWidth="1.65" />
+                <rect x="16.5" y="40" width="7.5" height="16" rx="3.75" fill={glow} />
+                <rect x="96" y="40" width="7.5" height="16" rx="3.75" fill={glow} />
+                <rect x="30" y="29" width="60" height="38" rx="17" fill={visor} stroke="#475569" strokeWidth="1.4" />
+                <rect x="39.5" y="39.5" width="11.5" height="14.5" rx="5.75" fill={eye} />
+                <rect x="69" y="39.5" width="11.5" height="14.5" rx="5.75" fill={eye} />
               </svg>
             </div>
           </div>
@@ -550,7 +559,8 @@ export function AssistantsAndResearchView({ saasOverview, onRefreshSaas }) {
     primaryColor: '#5B46F6', secondaryColor: '#14B8A6', robotBodyColor: '#FFFFFF',
     visorColor: '#0B1328', eyeGlowColor: '#60A5FA', accentGlowColor: '#5B46F6',
     headerTheme: 'gradient', fontFamily: 'Plus Jakarta Sans', surfaceTheme: 'light',
-    position: 'right', avatarMode: 'nova_robot', launcherGreeting: 'Hi! Questions? Ask our AI assistant.',
+    position: 'right', sizePreset: 'medium', robotSizePx: 87, bottomOffset: 20, sideOffset: 20,
+    avatarMode: 'nova_robot', showLauncherGreeting: false, launcherGreeting: 'Hi! Questions? Ask our AI assistant.',
     animationEnabled: true
   });
   const [busy, setBusy] = useState(false);
@@ -721,10 +731,23 @@ export function AssistantsAndResearchView({ saasOverview, onRefreshSaas }) {
               <div><label className="block font-semibold mb-1">Surface Theme</label><select value={robotTheme.surfaceTheme} onChange={(e) => setRobotTheme({ ...robotTheme, surfaceTheme: e.target.value })} className="w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"><option value="light">Light Mode</option><option value="dark">Dark Mode</option></select></div>
             </div>
 
-            <div>
-              <label className="block font-semibold mb-1">Launcher Greeting Pill</label>
-              <input value={robotTheme.launcherGreeting} onChange={(e) => setRobotTheme({ ...robotTheme, launcherGreeting: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div><label className="block font-semibold mb-1">Position</label><select value={robotTheme.position} onChange={(e) => setRobotTheme({ ...robotTheme, position: e.target.value })} className="w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"><option value="right">Bottom Right</option><option value="left">Bottom Left</option></select></div>
+              <div><label className="block font-semibold mb-1">Robot Size (px)</label><input type="number" min="48" max="140" value={robotTheme.robotSizePx || 87} onChange={(e) => setRobotTheme({ ...robotTheme, robotSizePx: Number(e.target.value) })} className="w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" /></div>
+              <div><label className="block font-semibold mb-1">Bottom / Side Gap (px)</label><div className="flex gap-1"><input type="number" min="0" max="180" value={robotTheme.bottomOffset ?? 20} onChange={(e) => setRobotTheme({ ...robotTheme, bottomOffset: Number(e.target.value) })} className="w-1/2 px-2 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" /><input type="number" min="0" max="180" value={robotTheme.sideOffset ?? 20} onChange={(e) => setRobotTheme({ ...robotTheme, sideOffset: Number(e.target.value) })} className="w-1/2 px-2 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" /></div></div>
             </div>
+
+            <label className="flex items-center gap-2 font-semibold cursor-pointer">
+              <input type="checkbox" checked={Boolean(robotTheme.showLauncherGreeting)} onChange={(e) => setRobotTheme({ ...robotTheme, showLauncherGreeting: e.target.checked })} />
+              <span>Show persistent greeting bubble beside robot</span>
+            </label>
+
+            {robotTheme.showLauncherGreeting && (
+              <div>
+                <label className="block font-semibold mb-1">Launcher Greeting Pill</label>
+                <input value={robotTheme.launcherGreeting} onChange={(e) => setRobotTheme({ ...robotTheme, launcherGreeting: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
+              </div>
+            )}
 
             <label className="flex items-center gap-2 font-semibold cursor-pointer">
               <input type="checkbox" checked={robotTheme.animationEnabled !== false} onChange={(e) => setRobotTheme({ ...robotTheme, animationEnabled: e.target.checked })} />

@@ -374,24 +374,48 @@
                             <label>Custom Logo URL<input type="url" id="app-logo-url" placeholder="https://example.com/logo.png"></label>
                             <div class="st-grid-2">
                                 <label>Launcher Position<select id="app-position"><option value="right">Bottom Right</option><option value="left">Bottom Left</option></select></label>
-                                <label>Widget Size<select id="app-size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></label>
+                                <label>Robot Size Preset<select id="app-size"><option value="small">Small (68px)</option><option value="medium" selected>Medium (87px)</option><option value="large">Large (108px)</option></select></label>
                             </div>
-                            <label>Launcher Greeting Pill<input type="text" id="app-greeting" value="Hi! Questions? Ask our AI assistant."></label>
-                            <label class="st-check"><input type="checkbox" id="app-animations" checked> Enable smooth animated NOVA robot levitation &amp; blink</label>
+                            <div class="st-grid-2">
+                                <label>Custom Robot Size (<span id="app-size-px-val">87</span>px)<input type="range" id="app-robot-size-px" min="52" max="132" step="1" value="87"></label>
+                                <label>Bottom Spacing (px)<input type="number" id="app-bottom-offset" min="0" max="180" value="20"></label>
+                                <label>Side Spacing (px)<input type="number" id="app-side-offset" min="0" max="180" value="20"></label>
+                            </div>
+                            <label class="st-check"><input type="checkbox" id="app-show-greeting"> Show optional greeting pill beside robot (off by default)</label>
+                            <label>Greeting Pill Text (optional)<input type="text" id="app-greeting" value="Hi! Questions? Ask our AI assistant."></label>
+                            <label class="st-check"><input type="checkbox" id="app-animations" checked> Enable smooth 3D NOVA robot levitation &amp; blink</label>
                             <label class="st-check"><input type="checkbox" id="app-branding" checked> Show "Powered by NOVA AI" footer (Professional+ plans can hide)</label>
                             <div id="contrast-badge" class="st-badge">Contrast Check: AAA Ready</div>
                             <button type="submit" class="st-btn st-btn-primary">Save Visual Theme</button>
                         </form>
                         <div class="st-card">
                             <div class="st-panel-head" style="margin-bottom:10px;">
-                                <h3>Live Preview</h3>
+                                <div>
+                                    <h3>Live Desktop &amp; Mobile Preview</h3>
+                                    <p class="st-muted" style="margin:2px 0 0;">Click the floating 3D NOVA robot below to toggle the chat window.</p>
+                                </div>
                                 <div class="st-row">
                                     <button type="button" id="prev-mode-desktop" class="st-btn st-btn-sm st-btn-primary">Desktop</button>
                                     <button type="button" id="prev-mode-mobile" class="st-btn st-btn-sm st-btn-ghost">Mobile (375px)</button>
                                 </div>
                             </div>
                             <div id="appearance-preview-frame" class="st-preview-shell desktop">
-                                <iframe id="studio-preview-iframe" title="Live Widget Preview"></iframe>
+                                <div class="st-preview-site-bar">
+                                    <span class="st-preview-dots"><i></i><i></i><i></i></span>
+                                    <span id="studio-preview-domain" class="st-preview-url">yourwebsite.com</span>
+                                    <button type="button" id="studio-preview-toggle-chat" class="st-btn st-btn-sm st-btn-ghost" style="padding:3px 9px;font-size:11px;">Open Chat</button>
+                                </div>
+                                <div class="st-preview-site-body">
+                                    <div class="st-preview-skel-hero"></div>
+                                    <div class="st-preview-skel-row"><span></span><span></span><span></span></div>
+                                </div>
+                                <div id="studio-preview-chat-box" class="st-preview-chat-box">
+                                    <iframe id="studio-preview-iframe" title="Live Widget Preview"></iframe>
+                                </div>
+                                <div id="studio-preview-launcher-wrap" class="st-preview-launcher-wrap">
+                                    <span id="studio-preview-pill" class="st-preview-pill" hidden></span>
+                                    <button type="button" id="studio-preview-launcher" class="st-preview-robot-btn" aria-label="Toggle preview chat window"></button>
+                                </div>
                             </div>
                         </div>
                     </div>

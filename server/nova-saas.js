@@ -502,8 +502,8 @@ export function createSaasRouter(dataFilePath) {
         primaryColor: '#5B46F6', secondaryColor: '#14B8A6', headerTextColor: '#FFFFFF',
         robotBodyColor: '#FFFFFF', visorColor: '#0B1328', eyeGlowColor: '#60A5FA', accentGlowColor: '#5B46F6',
         headerTheme: 'gradient', fontFamily: 'Plus Jakarta Sans', animationEnabled: true,
-        surfaceTheme: 'light', position: 'right', sizePreset: 'medium',
-        avatarMode: 'nova_robot', customLogoUrl: '', launcherGreeting: 'Hi! Need help? Ask our AI.',
+        surfaceTheme: 'light', position: 'right', sizePreset: 'medium', robotSizePx: 0, bottomOffset: 20, sideOffset: 20,
+        avatarMode: 'nova_robot', customLogoUrl: '', launcherGreeting: 'Hi! Need help? Ask our AI.', showLauncherGreeting: false,
         showBrandingBadge: true, showSourcesFooter: true
     });
 
@@ -1866,7 +1866,14 @@ export function createSaasRouter(dataFilePath) {
             const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id);
             const curT = JSON.parse(cfg.theme_json || '{}');
             const curB = JSON.parse(cfg.behavior_json || '{}');
-            if (body.theme) { Object.assign(curT, body.theme); curT.customLogoUrl = normalizeAssetUrl(curT.customLogoUrl || ''); }
+            if (body.theme) {
+                Object.assign(curT, body.theme);
+                curT.customLogoUrl = normalizeAssetUrl(curT.customLogoUrl || '');
+                curT.robotSizePx = Number(curT.robotSizePx) > 0 ? Math.max(48, Math.min(140, Math.round(Number(curT.robotSizePx)))) : 0;
+                curT.bottomOffset = Number.isFinite(Number(curT.bottomOffset)) ? Math.max(0, Math.min(180, Math.round(Number(curT.bottomOffset)))) : 20;
+                curT.sideOffset = Number.isFinite(Number(curT.sideOffset)) ? Math.max(0, Math.min(180, Math.round(Number(curT.sideOffset)))) : 20;
+                curT.showLauncherGreeting = Boolean(curT.showLauncherGreeting);
+            }
             if (body.behavior) Object.assign(curB, body.behavior);
             if (body.systemInstructions !== undefined) {
                 cfg.system_instructions = body.systemInstructions;
