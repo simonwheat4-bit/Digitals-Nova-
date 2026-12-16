@@ -1083,9 +1083,11 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
 
         $unauthorizedLiveHost = '';
         if (!$verifiedLiveInst) {
-            foreach ($liveRows as $lr) {
-                if (!$lr['_hostOk'] && in_array(strtolower((string)$lr['ping_status']), ['verified', 'heartbeat_only', 'render_blocked'], true)) {
-                    $unauthorizedLiveHost = $lr['_host'];
+            foreach (array_merge($liveRows, $installs) as $lr) {
+                $lrHost = $lr['_host'] ?? novaSaasNormalizeHost($lr['installed_domain'] ?? '');
+                $lrHostOk = ($lrHost === '' || $primaryHost === '' || in_array($lrHost, $authorizedDomains, true));
+                if (!$lrHostOk && in_array(strtolower((string)$lr['ping_status']), ['domain_mismatch', 'verified', 'heartbeat_only', 'render_blocked'], true)) {
+                    $unauthorizedLiveHost = $lrHost;
                     break;
                 }
             }

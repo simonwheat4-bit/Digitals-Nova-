@@ -1751,12 +1751,23 @@ if ($action === 'widget_verify_install') {
         ];
         if ($isHiddenVp) {
             $pingStatus = 'hidden_viewport';
+        } elseif (!$isAuthorizedDomain) {
+            $pingStatus = 'domain_mismatch';
+            $verifiedBool = false;
+            $isLiveEnv = false;
+            if ($diag['reason'] === '') {
+                $diag['reason'] = "Unauthorized domain '{$dom}' does not match verified domain '{$primaryHost}'.";
+            }
         } elseif ($diag['containerMounted'] && $diag['robotRendered'] && $diag['launcherVisible']) {
             $pingStatus = 'verified';
             $verifiedBool = true;
         } else {
             $pingStatus = 'render_blocked';
         }
+    } elseif (!$isAuthorizedDomain) {
+        $pingStatus = 'domain_mismatch';
+        $verifiedBool = false;
+        $isLiveEnv = false;
     }
     $row = [
         'id' => $existing ? $existing['id'] : 'inst_' . bin2hex(random_bytes(5)),

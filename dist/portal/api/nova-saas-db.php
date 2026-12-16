@@ -462,6 +462,12 @@ SQL;
             $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
             $stmt->execute(['v007_domain_aliases_and_env_installs', date('c')]);
         }
+        if (empty($applied['v008_cleanup_env_and_rogue_rows'])) {
+            $this->pdo->exec("UPDATE widget_installations SET environment = 'shopify_theme_editor', is_live_storefront = 0, ping_status = 'hidden_viewport' WHERE diagnostics_json LIKE '%\"viewport\":{\"width\":0,\"height\":0}%' OR diagnostics_json LIKE '%\"shopifyDesignMode\":true%'");
+            $this->pdo->exec("DELETE FROM widget_installations WHERE installed_domain IN ('rogue-unverified-shop.myshopify.com', 'rogue-unverified.myshopify.com')");
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v008_cleanup_env_and_rogue_rows', date('c')]);
+        }
     }
 
     private function bootstrapJsonDb() {

@@ -1104,10 +1104,19 @@ export function createSaasRouter(dataFilePath) {
                     reason: String(rawDiag.reason || '')
                 };
                 if (isHiddenVp) pingStatus = 'hidden_viewport';
+                else if (!isAuthDom) {
+                    pingStatus = 'domain_mismatch';
+                    verifiedBool = false;
+                    if (!diag.reason) diag.reason = `Unauthorized domain '${dom}' does not match verified domain '${primaryHost}'.`;
+                }
                 else if (diag.containerMounted && diag.robotRendered && diag.launcherVisible) { pingStatus = 'verified'; verifiedBool = true; }
                 else pingStatus = 'render_blocked';
+            } else if (!isAuthDom) {
+                pingStatus = 'domain_mismatch';
+                verifiedBool = false;
             }
-            const row = { id: existingInst?.id || `inst_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, platform: body.platform || 'html', installed_domain: dom, environment: reqEnv, is_live_storefront: isLiveEnv ? 1 : 0, ping_status: pingStatus, diagnostics_json: JSON.stringify(diag), ai_verified_at: existingInst?.ai_verified_at || '', last_verified_at: verifiedBool ? nowIso : (existingInst?.last_verified_at || ''), last_ping_at: nowIso };
+            const effectiveLiveEnv = isLiveEnv && isAuthDom;
+            const row = { id: existingInst?.id || `inst_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, platform: body.platform || 'html', installed_domain: dom, environment: reqEnv, is_live_storefront: effectiveLiveEnv ? 1 : 0, ping_status: pingStatus, diagnostics_json: JSON.stringify(diag), ai_verified_at: existingInst?.ai_verified_at || '', last_verified_at: verifiedBool ? nowIso : (existingInst?.last_verified_at || ''), last_ping_at: nowIso };
             db.widget_installations = db.widget_installations.filter(i => i.id !== row.id);
             db.widget_installations.push(row);
             if (verifiedBool && isAuthDom && isLiveEnv) {
