@@ -16,7 +16,13 @@
     const $ = id => document.getElementById(id);
 
     let hydratedFromParent = false;
+    function isTrustedParent(ev) {
+        if (!parentOrigin || parentOrigin === '*') return true;
+        return ev.origin === parentOrigin || ev.origin === location.origin;
+    }
+
     window.addEventListener('message', (ev) => {
+        if (!isTrustedParent(ev)) return;
         if (ev.data && ev.data.type === 'nova_page_context') {
             if (ev.data.payload) state.pageContext = ev.data.payload;
             if (ev.data.initialConfig && ev.data.initialConfig.ok && !state.config && !hydratedFromParent) {
@@ -85,6 +91,22 @@
         return /^#[0-9a-fA-F]{3,8}$/.test(String(v || '').trim()) ? String(v).trim() : fb;
     }
 
+    function normalizeAssetUrl(rawUrl) {
+        const s = String(rawUrl || '').trim();
+        if (!s || /^javascript:|^vbscript:|^data:image\/svg\+xml/i.test(s)) return '';
+        if (s.startsWith('//')) return 'https:' + s;
+        if (s.startsWith('/')) return '';
+        try {
+            const p = new URL(s);
+            if (!['http:', 'https:'].includes(p.protocol)) return '';
+            const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i.test(p.hostname);
+            if (p.protocol === 'http:' && !isLocal) p.protocol = 'https:';
+            return p.href;
+        } catch {
+            return '';
+        }
+    }
+
     function robotAvatarSvg(theme) {
         const body = safeHex(theme.robotBodyColor, '#FFFFFF');
         const visor = safeHex(theme.visorColor, '#0B1328');
@@ -120,8 +142,15 @@
         }
         if ($('nv-title')) $('nv-title').textContent = cfg.assistantName || 'AI Assistant';
         const avatarEl = $('nv-avatar');
-        if (theme.avatarMode === 'custom_logo' && theme.customLogoUrl) {
-            avatarEl.innerHTML = `<img src="${escHtml(theme.customLogoUrl)}" alt="">`;
+        const safeLogoUrl = normalizeAssetUrl(theme.customLogoUrl);
+        if (theme.avatarMode === 'custom_logo' && safeLogoUrl) {
+            avatarEl.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = safeLogoUrl;
+            img.alt = '';
+            img.referrerPolicy = 'no-referrer';
+            img.addEventListener('error', () => { avatarEl.innerHTML = robotAvatarSvg(theme); }, { once: true });
+            avatarEl.appendChild(img);
         } else if (theme.avatarMode === 'geometric') {
             avatarEl.textContent = (cfg.assistantName || 'N').charAt(0).toUpperCase();
         } else {
@@ -241,6 +270,11 @@
     }
 
     async function init() {
+        if (window.parent && window.parent !== window) {
+            try {
+                window.parent.postMessage({ type: 'nova_widget_ready', widgetId }, parentOrigin || '*');
+            } catch { /* ignore */ }
+        }
         if (!widgetId) {
             appendMessage('bot', 'Preview ready: pass a valid widgetId to connect live data.');
             return;

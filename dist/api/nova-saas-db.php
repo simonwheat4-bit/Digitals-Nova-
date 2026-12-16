@@ -419,6 +419,21 @@ SQL;
             $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
             $stmt->execute(['v004_platform_owner_control', date('c')]);
         }
+        if (empty($applied['v005_install_render_diagnostics'])) {
+            $ensureCol = function($tbl, $col, $defSql) {
+                $exists = false;
+                foreach ($this->pdo->query("PRAGMA table_info(\"{$tbl}\")") as $ci) {
+                    if (strcasecmp((string)($ci['name'] ?? ''), $col) === 0) { $exists = true; break; }
+                }
+                if (!$exists) {
+                    $this->pdo->exec("ALTER TABLE \"{$tbl}\" ADD COLUMN \"{$col}\" {$defSql}");
+                }
+            };
+            $ensureCol('widget_installations', 'diagnostics_json', "TEXT DEFAULT '{}'");
+            $ensureCol('widget_installations', 'ai_verified_at', "TEXT DEFAULT ''");
+            $stmt = $this->pdo->prepare("INSERT OR REPLACE INTO schema_migrations(version, applied_at) VALUES(?, ?)");
+            $stmt->execute(['v005_install_render_diagnostics', date('c')]);
+        }
     }
 
     private function bootstrapJsonDb() {

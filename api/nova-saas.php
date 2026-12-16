@@ -830,11 +830,14 @@ if ($action === 'assistant_save_config') {
     $curBehavior = json_decode((string)($cfg['behavior_json'] ?? '{}'), true) ?: novaSaasDefaultBehavior($asst['name']);
     if (isset($body['theme']) && is_array($body['theme'])) {
         $curTheme = array_merge($curTheme, $body['theme']);
+        $curTheme['customLogoUrl'] = novaSaasNormalizeAssetUrl($curTheme['customLogoUrl'] ?? '');
         // Respect plan entitlement for branding removal
         $sub = $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']]);
         $plans = $store->loadSaasSettings()['plans'];
         $canRemove = !empty($plans[$sub['plan_id'] ?? 'trial']['removeBranding']);
         if (!$canRemove) $curTheme['showBrandingBadge'] = true;
+    } else {
+        $curTheme['customLogoUrl'] = novaSaasNormalizeAssetUrl($curTheme['customLogoUrl'] ?? '');
     }
     if (isset($body['behavior']) && is_array($body['behavior'])) {
         $curBehavior = array_merge($curBehavior, $body['behavior']);
@@ -1538,6 +1541,7 @@ if ($action === 'widget_config') {
     }
     $cfg = $store->findOne('assistant_configurations', ['assistant_id' => $asst['id']]) ?: [];
     $theme = array_merge(novaSaasDefaultTheme(), json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: []);
+    $theme['customLogoUrl'] = novaSaasNormalizeAssetUrl($theme['customLogoUrl'] ?? '');
     $beh = array_merge(novaSaasDefaultBehavior($asst['name']), json_decode((string)($cfg['behavior_json'] ?? '{}'), true) ?: []);
     $sub = $store->findOne('subscriptions', ['organization_id' => $org['id']]);
     $canRemove = !empty($saas['plans'][$sub['plan_id'] ?? 'trial']['removeBranding']);
@@ -1575,20 +1579,57 @@ if ($action === 'widget_verify_install') {
     if (!$asst) novaSaasJsonErr('Widget not found', 404);
     $dom = novaSaasNormalizeHost($body['domain'] ?? ($_SERVER['HTTP_ORIGIN'] ?? ''));
     $existing = $store->findOne('widget_installations', ['assistant_id' => $asst['id']]);
+    $rawDiag = is_array($body['renderDiagnostics'] ?? null) ? $body['renderDiagnostics'] : [];
+    $prevDiag = $existing ? (json_decode((string)($existing['diagnostics_json'] ?? '{}'), true) ?: []) : [];
+    $diag = [];
+    $pingStatus = 'heartbeat_only';
+    $verifiedBool = false;
+    if (!empty($rawDiag)) {
+        $diag = [
+            'scriptLoaded' => !empty($rawDiag['scriptLoaded']),
+            'configRetrieved' => !empty($rawDiag['configRetrieved']),
+            'containerMounted' => !empty($rawDiag['containerMounted']),
+            'robotRendered' => !empty($rawDiag['robotRendered']),
+            'launcherVisible' => !empty($rawDiag['launcherVisible']),
+            'chatFunctional' => !empty($rawDiag['chatFunctional']) || !empty($prevDiag['chatFunctional']),
+            'aiResponseSuccessful' => !empty($prevDiag['aiResponseSuccessful']) || !empty($existing['ai_verified_at']),
+            'boundingBox' => is_array($rawDiag['boundingBox'] ?? null) ? $rawDiag['boundingBox'] : null,
+            'viewport' => is_array($rawDiag['viewport'] ?? null) ? $rawDiag['viewport'] : null,
+            'occludedBy' => substr((string)($rawDiag['occludedBy'] ?? ''), 0, 120),
+            'reason' => substr((string)($rawDiag['reason'] ?? ''), 0, 240),
+        ];
+        if ($diag['containerMounted'] && $diag['robotRendered'] && $diag['launcherVisible']) {
+            $pingStatus = 'verified';
+            $verifiedBool = true;
+        } else {
+            $pingStatus = 'render_blocked';
+        }
+    }
     $row = [
         'id' => $existing ? $existing['id'] : 'inst_' . bin2hex(random_bytes(5)),
         'assistant_id' => $asst['id'], 'platform' => substr((string)($body['platform'] ?? 'html'), 0, 40),
-        'installed_domain' => $dom, 'last_ping_at' => date('c'), 'ping_status' => 'verified',
+        'installed_domain' => $dom, 'last_ping_at' => date('c'), 'ping_status' => $pingStatus,
+        'diagnostics_json' => json_encode($diag, JSON_UNESCAPED_UNICODE),
+        'ai_verified_at' => (string)($existing['ai_verified_at'] ?? ''),
         'user_agent_sample' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 120)
     ];
     $store->upsert('widget_installations', 'id', $row);
-    $store->pushAdminNotification(
-        'widget_installed',
-        'New Website Widget Installation Verified',
-        "Widget {$asst['name']} verified active on domain: " . ($dom ?: 'external site'),
-        $asst['organization_id'], $asst['id'], 'installations', 'success', ['domain' => $dom]
-    );
-    echo json_encode(['ok' => true, 'verified' => true, 'installation' => $row]);
+    if ($verifiedBool) {
+        $store->pushAdminNotification(
+            'widget_installed',
+            'Website Widget Visually Verified',
+            "Widget {$asst['name']} visibly rendered & verified on domain: " . ($dom ?: 'external site'),
+            $asst['organization_id'], $asst['id'], 'installations', 'success', ['domain' => $dom]
+        );
+    } elseif ($pingStatus === 'render_blocked') {
+        $store->pushAdminNotification(
+            'widget_render_blocked',
+            'Website Widget Hidden or Blocked',
+            "Embed script loaded for {$asst['name']} on " . ($dom ?: 'external site') . ", but launcher is not visible ({$diag['reason']}).",
+            $asst['organization_id'], $asst['id'], 'installations', 'warning', ['domain' => $dom]
+        );
+    }
+    echo json_encode(['ok' => true, 'verified' => $verifiedBool, 'pingStatus' => $pingStatus, 'diagnostics' => $diag, 'installation' => $row]);
     exit;
 }
 
@@ -1792,6 +1833,16 @@ if ($action === 'widget_chat') {
     ]);
     $store->recordUsageEvent($org['id'], $asst['id'], 'widget_chat', 1, $tokIn, $tokOut, $latMs);
     $store->updateWhere('conversations', ['id' => $cid], ['updated_at' => date('c'), 'lang' => $lang['code']]);
+    $curInst = $store->findOne('widget_installations', ['assistant_id' => $asst['id']]);
+    if ($curInst) {
+        $iDiag = json_decode((string)($curInst['diagnostics_json'] ?? '{}'), true) ?: [];
+        $iDiag['chatFunctional'] = true;
+        $iDiag['aiResponseSuccessful'] = true;
+        $store->updateWhere('widget_installations', ['id' => $curInst['id']], [
+            'ai_verified_at' => date('c'),
+            'diagnostics_json' => json_encode($iDiag, JSON_UNESCAPED_UNICODE)
+        ]);
+    }
     $limitMsgs = max(1, intval($sub['msg_limit'] ?? 50));
     $usedNow = intval($usage['messages'] ?? 0) + 1;
     if ($usedNow === intval(ceil($limitMsgs * 0.8)) || $usedNow >= $limitMsgs) {
@@ -2581,6 +2632,7 @@ if (strpos($action, 'sa_') === 0) {
         $curT = array_merge(novaSaasDefaultTheme(), json_decode((string)($cfg['theme_json'] ?? '{}'), true) ?: []);
         $curB = array_merge(novaSaasDefaultBehavior($asst['name']), json_decode((string)($cfg['behavior_json'] ?? '{}'), true) ?: []);
         if (isset($body['theme']) && is_array($body['theme'])) $curT = array_merge($curT, $body['theme']);
+        $curT['customLogoUrl'] = novaSaasNormalizeAssetUrl($curT['customLogoUrl'] ?? '');
         if (isset($body['behavior']) && is_array($body['behavior'])) $curB = array_merge($curB, $body['behavior']);
         $sysInstr = isset($body['systemInstructions']) ? substr(trim((string)$body['systemInstructions']), 0, 3000) : ($cfg['system_instructions'] ?? '');
         $store->updateWhere('assistant_configurations', ['assistant_id' => $aid], [
@@ -2913,7 +2965,8 @@ if (strpos($action, 'sa_') === 0) {
                 'assistantName' => $a['name'] ?? $ins['assistant_id'],
                 'widgetId' => $a['widget_id'] ?? '',
                 'organizationName' => $orgName,
-                'domainVerified' => intval($a['domain_verified'] ?? 0)
+                'domainVerified' => intval($a['domain_verified'] ?? 0),
+                'diagnostics' => json_decode((string)($ins['diagnostics_json'] ?? '{}'), true) ?: new \stdClass()
             ]);
             if ($searchQ !== '' && stripos(json_encode($row), $searchQ) === false) continue;
             $rows[] = $row;

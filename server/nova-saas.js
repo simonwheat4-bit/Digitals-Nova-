@@ -219,6 +219,21 @@ export function computeCommercialMetricsSnapshot(dataFilePath, filters = {}) {
     }
 }
 
+function normalizeAssetUrl(rawUrl) {
+    const s = String(rawUrl || '').trim();
+    if (!s || /^javascript:|^vbscript:|^data:image\/svg\+xml/i.test(s)) return '';
+    if (s.startsWith('//')) return 'https:' + s;
+    try {
+        const u = new URL(s);
+        if (!['http:', 'https:'].includes(u.protocol)) return '';
+        const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|::1)$/i.test(u.hostname) || /^(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(u.hostname);
+        if (u.protocol === 'http:' && !isLocal) u.protocol = 'https:';
+        return u.href;
+    } catch {
+        return '';
+    }
+}
+
 export function createSaasRouter(dataFilePath) {
     const emptyDb = emptySaasDb;
 
@@ -498,7 +513,8 @@ export function createSaasRouter(dataFilePath) {
         const secMap = { 'E-Commerce & Retail': '#0EA5E9', 'Healthcare & Clinics': '#10B981', 'Restaurant & Food': '#F97316', 'Agency & B2B Services': '#14B8A6' };
         const secondary = secMap[ind] || curT.secondaryColor || '#14B8A6';
         const biz = String(profile.businessName || asst.name || 'Assistant');
-        const theme = { ...defaultTheme(), ...curT, primaryColor: primary, secondaryColor: secondary, accentGlowColor: primary, eyeGlowColor: secondary, ...(profile.logoUrl ? { customLogoUrl: profile.logoUrl } : {}) };
+        const logoNorm = normalizeAssetUrl(profile.logoUrl || curT.customLogoUrl || '');
+        const theme = { ...defaultTheme(), ...curT, primaryColor: primary, secondaryColor: secondary, accentGlowColor: primary, eyeGlowColor: secondary, ...(logoNorm ? { customLogoUrl: logoNorm } : {}) };
         const prods = profile.catalogPreview || [];
         const chips = ['What products or services do you offer?', prods[0]?.name ? `Tell me pricing and details for ${prods[0].name}` : 'How does your pricing work?', 'How can I contact or order?'];
         const tpl = /commerce/i.test(ind) ? 'ecommerce' : (/health|clinic/i.test(ind) ? 'healthcare' : (/restaurant/i.test(ind) ? 'restaurant' : 'general'));
@@ -527,16 +543,22 @@ export function createSaasRouter(dataFilePath) {
         const readyForInstall = researchCompleted && identityOk;
         const domVerified = Number(asst.domain_verified) === 1 || !String(asst.primary_domain || '').trim();
         const inst = installs[0] || null;
-        const pingVerified = Boolean(inst && inst.ping_status === 'verified');
+        let instDiag = {};
+        try { instDiag = JSON.parse(String(inst?.diagnostics_json || '{}')); } catch {}
+        const hasRenderProof = Boolean(instDiag.containerMounted && instDiag.robotRendered && instDiag.launcherVisible);
+        const pingStatusRaw = String(inst?.ping_status || '');
+        const pingVerified = Boolean(inst && pingStatusRaw === 'verified' && hasRenderProof);
         const installedHost = normalizeHost(inst?.installed_domain || '');
         const primaryHost = normalizeHost(asst.primary_domain || '');
-        const domainMismatch = pingVerified && Boolean(installedHost && primaryHost && installedHost !== primaryHost);
+        const domainMismatch = Boolean(inst && ['verified', 'heartbeat_only', 'render_blocked'].includes(pingStatusRaw) && installedHost && primaryHost && installedHost !== primaryHost);
         const subSt = String(sub?.status || 'active').toLowerCase();
         const isSuspended = ['suspended', 'canceled', 'cancelled', 'expired'].includes(subSt);
 
         let installState = 'training_incomplete';
         if (isSuspended) installState = 'suspended';
         else if (domainMismatch) installState = 'domain_mismatch';
+        else if (inst && pingStatusRaw === 'render_blocked') installState = 'render_blocked';
+        else if (inst && (pingStatusRaw === 'heartbeat_only' || (pingStatusRaw === 'verified' && !hasRenderProof))) installState = 'heartbeat_only';
         else if (!readyForInstall) installState = 'training_incomplete';
         else if (pingVerified && asst.status === 'active' && domVerified) installState = 'live_verified';
         else if (pingVerified) installState = 'installed_not_activated';
@@ -548,6 +570,8 @@ export function createSaasRouter(dataFilePath) {
         if (!researchCompleted) issues.push('Zero website pages or knowledge documents are indexed yet. Run automatic research to build business knowledge.');
         if (!domVerified) issues.push('Website domain ownership is not verified yet.');
         if (domainMismatch) issues.push(`Installed widget reported domain '${installedHost}' instead of '${primaryHost}'.`);
+        if (inst && pingStatusRaw === 'render_blocked') issues.push(`Embed script loaded, but launcher is hidden or blocked (${instDiag.reason || 'CSS rule'}).`);
+        else if (inst && (pingStatusRaw === 'heartbeat_only' || (pingStatusRaw === 'verified' && !hasRenderProof))) issues.push('Heartbeat ping received without visible launcher render proof yet.');
         if (isSuspended) issues.push(`Subscription is '${subSt}'.`);
 
         let primaryNextAction = { id: 'run_research', label: 'Run Website Research', section: 'home' };
@@ -562,6 +586,18 @@ export function createSaasRouter(dataFilePath) {
             readyForInstall, readyLive, pagesCrawled, documentsCount: docs.length, chunksCount, productsCount,
             platform: prof.platform || 'Custom HTML', industry: prof.industry || 'General Business',
             domainVerified: domVerified, installationVerified: pingVerified, installationState: installState,
+            installDiagnostics: {
+                scriptLoaded: Boolean(instDiag.scriptLoaded),
+                configRetrieved: Boolean(instDiag.configRetrieved),
+                containerMounted: Boolean(instDiag.containerMounted),
+                robotRendered: Boolean(instDiag.robotRendered),
+                launcherVisible: Boolean(instDiag.launcherVisible),
+                chatFunctional: Boolean(instDiag.chatFunctional || inst?.ai_verified_at),
+                aiResponseSuccessful: Boolean(inst?.ai_verified_at || instDiag.aiResponseSuccessful),
+                boundingBox: instDiag.boundingBox || null,
+                reason: instDiag.reason || '',
+                lastCheckedAt: inst?.last_ping_at || ''
+            },
             validationTests: {
                 identity: { passed: identityOk, hits: idHits.length, label: 'Business identity & summary retrieval' },
                 offerings: { passed: offeringsOk, hits: productsCount || catHits.length, label: 'Products, services & pricing retrieval' },
@@ -934,6 +970,7 @@ export function createSaasRouter(dataFilePath) {
             }
             const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id) || {};
             const theme = { ...defaultTheme(), ...(JSON.parse(cfg.theme_json || '{}') || {}) };
+            theme.customLogoUrl = normalizeAssetUrl(theme.customLogoUrl || '');
             const beh = JSON.parse(cfg.behavior_json || `{"assistantName":"${asst.name}","welcomeMessage":"Hi! Ask me anything about ${asst.name}.","suggestedQuestions":["What do you offer?","How does pricing work?"],"enableLeadCapture":true,"enableHumanHandoff":true}`);
             const cfgVersion = crypto.createHash('sha256').update(String(cfg.updated_at || asst.updated_at || '')).digest('hex').slice(0, 10);
             const convId = `conv_${crypto.randomBytes(6).toString('hex')}`;
@@ -945,12 +982,40 @@ export function createSaasRouter(dataFilePath) {
             const wid = body.widgetId || '';
             const asst = db.ai_assistants.find(a => a.widget_id === wid);
             if (!asst) return send(404, { ok: false, error: 'Widget not found' });
-            const row = { id: `inst_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, platform: body.platform || 'html', installed_domain: normalizeHost(body.domain || req.headers.origin || ''), ping_status: 'verified', last_ping_at: new Date().toISOString() };
+            const rawDiag = body.renderDiagnostics && typeof body.renderDiagnostics === 'object' ? body.renderDiagnostics : {};
+            const existingInst = db.widget_installations.find(i => i.assistant_id === asst.id);
+            let prevDiag = {};
+            try { prevDiag = JSON.parse(existingInst?.diagnostics_json || '{}'); } catch {}
+            let pingStatus = 'heartbeat_only';
+            let verifiedBool = false;
+            let diag = {};
+            if (Object.keys(rawDiag).length > 0) {
+                diag = {
+                    scriptLoaded: Boolean(rawDiag.scriptLoaded),
+                    configRetrieved: Boolean(rawDiag.configRetrieved),
+                    containerMounted: Boolean(rawDiag.containerMounted),
+                    robotRendered: Boolean(rawDiag.robotRendered),
+                    launcherVisible: Boolean(rawDiag.launcherVisible),
+                    chatFunctional: Boolean(rawDiag.chatFunctional || prevDiag.chatFunctional),
+                    aiResponseSuccessful: Boolean(prevDiag.aiResponseSuccessful || existingInst?.ai_verified_at),
+                    boundingBox: rawDiag.boundingBox || null,
+                    reason: String(rawDiag.reason || '')
+                };
+                if (diag.containerMounted && diag.robotRendered && diag.launcherVisible) {
+                    pingStatus = 'verified';
+                    verifiedBool = true;
+                } else {
+                    pingStatus = 'render_blocked';
+                }
+            }
+            const row = { id: existingInst?.id || `inst_${crypto.randomBytes(4).toString('hex')}`, assistant_id: asst.id, platform: body.platform || 'html', installed_domain: normalizeHost(body.domain || req.headers.origin || ''), ping_status: pingStatus, diagnostics_json: JSON.stringify(diag), ai_verified_at: existingInst?.ai_verified_at || '', last_ping_at: new Date().toISOString() };
             db.widget_installations = db.widget_installations.filter(i => i.assistant_id !== asst.id);
             db.widget_installations.push(row);
-            pushAdminNotif(db, { eventType: 'widget_installed', title: 'New Website Widget Installation Verified', message: `Widget ${asst.name} verified on ${row.installed_domain || 'external site'}.`, organizationId: asst.organization_id, assistantId: asst.id, targetModule: 'installations', severity: 'success' });
+            if (verifiedBool) {
+                pushAdminNotif(db, { eventType: 'widget_installed', title: 'Website Widget Visually Verified', message: `Widget ${asst.name} visibly rendered on ${row.installed_domain || 'external site'}.`, organizationId: asst.organization_id, assistantId: asst.id, targetModule: 'installations', severity: 'success' });
+            }
             writeDb(db);
-            return send(200, { ok: true, verified: true, installation: row });
+            return send(200, { ok: true, verified: verifiedBool, pingStatus, diagnostics: diag, installation: row });
         }
 
         if (action === 'widget_lead_submit') {
@@ -1038,6 +1103,15 @@ export function createSaasRouter(dataFilePath) {
             const shouldLead = /price|quote|book|appointment|cost|buy|order|contact/i.test(msg);
             db.messages.push({ id: `msg_${crypto.randomBytes(5).toString('hex')}`, conversation_id: cid, assistant_id: asst.id, role: 'assistant', content: reply, created_at: new Date().toISOString() });
             db.usage_events.push({ id: `ue_${crypto.randomBytes(4).toString('hex')}`, organization_id: org.id, assistant_id: asst.id, month_key: new Date().toISOString().slice(0, 7), event_type: 'widget_chat', messages_delta: 1, tokens_in: 80, tokens_out: 120, cost_usd: 0.00006, latency_ms: 45, created_at: new Date().toISOString() });
+            const curInst = db.widget_installations.find(i => i.assistant_id === asst.id);
+            if (curInst) {
+                curInst.ai_verified_at = new Date().toISOString();
+                let idg = {};
+                try { idg = JSON.parse(curInst.diagnostics_json || '{}'); } catch {}
+                idg.chatFunctional = true;
+                idg.aiResponseSuccessful = true;
+                curInst.diagnostics_json = JSON.stringify(idg);
+            }
             writeDb(db);
             return send(200, { ok: true, conversationId: cid, reply, language: lang, sources: chunks.map(c => ({ title: c.title, url: c.source_url })), leadCapturePrompt: shouldLead, handoffRequested: handoff });
         }
@@ -1468,7 +1542,8 @@ export function createSaasRouter(dataFilePath) {
                 const asstMap = Object.fromEntries(db.ai_assistants.map(a => [a.id, a]));
                 const rows = db.widget_installations.map(i => {
                     const a = asstMap[i.assistant_id] || {};
-                    return { ...i, assistantName: a.name || i.assistant_id, widgetId: a.widget_id || '', organizationName: orgMap[a.organization_id]?.name || '', domainVerified: a.domain_verified || 0 };
+                    let diag = {}; try { diag = JSON.parse(i.diagnostics_json || '{}'); } catch {}
+                    return { ...i, assistantName: a.name || i.assistant_id, widgetId: a.widget_id || '', organizationName: orgMap[a.organization_id]?.name || '', domainVerified: a.domain_verified || 0, diagnostics: diag };
                 });
                 return send(200, { ok: true, installations: rows, verifiedDomains: db.verified_domains });
             }
@@ -1791,7 +1866,7 @@ export function createSaasRouter(dataFilePath) {
             const cfg = db.assistant_configurations.find(c => c.assistant_id === asst.id);
             const curT = JSON.parse(cfg.theme_json || '{}');
             const curB = JSON.parse(cfg.behavior_json || '{}');
-            if (body.theme) Object.assign(curT, body.theme);
+            if (body.theme) { Object.assign(curT, body.theme); curT.customLogoUrl = normalizeAssetUrl(curT.customLogoUrl || ''); }
             if (body.behavior) Object.assign(curB, body.behavior);
             if (body.systemInstructions !== undefined) {
                 cfg.system_instructions = body.systemInstructions;

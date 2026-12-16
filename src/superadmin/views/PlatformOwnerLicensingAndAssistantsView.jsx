@@ -837,8 +837,26 @@ export function InstallationsAndCodeGenView() {
               <StatusBadge tone={codeData.domainVerified ? 'emerald' : 'amber'}>{codeData.domainVerified ? 'Domain Verified' : 'Domain Pending Verification'}</StatusBadge>
               <StatusBadge tone="indigo">Detected: {rd.platform || 'Custom HTML'}</StatusBadge>
               <StatusBadge tone="indigo">Config v{codeData.configVersion}</StatusBadge>
-              <StatusBadge tone={rd.installationState === 'live_verified' ? 'emerald' : 'neutral'}>Install: {codeData.installationStatus}</StatusBadge>
+              <StatusBadge tone={rd.installationState === 'live_verified' ? 'emerald' : (rd.installationState === 'render_blocked' ? 'red' : 'neutral')}>Install: {codeData.installationStatus}</StatusBadge>
             </div>
+
+            {rd.installDiagnostics && (
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5 items-center">
+                <span className="font-semibold text-slate-700 dark:text-slate-200 mr-1">Render Diagnostics:</span>
+                {[
+                  ['Script Loaded', rd.installDiagnostics.scriptLoaded],
+                  ['Config Retrieved', rd.installDiagnostics.configRetrieved],
+                  ['Mounted', rd.installDiagnostics.containerMounted],
+                  ['Robot Rendered', rd.installDiagnostics.robotRendered],
+                  ['Launcher Visible', rd.installDiagnostics.launcherVisible],
+                  ['Chat Functional', rd.installDiagnostics.chatFunctional],
+                  ['AI Verified', rd.installDiagnostics.aiResponseSuccessful],
+                ].map(([lbl, ok]) => (
+                  <StatusBadge key={lbl} tone={ok ? 'emerald' : 'neutral'}>{ok ? '✓' : '○'} {lbl}</StatusBadge>
+                ))}
+                {rd.installDiagnostics.reason && <span className="text-rose-600 font-semibold ml-1">{rd.installDiagnostics.reason}</span>}
+              </div>
+            )}
 
             <div>
               <div className="font-bold text-slate-900 dark:text-slate-100 mb-2">1. Select Target Website Platform</div>

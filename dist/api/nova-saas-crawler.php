@@ -15,6 +15,26 @@ if (!function_exists('novaSaasNormalizeHost')) {
     }
 }
 
+if (!function_exists('novaSaasNormalizeAssetUrl')) {
+    function novaSaasNormalizeAssetUrl($rawUrl) {
+        $s = trim((string)$rawUrl);
+        if ($s === '') return '';
+        if (preg_match('/^(?:javascript|vbscript|data:image\/svg\+xml)/i', $s)) return '';
+        if (strpos($s, '//') === 0) $s = 'https:' . $s;
+        $p = @parse_url($s);
+        if (!$p || empty($p['scheme']) || empty($p['host'])) return '';
+        $scheme = strtolower((string)$p['scheme']);
+        if (!in_array($scheme, ['http', 'https'], true)) return '';
+        $host = strtolower((string)$p['host']);
+        $isLocal = in_array($host, ['localhost', '127.0.0.1', '0.0.0.0', '::1'], true)
+            || preg_match('/^(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)/', $host);
+        if ($scheme === 'http' && !$isLocal) {
+            $s = 'https://' . substr($s, 7);
+        }
+        return $s;
+    }
+}
+
 if (!function_exists('novaSaasIsPrivateIp')) {
     function novaSaasIsPrivateIp($ip) {
         $ip = trim((string)$ip);
@@ -301,11 +321,11 @@ if (!function_exists('novaSaasExtractHtml')) {
             return $s;
         };
         if (preg_match('/<img[^>]+(?:class|id|alt)=["\'][^"\']*logo[^"\']*["\'][^>]+src=["\']([^"\']+)["\']/i', $htmlStr, $lm1)) {
-            $logoUrl = $resolveRel($lm1[1]);
+            $logoUrl = novaSaasNormalizeAssetUrl($resolveRel($lm1[1]));
         } elseif (preg_match('/<link[^>]+rel=["\'](?:apple-touch-icon|icon)["\'][^>]+href=["\']([^"\']+)["\']/i', $htmlStr, $lm2)) {
-            $logoUrl = $resolveRel($lm2[1]);
+            $logoUrl = novaSaasNormalizeAssetUrl($resolveRel($lm2[1]));
         } elseif (preg_match('/<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']/i', $htmlStr, $lm3)) {
-            $logoUrl = $resolveRel($lm3[1]);
+            $logoUrl = novaSaasNormalizeAssetUrl($resolveRel($lm3[1]));
         }
 
         // JSON-LD structured data
@@ -837,7 +857,7 @@ if (!function_exists('novaSaasBuildBrandedRobot')) {
             'SaaS & Software' => '#6366F1'
         ];
         $secondary = $secondaryMap[$industry] ?? '#14B8A6';
-        $logoUrl = trim((string)($profile['logoUrl'] ?? ($curTheme['customLogoUrl'] ?? '')));
+        $logoUrl = novaSaasNormalizeAssetUrl($profile['logoUrl'] ?? ($curTheme['customLogoUrl'] ?? ''));
 
         $theme = array_merge([
             'primaryColor' => $primary,
@@ -862,6 +882,7 @@ if (!function_exists('novaSaasBuildBrandedRobot')) {
         $theme['primaryColor'] = $primary;
         $theme['secondaryColor'] = $secondary;
         if ($logoUrl !== '') $theme['customLogoUrl'] = $logoUrl;
+        elseif (!empty($theme['customLogoUrl'])) $theme['customLogoUrl'] = novaSaasNormalizeAssetUrl($theme['customLogoUrl']);
 
         $prods = $profile['catalogPreview'] ?? [];
         $topProdName = !empty($prods[0]['name']) ? $prods[0]['name'] : '';
@@ -941,10 +962,14 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
 
         $domVerified = intval($asst['domain_verified'] ?? 0) === 1 || trim((string)($asst['primary_domain'] ?? '')) === '';
         $inst = $installs[0] ?? null;
-        $pingVerified = ($inst && ($inst['ping_status'] ?? '') === 'verified');
+        $instDiag = json_decode((string)($inst['diagnostics_json'] ?? '{}'), true);
+        if (!is_array($instDiag)) $instDiag = [];
+        $hasRenderProof = !empty($instDiag['containerMounted']) && !empty($instDiag['robotRendered']) && !empty($instDiag['launcherVisible']);
+        $pingVerified = ($inst && ($inst['ping_status'] ?? '') === 'verified' && $hasRenderProof);
+        $rawPingStatus = strtolower((string)($inst['ping_status'] ?? ''));
         $installedHost = novaSaasNormalizeHost($inst['installed_domain'] ?? '');
         $primaryHost = novaSaasNormalizeHost($asst['primary_domain'] ?? '');
-        $domainMismatch = ($pingVerified && $installedHost !== '' && $primaryHost !== '' && $installedHost !== $primaryHost);
+        $domainMismatch = ($inst && in_array($rawPingStatus, ['verified', 'heartbeat_only', 'render_blocked'], true) && $installedHost !== '' && $primaryHost !== '' && $installedHost !== $primaryHost);
         $subStatus = strtolower((string)($sub['status'] ?? 'active'));
         $isSuspended = in_array($subStatus, ['suspended', 'canceled', 'cancelled', 'expired'], true);
 
@@ -967,6 +992,11 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
         if ($domainMismatch) {
             $issues[] = "Installed widget reported domain '{$installedHost}' instead of configured '{$primaryHost}'.";
         }
+        if ($inst && $rawPingStatus === 'render_blocked') {
+            $issues[] = 'Widget script loaded on ' . ($installedHost ?: 'external site') . ', but visible launcher rendering failed' . (!empty($instDiag['reason']) ? ': ' . $instDiag['reason'] : '.');
+        } elseif ($inst && ($rawPingStatus === 'heartbeat_only' || ($rawPingStatus === 'verified' && !$hasRenderProof))) {
+            $issues[] = 'Heartbeat ping received without visible launcher render proof yet. Open the website in a real browser to verify visible rendering.';
+        }
         if ($isSuspended) {
             $issues[] = "Subscription status is '{$subStatus}'. Reactivate billing or redeem an activation code to resume widget replies.";
         }
@@ -975,6 +1005,8 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
         $installState = 'training_incomplete';
         if ($isSuspended) $installState = 'suspended';
         elseif ($domainMismatch) $installState = 'domain_mismatch';
+        elseif ($inst && $rawPingStatus === 'render_blocked') $installState = 'render_blocked';
+        elseif ($inst && ($rawPingStatus === 'heartbeat_only' || ($rawPingStatus === 'verified' && !$hasRenderProof))) $installState = 'heartbeat_only';
         elseif (!$readyForInstall) $installState = 'training_incomplete';
         elseif ($pingVerified && ($asst['status'] ?? '') === 'active' && $domVerified) $installState = 'live_verified';
         elseif ($pingVerified) $installState = 'installed_not_activated';
@@ -1006,6 +1038,21 @@ if (!function_exists('novaSaasEvaluateReadiness')) {
             'domainVerified' => $domVerified,
             'installationVerified' => $pingVerified,
             'installationState' => $installState,
+            'installDiagnostics' => [
+                'scriptLoaded' => !empty($instDiag['scriptLoaded']),
+                'configRetrieved' => !empty($instDiag['configRetrieved']),
+                'containerMounted' => !empty($instDiag['containerMounted']),
+                'robotRendered' => !empty($instDiag['robotRendered']),
+                'launcherVisible' => !empty($instDiag['launcherVisible']),
+                'chatFunctional' => !empty($instDiag['chatFunctional']) || !empty($inst['ai_verified_at']),
+                'aiResponseSuccessful' => !empty($inst['ai_verified_at']) || !empty($instDiag['aiResponseSuccessful']),
+                'boundingBox' => $instDiag['boundingBox'] ?? null,
+                'viewport' => $instDiag['viewport'] ?? null,
+                'occludedBy' => (string)($instDiag['occludedBy'] ?? ''),
+                'reason' => (string)($instDiag['reason'] ?? ''),
+                'lastCheckedAt' => (string)($inst['last_ping_at'] ?? ''),
+                'aiVerifiedAt' => (string)($inst['ai_verified_at'] ?? '')
+            ],
             'validationTests' => [
                 'identity' => ['passed' => $identityOk, 'hits' => count($idHits), 'label' => 'Business identity & summary retrieval'],
                 'offerings' => ['passed' => $offeringsOk, 'hits' => $productsCount > 0 ? $productsCount : count($catHits), 'label' => 'Products, services & pricing retrieval'],

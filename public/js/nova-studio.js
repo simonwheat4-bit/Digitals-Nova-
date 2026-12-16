@@ -374,21 +374,34 @@
         if ($('install-wp-shortcode')) $('install-wp-shortcode').textContent = `[nova_ai id="${wid}"]`;
 
         const stateLabels = {
-            live_verified: ['Live & Verified', 'st-badge-ok'],
-            installed_not_activated: ['Installed (Activate to Go Live)', 'st-badge-warn'],
+            live_verified: ['Live & Render Verified', 'st-badge-ok'],
+            render_blocked: ['Hidden / Blocked by Site CSS', 'st-badge-err'],
+            heartbeat_only: ['Ping Only — Awaiting Render Proof', 'st-badge-warn'],
+            installed_not_activated: ['Rendered (Activate to Go Live)', 'st-badge-warn'],
             code_generated: ['Ready to Install', 'st-badge'],
             not_installed: ['Domain Verification Needed', 'st-badge-warn'],
             domain_mismatch: ['Domain Mismatch', 'st-badge-err'],
             suspended: ['Subscription Suspended', 'st-badge-err'],
             training_incomplete: ['Training Incomplete', 'st-badge-warn']
         };
+        const diag = r.installDiagnostics || {};
         const stInfo = stateLabels[r.installationState || 'not_installed'] || ['Pending', 'st-badge'];
+        const diagSteps = [
+            ['Script loaded', diag.scriptLoaded],
+            ['Config retrieved', diag.configRetrieved],
+            ['Container mounted', diag.containerMounted],
+            ['Robot rendered', diag.robotRendered],
+            ['Launcher visible', diag.launcherVisible],
+            ['Chat functional', diag.chatFunctional],
+            ['AI response verified', diag.aiResponseSuccessful]
+        ];
         if ($('inst-status-summary')) {
             $('inst-status-summary').innerHTML = `
                 <div class="st-kpi"><div class="st-kpi-label">Assistant &amp; Website</div><div style="font-weight:700;margin-top:6px;">${a.name}</div><div class="st-muted" style="margin:2px 0 0;">${a.primary_domain || 'No domain'}</div></div>
                 <div class="st-kpi"><div class="st-kpi-label">Detected Platform</div><div style="font-weight:700;margin-top:6px;">${r.platform || 'Custom HTML'}</div><div class="st-muted" style="margin:2px 0 0;">Knowledge: ${r.readyForInstall ? `${r.pagesCrawled} pages · Ready` : 'Incomplete'}</div></div>
                 <div class="st-kpi"><div class="st-kpi-label">Ownership &amp; Plan</div><div style="font-weight:700;margin-top:6px;">${r.domainVerified ? '✓ Domain Verified' : 'Pending Verification'}</div><div class="st-muted" style="margin:2px 0 0;">Plan: ${(sub.plan_id || 'trial').toUpperCase()} (${sub.status || 'active'})</div></div>
-                <div class="st-kpi"><div class="st-kpi-label">Installation Status</div><div style="margin-top:6px;"><span class="st-badge ${stInfo[1]}">${stInfo[0]}</span></div><div class="st-muted" style="margin:4px 0 0;">${inst ? `Domain: ${inst.installed_domain || '-'} (${(inst.last_ping_at || '').slice(0, 16)})` : 'Awaiting first heartbeat'}</div></div>
+                <div class="st-kpi"><div class="st-kpi-label">Installation Status</div><div style="margin-top:6px;"><span class="st-badge ${stInfo[1]}">${stInfo[0]}</span></div><div class="st-muted" style="margin:4px 0 0;">${inst ? `${inst.installed_domain || '-'} · ${diag.boundingBox ? `${diag.boundingBox.width}×${diag.boundingBox.height}px` : 'no box'} (${(inst.last_ping_at || '').slice(0, 16)})` : 'Awaiting browser render verification'}</div></div>
+                <div class="st-kpi" style="grid-column:1 / -1;"><div class="st-kpi-label">Live Rendering &amp; AI Verification Diagnostics</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${diagSteps.map(([lbl, ok]) => `<span class="st-badge ${ok ? 'st-badge-ok' : 'st-badge'}">${ok ? '✓' : '○'} ${lbl}</span>`).join('')}</div>${diag.reason ? `<div style="margin-top:6px;font-size:12px;color:#B91C1C;">Block diagnostic: ${String(diag.reason).replace(/</g, '&lt;')}</div>` : ''}</div>
             `;
         }
         if ($('inst-troubleshoot-box')) {
@@ -446,9 +459,16 @@
         if ($('inst-robot-summary')) $('inst-robot-summary').textContent = `${a.name} · Branded NOVA Robot`;
         if ($('inst-config-ver-badge')) $('inst-config-ver-badge').textContent = r.readyLive ? 'Live Synced' : 'Sandbox Preview';
         if ($('install-ping-status')) {
-            $('install-ping-status').textContent = inst
-                ? `Verified active ping on ${inst.installed_domain || 'website'} (${(inst.last_ping_at || '').slice(0, 19)})`
-                : 'Awaiting live widget ping. After installing code on a public page, visit that page once and click Verify Installation.';
+            const dg = r.installDiagnostics || {};
+            if (inst && dg.launcherVisible) {
+                $('install-ping-status').textContent = `Visibly rendered (${dg.boundingBox?.width || 64}×${dg.boundingBox?.height || 64}px) on ${inst.installed_domain || 'website'} (${(inst.last_ping_at || '').slice(0, 19)})`;
+            } else if (inst && inst.ping_status === 'render_blocked') {
+                $('install-ping-status').textContent = `Warning: Script loaded on ${inst.installed_domain || 'website'}, but launcher was hidden (${dg.reason || 'CSS rule'}).`;
+            } else if (inst) {
+                $('install-ping-status').textContent = `Heartbeat only from ${inst.installed_domain || 'website'} — reload site in browser to confirm visible rendering.`;
+            } else {
+                $('install-ping-status').textContent = 'Awaiting live browser render verification. After installing code, open a public page and click Verify Installation.';
+            }
         }
     }
 
