@@ -18,3 +18,9 @@ scratch/
 server/data/nova/
 api/data/nova/
 **/nova_auth_secret.key
+rankpulse-backend/.venv/
+rankpulse-backend/data/
+rankpulse-backend/.pytest_cache/
+**/__pycache__/
+*.sqlite
+*.sqlite3

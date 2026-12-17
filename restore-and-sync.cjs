@@ -22,6 +22,19 @@ try {
   console.warn('Pricing catalog export warning:', e.message);
 }
 
+// Keep RankPulse Knowledge Engine synced from single canonical source into api/rankpulse/
+try {
+  const rpSrc = path.join(__dirname, 'rankpulse-backend', 'knowledge', 'google_seo_rules.json');
+  const rpDstDir = path.join(__dirname, 'api', 'rankpulse');
+  if (fs.existsSync(rpSrc)) {
+    fs.mkdirSync(rpDstDir, { recursive: true });
+    fs.copyFileSync(rpSrc, path.join(rpDstDir, 'google_seo_rules.json'));
+    console.log('✓ Synced canonical google_seo_rules.json to api/rankpulse/');
+  }
+} catch (e) {
+  console.warn('RankPulse rules sync warning:', e.message);
+}
+
 // Keep portal/api PHP files mirrored from root api/
 ['bootstrap.php', 'sync.php', 'nova-core.php', 'nova-ai.php', 'nova-saas-db.php', 'nova-saas-crawler.php', 'nova-saas-installer.php', 'nova-saas.php', 'pricing-catalog.json'].forEach(apiFile => {
   const srcApi = path.join(__dirname, 'api', apiFile);
@@ -120,7 +133,7 @@ targetDirectories.forEach(destDir => {
       });
     }
   });
-  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations'].forEach(folder => {
+  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations', 'tools'].forEach(folder => {
     if (fs.existsSync(folder)) {
       copyFolderRecursiveSync(folder, path.join(destDir, folder));
     }
@@ -153,6 +166,11 @@ const redirectRules = `/nova-ai-for-business /nova-ai              301!
 /nova-ai/studio     /nova-ai/studio/index.html 200
 /nova-ai/studio/*   /nova-ai/studio/index.html 200
 /nova-ai            /nova-ai.html          200
+/tools              /tools/index.html      200
+/tools/             /tools/index.html      200
+/tools/seo-auditor  /tools/seo-auditor/index.html 200
+/tools/seo-auditor/ /tools/seo-auditor/index.html 200
+/api/rankpulse/:route /api/rankpulse.php?route=:route 200
 /super-admin/nova-saas   /portal/index.html?view=super-admin 200
 /super-admin/nova-saas/* /portal/index.html?view=super-admin 200
 /pricing            /pricing.html           200
@@ -299,6 +317,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^portal/admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^nova-ai/studio/?$ nova-ai/studio/index.html [L,QSA]
   RewriteRule ^nova-ai/?$ nova-ai.html [L,QSA]
+  RewriteRule ^tools/seo-auditor/?$ tools/seo-auditor/index.html [L,QSA]
+  RewriteRule ^tools/?$ tools/index.html [L,QSA]
+  RewriteRule ^api/rankpulse/([A-Za-z0-9_-]+)/?$ api/rankpulse.php?route=$1 [L,QSA]
 
   # Automated Stripe & Card Payment Gateway Endpoints
   RewriteRule ^api/subscription/card-checkout/?$ api/stripe-checkout.php [L,QSA]
@@ -321,7 +342,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME}\\.html -f
   RewriteRule ^(.*)$ $1.html [L]
   # Block internal backend artifacts, SQLite DBs, vault keys & worker scripts from public HTTP access
-  RewriteRule ^(server|worker|\.digitalsnova_data)/ - [F,L]
+  RewriteRule ^(server|worker|rankpulse-backend|\.digitalsnova_data)/ - [F,L]
   RewriteRule \.(sqlite|sqlite3|db|key|log|bak)$ - [F,L]
 </IfModule>
 

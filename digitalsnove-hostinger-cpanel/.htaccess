@@ -22,6 +22,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^portal/admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^nova-ai/studio/?$ nova-ai/studio/index.html [L,QSA]
   RewriteRule ^nova-ai/?$ nova-ai.html [L,QSA]
+  RewriteRule ^tools/seo-auditor/?$ tools/seo-auditor/index.html [L,QSA]
+  RewriteRule ^tools/?$ tools/index.html [L,QSA]
+  RewriteRule ^api/rankpulse/([A-Za-z0-9_-]+)/?$ api/rankpulse.php?route=$1 [L,QSA]
 
   # Automated Stripe & Card Payment Gateway Endpoints
   RewriteRule ^api/subscription/card-checkout/?$ api/stripe-checkout.php [L,QSA]
@@ -44,7 +47,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME}\.html -f
   RewriteRule ^(.*)$ $1.html [L]
   # Block internal backend artifacts, SQLite DBs, vault keys & worker scripts from public HTTP access
-  RewriteRule ^(server|worker|.digitalsnova_data)/ - [F,L]
+  RewriteRule ^(server|worker|rankpulse-backend|.digitalsnova_data)/ - [F,L]
   RewriteRule .(sqlite|sqlite3|db|key|log|bak)$ - [F,L]
 </IfModule>
 

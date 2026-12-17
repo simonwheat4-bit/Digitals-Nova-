@@ -603,6 +603,36 @@ document.addEventListener('DOMContentLoaded', function () {
       ],
       futureSlotText: 'Extensible AI Tools suite &mdash; future DigitalsNova commercial AI products will appear here automatically upon release.'
     },
+    freeToolsMenu: {
+      label: 'Free Tools',
+      defaultHref: '/tools/',
+      tools: [
+        {
+          id: 'rankpulse-ai',
+          title: 'RankPulse AI — SEO Auditor',
+          badge: 'FREE TOOL',
+          icon: '&#128202;',
+          href: '/tools/seo-auditor/',
+          desc: 'Enterprise SEO, technical crawl, JSON-LD, accessibility, AEO/GEO &amp; mobile layout intelligence aligned with Google docs.',
+          tags: ['31 Google Checks', 'AI Smart Fixer', 'Free Audit']
+        },
+        {
+          id: 'tools-directory',
+          title: 'Free Tools Directory',
+          badge: 'ALL TOOLS',
+          icon: '&#128736;',
+          href: '/tools/',
+          desc: 'Explore DigitalsNova free website diagnostics, technical SEO utilities &amp; audit playbooks.',
+          tags: ['Technical SEO', 'No Login Gate', 'Verified Sources']
+        }
+      ],
+      quickLinks: [
+        { label: 'Run Free SEO Audit &rarr;', href: '/tools/seo-auditor/' },
+        { label: 'Google Guidelines Catalog &rarr;', href: '/tools/seo-auditor/#knowledge-catalog' },
+        { label: 'Explore SEO Services &rarr;', href: '/service-seo' }
+      ],
+      footerNote: 'RankPulse AI &mdash; Powered by DigitalsNova &middot; Free public diagnostics without signup gates.'
+    },
     aiCategory: {
       key: 'ai',
       title: 'AI Consulting &amp; Automation',
@@ -761,9 +791,101 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Hydrate AI Tools nav + AI Consulting Services uniformly across every page + mobile drawer
+  function buildFreeToolsDropdownHtml(cfg) {
+    const cardsHtml = (cfg.tools || []).map((t) =>
+      '<a href="' + t.href + '" class="dropdown-item" data-free-tool="' + t.id + '">' +
+        '<span class="icon-box">' + t.icon + '</span>' +
+        '<div class="dropdown-item-content">' +
+          '<div class="dropdown-item-title">' + t.title + '</div>' +
+          '<div class="dropdown-item-sub">' + t.desc + '</div>' +
+          '<div class="dropdown-subtags">' +
+            '<span class="dropdown-subtag" style="background:rgba(16,185,129,0.14);color:#047857;font-weight:700;">' + t.badge + '</span>' +
+            (t.tags || []).map((tg) => '<span class="dropdown-subtag">' + tg + '</span>').join('') +
+          '</div>' +
+        '</div>' +
+      '</a>'
+    ).join('');
+    const quickHtml = (cfg.quickLinks || []).map((q) =>
+      '<a href="' + q.href + '">' + q.label + '</a>'
+    ).join('');
+    return (
+      '<div class="ds-ai-tools-head">' +
+        '<span>DigitalsNova Free Tools</span>' +
+        '<small>RankPulse AI Suite</small>' +
+      '</div>' +
+      '<div class="ds-ai-tools-products">' + cardsHtml + '</div>' +
+      '<div class="ds-ai-future-slot" aria-label="Free tools access note">' +
+        '<span>&#10024; ' + cfg.footerNote + '</span>' +
+      '</div>' +
+      '<div class="ds-ai-tools-quick">' + quickHtml + '</div>' +
+      '<div class="dropdown-footer">' +
+        '<a href="/tools/seo-auditor/">Launch RankPulse AI SEO Auditor &rarr;</a>' +
+        '<a href="/tools/" style="color:#64748B;">Browse Tools Directory &rarr;</a>' +
+      '</div>'
+    );
+  }
+
+  function ensureFreeToolsNavDom() {
+    const cfg = DS_NAV_CONFIG.freeToolsMenu;
+    if (!cfg) return;
+    const isToolsActive = /^\/tools(\/|$)/i.test(window.location.pathname || '');
+
+    document.querySelectorAll('nav.main-nav').forEach((mainNav) => {
+      let ftParent = mainNav.querySelector('.ds-free-tools-parent');
+      if (!ftParent) {
+        ftParent = document.createElement('div');
+        ftParent.className = 'dropdown-parent ds-free-tools-parent';
+        ftParent.innerHTML =
+          '<a href="' + cfg.defaultHref + '" class="nav-link' + (isToolsActive ? ' active' : '') + '" aria-haspopup="true" aria-expanded="false">' + cfg.label + ' &#9662;</a>' +
+          '<div class="dropdown-menu dropdown-menu-ai-tools dropdown-menu-free-tools" role="menu"></div>';
+        const aiParent = mainNav.querySelector('.ds-ai-tools-parent');
+        if (aiParent && aiParent.nextSibling) {
+          mainNav.insertBefore(ftParent, aiParent.nextSibling);
+        } else {
+          mainNav.appendChild(ftParent);
+        }
+      }
+      const triggerLink = ftParent.querySelector(':scope > a.nav-link');
+      if (triggerLink) {
+        triggerLink.setAttribute('href', cfg.defaultHref);
+        triggerLink.setAttribute('aria-haspopup', 'true');
+        if (isToolsActive) triggerLink.classList.add('active');
+      }
+      const menuEl = ftParent.querySelector('.dropdown-menu-free-tools');
+      if (menuEl) menuEl.innerHTML = buildFreeToolsDropdownHtml(cfg);
+    });
+
+    document.querySelectorAll('nav.drawer-nav').forEach((drawerNav) => {
+      let ftNode = drawerNav.querySelector('.drawer-free-tools-node');
+      const itemsHtml = (cfg.tools || []).map((t) =>
+        '<a href="' + t.href + '">&rarr; ' + t.title + '</a>'
+      ).join('') + '<a href="/service-seo">&rarr; DigitalsNova SEO Services</a>';
+      if (!ftNode) {
+        ftNode = document.createElement('div');
+        ftNode.className = 'drawer-srv-node drawer-free-tools-node';
+        ftNode.innerHTML =
+          '<div class="drawer-srv-row">' +
+            '<a href="' + cfg.defaultHref + '" style="color:#059669;font-weight:800;">&#128202; ' + cfg.label + ' <span style="background:#ECFDF5;color:#047857;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">FREE</span></a>' +
+            '<button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Free Tools menu">&#9662;</button>' +
+          '</div>' +
+          '<div class="drawer-srv-children">' + itemsHtml + '</div>';
+        const aiNode = drawerNav.querySelector('.drawer-ai-tools-node');
+        if (aiNode && aiNode.nextSibling) {
+          drawerNav.insertBefore(ftNode, aiNode.nextSibling);
+        } else {
+          drawerNav.appendChild(ftNode);
+        }
+      } else {
+        const childrenEl = ftNode.querySelector('.drawer-srv-children');
+        if (childrenEl) childrenEl.innerHTML = itemsHtml;
+      }
+    });
+  }
+
+  // Hydrate AI Tools & Free Tools nav + AI Consulting Services uniformly across every page + mobile drawer
   function hydrateCentralizedNav() {
     ensureAiToolsNavDom();
+    ensureFreeToolsNavDom();
     const aiCfg = DS_NAV_CONFIG.aiCategory;
     document.querySelectorAll('.ds-srv-trigger[data-srv="ai"]').forEach((tr) => {
       const link = tr.querySelector('a.ds-srv-trigger-link');
