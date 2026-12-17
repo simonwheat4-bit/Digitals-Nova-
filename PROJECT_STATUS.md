@@ -21,11 +21,19 @@
 - [x] **Stage E**: Modular Gemini/OpenAI/Deterministic Smart Fixer (`cmsFixes` + copyable snippets), Context-Aware English/Roman-Urdu SEO Copilot (`route=copilot`), Multi-URL Competitor Comparison (`route=compare`), GSC/GA4/PSI/DataForSEO connector framework (`route=connectors`).
 
 ### Stage F (Deployment & Controlled Live Audits)
-- [ ] Deploy v3.0.0 build to Hostinger `main`, verify live production UI/API, and execute controlled authorized audits across DigitalsNova, Phlox, and permitted client sites.
+- [x] Deployed v3.0.0 build (`b5550c0` -> `af4d947` -> final polish) to Hostinger `main`, verified live `/tools/`, `/tools/seo-auditor/`, `/api/rankpulse/health` + `/rules` + `/connectors` + authenticated Super Admin `/admin_status`, and executed controlled live audits across DigitalsNova, Phlox, Al Tahir Clinics, Ciraut, and National Nimco.
 
 ### Verified Tests
 - `rankpulse-backend/.venv/Scripts/python -m pytest -q`: **13/13 passed** (Knowledge Engine v3, classification, SSRF blocking, tenant isolation, tasks, share links, Roman-Urdu Copilot).
-- `test_rankpulse_e2e.mjs` (Full Chromium + FastAPI + Playwright `axe-core` E2E): **passed** (`exit code 0`, sticky TOC, CGNAT SSRF block, SEOptimer report UI, Show Details/Mark Fixed/Share Link, Playwright Chromium screenshots + `axe-core`, Copilot, 2-site live Competitor Comparison, `?share=` `noindex` enforcement, `375×812` mobile zero overflow, 0 page errors).
+- `test_rankpulse_e2e.mjs` (Local Chromium + FastAPI + Playwright `axe-core` E2E): **passed** (`exit code 0`, sticky TOC, CGNAT SSRF block, SEOptimer report UI, Show Details/Mark Fixed/Share Link, Playwright Chromium screenshots + `axe-core`, Copilot, 2-site live Competitor Comparison, `?share=` `noindex` enforcement, `375×812` mobile zero overflow, 0 page errors).
+- `verify_live_rankpulse_production.mjs` (Live `https://digitalsnova.com/` production E2E): **passed** (`exit code 0`, v3.0.0 health/rules/connectors, HTTP 403 block on `/rankpulse-backend/backend/main.py`, existing Phlox NOVA widget & Portal regression intact, authenticated Super Admin `admin_status`, 5 controlled target audits, desktop `1440×900` + mobile `375×812` zero overflow, live `?share=` `noindex`, 0 JS errors).
+
+### Controlled 5-Site Live Audit Summary (`2026-12-17`)
+- `https://digitalsnova.com/`: HTTP 200 · Score `86` (Coverage `78%`, High) · Platform `Custom HTML / PHP` · DNS SPF/DMARC Missing
+- `https://phloxofficial.com/`: HTTP 200 · Score `78` (Coverage `76%`, High) · Platform `Shopify` (`ecommerce`) · DNS SPF/DMARC Present
+- `https://altahirclinics.com/`: HTTP 200 · Score `69` (Coverage `78%`, High) · Platform `Shopify` · DNS SPF/DMARC Missing
+- `https://www.ciraut.com/`: HTTP 200 · Score `86` (Coverage `77%`, High) · Platform `Custom HTML / PHP` (`agency`) · DNS SPF/DMARC Present
+- `https://www.nationalnimco.com/`: HTTP 200 · Score `78` (Coverage `78%`, High) · Platform `Shopify` (`ecommerce`) · DNS SPF/DMARC Missing
 
 ### Transparent Infrastructure Blockers (External Credentials Required)
 - `PSI_API_KEY`: Anonymous Google PSI v5 quota returns HTTP `429` without an API key; UI surfaces honest diagnostic state rather than fabricating CWV metrics.

@@ -40,13 +40,14 @@ function rpJsonErr(string $msg, int $code = 400): void {
 }
 
 function rpIsAuthenticatedSuperAdmin(string $dataDir): bool {
-    $hdr = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
-    if (!preg_match('/Bearer\s+(\S+)/i', $hdr, $m)) return false;
-    $tok = $m[1];
-    $parts = explode('.', $tok);
-    if (count($parts) === 3 && function_exists('novaVerifyJwt')) {
-        $p = @novaVerifyJwt($tok, $dataDir);
-        if (is_array($p) && strcasecmp((string)($p['role'] ?? ''), 'superadmin') === 0) return true;
+    $tok = function_exists('dnExtractNovaAuthToken') ? dnExtractNovaAuthToken() : '';
+    if (!$tok) {
+        $hdr = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+        if (preg_match('/Bearer\s+(\S+)/i', $hdr, $m)) $tok = $m[1];
+    }
+    if ($tok && function_exists('dnVerifyNovaAuthToken')) {
+        $p = @dnVerifyNovaAuthToken($tok, $dataDir);
+        if (is_array($p) && in_array(strtoupper((string)($p['role'] ?? '')), ['SUPER_ADMIN', 'SUPERADMIN'], true)) return true;
     }
     return false;
 }
