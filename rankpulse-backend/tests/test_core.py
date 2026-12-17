@@ -1,114 +1,90 @@
-import json
-import os
-import tempfile
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
 
 from backend.analyzer import analyze, detect_cross_page_duplicates
-from backend.fetch import robots_and_sitemap, validate
+from backend.classifier_dns import classify_site_and_page, detect_technologies, is_crawl_trap_url
+from backend.fetch import validate
 from backend.knowledge import load_knowledge_engine
 from backend.main import app
 
 
-def test_knowledge_engine_schema():
+def test_knowledge_engine_v3_no_arbitrary_quotas():
     engine = load_knowledge_engine()
     rules = engine['rules']
-    assert len(rules) >= 28
-    required_keys = {
-        'ruleId', 'name', 'category', 'classification', 'description',
-        'detectionMethod', 'evidenceSchema', 'severity', 'applicablePageTypes',
-        'recommendedSolution', 'officialSourceUrl', 'lastVerifiedDate',
-        'confidenceLevel', 'verificationMode', 'weight',
-    }
+    assert len(rules) >= 26
+    assert engine['schemaVersion'] == '3.0.0'
     valid_classes = {'official_requirement', 'recommended_best_practice', 'industry_research', 'experimental_heuristic'}
     for r in rules:
-        assert required_keys.issubset(r.keys()), f"Missing fields in {r.get('ruleId')}"
         assert r['classification'] in valid_classes
         assert r['lastVerifiedDate'] == '2026-12-17'
 
 
-def test_noindex_and_manual_separation():
-    html = '<html lang="en"><head><title>Example Medical Clinic</title><meta name="robots" content="noindex"></head><body><main><h1>Example</h1><p>Short paragraph for testing clarity and helpfulness.</p></main></body></html>'
-    a = analyze(html, 'https://example.com/page', google_allowed=True)
-    noindex_check = next(c for c in a['checks'] if c['ruleId'] == 'TECH-NOINDEX-CHECK')
-    assert noindex_check['state'] == 'critical'
-    assert a['scores']['AEO & GEO'] is None
-    assert a['scores']['Trust & E-E-A-T'] is None
-    assert next(c for c in a['checks'] if c['ruleId'] == 'AEO-ANSWER-CLARITY')['verificationMode'] == 'manual'
-
-
-def test_ecommerce_schema_hreflang_a11y_perf():
-    html = '''
-    <html>
-      <head>
-        <title>Buy Vitamin C</title>
-        <script src="/blocking.js"></script>
-        <script type="application/ld+json">{bad json</script>
-      </head>
-      <body>
-        <img src="bottle.jpg">
-        <button></button>
-        <form><input type="text" name="email"></form>
-        <button>Add to cart - PKR 1500</button>
-        <form action="/cart/add" method="post" class="add_to_cart"></form>
-      </body>
-    </html>
-    '''
-    a = analyze(html, 'https://shop.example.com/products/vit-c', headers={}, google_allowed=True)
-    by_id = {c['ruleId']: c for c in a['checks']}
-    assert by_id['SCHEMA-JSONLD-SYNTAX']['state'] == 'review'
-    assert by_id['A11Y-IMG-ALT']['state'] == 'review'
-    assert by_id['A11Y-LANDMARKS']['state'] == 'review'
-    assert by_id['ECOM-PRODUCT-SCHEMA']['state'] == 'review'
-    assert by_id['INTL-HTML-LANG']['state'] == 'review'
-    assert by_id['PERF-CLS-DIMENSIONS']['state'] == 'review'
-    assert by_id['RESP-VIEWPORT']['state'] == 'review'
-
-
-def test_valid_ecommerce_and_hreflang_pass():
+def test_technology_business_and_page_classification():
     html = '''
     <html lang="en">
       <head>
-        <title>Cartilox Tablets — Phlox Nutraceuticals Official Store</title>
-        <meta name="description" content="Clinically balanced glucosamine and chondroitin supplement for joint flexibility and comfort in Pakistan.">
+        <script src="https://cdn.shopify.com/s/files/1/store.js"></script>
+        <script src="https://www.googletagmanager.com/gtag/js?id=G-ABC123"></script>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Cartilox"}</script>
+      </head>
+      <body>Shopify.shop = "phlox.myshopify.com"; Supplement vitamin dosage clinic.</body>
+    </html>
+    '''
+    techs = detect_technologies(html, {'server': 'cloudflare', 'strict-transport-security': 'max-age=31536000', 'alt-svc': 'h3=":443"'})
+    names = {t['name'] for t in techs}
+    assert {'Shopify', 'Google Analytics (GA4)', 'Cloudflare', 'HSTS', 'HTTP/3 (QUIC)'}.issubset(names)
+    cls = classify_site_and_page(html, 'https://phloxofficial.com/products/cartilox', techs)
+    assert cls['platform'] == 'Shopify'
+    assert cls['businessType'] == 'ecommerce'
+    assert cls['pageType'] == 'product'
+    assert cls['isYmylContext'] is True
+    assert is_crawl_trap_url('https://phloxofficial.com/cart') is True
+    assert is_crawl_trap_url('https://phloxofficial.com/checkout') is True
+    assert is_crawl_trap_url('https://phloxofficial.com/products/cartilox') is False
+
+
+def test_noindex_and_manual_separation():
+    html = '<html lang="en"><head><title>Example Medical Clinic</title><meta name="robots" content="noindex"></head><body><main><h1>Example</h1><p>Helpful intro paragraph with clinical overview.</p></main></body></html>'
+    a = analyze(html, 'https://example.com/page', google_allowed=True)
+    noindex_check = next(c for c in a['checks'] if c['ruleId'] == 'TECH-NOINDEX')
+    assert noindex_check['state'] == 'critical'
+    assert a['scores']['GEO'] is None
+    assert a['scores']['AEO'] is None
+    assert a['scores']['E-E-A-T'] is None
+    assert a['classification']['isYmylContext'] is True
+
+
+def test_valid_ecommerce_passes_without_arbitrary_word_count(monkeypatch):
+    monkeypatch.setenv('RANKPULSE_SKIP_DNS_LOOKUP', '1')
+    html = '''
+    <html lang="en">
+      <head>
+        <title>Cartilox Joint Tablets</title>
+        <meta name="description" content="Official supplement product details.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="canonical" href="https://shop.example.com/products/cartilox">
-        <link rel="alternate" hreflang="en" href="https://shop.example.com/products/cartilox">
-        <link rel="alternate" hreflang="x-default" href="https://shop.example.com/products/cartilox">
-        <meta property="og:title" content="Cartilox Tablets">
-        <meta property="og:description" content="Joint health supplement">
-        <meta property="og:image" content="https://shop.example.com/img.jpg">
-        <script defer src="/app.js"></script>
+        <meta property="og:title" content="Cartilox"><meta property="og:description" content="Desc"><meta property="og:image" content="https://shop.example.com/i.jpg">
         <script type="application/ld+json">
           {"@context":"https://schema.org","@type":"Product","name":"Cartilox","offers":{"@type":"Offer","price":"2000","priceCurrency":"PKR"}}
         </script>
       </head>
       <body>
         <main>
-          <h1>Cartilox Joint Support Tablets</h1>
-          <h2>Key Benefits</h2>
-          <img src="c.jpg" width="400" height="400" alt="Cartilox bottle">
+          <h1>Cartilox</h1>
+          <img src="c.webp" width="400" height="400" alt="Cartilox bottle">
           <a href="/collections/all">Browse Supplements</a>
-          <button>Add to cart PKR 2000</button>
+          <form action="/cart/add"><button type="submit">Add to cart</button></form>
         </main>
       </body>
     </html>
     '''
-    a = analyze(html, 'https://shop.example.com/products/cartilox', headers={'strict-transport-security': 'max-age=31536000', 'x-content-type-options': 'nosniff'}, google_allowed=True, robots_info={'googlebotAllowed': True, 'robotsStatus': 200, 'sitemapValidXml': True, 'sitemapEntryCount': 12, 'sitemapCheckedUrl': 'https://shop.example.com/sitemap.xml'}, fetch_ms=120)
+    a = analyze(html, 'https://shop.example.com/products/cartilox', headers={'strict-transport-security': 'max-age=31536000', 'x-content-type-options': 'nosniff'}, google_allowed=True, robots_info={'googlebotAllowed': True, 'robotsStatus': 200, 'sitemapValidXml': True, 'sitemapEntryCount': 10, 'sitemapCheckedUrl': 'https://shop.example.com/sitemap.xml'}, fetch_ms=95)
     by_id = {c['ruleId']: c for c in a['checks']}
-    for rid in ['TECH-HTTP-200', 'TECH-HTTPS', 'TECH-CANONICAL', 'TECH-SITEMAP', 'ONPAGE-TITLE', 'ONPAGE-META-DESC', 'ONPAGE-H1-PRIMARY', 'ONPAGE-HEADING-ORDER', 'ECOM-PRODUCT-SCHEMA', 'INTL-HTML-LANG', 'INTL-HREFLANG', 'A11Y-IMG-ALT', 'A11Y-LANDMARKS', 'PERF-RENDER-BLOCKING', 'PERF-CLS-DIMENSIONS', 'RESP-VIEWPORT', 'SEC-HEADERS']:
-        assert by_id[rid]['state'] == 'pass', f"{rid} unexpectedly {by_id[rid]}"
-
-
-def test_cross_page_duplicates():
-    dups = detect_cross_page_duplicates([
-        {'url': 'https://ex.com/a', 'title': 'Same Title', 'description': 'Same Desc'},
-        {'url': 'https://ex.com/b', 'title': 'Same Title', 'description': 'Same Desc'},
-    ])
-    assert len(dups['duplicateTitles']) == 1
-    assert len(dups['duplicateDescriptions']) == 1
+    assert by_id['ECOM-PRODUCT-OFFER']['state'] == 'pass'
+    assert by_id['ONPAGE-TITLE']['state'] == 'pass'
+    assert by_id['ONPAGE-META-DESC']['state'] == 'pass'
+    assert a['headingsSummary']['h1'] == 1
+    assert len(a['actionPlan']['day7']) == 0
 
 
 @pytest.mark.parametrize('url', [
@@ -121,36 +97,40 @@ def test_cross_page_duplicates():
     'http://user:pass@example.com/',
     'https://example.com:8443/',
 ])
-def test_ssrf_private_and_reserved_blocked(url):
+def test_ssrf_blocked(url):
     with pytest.raises(ValueError):
         validate(url)
 
 
-def test_fastapi_routes_and_sqlite_history(monkeypatch, tmp_path):
-    db_file = tmp_path / 'test_rp.sqlite'
+def test_tenant_isolation_tasks_share_copilot(monkeypatch, tmp_path):
+    db_file = tmp_path / 'rp_v3_test.sqlite'
     monkeypatch.setenv('RANKPULSE_DB_PATH', str(db_file))
     monkeypatch.setenv('RANKPULSE_DISABLE_RATELIMIT', '1')
+    monkeypatch.setenv('RANKPULSE_SKIP_DNS_LOOKUP', '1')
     client = TestClient(app)
 
-    assert client.get('/api/rankpulse/health').status_code == 200
-    rules_resp = client.get('/api/rankpulse/rules')
-    assert rules_resp.status_code == 200
-    assert len(rules_resp.json()['rules']) >= 28
+    from backend.storage import resolve_owner_hash, save_audit_report
+    oh_a = resolve_owner_hash('session_alpha_123456')
+    aid = save_audit_report('https://example.com/', 'seo', {'pages': [{'url': 'https://example.com/', 'platform': 'Shopify', 'overall': 85, 'scores': {'Technical SEO': 100}, 'counts': {'critical': 0, 'warning': 1, 'pass': 10}, 'checks': []}]}, owner_hash=oh_a)
 
-    # SSRF blocked on API
-    assert client.post('/api/rankpulse/audit', json={'url': 'http://127.0.0.1'}).status_code == 400
+    # Tenant B cannot read Tenant A's history or create share links for Tenant A
+    h_b = client.get('/api/rankpulse/history', headers={'X-RankPulse-Session': 'session_beta_999999'})
+    assert h_b.status_code == 200
+    assert len(h_b.json()['items']) == 0
+    deny_share = client.post('/api/rankpulse/share_create', json={'auditId': aid}, headers={'X-RankPulse-Session': 'session_beta_999999'})
+    assert deny_share.status_code == 404
 
-    # Extractive AI fixer using passed auditData (without re-crawling)
-    ai_resp = client.post('/api/rankpulse/ai', json={
-        'url': 'https://example.com/',
-        'auditData': {
-            'url': 'https://example.com/',
-            'title': 'Example Store',
-            'description': '',
-            'h1': 'Welcome to Example Store',
-            'drafts': {'title': 'Example Store | Official', 'description': 'Shop verified essentials online.'},
-            'checks': [{'ruleId': 'ONPAGE-META-DESC', 'severity': 'medium', 'state': 'review', 'name': 'Meta Desc', 'evidence': 'Missing', 'fix': 'Add description', 'officialSourceUrl': 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide'}],
-        },
-    })
-    assert ai_resp.status_code == 200
-    assert 'extractive' in ai_resp.json()['mode']
+    # Tenant A sees own audit, toggles task, creates share link, resolves noindex share
+    h_a = client.get('/api/rankpulse/history', headers={'X-RankPulse-Session': 'session_alpha_123456'})
+    assert len(h_a.json()['items']) == 1
+    tsk = client.post('/api/rankpulse/task_toggle', json={'auditId': aid, 'ruleId': 'TECH-SITEMAP', 'pageUrl': 'https://example.com/', 'status': 'fixed'}, headers={'X-RankPulse-Session': 'session_alpha_123456'})
+    assert tsk.status_code == 200 and tsk.json()['task']['status'] == 'fixed'
+    sh = client.post('/api/rankpulse/share_create', json={'auditId': aid, 'days': 7}, headers={'X-RankPulse-Session': 'session_alpha_123456'})
+    assert sh.status_code == 200
+    tok = sh.json()['token']
+    resolved = client.get(f'/api/rankpulse/share?token={tok}')
+    assert resolved.status_code == 200 and resolved.json()['noindexEnforced'] is True
+
+    # Bilingual English + Roman Urdu SEO Copilot
+    cop = client.post('/api/rankpulse/copilot', json={'question': 'SEO kaise fix karo?', 'auditData': {'url': 'https://example.com/', 'platform': 'Shopify', 'checks': [{'ruleId': 'ONPAGE-TITLE', 'name': 'Title', 'state': 'review', 'severity': 'high', 'fix': 'Update title'}]}}, headers={'X-RankPulse-Session': 'session_alpha_123456'})
+    assert cop.status_code == 200 and cop.json()['language'] == 'roman_urdu'

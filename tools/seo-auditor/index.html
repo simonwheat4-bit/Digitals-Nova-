@@ -4,14 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RankPulse AI — Free Technical SEO &amp; Website Intelligence Auditor | DigitalsNova</title>
-  <meta name="description" content="Audit any public website free with RankPulse AI — Powered by DigitalsNova. Inspect technical SEO, Google Search Essentials, JSON-LD, eCommerce schema, hreflang, accessibility, Core Web Vitals, and AI search clarity with verified official sources.">
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <meta name="description" content="Audit any public website free with RankPulse AI — Powered by DigitalsNova. Inspect On-Page SEO, Technical Crawl, Structured Data, E-Commerce, Local, International, Accessibility, Core Web Vitals, Security &amp; AEO/GEO guidance.">
+  <meta name="robots" id="rp-robots-meta" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://digitalsnova.com/tools/seo-auditor/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="RankPulse AI — Powered by DigitalsNova | Free SEO &amp; Website Auditor">
-  <meta property="og:description" content="Run a real evidence-led website audit against 31 official Google Search Central &amp; web.dev guidelines without signup gates.">
+  <meta property="og:title" content="RankPulse AI — Powered by DigitalsNova | Website Intelligence &amp; SEO Auditor">
+  <meta property="og:description" content="Clear, evidence-led website audits aligned with official Google Search Central &amp; web.dev guidelines. Zero fake scores or signup gates.">
   <meta property="og:url" content="https://digitalsnova.com/tools/seo-auditor/">
   <meta property="og:image" content="https://digitalsnova.com/assets/logo.png">
+  <script>
+    if (new URLSearchParams(window.location.search).has('share')) {
+      var m = document.getElementById('rp-robots-meta');
+      if (m) m.setAttribute('content', 'noindex, nofollow');
+    }
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -32,25 +38,25 @@
         "url": "https://digitalsnova.com/tools/seo-auditor/",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "publisher": {"@id": "https://digitalsnova.com/#organization"},
-        "description": "Free website intelligence and SEO auditing platform evaluating Technical SEO, On-Page semantics, JSON-LD structured data, E-Commerce schema, International hreflang, WCAG Accessibility, Core Web Vitals readiness, and AEO/GEO guidance."
+        "description": "Website intelligence and SEO audit platform inspecting Technical SEO, On-Page SEO, Structured Data, Ecommerce Schema, Accessibility, Security, Public DNS, Performance readiness, and AEO/GEO guidance."
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Is RankPulse AI free to use without signing up?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Yes. Visitors can run live multi-page audits and view full technical, structured data, accessibility, and SEO recommendations immediately without submitting an email address."}
+            "name": "Are RankPulse scores official Google ranking scores?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. RankPulse computes transparent diagnostic checklist weights across verified measurable rules and isolates manual checks such as AEO, GEO, and E-E-A-T without predicting search rankings."}
           },
           {
             "@type": "Question",
-            "name": "Is the RankPulse checklist score an official Google ranking score?",
-            "acceptedAnswer": {"@type": "Answer", "text": "No. RankPulse calculates a transparent checklist coverage score from automated checks and explicitly separates manual review items such as E-E-A-T, AEO, and GEO without predicting rankings."}
+            "name": "Is registration required to audit a website?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. Visitors can run a free 1 to 5 page website audit immediately and export JSON, CSV, or Print/PDF reports without submitting contact information."}
           },
           {
             "@type": "Question",
-            "name": "What Google documentation powers RankPulse AI?",
-            "acceptedAnswer": {"@type": "Answer", "text": "Every rule links to official Google Search Central guidelines including Search Essentials, SEO Starter Guide, Creating Helpful Content, Spam Policies, AI Features, Structured Data Policies, Ecommerce, International SEO, and web.dev Core Web Vitals."}
+            "name": "How are private websites and server security protected?",
+            "acceptedAnswer": {"@type": "Answer", "text": "RankPulse validates DNS resolutions before fetching, blocks private, loopback, link-local, CGNAT, and metadata IPs, pins connections safely, and runs passive public-facing checks only."}
           }
         ]
       },
@@ -138,206 +144,321 @@
   </aside>
 
   <main>
-    <!-- Hero + Instant Non-Gated Audit Launcher -->
+    <!-- Compact Hero + Clean Above-the-Fold Audit Launcher -->
     <section class="rp-hero">
       <div class="container">
-        <nav class="rp-breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a> &rsaquo; <a href="/tools/">Free Tools</a> &rsaquo; <span>RankPulse AI SEO Auditor</span>
-        </nav>
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/tools/">Free Tools</a> &rsaquo; <span>RankPulse AI SEO Auditor</span></nav>
         <div class="rp-badge-row">
           <span class="rp-pill rp-pill-green">RankPulse AI &mdash; Powered by DigitalsNova</span>
-          <span class="rp-pill">31 Verified Google Search Central Rules</span>
-          <span class="rp-pill">Free Public Audit · Zero Login Gate</span>
+          <span class="rp-pill">Google Search Central Knowledge Engine v3</span>
+          <span class="rp-pill">No Signup Required</span>
         </div>
-        <h1>Enterprise Website Intelligence &amp; Technical SEO Auditor</h1>
-        <p class="rp-lead">Inspect real crawlability, robots.txt, XML sitemaps, JSON-LD structured data, eCommerce product schema, international hreflang, WCAG accessibility, performance readiness, and AEO/GEO clarity with verified citations.</p>
+        <h1>Website Intelligence &amp; Technical SEO Audit Report</h1>
+        <p class="rp-lead">Enter any public website URL to run an evidence-led inspection covering Technical SEO, On-Page Structure, Schema, Technology &amp; DNS, Accessibility, Performance readiness, and AEO/GEO guidance.</p>
 
         <div class="rp-launch-card">
           <form id="rp-audit-form">
-            <div class="rp-form-grid">
-              <div class="rp-field">
-                <label for="rp-url">Public Website URL</label>
-                <input id="rp-url" type="url" required placeholder="https://example.com" aria-label="Public Website URL">
-              </div>
-              <div class="rp-field">
-                <label for="rp-keyword">Target Keyword (Optional)</label>
-                <input id="rp-keyword" type="text" maxlength="200" placeholder="e.g. technical seo services" aria-label="Target Keyword">
-              </div>
-              <div class="rp-field">
-                <label for="rp-pages">Free Scan Pages (1&ndash;5)</label>
-                <input id="rp-pages" type="number" min="1" max="5" value="1" aria-label="Number of pages to crawl">
-              </div>
-              <button id="rp-run-btn" type="submit" class="rp-btn-primary">Run Free Audit</button>
+            <div class="rp-primary-bar">
+              <input id="rp-url" type="url" required placeholder="https://example.com" aria-label="Website URL to audit">
+              <button type="button" id="rp-adv-btn" class="rp-adv-toggle" aria-expanded="false">&#9881; Advanced Options &#9662;</button>
+              <button id="rp-run-btn" type="submit" class="rp-btn-primary">Audit Website</button>
+            </div>
+            <div id="rp-adv-panel" class="rp-adv-grid">
+              <div class="rp-field"><label for="rp-keyword">Target Topic / Keyword (Optional)</label><input id="rp-keyword" type="text" maxlength="200" placeholder="e.g. vitamin supplements"></div>
+              <div class="rp-field"><label for="rp-pages">Crawl Depth (Pages 1&ndash;5 Free)</label><input id="rp-pages" type="number" min="1" max="5" value="1"></div>
+              <div class="rp-field"><label for="rp-country">Target Country (Context)</label><input id="rp-country" type="text" maxlength="60" placeholder="e.g. PK, US, AE"></div>
+              <div class="rp-field"><label for="rp-lang">Target Language (Context)</label><input id="rp-lang" type="text" maxlength="40" placeholder="e.g. English, Urdu"></div>
+              <div class="rp-field"><label for="rp-industry">Industry Hint (Optional)</label><input id="rp-industry" type="text" maxlength="60" placeholder="Auto-detected if blank"></div>
+              <div class="rp-field"><label for="rp-competitors">Competitor URLs (Optional, comma-separated)</label><input id="rp-competitors" type="text" maxlength="600" placeholder="https://competitor1.com, https://competitor2.com"></div>
             </div>
           </form>
-          <div class="rp-status-bar">
-            <span id="rp-status" role="status">Enter any public HTTP(S) URL above to inspect real HTML, headers, schema, and Google guidance compliance.</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="rp-theme-toggle" type="button" class="rp-btn-secondary">Toggle Workspace Theme</button>
-              <button id="rp-export-json" type="button" class="rp-btn-secondary">Export JSON</button>
-              <button type="button" onclick="window.print()" class="rp-btn-secondary">Print / PDF</button>
+
+          <div class="rp-progress-wrap">
+            <div class="rp-progress-head">
+              <span id="rp-status" role="status">Ready — Enter a public HTTP(S) URL above to generate your structured report.</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" id="rp-cancel-btn" class="rp-btn-secondary rp-btn-xs" hidden>Cancel Scan</button>
+              </div>
             </div>
+            <div id="rp-progress-track" class="rp-progress-track"><div id="rp-progress-fill" class="rp-progress-fill"></div></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Workspace Dashboard -->
+    <!-- Long-Form Report Workspace with Sticky TOC -->
     <section class="rp-workspace" id="rp-app-root" data-api-base="/api/rankpulse.php">
       <div class="container">
-        <div class="rp-toolbar">
-          <div class="rp-tabs" role="tablist" aria-label="Audit views">
-            <button type="button" class="rp-tab active" data-tab="overview" role="tab" aria-selected="true">Overview &amp; Evidence</button>
-            <button type="button" class="rp-tab" data-tab="responsive" role="tab" aria-selected="false">Responsive &amp; Mobile Lab</button>
-            <button type="button" class="rp-tab" data-tab="pagespeed" role="tab" aria-selected="false">Core Web Vitals (PSI)</button>
-            <button type="button" class="rp-tab" data-tab="fixer" role="tab" aria-selected="false">AI Smart Fixer</button>
-            <button type="button" class="rp-tab" data-tab="knowledge" role="tab" aria-selected="false">Knowledge Engine (31 Rules)</button>
-            <button type="button" class="rp-tab" data-tab="history" role="tab" aria-selected="false">Audit History</button>
-          </div>
-          <div style="min-width:240px;">
-            <select id="rp-page-select" aria-label="Select crawled page" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #CBD5E1;font-size:13px;">
-              <option value="0">Run an audit to select page...</option>
+        <!-- Mobile Section Jumper -->
+        <div class="rp-mobile-toc-bar">
+          <select id="rp-mobile-toc" aria-label="Jump to report section">
+            <option value="#sec-overview">Jump to: Audit Overview &amp; Scores</option>
+            <option value="#sec-recommendations">Priority Recommendations</option>
+            <option value="#sec-onpage">On-Page SEO &amp; SERP Preview</option>
+            <option value="#sec-technical">Technical SEO &amp; Crawling</option>
+            <option value="#sec-aeo-geo">Content, AEO, GEO &amp; E-E-A-T</option>
+            <option value="#sec-links">Links Inspector</option>
+            <option value="#sec-responsive">Usability, Responsive &amp; Visual Lab</option>
+            <option value="#sec-performance">Performance &amp; PageSpeed (PSI)</option>
+            <option value="#sec-accessibility">Accessibility &amp; UX / CRO</option>
+            <option value="#sec-technology">Technology &amp; Public DNS</option>
+            <option value="#sec-specialized">Local, Ecommerce, International &amp; Media</option>
+            <option value="#sec-schema">Structured Data &amp; Security</option>
+            <option value="#sec-children">Review Child Pages</option>
+            <option value="#sec-competitors">Competitor Comparison</option>
+            <option value="#sec-fixer">AI Smart Fixer &amp; SEO Copilot</option>
+            <option value="#sec-actionplan">7 / 30 / 60 / 90-Day Action Plan</option>
+            <option value="#sec-integrations">Google Integrations &amp; Workspace History</option>
+          </select>
+        </div>
+
+        <!-- Report Global Controls & Filter Bar -->
+        <div class="rp-action-toolbar">
+          <div class="rp-filter-cluster">
+            <input id="rp-search-findings" type="search" placeholder="Search rules, HTML, URLs..." aria-label="Search report findings">
+            <select id="rp-filter-state" aria-label="Filter by state">
+              <option value="ALL">All Statuses</option>
+              <option value="critical">Critical Failures</option>
+              <option value="review">Warnings / Review</option>
+              <option value="manual">Manual / Info</option>
+              <option value="pass">Passed</option>
+              <option value="na">N/A / Unavailable</option>
             </select>
+            <select id="rp-page-select" aria-label="Switch audited page"><option value="0">Audited Page: Waiting...</option></select>
+          </div>
+          <div class="rp-filter-cluster">
+            <button type="button" id="rp-expand-all" class="rp-btn-secondary rp-btn-xs">Expand All Details</button>
+            <button type="button" id="rp-collapse-all" class="rp-btn-secondary rp-btn-xs">Collapse All</button>
+            <button type="button" id="rp-reaudit-btn" class="rp-btn-secondary rp-btn-xs">&#8635; Re-Audit</button>
+            <button type="button" id="rp-share-btn" class="rp-btn-secondary rp-btn-xs">&#128279; Share Link</button>
+            <button type="button" id="rp-export-csv" class="rp-btn-secondary rp-btn-xs">CSV</button>
+            <button type="button" id="rp-export-json" class="rp-btn-secondary rp-btn-xs">JSON</button>
+            <button type="button" onclick="window.print()" class="rp-btn-secondary rp-btn-xs">Print / PDF</button>
+            <button type="button" id="rp-theme-toggle" class="rp-btn-secondary rp-btn-xs">Theme</button>
           </div>
         </div>
+        <div id="rp-share-banner" class="rp-section-card" hidden style="padding:12px 18px;border-color:#C7D2FE;background:#EEF2FF;color:#1E1B4B;"></div>
 
-        <!-- Tab 1: Overview & Evidence -->
-        <div class="rp-tab-panel active" data-panel="overview">
-          <div class="rp-notice">
-            <strong>Transparent Scoring Policy:</strong> Checklist scores show weighted technical/on-page compliance from verified checks only. Manual criteria (<em>AEO &amp; GEO</em>, <em>Trust &amp; E-E-A-T</em>) and external APIs are never fabricated into fake passing scores or Google ranking probabilities.
-          </div>
-          <div id="rp-score-grid" class="rp-grid-kpi">
-            <div class="rp-card"><span class="rp-muted">Ready to Inspect</span><strong class="rp-kpi-val">31 Rules</strong><span class="rp-muted">Submit a URL above</span></div>
-          </div>
-          <div id="rp-tech-telemetry"></div>
+        <div class="rp-report-layout">
+          <!-- Sticky Left Table of Contents -->
+          <aside class="rp-toc" aria-label="Report Sections">
+            <div class="rp-toc-title">Report Sections</div>
+            <a href="#sec-overview" class="active"><span>Overview &amp; Scores</span><span class="rp-toc-badge" id="toc-overall">—</span></a>
+            <a href="#sec-recommendations"><span>Recommendations</span><span class="rp-toc-badge" id="toc-recs">0</span></a>
+            <a href="#sec-onpage"><span>On-Page SEO</span><span class="rp-toc-badge" id="toc-onpage">—</span></a>
+            <a href="#sec-technical"><span>Technical SEO</span><span class="rp-toc-badge" id="toc-tech">—</span></a>
+            <a href="#sec-aeo-geo"><span>AEO, GEO &amp; E-E-A-T</span><span class="rp-toc-badge">Manual</span></a>
+            <a href="#sec-links"><span>Links &amp; Anchors</span></a>
+            <a href="#sec-responsive"><span>Visual &amp; Responsive</span></a>
+            <a href="#sec-performance"><span>Performance &amp; CWV</span></a>
+            <a href="#sec-accessibility"><span>Accessibility &amp; UX</span></a>
+            <a href="#sec-technology"><span>Technology &amp; DNS</span></a>
+            <a href="#sec-specialized"><span>Local, Ecom &amp; Intl</span></a>
+            <a href="#sec-schema"><span>Schema &amp; Security</span></a>
+            <a href="#sec-children"><span>Child Pages</span><span class="rp-toc-badge" id="toc-children">0</span></a>
+            <a href="#sec-competitors"><span>Competitors</span></a>
+            <a href="#sec-fixer"><span>AI Fixer &amp; Copilot</span></a>
+            <a href="#sec-actionplan"><span>7/30/60/90 Plan</span></a>
+            <a href="#sec-integrations"><span>Integrations &amp; History</span></a>
+          </aside>
 
-          <div class="rp-panel">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-              <h2 style="margin:0;">Evidence &amp; Actionable Findings</h2>
-              <div class="rp-filter-bar" style="margin:0;">
-                <select id="rp-filter-cat" aria-label="Filter by category"><option value="ALL">All Categories</option></select>
-                <select id="rp-filter-state" aria-label="Filter by severity or status">
-                  <option value="ALL">All States</option>
-                  <option value="critical">Critical</option>
-                  <option value="review">Needs Review</option>
-                  <option value="manual">Manual Verification</option>
-                  <option value="pass">Passed</option>
-                  <option value="unknown">Unknown</option>
-                  <option value="na">Not Applicable</option>
-                </select>
+          <!-- Main Long-Form White Report Stream -->
+          <div class="rp-report-main">
+            <!-- 1. Audit Summary & Scores -->
+            <section class="rp-section-card" id="sec-overview">
+              <div class="rp-section-head">
+                <div class="rp-section-head-left">
+                  <div>
+                    <h2 id="rp-report-title">Audit Results Summary</h2>
+                    <div id="rp-report-subtitle" class="rp-muted">Run a website audit above or select a saved report from History to populate real technical &amp; SEO telemetry.</div>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div id="rp-findings-list"><p class="rp-muted">Run a website audit to view rule-by-rule evidence, official Google links, and remediation guidance.</p></div>
-
-            <!-- Post-Audit Contextual DigitalsNova Lead Generation Banner -->
-            <div id="rp-post-audit-cta" class="rp-cta-banner" hidden>
-              <h3 style="margin:0 0 6px;color:#1E1B4B;">Want DigitalsNova&rsquo;s Technical SEO Team to Fix These Issues?</h3>
-              <p class="rp-muted" style="color:#312E81;margin:0;">Turn your RankPulse diagnostic report into a prioritized sprint with schema engineering, Core Web Vitals optimization, and Google Search Console recovery.</p>
-              <div class="rp-cta-actions">
-                <button type="button" class="rp-btn-primary rp-cta-trigger" data-intent="Professional SEO Consultation">Get a Professional SEO Consultation</button>
-                <button type="button" class="rp-btn-secondary rp-cta-trigger" data-intent="Complete SEO Strategy">Request a Complete SEO Strategy</button>
-                <button type="button" class="rp-btn-secondary rp-cta-trigger" data-intent="Fix My Website Technical Issues">Fix My Website Issues</button>
-                <a href="/service-seo" class="rp-btn-secondary">Contact DigitalsNova SEO Experts &rarr;</a>
+              <div id="rp-overview-body">
+                <p class="rp-muted">Diagnostic checklist coverage scores are computed transparently from automated checks using RankPulse internal weights (Technical 20%, On-Page 20%, Content Structure 15%, Performance 10%, AEO 10%, GEO 10%, Trust 5%, Responsive 5%, Accessibility 5%). Never confuse internal audit checklists with official Google Search scores or ranking guarantees.</p>
               </div>
-            </div>
-          </div>
-        </div>
+            </section>
 
-        <!-- Tab 2: Responsive & Mobile Lab -->
-        <div class="rp-tab-panel" data-panel="responsive">
-          <div class="rp-panel">
-            <h2>Responsive &amp; Mobile-First Lab</h2>
-            <p class="rp-muted">Inspects mobile viewport meta rules, responsive <code>srcset</code> / <code>&lt;picture&gt;</code> markup, CSS media queries, and full 9-viewport headless Chromium overflow &amp; touch-target screenshots when the isolated Python/Playwright worker is connected.</p>
-            <button id="rp-btn-responsive" type="button" class="rp-btn-primary" style="margin:12px 0;">Run Responsive Audit</button>
-            <div id="rp-responsive-out"><p class="rp-muted">Click Run Responsive Audit with a target URL above.</p></div>
-          </div>
-        </div>
-
-        <!-- Tab 3: PageSpeed Insights / Core Web Vitals -->
-        <div class="rp-tab-panel" data-panel="pagespeed">
-          <div class="rp-panel">
-            <h2>Live Google PageSpeed Insights v5 &amp; Core Web Vitals</h2>
-            <p class="rp-muted">Connects directly to Google&rsquo;s official <code>pagespeedonline/v5/runPagespeed</code> API for real CrUX p75 Field data (LCP &le; 2.5s, INP &le; 200ms, CLS &le; 0.1) and Lighthouse lab scores.</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;">
-              <select id="rp-psi-strategy" style="padding:10px 12px;border-radius:10px;border:1px solid #CBD5E1;">
-                <option value="mobile">Mobile Strategy (Recommended)</option>
-                <option value="desktop">Desktop Strategy</option>
-              </select>
-              <button id="rp-btn-psi" type="button" class="rp-btn-primary">Fetch Live Google PSI &amp; CWV</button>
-            </div>
-            <div id="rp-psi-out"><p class="rp-muted">Click Fetch Live Google PSI &amp; CWV to inspect real Lighthouse and CrUX metrics.</p></div>
-          </div>
-        </div>
-
-        <!-- Tab 4: AI Smart Fixer -->
-        <div class="rp-tab-panel" data-panel="fixer">
-          <div class="rp-panel">
-            <h2>AI Smart Fixer (Gemini + Grounded Extractive Drafts)</h2>
-            <p class="rp-muted">Generates grounded metadata drafts and prioritized technical fixes strictly from audited evidence. Uses Gemini AI when configured or deterministic extractive HTML drafts otherwise. Human editorial review required before publishing.</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">
-              <button id="rp-btn-ai" type="button" class="rp-btn-primary">Generate AI Fix Drafts</button>
-              <button id="rp-copy-ai" type="button" class="rp-btn-secondary">Copy Drafts</button>
-            </div>
-            <pre id="rp-ai-out" class="rp-evidence-box" style="min-height:140px;white-space:pre-wrap;">Run an audit and click Generate AI Fix Drafts.</pre>
-          </div>
-        </div>
-
-        <!-- Tab 5: Knowledge Engine -->
-        <div class="rp-tab-panel" data-panel="knowledge" id="knowledge-catalog">
-          <div class="rp-panel">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-              <div>
-                <h2 style="margin:0;">Official Google Search Central Knowledge Engine</h2>
-                <p class="rp-muted" style="margin:4px 0 0;">Version-controlled audit rules distinguishing official Google requirements, recommended best practices, industry research, and heuristics.</p>
+            <!-- 2. Priority Recommendations Table -->
+            <section class="rp-section-card" id="sec-recommendations">
+              <div class="rp-section-head"><div class="rp-section-head-left"><div><h2>Recommendations</h2><p class="rp-muted">Prioritized actionable items surfaced directly from critical &amp; review findings.</p></div></div></div>
+              <div id="rp-recs-body"><p class="rp-muted">Run an audit to view prioritized recommendations.</p></div>
+              <div id="rp-post-audit-cta" class="rp-cta-banner" hidden>
+                <h3 style="margin:0 0 6px;">Need Technical Implementation Help From DigitalsNova?</h3>
+                <p class="rp-muted" style="color:#312E81;margin:0;">Turn verified diagnostic findings into resolved Core Web Vitals, valid Product schema, and cleaner Google Search indexability.</p>
+                <div class="rp-cta-actions">
+                  <button type="button" class="rp-btn-primary rp-cta-trigger" data-intent="Professional SEO Consultation">Get a Professional SEO Consultation</button>
+                  <button type="button" class="rp-btn-secondary rp-cta-trigger" data-intent="Request a Complete SEO Strategy">Request a Complete SEO Strategy</button>
+                  <button type="button" class="rp-btn-secondary rp-cta-trigger" data-intent="Fix My Website Technical Issues">Fix My Website Issues</button>
+                  <a href="/service-seo" class="rp-btn-secondary">Contact DigitalsNova SEO Experts &rarr;</a>
+                </div>
               </div>
-              <input id="rp-rule-search" type="search" placeholder="Search rules by keyword or ID..." style="padding:9px 13px;border-radius:10px;border:1px solid #CBD5E1;min-width:240px;">
-            </div>
-            <div id="rp-rules-catalog"><p class="rp-muted">Loading Knowledge Engine...</p></div>
-          </div>
-        </div>
+            </section>
 
-        <!-- Tab 6: Saved Audit History -->
-        <div class="rp-tab-panel" data-panel="history">
-          <div class="rp-panel">
-            <h2>Recent Saved Website Audits (Isolated SQLite Store)</h2>
-            <p class="rp-muted">Reload completed reports stored cleanly inside RankPulse&rsquo;s isolated database.</p>
-            <div id="rp-history-list"><p class="rp-muted">Loading audit history...</p></div>
+            <!-- 3. On-Page SEO Results + SERP Snippet Preview + H1-H6 Chart -->
+            <section class="rp-section-card" id="sec-onpage">
+              <div class="rp-section-head"><div class="rp-section-head-left" id="rp-head-onpage"><div><h2>On-Page SEO Results</h2><p class="rp-muted">Title, meta description, SERP preview simulation, semantic headings (H1&ndash;H6), and optional topic relevance.</p></div></div></div>
+              <div id="rp-serp-preview"></div>
+              <div id="rp-headings-chart"></div>
+              <div id="rp-rules-onpage"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 4. Technical SEO -->
+            <section class="rp-section-card" id="sec-technical">
+              <div class="rp-section-head"><div class="rp-section-head-left" id="rp-head-technical"><div><h2>Technical SEO &amp; Crawlability</h2><p class="rp-muted">HTTP status, HTTPS, redirect chains, robots.txt, XML sitemaps, canonicals, URL hygiene, and soft-404 checks.</p></div></div></div>
+              <div id="rp-rules-technical"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 5. Content Quality, AEO, GEO & E-E-A-T -->
+            <section class="rp-section-card" id="sec-aeo-geo">
+              <div class="rp-section-head"><div class="rp-section-head-left" id="rp-head-aeo"><div><h2>Content Quality, AEO, GEO &amp; E-E-A-T (Manual / Heuristic Review)</h2><p class="rp-muted">Google emphasizes people-first content and transparent trust signals; subjective editorial checks are strictly labeled Manual rather than fake scores.</p></div></div></div>
+              <div id="rp-rules-aeogeo"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 6. Links Inspector -->
+            <section class="rp-section-card" id="sec-links">
+              <div class="rp-section-head"><div class="rp-section-head-left"><div><h2>Links &amp; Backlink Readiness</h2><p class="rp-muted">Observable internal/external links and rel attributes. Inbound backlink authority metrics are never invented without a connected backlink provider.</p></div></div></div>
+              <div id="rp-links-body"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 7. Usability, Responsive & Visual Inspector -->
+            <section class="rp-section-card" id="sec-responsive">
+              <div class="rp-section-head">
+                <div class="rp-section-head-left"><div><h2>Usability, Responsive &amp; Visual Chromium Lab</h2><p class="rp-muted">Inspect mobile viewport config and trigger real isolated Chromium multi-viewport rendering + issue bounding boxes &amp; WCAG 2.2 touch targets.</p></div></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="rp-full-sweep"> Full 13 Viewports (320&ndash;2560px)</label>
+                  <button type="button" id="rp-btn-responsive" class="rp-btn-primary" style="padding:9px 16px;font-size:13px;">Run Visual Inspector</button>
+                </div>
+              </div>
+              <div id="rp-rules-responsive"></div>
+              <div id="rp-responsive-out" style="margin-top:14px;"><p class="rp-muted">Click Run Visual Inspector above to test live responsive rendering.</p></div>
+            </section>
+
+            <!-- 8. Performance & PageSpeed Insights v5 -->
+            <section class="rp-section-card" id="sec-performance">
+              <div class="rp-section-head">
+                <div class="rp-section-head-left" id="rp-head-perf"><div><h2>Performance &amp; Core Web Vitals (PSI v5)</h2><p class="rp-muted">HTML server fetch speed, render-blocking resources, plus live Google PageSpeed Insights v5 CrUX p75 thresholds (LCP &le; 2.5s, INP &le; 200ms, CLS &le; 0.1).</p></div></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <select id="rp-psi-strategy" style="padding:8px 10px;border-radius:8px;border:1px solid var(--rp-line);"><option value="mobile">Mobile PSI</option><option value="desktop">Desktop PSI</option></select>
+                  <button type="button" id="rp-btn-psi" class="rp-btn-primary" style="padding:9px 16px;font-size:13px;">Run Live Google PSI</button>
+                </div>
+              </div>
+              <div id="rp-rules-performance"></div>
+              <div id="rp-psi-out" style="margin-top:12px;"><p class="rp-muted">Click Run Live Google PSI when ready to query Google Lighthouse &amp; CrUX.</p></div>
+            </section>
+
+            <!-- 9. Accessibility & UX/CRO -->
+            <section class="rp-section-card" id="sec-accessibility">
+              <div class="rp-section-head"><div class="rp-section-head-left" id="rp-head-a11y"><div><h2>Accessibility (WCAG 2.2 / axe-core) &amp; UX / CRO</h2><p class="rp-muted">Automated DOM checks for landmarks, form labels, accessible names, alt attributes, plus UX CTA clarity hypotheses.</p></div></div></div>
+              <div id="rp-rules-a11y"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 10. Technology Results & Public DNS (SEOptimer Table) -->
+            <section class="rp-section-card" id="sec-technology">
+              <div class="rp-section-head"><div class="rp-section-head-left"><div><h2>Technology &amp; Public DNS Results</h2><p class="rp-muted">Detected CMS, JS/CSS stack, analytics scripts, public DNS IP, nameservers, SPF &amp; DMARC records (informational diagnostics only).</p></div></div></div>
+              <div id="rp-tech-dns-body"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 11. Specialized SEO (Local, Ecommerce, International, Image, Video, Social) -->
+            <section class="rp-section-card" id="sec-specialized">
+              <div class="rp-section-head"><div class="rp-section-head-left"><div><h2>Specialized SEO: Local, Ecommerce, International, Media &amp; Social</h2><p class="rp-muted">Context-aware evaluation: rules irrelevant to your detected site/page type automatically report N/A.</p></div></div></div>
+              <div id="rp-rules-specialized"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 12. Structured Data & Security -->
+            <section class="rp-section-card" id="sec-schema">
+              <div class="rp-section-head"><div class="rp-section-head-left"><div><h2>Structured Data &amp; Public Security Headers</h2><p class="rp-muted">JSON-LD / Microdata @type inventory, content parity verification, HSTS, nosniff, frame protection, SPF &amp; DMARC.</p></div></div></div>
+              <div id="rp-rules-schema-sec"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 13. Review Child Pages -->
+            <section class="rp-section-card" id="sec-children">
+              <div class="rp-section-head">
+                <div class="rp-section-head-left"><div><h2>Review Child Pages</h2><p class="rp-muted">Discovered vs audited internal pages (cart/checkout/login traps excluded cleanly). Click Audit Page to inspect any URL directly.</p></div></div>
+                <div class="rp-filter-cluster">
+                  <input id="rp-child-search" type="search" placeholder="Filter child URLs...">
+                  <button type="button" id="rp-child-csv" class="rp-btn-secondary rp-btn-xs">Export Child Pages CSV</button>
+                </div>
+              </div>
+              <div id="rp-children-body"><p class="rp-muted">Waiting for audit...</p></div>
+            </section>
+
+            <!-- 14. Competitor Comparison -->
+            <section class="rp-section-card" id="sec-competitors">
+              <div class="rp-section-head">
+                <div class="rp-section-head-left"><div><h2>Competitor Comparison</h2><p class="rp-muted">Live measurable comparison (status, HTML weight, schema types, platform, alt coverage, HSTS &amp; analytics) across up to 4 URLs without invented traffic.</p></div></div>
+                <button type="button" id="rp-btn-compare" class="rp-btn-primary" style="padding:9px 16px;font-size:13px;">Compare Competitors</button>
+              </div>
+              <div id="rp-compare-out"><p class="rp-muted">Add 1&ndash;3 competitor URLs in Advanced Options above (or enter them here: <input id="rp-comp-inline" type="text" placeholder="https://competitor.com" style="padding:6px 10px;border:1px solid var(--rp-line);border-radius:6px;min-width:240px;">) and click Compare Competitors.</p></div>
+            </section>
+
+            <!-- 15. AI Smart Fixer & Isolated English/Roman-Urdu SEO Copilot -->
+            <section class="rp-section-card" id="sec-fixer">
+              <div class="rp-section-head">
+                <div class="rp-section-head-left"><div><h2>AI Smart Fixer &amp; Context-Aware SEO Copilot</h2><p class="rp-muted">Copy grounded title/meta/schema patches or ask the isolated RankPulse Copilot in <strong>English</strong> or <strong>Roman Urdu</strong>. Mandatory human editorial review before publishing.</p></div></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="rp-btn-ai" class="rp-btn-primary" style="padding:9px 16px;font-size:13px;">Generate Fix Drafts</button>
+                  <button type="button" id="rp-copy-ai" class="rp-btn-secondary rp-btn-xs">Copy Fix Output</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
+                <div>
+                  <h3 style="margin-top:0;font-size:15px;">Smart Fixer Output &amp; CMS Patches</h3>
+                  <pre id="rp-ai-out" class="rp-code-pre" style="min-height:220px;white-space:pre-wrap;">Run an audit and click Generate Fix Drafts.</pre>
+                </div>
+                <div class="rp-copilot-box">
+                  <h3 style="margin-top:0;font-size:15px;">RankPulse SEO Copilot (EN / Roman Urdu)</h3>
+                  <div id="rp-copilot-log" class="rp-copilot-log">
+                    <div class="rp-msg rp-msg-bot">Assalam-o-Alaikum! Ask any question about your audited report in English or Roman Urdu (e.g. "Is website par sabse pehle kya fix karein?").</div>
+                  </div>
+                  <form id="rp-copilot-form" style="display:flex;gap:8px;">
+                    <input id="rp-copilot-input" type="text" placeholder="Ask about your audit issues..." style="flex:1;padding:9px 12px;border:1px solid var(--rp-line);border-radius:8px;">
+                    <button type="submit" class="rp-btn-primary" style="padding:9px 16px;">Ask</button>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <!-- 16. Evidence-Based 7 / 30 / 60 / 90-Day Action Plan -->
+            <section class="rp-section-card" id="sec-actionplan">
+              <div class="rp-section-head"><div class="rp-section-head-left"><div><h2>7 / 30 / 60 / 90-Day Optimization Action Plan &amp; Tasks</h2><p class="rp-muted">Organized by measured severity and engineering effort—no fixed-time ranking promises.</p></div></div></div>
+              <div id="rp-actionplan-body"><p class="rp-muted">Run an audit to build your prioritized roadmap.</p></div>
+            </section>
+
+            <!-- 17. Google Integrations, Knowledge Engine & Workspace History -->
+            <section class="rp-section-card" id="sec-integrations">
+              <div class="rp-section-head"><div class="rp-section-head-left"><div><h2>Google Integrations, Knowledge Engine &amp; Saved Workspace History</h2><p class="rp-muted">Real connection state for Search Console, GA4, PSI, Playwright Worker &amp; isolated SQLite workspace reports.</p></div></div></div>
+              <div id="rp-connectors-grid" style="margin-bottom:18px;"></div>
+              <h3>Your Workspace Audit History (Tenant-Isolated)</h3>
+              <div id="rp-history-list"><p class="rp-muted">Loading workspace history...</p></div>
+              <details style="margin-top:16px;">
+                <summary style="font-weight:700;cursor:pointer;">Browse Full Official Knowledge Engine Rules Catalog (<span id="rp-rules-count">32</span> rules)</summary>
+                <div style="margin-top:12px;">
+                  <input id="rp-rule-search" type="search" placeholder="Search rule catalog..." style="padding:8px 12px;border:1px solid var(--rp-line);border-radius:8px;margin-bottom:10px;width:280px;">
+                  <div id="rp-rules-catalog"></div>
+                </div>
+              </details>
+            </section>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SEO Pillars Showcase -->
-    <section class="rp-section-white">
-      <div class="container">
-        <h2>Full-Spectrum Website Intelligence Aligned With Google Guidance</h2>
-        <p class="rp-muted">RankPulse AI evaluates technical foundations, semantic clarity, eCommerce schema integrity, international targeting, accessibility, and performance signals in one workspace.</p>
-        <div class="rp-cards-3">
-          <div class="rp-card"><h3>Technical Crawling &amp; Indexing</h3><p class="rp-muted">Checks HTTP 200 status, HTTPS, redirect hop chains, <code>robots.txt</code> rules, XML sitemaps, canonicals, and blocking <code>noindex</code> directives.</p></div>
-          <div class="rp-card"><h3>E-Commerce &amp; JSON-LD Schema</h3><p class="rp-muted">Validates JSON-LD syntax, detects <code>Product</code>/<code>Offer</code> price &amp; availability fields, and flags visible-content parity requirements per Google Structured Data Policies.</p></div>
-          <div class="rp-card"><h3>AEO, GEO &amp; E-E-A-T Transparency</h3><p class="rp-muted">Surfaces authorship metadata, About/Contact/Privacy trust signals, heading hierarchy, and answer clarity as transparent manual editorial checks.</p></div>
-          <div class="rp-card"><h3>Accessibility &amp; Mobile Experience</h3><p class="rp-muted">Audits missing <code>alt</code> attributes, <code>&lt;main&gt;</code> landmarks, unlabeled form controls, empty icon links, zoom-blocking viewports, and tap targets.</p></div>
-          <div class="rp-card"><h3>Performance &amp; CWV Signals</h3><p class="rp-muted">Measures HTML TTFB, payload weight, render-blocking head scripts, CLS width/height image attributes, security headers, and live PageSpeed API metrics.</p></div>
-          <div class="rp-card"><h3>SSRF-Hardened Security</h3><p class="rp-muted">Validates public DNS IPs before fetching, blocks loopback/CGNAT/cloud-metadata IPs, enforces redirect re-validation, and isolates rate-limited history in SQLite.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Non-Gated SEO Consultation Lead Form -->
+    <!-- Non-Gated Contextual Consultation Section -->
     <section class="rp-section-soft" id="rp-lead-section">
       <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:28px;align-items:start;">
         <div>
-          <span class="eyebrow" style="color:#4F46E5;font-weight:800;font-size:12px;letter-spacing:0.08em;">DIGITALSNOVA SEO EXPERTS</span>
-          <h2 style="margin:8px 0 12px;">Turn Audit Findings Into Measurable Organic Growth</h2>
-          <p class="rp-muted" style="line-height:1.7;">Our engineering and technical SEO team resolves complex Shopify/WordPress schema gaps, slow Core Web Vitals, indexing errors, and international hreflang migrations for growing brands.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+          <span class="eyebrow" style="color:#4F46E5;font-weight:800;font-size:12px;letter-spacing:0.08em;">DIGITALSNOVA SEO SPECIALISTS</span>
+          <h2 style="margin:8px 0 12px;">Expert Implementation for Technical SEO, Schema &amp; Core Web Vitals</h2>
+          <p class="rp-muted" style="line-height:1.7;">Our team helps Shopify, WooCommerce, Next.js, and corporate websites resolve complex crawl bottlenecks, missing merchant structured data, accessibility issues, and mobile CWV regressions.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
             <a href="/service-seo" class="rp-btn-secondary">Managed SEO Services</a>
             <a href="/service-technical-seo" class="rp-btn-secondary">Technical SEO</a>
             <a href="/service-ecommerce-seo" class="rp-btn-secondary">eCommerce SEO</a>
             <a href="/service-ai-search-optimization" class="rp-btn-secondary">AI Search Optimization</a>
           </div>
         </div>
-        <form id="rp-lead-form" class="rp-panel" style="margin:0;">
+        <form id="rp-lead-form" class="rp-section-card" style="margin:0;">
           <h3 style="margin-top:0;">Request a Scoped SEO Consultation</h3>
           <div class="rp-field" style="margin-bottom:10px;"><label for="rp-lead-name">Full Name *</label><input id="rp-lead-name" name="name" required placeholder="Your name"></div>
           <div class="rp-field" style="margin-bottom:10px;"><label for="rp-lead-email">Work Email *</label><input id="rp-lead-email" name="email" type="email" required placeholder="you@company.com"></div>
@@ -345,30 +466,29 @@
           <div class="rp-field" style="margin-bottom:10px;"><label for="rp-lead-goal">Primary Request</label>
             <select id="rp-lead-goal" name="goal">
               <option>Professional SEO Consultation</option>
-              <option>Complete SEO Strategy</option>
+              <option>Request a Complete SEO Strategy</option>
               <option>Fix My Website Technical Issues</option>
               <option>eCommerce &amp; Structured Data SEO</option>
             </select>
           </div>
-          <div class="rp-field" style="margin-bottom:10px;"><label for="rp-lead-notes">Audit Notes / Priorities</label><textarea id="rp-lead-notes" name="message" rows="3" placeholder="Tell us about your website goals or paste audit priorities..."></textarea></div>
+          <div class="rp-field" style="margin-bottom:10px;"><label for="rp-lead-notes">Audit Findings / Notes</label><textarea id="rp-lead-notes" name="message" rows="3" placeholder="Tell us about your website goals or pre-fill from audit..."></textarea></div>
           <input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true">
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#475569;margin-bottom:12px;cursor:pointer;">
             <input type="checkbox" required style="margin-top:3px;accent-color:#4F46E5;">
-            <span>I agree to the <a href="/privacy-policy" style="color:#4F46E5;">Privacy Policy</a> and request a scoped SEO review from DigitalsNova.</span>
+            <span>I agree to the <a href="/privacy-policy" style="color:#4F46E5;">Privacy Policy</a> and request a scoped review from DigitalsNova.</span>
           </label>
-          <button type="submit" class="rp-btn-primary" style="width:100%;">Request SEO Consultation &rarr;</button>
+          <button type="submit" class="rp-btn-primary" style="width:100%;">Send Consultation Request &rarr;</button>
           <div id="rp-lead-status" class="rp-muted" role="status" style="margin-top:10px;font-weight:700;"></div>
         </form>
       </div>
     </section>
 
-    <!-- FAQ -->
     <section class="rp-section-white rp-faq" id="faq">
       <div class="container" style="max-width:880px;">
         <h2>Frequently Asked Questions</h2>
-        <details><summary>Is RankPulse AI free to use without signing up?</summary><p class="rp-muted">Yes. Visitors can run live multi-page audits and view full technical, structured data, accessibility, and SEO recommendations immediately without submitting an email address.</p></details>
-        <details><summary>Is the RankPulse checklist score an official Google ranking score?</summary><p class="rp-muted">No. RankPulse calculates a transparent checklist coverage score from automated checks and explicitly separates manual review items such as E-E-A-T, AEO, and GEO without predicting rankings.</p></details>
-        <details><summary>What Google documentation powers RankPulse AI?</summary><p class="rp-muted">Every rule links to official Google Search Central guidelines including Search Essentials, SEO Starter Guide, Creating Helpful Content, Spam Policies, AI Features, Structured Data Policies, Ecommerce, International SEO, and web.dev Core Web Vitals.</p></details>
+        <details><summary>Are RankPulse scores official Google ranking scores?</summary><p class="rp-muted">No. RankPulse computes transparent diagnostic checklist weights across verified measurable rules and isolates manual checks such as AEO, GEO, and E-E-A-T without predicting search rankings.</p></details>
+        <details><summary>Is registration required to audit a website?</summary><p class="rp-muted">No. Visitors can run a free 1 to 5 page website audit immediately and export JSON, CSV, or Print/PDF reports without submitting contact information.</p></details>
+        <details><summary>How are private websites and server security protected?</summary><p class="rp-muted">RankPulse validates DNS resolutions before fetching, blocks private, loopback, link-local, CGNAT, and metadata IPs, pins connections safely, and runs passive public-facing checks only.</p></details>
       </div>
     </section>
   </main>

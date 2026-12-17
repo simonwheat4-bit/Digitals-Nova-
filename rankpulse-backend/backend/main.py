@@ -10,13 +10,22 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.analyzer import analyze, detect_cross_page_duplicates
+from backend.classifier_dns import build_action_plan
 from backend.fetch import fetch, robots_and_sitemap, validate
-from backend.integrations import fetch_pagespeed_insights, generate_ai_fix_plan
+from backend.integrations import fetch_pagespeed_insights, generate_ai_fix_plan, get_connector_status, run_copilot
 from backend.knowledge import load_knowledge_engine
 from backend.responsive import audit_responsive
-from backend.storage import get_audit_by_id, list_audit_history, save_audit_report
+from backend.storage import (
+    create_share_link,
+    get_audit_by_id,
+    list_audit_history,
+    resolve_owner_hash,
+    resolve_share_link,
+    save_audit_report,
+    upsert_task,
+)
 
-app = FastAPI(title='RankPulse AI — Powered by DigitalsNova', version='2.0.0')
+app = FastAPI(title='RankPulse AI — Powered by DigitalsNova', version='3.0.0')
 
 _CONCURRENCY_SEM = threading.Semaphore(int(os.getenv('RANKPULSE_MAX_CONCURRENT', '4')))
 _RATE_LOCK = threading.Lock()
@@ -24,11 +33,22 @@ _IP_HITS: dict[str, list[float]] = defaultdict(list)
 
 
 class AuditRequest(BaseModel):
-    url: str = Field(max_length=2048)
+    url: str = Field(default='', max_length=2048)
     keyword: str = Field(default='', max_length=200)
-    pages: int = Field(default=1, ge=1, le=10)
+    pages: int = Field(default=1, ge=1, le=25)
     strategy: str = Field(default='mobile', pattern='^(mobile|desktop)$')
+    fullSweep: bool = False
+    viewports: list[int] | None = None
     auditData: dict | None = None
+    competitors: list[str] | None = None
+    question: str = Field(default='', max_length=1500)
+    auditId: str = Field(default='', max_length=64)
+    ruleId: str = Field(default='', max_length=64)
+    pageUrl: str = Field(default='', max_length=2048)
+    title: str = Field(default='', max_length=300)
+    priority: str = Field(default='medium', max_length=30)
+    status: str = Field(default='fixed', max_length=30)
+    days: int = Field(default=7, ge=1, le=30)
 
 
 def _check_rate_limit(req: FastAPIRequest):
@@ -36,7 +56,7 @@ def _check_rate_limit(req: FastAPIRequest):
         return
     ip = req.client.host if req.client else 'unknown'
     now = time.time()
-    limit = int(os.getenv('RANKPULSE_RATE_LIMIT_PER_MIN', '20'))
+    limit = int(os.getenv('RANKPULSE_RATE_LIMIT_PER_MIN', '25'))
     with _RATE_LOCK:
         hits = [t for t in _IP_HITS[ip] if now - t < 60.0]
         if len(hits) >= limit:
@@ -53,11 +73,19 @@ def _verify_proxy_secret(req: FastAPIRequest):
             raise HTTPException(status_code=403, detail='Invalid proxy secret')
 
 
+def _owner(req: FastAPIRequest) -> str:
+    return resolve_owner_hash(
+        req.headers.get('x-rankpulse-session', '') or req.query_params.get('sessionId', ''),
+        req.client.host if req.client else 'cli',
+        req.headers.get('user-agent', ''),
+    )
+
+
 def _audit_single_url(url: str, keyword: str, r_info: dict | None = None) -> dict:
     r_data = r_info or robots_and_sitemap(url)
     if r_data.get('rankpulseAllowed') is False:
         raise ValueError('Crawler permission blocked in robots.txt for RankPulseAudit')
-    final_url, status, headers, body, hops, fetch_ms = fetch(url)
+    final_url, status, headers, body, hops, fetch_ms, resolved_ip = fetch(url)
     ct = headers.get('content-type', '').lower()
     if 'html' not in ct and 'xhtml' not in ct:
         raise ValueError(f'Target returned non-HTML content-type: {ct or "unknown"}')
@@ -71,6 +99,7 @@ def _audit_single_url(url: str, keyword: str, r_info: dict | None = None) -> dic
         robots_info=r_data,
         redirect_hops=hops,
         fetch_ms=fetch_ms,
+        resolved_ip=resolved_ip,
     )
 
 
@@ -83,10 +112,12 @@ def health():
     return {
         'ok': True,
         'service': 'RankPulse AI — Powered by DigitalsNova',
-        'version': '2.0.0',
+        'version': '3.0.0',
+        'runtime': 'python_fastapi_playwright',
         'rulesCount': len(engine.get('rules', [])),
         'lastVerifiedDate': engine.get('lastVerifiedDate'),
-        'chromiumResponsiveEnabled': True,
+        'chromiumResponsiveWorker': True,
+        'connectors': get_connector_status(),
     }
 
 
@@ -95,12 +126,25 @@ def rules_catalog():
     return load_knowledge_engine()
 
 
+@router.get('/connectors')
+def connectors():
+    return {'ok': True, 'connectors': get_connector_status()}
+
+
+@router.get('/share')
+def get_share(token: str = ''):
+    res = resolve_share_link(token)
+    if not res:
+        raise HTTPException(status_code=404, detail='Shared report not found or expired')
+    return {'ok': True, **res}
+
+
 @router.post('/audit')
 def run_audit(payload: AuditRequest, req: FastAPIRequest):
     _verify_proxy_secret(req)
     _check_rate_limit(req)
     if not _CONCURRENCY_SEM.acquire(timeout=1.5):
-        raise HTTPException(status_code=429, detail='Scanner busy; please retry in a few seconds.')
+        raise HTTPException(status_code=429, detail='Scanner busy; please retry shortly.')
     try:
         validate(payload.url)
         r_info = robots_and_sitemap(payload.url)
@@ -113,16 +157,17 @@ def run_audit(payload: AuditRequest, req: FastAPIRequest):
                 pages.append(_audit_single_url(sub_url, payload.keyword, r_info=r_info))
             except Exception as exc:
                 failures.append({'url': sub_url, 'error': str(exc)[:220]})
-        duplicates = detect_cross_page_duplicates(pages)
         report = {
             'ok': True,
             'pages': pages,
             'failures': failures,
             'robotsAndSitemap': r_info,
-            'duplicates': duplicates,
+            'duplicates': detect_cross_page_duplicates(pages),
+            'actionPlan': build_action_plan(pages),
             'knowledgeEngineVersion': load_knowledge_engine().get('schemaVersion'),
+            'connectors': get_connector_status(),
         }
-        report['auditId'] = save_audit_report(first['url'], payload.keyword, report)
+        report['auditId'] = save_audit_report(first['url'], payload.keyword, report, owner_hash=_owner(req))
         return report
     except HTTPException:
         raise
@@ -143,7 +188,7 @@ def run_responsive(payload: AuditRequest, req: FastAPIRequest):
         r_info = robots_and_sitemap(payload.url)
         if r_info.get('rankpulseAllowed') is False:
             raise ValueError('Crawler permission blocked in robots.txt')
-        return audit_responsive(payload.url)
+        return audit_responsive(payload.url, viewports=payload.viewports, full_sweep=payload.fullSweep)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)[:300]) from exc
     finally:
@@ -165,24 +210,77 @@ def run_ai(payload: AuditRequest, req: FastAPIRequest):
     _verify_proxy_secret(req)
     _check_rate_limit(req)
     try:
-        if payload.auditData and isinstance(payload.auditData, dict) and payload.auditData.get('url'):
-            page_data = payload.auditData
-        else:
-            validate(payload.url)
-            page_data = _audit_single_url(payload.url, payload.keyword)
-        return generate_ai_fix_plan(page_data)
+        page_data = payload.auditData if (payload.auditData and payload.auditData.get('url')) else _audit_single_url(payload.url, payload.keyword)
+        return {'ok': True, **generate_ai_fix_plan(page_data)}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f'AI draft unavailable: {str(exc)[:200]}') from exc
 
 
+@router.post('/copilot')
+def copilot(payload: AuditRequest, req: FastAPIRequest):
+    _verify_proxy_secret(req)
+    _check_rate_limit(req)
+    if not payload.question.strip():
+        raise HTTPException(status_code=400, detail='Question cannot be empty')
+    return run_copilot(payload.question, payload.auditData or {})
+
+
+@router.post('/compare')
+def compare(payload: AuditRequest, req: FastAPIRequest):
+    _verify_proxy_secret(req)
+    _check_rate_limit(req)
+    urls = list(dict.fromkeys([u for u in [payload.url] + (payload.competitors or []) if u]))[:4]
+    if len(urls) < 2:
+        raise HTTPException(status_code=400, detail='Provide primary URL plus at least 1 competitor URL')
+    rows, errs = [], []
+    for u in urls:
+        try:
+            validate(u)
+            pg = _audit_single_url(u, payload.keyword)
+            rows.append({
+                'url': pg['url'], 'platform': pg['platform'], 'overall': pg['overall'], 'statusCode': pg['statusCode'],
+                'fetchMs': pg['fetchMs'], 'htmlKb': round(pg['htmlBytes'] / 1024, 1), 'wordCount': pg['wordCount'],
+                'h1': pg['h1'], 'title': pg['title'], 'schemaTypes': pg['schemaTypes'],
+                'internalLinks': (pg.get('linksSummary') or {}).get('internalCount', 0),
+                'images': (pg.get('imagesSummary') or {}).get('total', 0),
+                'missingAlt': (pg.get('imagesSummary') or {}).get('missingAlt', 0),
+                'hsts': (pg.get('publicDns') or {}).get('hsts', False),
+                'analytics': (pg.get('socialTracking') or {}).get('analyticsTags', []),
+            })
+        except Exception as exc:
+            errs.append({'url': u, 'error': str(exc)[:180]})
+    return {'ok': True, 'comparison': rows, 'errors': errs}
+
+
+@router.post('/task_toggle')
+def task_toggle(payload: AuditRequest, req: FastAPIRequest):
+    if not payload.auditId or not payload.ruleId:
+        raise HTTPException(status_code=400, detail='auditId and ruleId required')
+    return {'ok': True, 'task': upsert_task(payload.auditId, _owner(req), payload.ruleId, payload.pageUrl, payload.title, payload.priority, payload.status)}
+
+
+@router.post('/share_create')
+def share_create(payload: AuditRequest, req: FastAPIRequest):
+    try:
+        return {'ok': True, **create_share_link(payload.auditId, _owner(req), payload.days)}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @router.get('/history')
-def get_history(limit: int = 20):
-    return {'ok': True, 'items': list_audit_history(limit)}
+def get_history(req: FastAPIRequest, limit: int = 20, id: str = ''):
+    oh = _owner(req)
+    if id:
+        item = get_audit_by_id(id, oh)
+        if not item:
+            raise HTTPException(status_code=404, detail='Audit record not found in your workspace')
+        return {'ok': True, **item}
+    return {'ok': True, 'items': list_audit_history(oh, limit=limit)}
 
 
 @router.get('/history/{audit_id}')
-def get_history_item(audit_id: str):
-    item = get_audit_by_id(audit_id)
+def get_history_item(audit_id: str, req: FastAPIRequest):
+    item = get_audit_by_id(audit_id, _owner(req))
     if not item:
         raise HTTPException(status_code=404, detail='Audit record not found')
     return {'ok': True, **item}

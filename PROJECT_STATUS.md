@@ -1,33 +1,33 @@
 # RankPulse AI — Powered by DigitalsNova
-## Project Status Ledger
+## Enterprise Upgrade Project Status Ledger
 
 **Last Updated**: 2026-12-17
-**Git Checkpoint**: `backup/pre-rankpulse-58104ce` (`pre-rankpulse-v1`)
-**Target Production URLs**:
+**Git Checkpoints**:
+- `backup/pre-rankpulse-58104ce` (`pre-rankpulse-v1`)
+- `backup/pre-enterprise-redesign-dcecba7` (`pre-enterprise-redesign`)
+
+**Production URLs**:
 - `https://digitalsnova.com/tools/`
 - `https://digitalsnova.com/tools/seo-auditor/`
+- `https://digitalsnova.com/api/rankpulse/*`
 
 ---
 
-### Completed
-- [x] Inspected complete `DigitalsNova` repository (`js/main.js`, `.htaccess`, `restore-and-sync.cjs`, `style.css`, `api/sync.php`, `api/bootstrap.php`, `worker/crawl-worker.mjs`, `service-seo.html`) and `RankPulse-AI-V1.zip` (`main.py`, `fetch.py`, `analyzer.py`, `responsive.py`, `frontend/*`, `tests/test_core.py`, `.bat`, `README.md`).
-- [x] Created immutable Git backup branch `backup/pre-rankpulse-58104ce` and tag `pre-rankpulse-v1`.
-- [x] Researched and verified official Google Search Central (`essentials`, `seo-starter-guide`, `creating-helpful-content`, `spam-policies`, `ai-features`, `sd-policies`, `page-experience`, `crawling-indexing`, `ecommerce`, `international`), `web.dev/vitals`, PageSpeed Insights API v5, Search Console API, GA4 API, and WCAG Accessibility guidance (`2026-12-17`).
-- [x] Built canonical version-controlled Knowledge Engine (`rankpulse-backend/knowledge/google_seo_rules.json` synced to `api/rankpulse/google_seo_rules.json`) with **31 structured rules** distinguishing `official_requirement`, `recommended_best_practice`, `industry_research`, and `experimental_heuristic`, plus `automated` / `hybrid` / `manual` flags.
-- [x] Upgraded isolated Python FastAPI V2 backend (`rankpulse-backend/backend/`) with hardened SSRF/CGNAT/IPv6 fetcher, redirect tracer, `robots.txt` + XML sitemap parser, 31-rule analyzer, cached 9-viewport Playwright Chromium lab, isolated SQLite audit store, PSI v5 caller, and Gemini/extractive AI Smart Fixer.
-- [x] Built isolated modular PHP + SQLite production backend & reverse-proxy router (`api/rankpulse.php` + `api/rankpulse/*.php`) mirroring all 31 Knowledge Engine rules, pinned-IP cURL fetcher, rate limiting, SQLite audit history, PSI v5, AI Fixer, and optional `RANKPULSE_PY_BACKEND_URL` worker proxy forwarding.
-- [x] Added **"Free Tools"** menu item across the entire DigitalsNova desktop header & mobile drawer via `DS_NAV_CONFIG.freeToolsMenu` in `js/main.js`.
-- [x] Built SEO-optimized Tools Directory (`tools/index.html`) and **RankPulse AI — Powered by DigitalsNova** product + interactive audit dashboard (`tools/seo-auditor/index.html`, `css/rankpulse.css`, `js/rankpulse-app.js`) with non-gated post-audit consultation CTAs connected to `/api/sync.php?action=submit_lead`.
-- [x] Updated `restore-and-sync.cjs`, `.htaccess`, `_redirects`, `.gitignore`, and `sitemap.xml`; ran `npm run build` cleanly.
+### Completed Stages (A–E + Local QA)
+- [x] **Stage A**: Audited DigitalsNova + RankPulse V1/V2, confirmed all 22 sections (`END OF MASTER REQUIREMENTS`), reviewed SEOptimer reference screenshots, created rollback checkpoint `pre-enterprise-redesign`, verified official Google & WCAG 2.2 docs (`2026-12-17`), vendored `axe-core` + `dnspython`.
+- [x] **Stage B**: SEOptimer-inspired spacious white long-form report UI with sticky desktop TOC + mobile section bar, above-the-fold URL launcher + collapsed `Advanced Options`, genuine 4-stage progress + Cancel, SVG score donuts & manual/N/A rings, Priority Recommendations table, right-aligned status icons, expandable `Show Details` + `How to Fix`, SERP Snippet Preview, H1–H6 bar chart, Print/PDF, CSV, JSON, Light/Dark theme, non-gated Consultation CTAs.
+- [x] **Stage C**: Canonical Knowledge Engine v3.0.0 (`google_seo_rules.json` synced between Python & PHP, zero arbitrary char/word/H1 hard penalties), Multi-signal Platform/Business/Page Type/YMYL classifier, Cart/Checkout trap exclusion, Public DNS/NS/SPF/DMARC/HSTS/Security telemetry, upgraded Playwright Chromium Visual Worker + real `axe-core` WCAG inspection (`responsive.py`) + Docker (`Dockerfile`, `docker-compose.yml`, `.env.example`).
+- [x] **Stage D**: Tenant-isolated SQLite database (`owner_hash`, `rp_projects`, `rp_tasks`, `rp_share_links`, `rp_integration_settings`), "Mark Fixed" task persistence, 7-day expiring `noindex` Share Links (`?share=<token>`), 7/30/60/90-day Action Plan, authenticated Super Admin metrics endpoint.
+- [x] **Stage E**: Modular Gemini/OpenAI/Deterministic Smart Fixer (`cmsFixes` + copyable snippets), Context-Aware English/Roman-Urdu SEO Copilot (`route=copilot`), Multi-URL Competitor Comparison (`route=compare`), GSC/GA4/PSI/DataForSEO connector framework (`route=connectors`).
 
-### Pending
-- [ ] Push build commit to `main` and complete live Hostinger production verification on `https://digitalsnova.com/tools/` and `https://digitalsnova.com/tools/seo-auditor/`.
+### Stage F (Deployment & Controlled Live Audits)
+- [ ] Deploy v3.0.0 build to Hostinger `main`, verify live production UI/API, and execute controlled authorized audits across DigitalsNova, Phlox, and permitted client sites.
 
-### Blocked / External Credential Notes
-- **Google PageSpeed Insights Live CrUX/Lighthouse API**: Public unauthenticated requests hit HTTP 429 quota exceeded. Real PSI requests work automatically once `PSI_API_KEY` / `GOOGLE_PAGESPEED_API_KEY` is configured on Hostinger; UI displays honest diagnostic status without fabricated scores.
-- **Full Chromium JS-disabled Multi-Viewport Screenshots on Hostinger Shared Hosting**: Shared PHP hosting cannot run a Python Playwright binary directly; full 9-viewport Chromium screenshots execute when `RANKPULSE_PY_BACKEND_URL` points to an external Python/Playwright worker, while shared PHP natively runs DOM viewport, `srcset`, `<picture>`, and `@media` query checks.
+### Verified Tests
+- `rankpulse-backend/.venv/Scripts/python -m pytest -q`: **13/13 passed** (Knowledge Engine v3, classification, SSRF blocking, tenant isolation, tasks, share links, Roman-Urdu Copilot).
+- `test_rankpulse_e2e.mjs` (Full Chromium + FastAPI + Playwright `axe-core` E2E): **passed** (`exit code 0`, sticky TOC, CGNAT SSRF block, SEOptimer report UI, Show Details/Mark Fixed/Share Link, Playwright Chromium screenshots + `axe-core`, Copilot, 2-site live Competitor Comparison, `?share=` `noindex` enforcement, `375×812` mobile zero overflow, 0 page errors).
 
-### Tested
-- [x] `rankpulse-backend/.venv/Scripts/python -m pytest -q`: **14/14 passed** (Knowledge Engine schema, SSRF private/CGNAT/IPv6 blocking, Technical/On-Page/Schema/E-Commerce/International/A11y/Perf/Security rules, manual separation, cross-page duplicates, FastAPI routes).
-- [x] `npm run build` (`vite` + `restore-and-sync.cjs`): **passed** (`exit code 0`).
-- [x] `test_rankpulse_e2e.mjs` (full headless Chrome E2E against `/` + `/tools/` + `/tools/seo-auditor/` + FastAPI + SQLite): **passed** (Free Tools desktop/mobile nav, SSRF block, live `https://digitalsnova.com/` 31-rule audit, AI Smart Fixer, Knowledge Engine search filter, SQLite history, consultation lead form, `375×812` zero overflow, zero uncaught page errors).
+### Transparent Infrastructure Blockers (External Credentials Required)
+- `PSI_API_KEY`: Anonymous Google PSI v5 quota returns HTTP `429` without an API key; UI surfaces honest diagnostic state rather than fabricating CWV metrics.
+- `RANKPULSE_PY_BACKEND_URL` on Hostinger Shared Hosting: Shared PHP hosting has no native Chromium daemon (`chromiumResponsiveWorker: false`). Deploying `rankpulse-backend/docker-compose.yml` on an external host & setting `RANKPULSE_PY_BACKEND_URL` + `RANKPULSE_PROXY_SECRET` activates live JS-rendered Chromium screenshots & `axe-core` on production.
+- `GSC / GA4 / DataForSEO`: Server-side OAuth/API credentials remain unconfigured; connectors show accurate `Not Configured` state without invented search or backlink numbers.

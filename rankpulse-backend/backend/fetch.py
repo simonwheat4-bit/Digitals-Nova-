@@ -101,7 +101,7 @@ def fetch(url: str, limit: int = 2_500_000, timeout: float = 12.0):
             if len(body) > limit:
                 raise ValueError('Response exceeds maximum allowed byte limit')
             elapsed_ms = round((time.perf_counter() - t0) * 1000)
-            return current_url, status, headers, body, hops, elapsed_ms
+            return current_url, status, headers, body, hops, elapsed_ms, ip
         finally:
             conn.close()
     raise ValueError('Too many redirects (exceeded 5 hops)')
@@ -113,6 +113,7 @@ def robots_and_sitemap(url: str) -> dict:
     info = {
         'rankpulseAllowed': None,
         'googlebotAllowed': None,
+        'googleExtendedAllowed': None,
         'robotsStatus': None,
         'sitemapsDeclared': [],
         'sitemapValidXml': None,
@@ -120,18 +121,20 @@ def robots_and_sitemap(url: str) -> dict:
         'sitemapCheckedUrl': '',
     }
     try:
-        _, r_status, _, r_body, _, _ = fetch(origin + '/robots.txt', limit=500_000, timeout=8.0)
+        _, r_status, _, r_body, _, _, _ = fetch(origin + '/robots.txt', limit=500_000, timeout=8.0)
         info['robotsStatus'] = r_status
         text = r_body.decode('utf-8', 'replace')
         if r_status in (404, 410):
             info['rankpulseAllowed'] = True
             info['googlebotAllowed'] = True
+            info['googleExtendedAllowed'] = True
         elif r_status == 200:
             lines = text.splitlines()
             rp = RobotFileParser()
             rp.parse(lines)
             info['rankpulseAllowed'] = rp.can_fetch('RankPulseAudit', url)
             info['googlebotAllowed'] = rp.can_fetch('Googlebot', url)
+            info['googleExtendedAllowed'] = rp.can_fetch('Google-Extended', url)
             for line in lines:
                 m = re.match(r'^\s*Sitemap:\s*(\S+)', line, re.I)
                 if m:
@@ -142,7 +145,7 @@ def robots_and_sitemap(url: str) -> dict:
     candidate_sm = info['sitemapsDeclared'][0] if info['sitemapsDeclared'] else (origin + '/sitemap.xml')
     try:
         if normalize_host(urlsplit(candidate_sm).hostname or '') == normalize_host(p.hostname or ''):
-            final_sm, sm_status, _, sm_body, _, _ = fetch(candidate_sm, limit=1_500_000, timeout=8.0)
+            final_sm, sm_status, _, sm_body, _, _, _ = fetch(candidate_sm, limit=1_500_000, timeout=8.0)
             info['sitemapCheckedUrl'] = final_sm
             if sm_status == 200:
                 xml_text = sm_body.decode('utf-8', 'replace')

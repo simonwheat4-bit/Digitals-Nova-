@@ -1,10 +1,34 @@
 <?php
-// RankPulse AI — Enterprise SEO, Technical, Schema, E-Commerce, International, A11y & Performance Analyzer (PHP)
+// RankPulse AI — Enterprise v3.0.0 Analyzer (PHP Hostinger Mirror)
 
 require_once __DIR__ . '/knowledge.php';
 require_once __DIR__ . '/fetcher.php';
+require_once __DIR__ . '/classifier_dns.php';
 
-function rpAnalyzeHtml(string $html, string $url, int $status = 200, array $headers = [], array $robotsInfo = [], string $keyword = '', array $redirectHops = [], int $fetchMs = 0): array {
+function rpMakeCmsFixes(string $ruleId, string $platform, string $url): array {
+    $low = strtolower($platform);
+    if (in_array($ruleId, ['ONPAGE-TITLE', 'ONPAGE-META-DESC'], true)) {
+        $note = str_contains($low, 'shopify')
+            ? 'Shopify Admin -> Online Store -> Preferences (Homepage) or Product/Page -> Search engine listing -> Edit.'
+            : (str_contains($low, 'wordpress') ? 'WordPress -> Yoast SEO or Rank Math meta box on page editor.' : 'Update <title> and <meta name="description"> in page <head> template.');
+        return [
+            'cmsSpecific' => $note,
+            'codeSnippet' => "<title>Clear Descriptive Topic | Brand Name</title>\n<meta name=\"description\" content=\"Concise summary describing specific value on this page.\">",
+        ];
+    }
+    if ($ruleId === 'TECH-CANONICAL') {
+        return ['cmsSpecific' => 'Confirm theme.liquid uses {{ canonical_url }} on Shopify or canonical setting in Yoast/Rank Math.', 'codeSnippet' => "<link rel=\"canonical\" href=\"{$url}\">"];
+    }
+    if (in_array($ruleId, ['ECOM-PRODUCT-OFFER', 'SCHEMA-JSONLD-VALID'], true)) {
+        return [
+            'cmsSpecific' => 'Shopify OS 2.0 emits product JSON-LD via main-product.liquid; WooCommerce emits schema via core/SEO plugins.',
+            'codeSnippet' => "<script type=\"application/ld+json\">\n{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Product Name\",\"offers\":{\"@type\":\"Offer\",\"price\":\"100.00\",\"priceCurrency\":\"USD\",\"availability\":\"https://schema.org/InStock\"}}\n</script>",
+        ];
+    }
+    return ['cmsSpecific' => "Review {$platform} template/server configuration and re-audit cleanly.", 'codeSnippet' => ''];
+}
+
+function rpAnalyzeHtml(string $html, string $url, int $status = 200, array $headers = [], array $robotsInfo = [], string $keyword = '', array $redirectHops = [], int $fetchMs = 0, string $resolvedIp = ''): array {
     $dom = new DOMDocument();
     libxml_use_internal_errors(true);
     @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
@@ -13,134 +37,170 @@ function rpAnalyzeHtml(string $html, string $url, int $status = 200, array $head
 
     $parsed = parse_url($url);
     $scheme = strtolower($parsed['scheme'] ?? 'http');
-    $baseHost = rpNormalizeHost((string)($parsed['host'] ?? ''));
+    $host = (string)($parsed['host'] ?? '');
+    $baseHost = rpNormalizeHost($host);
+    $techs = rpDetectTechnologies($html, $headers);
+    $clsInfo = rpClassifySiteAndPage($html, $url, $techs);
+    $platform = $clsInfo['platform'];
+    $pageType = $clsInfo['pageType'];
+    $publicDns = rpFetchPublicDnsInfo($host, $headers, $resolvedIp);
     $googleAllowed = $robotsInfo['googlebotAllowed'] ?? null;
+
     $checks = [];
+    $emit = function(string $ruleId, string $state, string $evidence, string $selectors = '', string $snippet = '', string $methodology = '') use (&$checks, $platform, $url) {
+        $f = rpBuildFinding($ruleId, $state, $evidence);
+        $f['details'] = [
+            'selectors' => $selectors,
+            'htmlSnippet' => substr($snippet, 0, 500),
+            'methodology' => $methodology ?: ($f['detectionMethod'] ?? ''),
+        ];
+        $f['cmsFixes'] = rpMakeCmsFixes($ruleId, $platform, $url);
+        $f['affectedUrl'] = $url;
+        $checks[] = $f;
+    };
 
     // 1. Technical SEO
-    $checks[] = rpBuildFinding('TECH-HTTP-200', $status === 200 ? 'pass' : 'critical', "Status: {$status} | Final URL: {$url} | Redirect hops: " . count($redirectHops));
-    $checks[] = rpBuildFinding('TECH-HTTPS', $scheme === 'https' ? 'pass' : 'critical', "Scheme: {$scheme} ({$url})");
+    $emit('TECH-HTTP-200', $status === 200 ? 'pass' : 'critical', "HTTP {$status} · Final URL: {$url}", 'HTTP Status Header', "Status: {$status}");
+    $emit('TECH-HTTPS', $scheme === 'https' ? 'pass' : 'critical', "Resolved scheme: {$scheme}", 'URL Scheme', $url);
 
     $metaRobots = '';
     foreach ($xp->query('//meta[@name]') as $m) {
         $n = strtolower((string)$m->getAttribute('name'));
-        if ($n === 'robots' || $n === 'googlebot') {
-            $metaRobots .= ' ' . $m->getAttribute('content');
-        }
+        if ($n === 'robots' || $n === 'googlebot') $metaRobots .= ' ' . $m->getAttribute('content');
     }
     $xRobots = (string)($headers['x-robots-tag'] ?? '');
     $combinedRob = trim($metaRobots . ' ' . $xRobots);
     $noindexed = (bool)preg_match('/\b(noindex|none)\b/i', $combinedRob);
-    $checks[] = rpBuildFinding('TECH-NOINDEX-CHECK', $noindexed ? 'critical' : 'pass', $combinedRob ?: 'No noindex or none directive detected');
-
-    $robState = $googleAllowed === null ? 'unknown' : ($googleAllowed ? 'pass' : 'critical');
-    $checks[] = rpBuildFinding('TECH-ROBOTS-TXT', $robState, 'Googlebot allowed: ' . ($googleAllowed === null ? 'unknown' : ($googleAllowed ? 'true' : 'false')) . ' (robots.txt HTTP ' . ($robotsInfo['robotsStatus'] ?? 'n/a') . ')');
+    $emit('TECH-NOINDEX', in_array($pageType, ['cart', 'checkout', 'account'], true) ? 'na' : ($noindexed ? 'critical' : 'pass'), $combinedRob ?: 'No blocking noindex/none directives present', 'meta[name="robots"], X-Robots-Tag', $combinedRob);
+    $emit('TECH-ROBOTS-TXT', $googleAllowed === null ? 'unknown' : ($googleAllowed ? 'pass' : 'critical'), 'Googlebot allowed: ' . ($googleAllowed === null ? 'unknown' : ($googleAllowed ? 'true' : 'false')) . ' | robots.txt status: ' . ($robotsInfo['robotsStatus'] ?? 'n/a'), '/robots.txt');
 
     $canonNodes = $xp->query('//link[contains(concat(" ", normalize-space(translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")), " "), " canonical ")]');
     $canonHref = ($canonNodes && $canonNodes->length > 0) ? trim((string)$canonNodes->item(0)->getAttribute('href')) : '';
-    $canonValid = ($canonNodes && $canonNodes->length === 1 && preg_match('#^https?://#i', $canonHref));
-    $checks[] = rpBuildFinding('TECH-CANONICAL', $canonValid ? 'pass' : 'review', 'Count: ' . ($canonNodes ? $canonNodes->length : 0) . ' | Canonical: ' . ($canonHref ?: 'Not declared'));
-    $checks[] = rpBuildFinding('TECH-REDIRECT-CHAIN', count($redirectHops) <= 1 ? 'pass' : 'review', empty($redirectHops) ? 'Direct 0 redirect hops' : count($redirectHops) . ' redirect hop(s): ' . json_encode(array_slice($redirectHops, 0, 4)));
+    $canonOk = ($canonNodes && $canonNodes->length === 1 && preg_match('#^https?://#i', $canonHref));
+    $emit('TECH-CANONICAL', $canonOk ? 'pass' : 'review', 'Count=' . ($canonNodes ? $canonNodes->length : 0) . ' · Canonical=' . ($canonHref ?: 'Not declared'), 'link[rel="canonical"]', $canonHref);
+    $emit('TECH-REDIRECT-CHAIN', count($redirectHops) <= 1 ? 'pass' : 'review', empty($redirectHops) ? 'Direct 0 redirect hops' : count($redirectHops) . ' redirect hop(s)', 'HTTP 3xx Redirects', json_encode(array_slice($redirectHops, 0, 4)));
 
     $smValid = $robotsInfo['sitemapValidXml'] ?? null;
-    $smState = $smValid === true ? 'pass' : ($smValid === null ? 'unknown' : 'review');
-    $checks[] = rpBuildFinding('TECH-SITEMAP', $smState, 'URL: ' . (($robotsInfo['sitemapCheckedUrl'] ?? '') ?: 'Not found') . ' | Entries: ' . intval($robotsInfo['sitemapEntryCount'] ?? 0));
+    $emit('TECH-SITEMAP', $smValid === true ? 'pass' : ($smValid === null ? 'unknown' : 'review'), 'Sitemap: ' . (($robotsInfo['sitemapCheckedUrl'] ?? '') ?: 'Not found') . ' · Entries: ' . intval($robotsInfo['sitemapEntryCount'] ?? 0), 'robots.txt Sitemap / /sitemap.xml');
+
+    $pathStr = (string)($parsed['path'] ?? '/');
+    $qStr = (string)($parsed['query'] ?? '');
+    $cleanUrlOk = !preg_match('/(%20|_|\.(php|asp|aspx)$|[A-Z])/', $pathStr) && strlen($qStr) < 80;
+    $emit('TECH-URL-HYGIENE', $cleanUrlOk ? 'pass' : 'review', "Path={$pathStr} · Query length=" . strlen($qStr), 'Request Path', $url);
+
+    $mainNode = $xp->query('//main')->item(0) ?: ($xp->query('//article')->item(0) ?: ($xp->query('//body')->item(0) ?: $dom->documentElement));
+    $cleanText = ''; $listsTables = 0; $paragraphs = [];
+    if ($mainNode) {
+        $clone = $mainNode->cloneNode(true);
+        foreach (iterator_to_array($clone->getElementsByTagName('script')) as $rm) $rm->parentNode?->removeChild($rm);
+        foreach (iterator_to_array($clone->getElementsByTagName('style')) as $rm) $rm->parentNode?->removeChild($rm);
+        $cleanText = trim(preg_replace('/\s+/', ' ', (string)$clone->textContent));
+    }
+    foreach ($xp->query('//main//p|//article//p|//body//p') as $pn) {
+        $pt = trim(preg_replace('/\s+/', ' ', (string)$pn->textContent));
+        if (strlen($pt) > 20) { $paragraphs[] = $pt; if (count($paragraphs) >= 3) break; }
+    }
+    $listsTables = $xp->query('//main//ul|//main//ol|//main//table|//body//ul|//body//ol|//body//table')->length;
+    $words = $cleanText !== '' ? preg_split('/\s+/', $cleanText) : [];
+    $wordCount = count($words);
+    $soft404M = (bool)preg_match('/\b(page not found|404 error|nothing was found|cannot be found)\b/i', $cleanText);
+    $emit('TECH-SOFT404-HINT', ($status === 200 && $soft404M && $wordCount < 160) ? 'review' : 'pass', "Words={$wordCount} · Not-found phrase=" . ($soft404M ? 'true' : 'false'), 'main text');
 
     // 2. On-Page SEO
     $titleNodes = $xp->query('//title');
     $title = ($titleNodes && $titleNodes->length > 0) ? trim(preg_replace('/\s+/', ' ', (string)$titleNodes->item(0)->textContent)) : '';
     $tLen = function_exists('mb_strlen') ? mb_strlen($title) : strlen($title);
-    $checks[] = rpBuildFinding('ONPAGE-TITLE', ($title !== '' && $tLen >= 15 && $tLen <= 70) ? 'pass' : 'review', $title !== '' ? "{$tLen} chars: {$title}" : 'Missing <title>');
+    $emit('ONPAGE-TITLE', $title !== '' ? 'pass' : 'review', $title !== '' ? "{$tLen} chars · {$title}" : 'Missing <title>', 'head > title', $title ? "<title>{$title}</title>" : '');
 
     $desc = '';
     foreach ($xp->query('//meta[@name]') as $m) {
-        if (strtolower((string)$m->getAttribute('name')) === 'description') {
-            $desc = trim((string)$m->getAttribute('content'));
-            break;
-        }
+        if (strtolower((string)$m->getAttribute('name')) === 'description') { $desc = trim((string)$m->getAttribute('content')); break; }
     }
     $dLen = function_exists('mb_strlen') ? mb_strlen($desc) : strlen($desc);
-    $checks[] = rpBuildFinding('ONPAGE-META-DESC', ($desc !== '' && $dLen >= 50 && $dLen <= 170) ? 'pass' : 'review', $desc !== '' ? "{$dLen} chars: " . substr($desc, 0, 180) : 'Missing meta description');
+    $emit('ONPAGE-META-DESC', $desc !== '' ? 'pass' : 'review', $desc !== '' ? "{$dLen} chars · " . substr($desc, 0, 180) : 'Missing <meta name="description">', 'meta[name="description"]', $desc);
 
     $h1Texts = [];
-    foreach ($xp->query('//h1') as $h1Node) {
-        $t = trim(preg_replace('/\s+/', ' ', (string)$h1Node->textContent));
+    foreach ($xp->query('//h1') as $h1n) {
+        $t = trim(preg_replace('/\s+/', ' ', (string)$h1n->textContent));
         if ($t !== '') $h1Texts[] = $t;
     }
-    $checks[] = rpBuildFinding('ONPAGE-H1-PRIMARY', count($h1Texts) === 1 ? 'pass' : 'review', !empty($h1Texts) ? count($h1Texts) . ' H1 tag(s): ' . json_encode(array_slice($h1Texts, 0, 3), JSON_UNESCAPED_UNICODE) : 'No H1 element found');
+    $emit('ONPAGE-H1-TOPIC', !empty($h1Texts) ? 'pass' : 'review', !empty($h1Texts) ? count($h1Texts) . ' H1 element(s): ' . json_encode(array_slice($h1Texts, 0, 3), JSON_UNESCAPED_UNICODE) : 'No visible <h1> heading found', 'h1', implode(' | ', array_slice($h1Texts, 0, 3)));
 
-    $headings = $xp->query('//h1|//h2|//h3|//h4|//h5|//h6');
-    $prevLvl = 0; $skips = 0; $subheadingsCount = 0;
-    foreach ($headings as $hn) {
-        $lvl = intval(substr($hn->nodeName, 1));
-        if ($lvl >= 2 && $lvl <= 4 && trim((string)$hn->textContent) !== '') $subheadingsCount++;
+    $headingsSummary = ['h1' => 0, 'h2' => 0, 'h3' => 0, 'h4' => 0, 'h5' => 0, 'h6' => 0];
+    $headingOutline = []; $prevLvl = 0; $skips = 0; $qHeadings = 0;
+    foreach ($xp->query('//h1|//h2|//h3|//h4|//h5|//h6') as $hn) {
+        $htxt = trim(preg_replace('/\s+/', ' ', (string)$hn->textContent));
+        if ($htxt === '') continue;
+        $tag = strtolower($hn->nodeName);
+        $lvl = intval(substr($tag, 1));
+        $headingsSummary[$tag]++;
+        if (count($headingOutline) < 25) $headingOutline[] = ['tag' => strtoupper($tag), 'text' => substr($htxt, 0, 120)];
+        if (str_ends_with($htxt, '?') || preg_match('/^(what|how|why|when|where|which|who|can|does|is)\b/i', $htxt)) $qHeadings++;
         if ($prevLvl > 0 && ($lvl - $prevLvl) > 1) $skips++;
         $prevLvl = $lvl;
     }
-    $checks[] = rpBuildFinding('ONPAGE-HEADING-ORDER', ($headings->length > 0 && $skips === 0) ? 'pass' : 'review', "{$headings->length} headings analyzed; {$skips} skipped heading level jump(s)");
+    $emit('ONPAGE-HEADING-ORDER', (array_sum($headingsSummary) > 0 && $skips === 0) ? 'pass' : 'review', 'Totals=' . json_encode($headingsSummary) . " · Level skips={$skips}", 'h1..h6', json_encode(array_slice($headingOutline, 0, 8), JSON_UNESCAPED_UNICODE));
 
-    $internal = []; $external = []; $genericAnchors = 0;
+    $kw = trim($keyword);
+    if ($kw !== '') {
+        $kwLow = strtolower($kw);
+        $matches = preg_match_all('/' . preg_quote($kwLow, '/') . '/i', strtolower($cleanText));
+        $kwTokens = max(1, count(preg_split('/\s+/', $kwLow)));
+        $density = round(($matches * $kwTokens / max(1, $wordCount)) * 100, 2);
+        $inT = stripos($title, $kwLow) !== false;
+        $inH1 = !empty(array_filter($h1Texts, fn($h) => stripos($h, $kwLow) !== false));
+        $inD = stripos($desc, $kwLow) !== false;
+        $emit('ONPAGE-KEYWORD-ALIGNMENT', ($density > 4.5 || (!$inT && !$inH1)) ? 'review' : 'pass', 'inTitle=' . ($inT ? 'true' : 'false') . ', inH1=' . ($inH1 ? 'true' : 'false') . ', inDesc=' . ($inD ? 'true' : 'false') . ", matches={$matches} (~{$density}%)", 'title, h1, description, body');
+    } else {
+        $emit('ONPAGE-KEYWORD-ALIGNMENT', 'na', 'No target keyword provided; optional alignment check skipped');
+    }
+
+    // 3. Links & Child Pages Discovery
+    $internalList = []; $internalSeen = []; $externalList = []; $externalSeen = [];
+    $nofollow = 0; $sponsored = 0; $ugc = 0; $genericAnchors = 0; $childPagesDiscovered = [];
     foreach ($xp->query('//a[@href]') as $aNode) {
-        $absU = explode('#', rpResolveRelativeUrl($url, (string)$aNode->getAttribute('href')))[0];
+        $rawHref = trim((string)$aNode->getAttribute('href'));
+        if ($rawHref === '' || str_starts_with($rawHref, '#') || preg_match('/^(mailto:|tel:|javascript:)/i', $rawHref)) continue;
+        $absU = explode('#', rpResolveRelativeUrl($url, $rawHref))[0];
         $sp = parse_url($absU);
         $sc = strtolower($sp['scheme'] ?? '');
         if ($sc !== 'http' && $sc !== 'https') continue;
-        $isInt = rpNormalizeHost((string)($sp['host'] ?? '')) === $baseHost;
-        if ($isInt) {
-            $internal[$absU] = true;
-            $aTxt = strtolower(trim(preg_replace('/\s+/', ' ', (string)$aNode->textContent)));
-            if (in_array($aTxt, ['click here', 'read more', 'learn more', 'more', 'here'], true)) $genericAnchors++;
-        } else {
-            $external[$absU] = true;
+        $rel = strtolower((string)$aNode->getAttribute('rel'));
+        if (str_contains($rel, 'nofollow')) $nofollow++;
+        if (str_contains($rel, 'sponsored')) $sponsored++;
+        if (str_contains($rel, 'ugc')) $ugc++;
+        $anchor = trim(preg_replace('/\s+/', ' ', (string)$aNode->textContent));
+
+        if (rpNormalizeHost((string)($sp['host'] ?? '')) === $baseHost) {
+            if (!isset($internalSeen[$absU])) {
+                $internalSeen[$absU] = true;
+                $internalList[] = $absU;
+                $cCls = rpClassifySiteAndPage('', $absU, $techs);
+                $childPagesDiscovered[] = ['url' => $absU, 'pageType' => $cCls['pageType'], 'excludedTrap' => rpIsCrawlTrapUrl($absU)];
+            }
+            if (in_array(strtolower($anchor), ['click here', 'read more', 'learn more', 'more', 'here'], true)) $genericAnchors++;
+        } elseif (!isset($externalSeen[$absU])) {
+            $externalSeen[$absU] = true;
+            $externalList[] = ['url' => $absU, 'anchor' => substr($anchor, 0, 80), 'rel' => $rel];
         }
     }
-    $internalList = array_keys($internal);
-    $externalList = array_keys($external);
-    $checks[] = rpBuildFinding('ONPAGE-INTERNAL-LINKS', (!empty($internalList) && $genericAnchors <= 2) ? 'pass' : 'review', count($internalList) . " unique internal URL(s); {$genericAnchors} generic anchor label(s)");
+    $emit('LINKS-INTERNAL-DEPTH', (!empty($internalList) && $genericAnchors <= 2) ? 'pass' : 'review', 'Internal unique=' . count($internalList) . ', External unique=' . count($externalList) . ", Nofollow={$nofollow}, Generic anchors={$genericAnchors}", 'a[href]');
 
-    $ogTitle = ''; $ogDesc = ''; $ogImg = ''; $twCard = '';
-    foreach ($xp->query('//meta') as $m) {
-        $prop = strtolower((string)$m->getAttribute('property'));
-        $nm = strtolower((string)$m->getAttribute('name'));
-        if ($prop === 'og:title') $ogTitle = $m->getAttribute('content');
-        if ($prop === 'og:description') $ogDesc = $m->getAttribute('content');
-        if ($prop === 'og:image') $ogImg = $m->getAttribute('content');
-        if ($nm === 'twitter:card') $twCard = $m->getAttribute('content');
-    }
-    $checks[] = rpBuildFinding('ONPAGE-SOCIAL-OG', ($ogTitle && $ogDesc && $ogImg) ? 'pass' : 'review', 'og:title=' . ($ogTitle ? 'true' : 'false') . ', og:description=' . ($ogDesc ? 'true' : 'false') . ', og:image=' . ($ogImg ? 'true' : 'false') . ', twitter:card=' . ($twCard ? 'true' : 'false'));
+    // 4. Content, AEO, GEO, E-E-A-T
+    $subheadings = $headingsSummary['h2'] + $headingsSummary['h3'] + $headingsSummary['h4'];
+    $emit('CONTENT-STRUCTURE-CLARITY', 'manual', "{$wordCount} words · {$subheadings} subheadings · {$listsTables} lists/tables (observational structure; manual review required)", 'main p, h2..h4, ul, ol, table');
+    $faqDetected = (bool)preg_match('/\bfaq\b|frequently asked|FAQPage/i', $html);
+    $emit('AEO-ANSWER-STRUCTURE', 'manual', "Question headings={$qHeadings} · FAQ markers=" . ($faqDetected ? 'true' : 'false') . ' · Intro: ' . substr($paragraphs[0] ?? 'None detected', 0, 200), 'headings, p');
+    preg_match_all('/\b(nosnippet|max-snippet:[^,\s"\']+)/i', $combinedRob, $snM);
+    $emit('GEO-AI-CRAWLER-CITATIONS', 'manual', 'Google-Extended allowed=' . (($robotsInfo['googleExtendedAllowed'] ?? null) === null ? 'unknown' : ($robotsInfo['googleExtendedAllowed'] ? 'true' : 'false')) . ' · Preview flags=' . (!empty($snM[1]) ? implode(',', $snM[1]) : 'none') . ' · External citations=' . count($externalList), 'robots.txt Google-Extended, external links');
 
-    // Visible text extraction (excluding script/style)
-    $mainNode = $xp->query('//main')->item(0) ?: ($xp->query('//article')->item(0) ?: ($xp->query('//body')->item(0) ?: $dom->documentElement));
-    $cleanText = '';
-    if ($mainNode) {
-        $clone = $mainNode->cloneNode(true);
-        $cxp = new DOMXPath($dom);
-        foreach (iterator_to_array($clone->getElementsByTagName('script')) as $rm) $rm->parentNode?->removeChild($rm);
-        foreach (iterator_to_array($clone->getElementsByTagName('style')) as $rm) $rm->parentNode?->removeChild($rm);
-        $cleanText = trim(preg_replace('/\s+/', ' ', (string)$clone->textContent));
-    }
-    $words = $cleanText !== '' ? preg_split('/\s+/', $cleanText) : [];
-    $wordCount = count($words);
-    if (trim($keyword) !== '') {
-        $kw = strtolower(trim($keyword));
-        $matches = preg_match_all('/' . preg_quote($kw, '/') . '/i', strtolower($cleanText));
-        $kwTokens = max(1, count(preg_split('/\s+/', $kw)));
-        $density = round(($matches * $kwTokens / max(1, $wordCount)) * 100, 2);
-        $checks[] = rpBuildFinding('ONPAGE-KEYWORD-REPETITION', $density > 4.0 ? 'review' : 'pass', "Keyword '{$keyword}': {$matches} occurrence(s) across {$wordCount} words (~{$density}% density)");
-    } else {
-        $checks[] = rpBuildFinding('ONPAGE-KEYWORD-REPETITION', 'na', 'No target keyword provided; skipped repetition heuristic');
-    }
-
-    // 3. Structured Data & E-Commerce
+    // JSON-LD Parsing
     $ldScripts = $xp->query('//script[@type="application/ld+json"]');
-    $ldErrors = 0; $ldTypes = []; $hasProduct = false; $hasOffer = false;
+    $ldErrors = 0; $ldTypes = []; $hasProduct = false; $hasOffer = false; $hasLocal = false; $hasVideoObj = false;
     foreach ($ldScripts as $sc) {
-        $decoded = json_decode((string)$sc->textContent, true);
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            $ldErrors++;
-            continue;
-        }
-        $stack = [$decoded];
+        $dec = json_decode((string)$sc->textContent, true);
+        if (json_last_error() !== JSON_ERROR_NONE) { $ldErrors++; continue; }
+        $stack = [$dec];
         while (!empty($stack)) {
             $node = array_pop($stack);
             if (is_array($node)) {
@@ -148,48 +208,32 @@ function rpAnalyzeHtml(string $html, string $url, int $status = 200, array $head
                     $ts = is_array($node['@type']) ? $node['@type'] : [strval($node['@type'])];
                     foreach ($ts as $tv) {
                         $ldTypes[$tv] = true;
-                        if (strcasecmp($tv, 'Product') === 0) $hasProduct = true;
-                        if (in_array(strtolower($tv), ['offer', 'aggregateoffer'], true) && (isset($node['price']) || isset($node['lowPrice']))) $hasOffer = true;
+                        $tl = strtolower($tv);
+                        if ($tl === 'product') $hasProduct = true;
+                        if (in_array($tl, ['offer', 'aggregateoffer'], true) && (isset($node['price']) || isset($node['lowPrice']))) $hasOffer = true;
+                        if (str_contains($tl, 'localbusiness') || in_array($tl, ['restaurant', 'medicalclinic', 'store', 'pharmacy', 'dentist'], true)) $hasLocal = true;
+                        if ($tl === 'videoobject') $hasVideoObj = true;
                     }
                 }
                 if (isset($node['offers'])) $hasOffer = true;
-                foreach ($node as $v) { if (is_array($v)) $stack[] = $v; }
+                foreach ($node as $v) if (is_array($v)) $stack[] = $v;
             }
         }
     }
     $ldTypesList = array_keys($ldTypes);
-    $checks[] = rpBuildFinding('SCHEMA-JSONLD-SYNTAX', $ldErrors > 0 ? 'review' : ($ldScripts->length > 0 ? 'pass' : 'na'), "{$ldScripts->length} JSON-LD block(s); {$ldErrors} parse error(s); types: " . json_encode($ldTypesList, JSON_UNESCAPED_UNICODE));
-    $checks[] = rpBuildFinding('SCHEMA-CONTENT-PARITY', $ldScripts->length > 0 ? 'manual' : 'na', $ldScripts->length > 0 ? 'Detected @types ' . json_encode($ldTypesList) . ' — confirm visible UI parity manually.' : 'No JSON-LD blocks present');
 
-    $isEcom = (bool)preg_match('/(cdn\.shopify\.com\/s\/|Shopify\.shop\s*=|wp-content\/plugins\/woocommerce|\/cart\/add|add_to_cart|single_add_to_cart_button|data-product-id|schema\.org\/Product|"@type"\s*:\s*"Product")/i', $html);
-    $checks[] = rpBuildFinding('ECOM-PRODUCT-SCHEMA', $isEcom ? (($hasProduct && $hasOffer) ? 'pass' : 'review') : 'na', $isEcom ? "Ecommerce signals=true; Product=" . ($hasProduct ? 'true' : 'false') . "; Offer/price=" . ($hasOffer ? 'true' : 'false') : 'No ecommerce signals detected');
+    $hasAuthor = $xp->query('//*[@rel="author"]|//meta[@name="author"]|//*[@itemprop="author"]')->length > 0 || in_array('Person', $ldTypesList, true);
+    $trustLinks = array_values(array_filter($internalList, fn($u) => (bool)preg_match('#/(about|contact|privacy|terms|team|policy|refund|shipping)#i', $u)));
+    $emit('EEAT-TRANSPARENCY-YMYL', 'manual', 'Author meta/schema=' . ($hasAuthor ? 'true' : 'false') . ' · Trust links=' . count($trustLinks) . ' · YMYL health/finance=' . ($clsInfo['isYmylContext'] ? 'true' : 'false'), '[rel=author], /about, /contact', json_encode(array_slice($trustLinks, 0, 6)));
 
-    // 4. International SEO
-    $htmlNode = $dom->getElementsByTagName('html')->item(0);
-    $htmlLang = $htmlNode ? trim((string)$htmlNode->getAttribute('lang')) : '';
-    $checks[] = rpBuildFinding('INTL-HTML-LANG', (bool)preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,4})?$/i', $htmlLang) ? 'pass' : 'review', $htmlLang ? "<html lang=\"{$htmlLang}\">" : 'Missing <html lang> attribute');
-
-    $hreflangs = $xp->query('//link[contains(concat(" ", normalize-space(translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")), " "), " alternate ") and @hreflang]');
-    if ($hreflangs && $hreflangs->length > 0) {
-        $invalidCodes = []; $hasXdef = false;
-        foreach ($hreflangs as $hl) {
-            $c = trim((string)$hl->getAttribute('hreflang'));
-            if (strtolower($c) === 'x-default') $hasXdef = true;
-            elseif (!preg_match('/^[a-z]{2}(-[a-z]{2})?$/i', $c)) $invalidCodes[] = $c;
-        }
-        $checks[] = rpBuildFinding('INTL-HREFLANG', (empty($invalidCodes) && $hasXdef) ? 'pass' : 'review', "{$hreflangs->length} hreflang link(s); x-default=" . ($hasXdef ? 'true' : 'false') . "; invalid=" . json_encode($invalidCodes));
-    } else {
-        $checks[] = rpBuildFinding('INTL-HREFLANG', 'na', 'No hreflang alternates declared');
+    // 5. Responsive & Accessibility
+    $vpContent = '';
+    foreach ($xp->query('//meta[@name]') as $m) {
+        if (strtolower((string)$m->getAttribute('name')) === 'viewport') { $vpContent = (string)$m->getAttribute('content'); break; }
     }
-
-    // 5. Accessibility
-    $imgs = $xp->query('//img');
-    $missingAlt = 0; $missingDims = 0;
-    foreach ($imgs as $im) {
-        if (!$im->hasAttribute('alt')) $missingAlt++;
-        if (!$im->hasAttribute('width') || !$im->hasAttribute('height')) $missingDims++;
-    }
-    $checks[] = rpBuildFinding('A11Y-IMG-ALT', $missingAlt > 0 ? 'review' : ($imgs->length > 0 ? 'pass' : 'na'), "{$missingAlt} missing alt attribute(s) across {$imgs->length} image(s)");
+    $blocksZoom = (bool)preg_match('/(user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?(\s|,|$))/i', $vpContent);
+    $emit('RESP-VIEWPORT', (stripos($vpContent, 'width=device-width') !== false && !$blocksZoom) ? 'pass' : 'review', 'viewport="' . ($vpContent ?: 'Missing') . '" · blocksZoom=' . ($blocksZoom ? 'true' : 'false'), 'meta[name="viewport"]');
+    $emit('RESP-VISUAL-INSPECT', 'manual', 'Connect Python/Playwright worker via RANKPULSE_PY_BACKEND_URL for 13-viewport Chromium + axe-core visual checks.', 'Chromium Visual Worker');
 
     $hasMain = $xp->query('//main')->length > 0;
     $unlabeledInputs = 0;
@@ -205,88 +249,106 @@ function rpAnalyzeHtml(string $html, string $url, int $status = 200, array $head
     }
     $emptyInteractive = 0;
     foreach ($xp->query('//button|//a[@href]') as $ctrl) {
-        $txt = trim((string)$ctrl->textContent);
-        if ($txt === '' && !$ctrl->hasAttribute('aria-label') && !$ctrl->hasAttribute('title')) {
-            $imgAlt = $xp->query('.//img[@alt!=""]', $ctrl);
-            if ($imgAlt->length === 0) $emptyInteractive++;
+        if (trim((string)$ctrl->textContent) === '' && !$ctrl->hasAttribute('aria-label') && !$ctrl->hasAttribute('title')) {
+            if ($xp->query('.//img[@alt!=""]', $ctrl)->length === 0) $emptyInteractive++;
         }
     }
-    $checks[] = rpBuildFinding('A11Y-LANDMARKS', ($hasMain && $unlabeledInputs === 0 && $emptyInteractive === 0) ? 'pass' : 'review', '<main>=' . ($hasMain ? 'true' : 'false') . "; unlabeled controls={$unlabeledInputs}; empty links/buttons={$emptyInteractive}");
+    $emit('A11Y-LANDMARKS-LABELS', ($hasMain && $unlabeledInputs === 0 && $emptyInteractive === 0) ? 'pass' : 'review', '<main>=' . ($hasMain ? 'true' : 'false') . ", unlabeled fields={$unlabeledInputs}, empty links/buttons={$emptyInteractive}", 'main, label, button, a[href]');
 
-    // 6. Performance & CWV Readiness
+    // 6. Performance
     $htmlBytes = strlen($html);
     $enc = $headers['content-encoding'] ?? 'none';
     $cacheCtrl = $headers['cache-control'] ?? 'none';
-    $checks[] = rpBuildFinding('PERF-TTFB-PAYLOAD', ($fetchMs <= 1200 && $htmlBytes <= 500000) ? 'pass' : 'review', "Server fetch={$fetchMs}ms | HTML=" . round($htmlBytes / 1024, 1) . "KB | Encoding={$enc} | Cache-Control={$cacheCtrl}");
-
+    $emit('PERF-TTFB-COMPRESSION', ($fetchMs <= 1200 && $htmlBytes <= 500000) ? 'pass' : 'review', "Fetch={$fetchMs}ms · HTML=" . round($htmlBytes / 1024, 1) . "KB · Encoding={$enc} · Cache={$cacheCtrl}", 'HTTP Response Headers');
     $blockingScripts = 0;
     foreach ($xp->query('//head//script[@src]') as $sc) {
-        if (!$sc->hasAttribute('defer') && !$sc->hasAttribute('async') && strtolower((string)$sc->getAttribute('type')) !== 'module') {
-            $blockingScripts++;
-        }
+        if (!$sc->hasAttribute('defer') && !$sc->hasAttribute('async') && strtolower((string)$sc->getAttribute('type')) !== 'module') $blockingScripts++;
     }
     $stylesheets = $xp->query('//link[contains(concat(" ", normalize-space(translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")), " "), " stylesheet ")]')->length;
-    $checks[] = rpBuildFinding('PERF-RENDER-BLOCKING', $blockingScripts <= 2 ? 'pass' : 'review', "{$blockingScripts} render-blocking <script src> in <head>; {$stylesheets} stylesheet link(s)");
-    $checks[] = rpBuildFinding('PERF-CLS-DIMENSIONS', $imgs->length === 0 ? 'na' : ($missingDims === 0 ? 'pass' : 'review'), $imgs->length > 0 ? "{$missingDims} of {$imgs->length} image(s) missing width/height attributes" : 'No <img> elements found');
-    $checks[] = rpBuildFinding('PERF-PSI-CWV', 'unknown', 'Run Live PageSpeed Insights panel when PSI_API_KEY / quota is available for CrUX & Lighthouse metrics.');
+    $emit('PERF-RENDER-BLOCKING', $blockingScripts <= 2 ? 'pass' : 'review', "{$blockingScripts} blocking <script src> in <head>; {$stylesheets} stylesheet(s)", 'head > script[src]');
+    $emit('PERF-PSI-CWV', 'unknown', 'Use PageSpeed Insights section (mobile & desktop) when PSI_API_KEY / quota permits.', 'Google PSI v5 API');
 
-    // 7. Responsive & Mobile
-    $vpContent = '';
-    foreach ($xp->query('//meta[@name]') as $m) {
-        if (strtolower((string)$m->getAttribute('name')) === 'viewport') {
-            $vpContent = (string)$m->getAttribute('content');
-            break;
-        }
+    // 7. UX & Social
+    $ctas = 0;
+    foreach ($xp->query('//a|//button') as $el) {
+        if (preg_match('/(get started|free|quote|contact|book|buy|add to cart|shop|auditor|consult|demo)/i', (string)$el->textContent)) $ctas++;
     }
-    $blocksZoom = (bool)preg_match('/(user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?(\s|,|$))/i', $vpContent);
-    $checks[] = rpBuildFinding('RESP-VIEWPORT', (stripos($vpContent, 'width=device-width') !== false && !$blocksZoom) ? 'pass' : 'review', 'viewport="' . ($vpContent ?: 'Missing') . '" | blocksZoom=' . ($blocksZoom ? 'true' : 'false'));
-    $checks[] = rpBuildFinding('RESP-MULTI-VIEWPORT', 'manual', 'Static Chromium rendering runs when RANKPULSE_PY_BACKEND_URL worker is configured; otherwise inspect Responsive meta/layout manually.');
+    $hasContact = (bool)preg_match('/mailto:|tel:|\/contact/i', $html);
+    $emit('UX-CRO-CONVERSION', 'manual', "{$ctas} CTA candidates · Contact link=" . ($hasContact ? 'true' : 'false') . ' · Forms=' . $xp->query('//form')->length, 'a, button, form');
 
-    // 8. Security
+    $ogTitle = ''; $ogDesc = ''; $ogImg = ''; $twCard = '';
+    foreach ($xp->query('//meta') as $m) {
+        $prop = strtolower((string)$m->getAttribute('property'));
+        $nm = strtolower((string)$m->getAttribute('name'));
+        if ($prop === 'og:title') $ogTitle = $m->getAttribute('content');
+        if ($prop === 'og:description') $ogDesc = $m->getAttribute('content');
+        if ($prop === 'og:image') $ogImg = $m->getAttribute('content');
+        if ($nm === 'twitter:card') $twCard = $m->getAttribute('content');
+    }
+    $socialProfiles = array_values(array_map(fn($x) => $x['url'], array_filter($externalList, fn($x) => (bool)preg_match('/(facebook\.com|instagram\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|tiktok\.com)/i', $x['url']))));
+    $analyticsTags = array_values(array_map(fn($t) => $t['name'], array_filter($techs, fn($t) => in_array($t['category'], ['Analytics', 'Tag Manager', 'Advertising Pixel', 'Session Analytics', 'Heatmap Analytics', 'Advertising'], true))));
+    $emit('SOCIAL-OG-TRACKING', ($ogTitle && $ogDesc && $ogImg) ? 'pass' : 'review', 'og:title=' . ($ogTitle ? 'true' : 'false') . ', og:desc=' . ($ogDesc ? 'true' : 'false') . ', og:image=' . ($ogImg ? 'true' : 'false') . ', twitter:card=' . ($twCard ? 'true' : 'false') . ' · Profiles=' . count($socialProfiles) . ' · Tracking=' . json_encode($analyticsTags), 'meta[property^="og:"]');
+
+    // 8. Specialized SEO
+    $isLocal = in_array($clsInfo['businessType'], ['local', 'healthcare'], true) || $hasLocal;
+    $hasPhone = (bool)preg_match('/tel:|\+?\d[\d\-\s]{7,}\d/', $html);
+    $hasMaps = (bool)preg_match('/maps\.google|goo\.gl\/maps|g\.page/i', $html);
+    $emit('LOCAL-BUSINESS-NAP', ($hasLocal && $hasPhone) ? 'pass' : ($isLocal ? 'review' : 'na'), $isLocal ? 'LocalBusiness schema=' . ($hasLocal ? 'true' : 'false') . ', phone=' . ($hasPhone ? 'true' : 'false') . ', Maps=' . ($hasMaps ? 'true' : 'false') : 'Not applicable (non-local storefront default)', 'LocalBusiness JSON-LD, tel:');
+
+    $hasEcomPolicies = (bool)preg_match('/shipping|return|refund/i', $html);
+    $emit('ECOM-PRODUCT-OFFER', $clsInfo['isEcommerceSite'] ? (($hasProduct && $hasOffer) ? 'pass' : 'review') : 'na', $clsInfo['isEcommerceSite'] ? 'Ecommerce=true · Product=' . ($hasProduct ? 'true' : 'false') . ', Offer/price=' . ($hasOffer ? 'true' : 'false') . ', Policies=' . ($hasEcomPolicies ? 'true' : 'false') : 'Not applicable (not an ecommerce site/page)', 'Product/Offer JSON-LD');
+
+    $htmlNode = $dom->getElementsByTagName('html')->item(0);
+    $htmlLang = $htmlNode ? trim((string)$htmlNode->getAttribute('lang')) : '';
+    $hreflangs = $xp->query('//link[contains(concat(" ", normalize-space(translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")), " "), " alternate ") and @hreflang]');
+    $invalidHl = [];
+    foreach ($hreflangs as $hl) {
+        $c = trim((string)$hl->getAttribute('hreflang'));
+        if ($c !== '' && strtolower($c) !== 'x-default' && !preg_match('/^[a-z]{2}(-[a-z]{2})?$/i', $c)) $invalidHl[] = $c;
+    }
+    $langOk = (bool)preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,4})?$/i', $htmlLang);
+    $emit('INTL-LANG-HREFLANG', ($langOk && empty($invalidHl)) ? 'pass' : 'review', '<html lang="' . ($htmlLang ?: 'Missing') . '"> · hreflang=' . $hreflangs->length . ' · invalid=' . json_encode($invalidHl), 'html[lang], link[hreflang]');
+
+    $imgs = $xp->query('//img');
+    $missingAlt = 0; $decoEmptyAlt = 0; $missingDims = 0; $srcsetCount = 0; $modernImgs = 0;
+    foreach ($imgs as $im) {
+        if (!$im->hasAttribute('alt')) $missingAlt++;
+        elseif (trim((string)$im->getAttribute('alt')) === '') $decoEmptyAlt++;
+        if (!$im->hasAttribute('width') || !$im->hasAttribute('height')) $missingDims++;
+        if ($im->hasAttribute('srcset')) $srcsetCount++;
+        if (preg_match('/\.(webp|avif)(\?|$)/i', (string)$im->getAttribute('src'))) $modernImgs++;
+    }
+    $emit('IMG-ALT-CLS-RESPONSIVE', $imgs->length === 0 ? 'na' : (($missingAlt === 0 && $missingDims <= max(1, intval($imgs->length / 3))) ? 'pass' : 'review'), "Images={$imgs->length} · missing alt={$missingAlt} (empty alt={$decoEmptyAlt}) · missing width/height={$missingDims} · srcset={$srcsetCount} · webp/avif={$modernImgs}", 'img[alt], img[width][height]');
+
+    $vids = $xp->query('//video|//iframe[contains(@src,"youtube") or contains(@src,"youtu.be") or contains(@src,"vimeo")]')->length;
+    $emit('VIDEO-DISCOVERABILITY', $vids === 0 ? 'na' : ($hasVideoObj ? 'pass' : 'review'), $vids > 0 ? "{$vids} video embed(s); VideoObject schema=" . ($hasVideoObj ? 'true' : 'false') : 'No embedded videos detected on page', 'video, iframe, VideoObject');
+
+    $microdataCount = $xp->query('//*[@itemscope]')->length;
+    $emit('SCHEMA-JSONLD-VALID', $ldErrors > 0 ? 'review' : (($ldScripts->length > 0 || $microdataCount > 0) ? 'pass' : 'review'), "{$ldScripts->length} JSON-LD block(s) ({$ldErrors} invalid) · {$microdataCount} Microdata node(s) · @types=" . json_encode($ldTypesList, JSON_UNESCAPED_UNICODE), 'script[type="application/ld+json"], [itemscope]');
+
+    // 9. Security
     $secHits = [
         'hsts' => !empty($headers['strict-transport-security']),
         'nosniff' => stripos((string)($headers['x-content-type-options'] ?? ''), 'nosniff') !== false,
         'frameProtection' => !empty($headers['x-frame-options']) || stripos((string)($headers['content-security-policy'] ?? ''), 'frame-ancestors') !== false,
         'referrerPolicy' => !empty($headers['referrer-policy']),
+        'spf' => !empty($publicDns['spfRecord']),
+        'dmarc' => !empty($publicDns['dmarcRecord']),
     ];
-    $secScoreCount = count(array_filter($secHits));
-    $checks[] = rpBuildFinding('SEC-HEADERS', $secScoreCount >= 2 ? 'pass' : 'review', json_encode($secHits));
+    $emit('SEC-HEADERS-DNS', ($secHits['hsts'] && $secHits['nosniff'] && ($secHits['spf'] || $secHits['dmarc'])) ? 'pass' : 'review', json_encode($secHits), 'HTTP Security Headers & DNS TXT');
 
-    // 9. AEO, GEO & Trust E-E-A-T
-    $paragraphs = [];
-    foreach ($xp->query('//main//p|//article//p|//body//p') as $pn) {
-        $pt = trim(preg_replace('/\s+/', ' ', (string)$pn->textContent));
-        if (strlen($pt) > 20) { $paragraphs[] = $pt; if (count($paragraphs) >= 3) break; }
-    }
-    $faqDetected = (bool)preg_match('/\bfaq\b|frequently asked|FAQPage/i', $html);
-    $checks[] = rpBuildFinding('AEO-ANSWER-CLARITY', 'manual', "{$wordCount} words | FAQ signals=" . ($faqDetected ? 'true' : 'false') . " | Intro: " . substr($paragraphs[0] ?? 'None detected', 0, 200));
-    $checks[] = rpBuildFinding('GEO-CITATIONS-DEPTH', 'manual', "{$subheadingsCount} subheading(s); " . count($externalList) . ' external destination link(s); review original depth & citations manually.');
+    $summary = rpComputeWeightedSummary($checks);
+    $priOrder = ['critical' => 0, 'high' => 1, 'medium' => 2, 'low' => 3, 'info' => 4];
+    $priRecs = array_values(array_filter($checks, fn($c) => in_array($c['state'], ['critical', 'review'], true)));
+    usort($priRecs, function($a, $b) use ($priOrder) {
+        $ca = $a['state'] === 'critical' ? 0 : 1;
+        $cb = $b['state'] === 'critical' ? 0 : 1;
+        if ($ca !== $cb) return $ca <=> $cb;
+        return ($priOrder[$a['severity']] ?? 3) <=> ($priOrder[$b['severity']] ?? 3);
+    });
 
-    $hasAuthor = $xp->query('//*[@rel="author"]|//meta[@name="author"]|//*[@itemprop="author"]')->length > 0;
-    $trustLinks = array_values(array_filter($internalList, fn($u) => (bool)preg_match('#/(about|contact|privacy|terms|team|policy)#i', $u)));
-    $checks[] = rpBuildFinding('TRUST-EEAT', 'manual', 'Author metadata=' . ($hasAuthor ? 'true' : 'false') . '; trust links=' . count($trustLinks) . ' ' . json_encode(array_slice($trustLinks, 0, 4)));
-
-    // Compute honest custom weighted scores (excludes manual / unknown / na)
+    $crawlable = array_values(array_map(fn($c) => $c['url'], array_filter($childPagesDiscovered, fn($c) => empty($c['excludedTrap']))));
     $eng = rpLoadKnowledgeEngine();
-    $scores = [];
-    foreach ($eng['categories'] ?? [] as $cat) {
-        $items = array_filter($checks, fn($c) => $c['category'] === $cat && in_array($c['state'], ['pass', 'review', 'critical'], true) && $c['weight'] > 0);
-        if (!empty($items)) {
-            $pw = array_sum(array_map(fn($c) => $c['state'] === 'pass' ? $c['weight'] : 0, $items));
-            $tw = array_sum(array_map(fn($c) => $c['weight'], $items));
-            $scores[$cat] = $tw > 0 ? intval(round(100 * $pw / $tw)) : null;
-        } else {
-            $scores[$cat] = null;
-        }
-    }
-    $allScored = array_filter($checks, fn($c) => in_array($c['state'], ['pass', 'review', 'critical'], true) && $c['weight'] > 0);
-    $overall = !empty($allScored)
-        ? intval(round(100 * array_sum(array_map(fn($c) => $c['state'] === 'pass' ? $c['weight'] : 0, $allScored)) / array_sum(array_map(fn($c) => $c['weight'], $allScored))))
-        : null;
-
-    $platform = (str_contains($html, 'cdn.shopify.com') || str_contains($html, 'Shopify.shop'))
-        ? 'Shopify'
-        : (str_contains($html, 'wp-content') ? 'WordPress / WooCommerce' : (str_contains($html, '/_next/static') ? 'Next.js' : 'Custom / HTML'));
 
     return [
         'url' => $url,
@@ -301,13 +363,58 @@ function rpAnalyzeHtml(string $html, string $url, int $status = 200, array $head
         'schemaTypes' => $ldTypesList,
         'keyword' => $keyword,
         'wordCount' => $wordCount,
+        'classification' => $clsInfo,
+        'platform' => $platform,
+        'technologies' => $techs,
+        'publicDns' => $publicDns,
+        'headingsSummary' => $headingsSummary,
+        'headingOutline' => $headingOutline,
+        'linksSummary' => [
+            'internalCount' => count($internalList),
+            'externalCount' => count($externalList),
+            'nofollowCount' => $nofollow,
+            'sponsoredCount' => $sponsored,
+            'ugcCount' => $ugc,
+            'genericAnchorsCount' => $genericAnchors,
+            'topInternalLinks' => array_slice($internalList, 0, 30),
+            'topExternalLinks' => array_slice($externalList, 0, 20),
+        ],
+        'imagesSummary' => [
+            'total' => $imgs->length,
+            'missingAlt' => $missingAlt,
+            'decorativeEmptyAlt' => $decoEmptyAlt,
+            'missingDimensions' => $missingDims,
+            'srcsetCount' => $srcsetCount,
+            'modernFormatCount' => $modernImgs,
+        ],
+        'socialTracking' => [
+            'ogTitle' => $ogTitle,
+            'ogDescription' => $ogDesc,
+            'ogImage' => $ogImg,
+            'twitterCard' => $twCard,
+            'socialProfiles' => array_slice($socialProfiles, 0, 10),
+            'analyticsTags' => $analyticsTags,
+        ],
+        'childPagesDiscovered' => array_slice($childPagesDiscovered, 0, 120),
         'internalCount' => count($internalList),
         'externalCount' => count($externalList),
-        'internal' => array_slice($internalList, 0, 100),
+        'internal' => array_slice($crawlable, 0, 100),
         'checks' => $checks,
-        'scores' => $scores,
-        'overall' => $overall,
-        'platform' => $platform,
+        'priorityRecommendations' => array_map(fn($r) => [
+            'ruleId' => $r['ruleId'],
+            'name' => $r['name'],
+            'category' => $r['category'],
+            'priority' => in_array($r['severity'], ['critical', 'high'], true) ? 'High Priority' : ($r['severity'] === 'medium' ? 'Medium Priority' : 'Low Priority'),
+            'state' => $r['state'],
+            'fix' => $r['fix'],
+        ], array_slice($priRecs, 0, 14)),
+        'scores' => $summary['scores'],
+        'overall' => $summary['overall'],
+        'counts' => $summary['counts'],
+        'coveragePct' => $summary['coveragePct'],
+        'confidence' => $summary['confidence'],
+        'internalWeights' => $summary['internalWeights'],
+        'actionPlan' => rpBuildActionPlan([['url' => $url, 'checks' => $checks]]),
         'drafts' => [
             'title' => ($h1Texts[0] ?? $title) ? substr(($h1Texts[0] ?? $title) . ' | Optimized Title Draft', 0, 65) : '',
             'description' => substr($paragraphs[0] ?? $desc, 0, 160),

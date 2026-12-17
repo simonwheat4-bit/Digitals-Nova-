@@ -169,6 +169,7 @@ function rpFetchUrl(string $url, int $maxBytes = 2500000, int $timeoutSec = 12):
         $fetchMs = intval(round((microtime(true) - $t0) * 1000));
         return [
             'finalUrl' => $current,
+            'resolvedIp' => $ip,
             'status' => $status,
             'headers' => $respHeaders,
             'body' => $body,
@@ -224,6 +225,7 @@ function rpCheckRobotsAndSitemap(string $url): array {
     $info = [
         'rankpulseAllowed' => null,
         'googlebotAllowed' => null,
+        'googleExtendedAllowed' => null,
         'robotsStatus' => null,
         'sitemapsDeclared' => [],
         'sitemapValidXml' => null,
@@ -236,9 +238,11 @@ function rpCheckRobotsAndSitemap(string $url): array {
         if (in_array($r['status'], [404, 410], true)) {
             $info['rankpulseAllowed'] = true;
             $info['googlebotAllowed'] = true;
+            $info['googleExtendedAllowed'] = true;
         } elseif ($r['status'] === 200) {
             $info['rankpulseAllowed'] = rpParseRobotsRule($r['body'], 'RankPulseAudit', $pathWithQuery);
             $info['googlebotAllowed'] = rpParseRobotsRule($r['body'], 'Googlebot', $pathWithQuery);
+            $info['googleExtendedAllowed'] = rpParseRobotsRule($r['body'], 'Google-Extended', $pathWithQuery);
             if (preg_match_all('/^\s*Sitemap:\s*(\S+)/im', $r['body'], $sm)) {
                 $info['sitemapsDeclared'] = array_values(array_unique($sm[1]));
             }

@@ -1,83 +1,192 @@
 import base64
+import os
+from pathlib import Path
+
 from backend.fetch import fetch
 
+AXE_PATH = Path(__file__).resolve().parents[1] / 'vendor' / 'axe.min.js'
+DEFAULT_CHROME_CANDIDATES = [
+    os.getenv('CHROME_PATH', ''),
+    r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+    r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+]
 
-def audit_responsive(url: str, viewports: list[int] | None = None) -> dict:
+ALL_STANDARD_VIEWPORTS = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1366, 1440, 1920, 2560]
+CORE_VIEWPORTS = [375, 768, 1280]
+
+
+def _find_browser_executable() -> str | None:
+    for c in DEFAULT_CHROME_CANDIDATES:
+        if c and Path(c).is_file():
+            return c
+    return None
+
+
+def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: bool = False) -> dict:
     from playwright.sync_api import sync_playwright
 
-    widths = viewports or [320, 360, 390, 430, 768, 1024, 1366, 1920, 2560]
+    widths = viewports if viewports else (ALL_STANDARD_VIEWPORTS if full_sweep else CORE_VIEWPORTS)
+    widths = [max(280, min(3840, int(w))) for w in widths[:14]]
     results = []
-    # Cache fetched assets across all viewports for the same run (strictly via pinned-IP fetch())
     asset_cache: dict[str, tuple[int, dict, bytes]] = {}
+    axe_src = AXE_PATH.read_text(encoding='utf-8') if AXE_PATH.is_file() else ''
+    exe_path = _find_browser_executable()
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(
-            args=[
+        launch_kwargs = {
+            'args': [
                 '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
                 '--disable-background-networking',
                 '--disable-quic',
                 '--host-resolver-rules=MAP * ~NOTFOUND',
             ]
-        )
+        }
+        if exe_path:
+            launch_kwargs['executable_path'] = exe_path
+        browser = p.chromium.launch(**launch_kwargs)
         try:
-            for width in widths:
+            desktop_word_count = 0
+            for idx, width in enumerate(widths):
                 ctx = browser.new_context(
                     viewport={'width': width, 'height': 900},
                     service_workers='block',
                     accept_downloads=False,
-                    java_script_enabled=False,
+                    java_script_enabled=True,
                 )
                 page = ctx.new_page()
                 budget = [0]
+                console_errors = []
+                failed_requests = []
+                page.on('pageerror', lambda err: console_errors.append(str(err)[:180]))
+                page.on('console', lambda msg: console_errors.append(msg.text[:180]) if msg.type == 'error' else None)
 
                 def route(r):
                     try:
                         budget[0] += 1
-                        if budget[0] > 90 or r.request.method != 'GET':
+                        if budget[0] > 110 or r.request.method != 'GET':
+                            return r.abort()
+                        if r.request.frame != page.main_frame:
                             return r.abort()
                         r_url = r.request.url
+                        if r_url.startswith('data:') or r_url.startswith('blob:'):
+                            return r.continue_()
+                        r_low = r_url.lower()
+                        if r.request.resource_type in ('font', 'media', 'websocket', 'eventsource', 'manifest') or any(k in r_low for k in ('doubleclick', 'facebook.com/tr', 'connect.facebook.net', 'clarity.ms', 'hotjar', 'google-analytics', 'googletagmanager', 'klaviyo', 'tiktok', 'snapchat')):
+                            return r.abort()
                         if r_url in asset_cache:
                             status, h, b = asset_cache[r_url]
+                            if status == 0:
+                                return r.abort()
                         else:
-                            _, status, h, b, _, _ = fetch(r_url, 3_000_000, timeout=10.0)
-                            if len(asset_cache) < 120:
-                                asset_cache[r_url] = (status, h, b)
+                            try:
+                                _, status, h, b, _, _, _ = fetch(r_url, 2_500_000, timeout=4.5)
+                                if len(asset_cache) < 200:
+                                    asset_cache[r_url] = (status, h, b)
+                            except Exception:
+                                if len(asset_cache) < 200:
+                                    asset_cache[r_url] = (0, {}, b'')
+                                return r.abort()
                         r.fulfill(
                             status=status,
                             headers={k: v for k, v in h.items() if k in ('content-type', 'cache-control')},
                             body=b,
                         )
                     except Exception:
+                        failed_requests.append(r.request.url[:140])
                         r.abort()
 
                 ctx.route('**/*', route)
                 try:
-                    page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    data = page.evaluate(
+                    page.goto(url, wait_until='domcontentloaded', timeout=35000 if idx == 0 else 22000)
+                    page.wait_for_timeout(350)
+                    metrics = page.evaluate(
                         '''() => {
                             const vw = window.innerWidth;
                             const docW = document.documentElement.scrollWidth;
-                            const overflow = [...document.querySelectorAll('body *')].filter(e => {
+                            const overflowBoxes = [];
+                            document.querySelectorAll('body *').forEach(e => {
+                                if (overflowBoxes.length >= 16) return;
                                 const r = e.getBoundingClientRect();
-                                return r.width > 0 && r.height > 0 && (r.right > vw + 2 || r.left < -2);
-                            }).slice(0, 20).map(e => ({ tag: e.tagName, id: e.id || '', cls: String(e.className || '').slice(0, 120), right: Math.round(e.getBoundingClientRect().right) }));
-                            const smallTargets = [...document.querySelectorAll('button,a,input,select')].filter(e => {
+                                const cs = getComputedStyle(e);
+                                if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && (r.right > vw + 2 || r.left < -2)) {
+                                    overflowBoxes.push({
+                                        type: 'horizontal_overflow',
+                                        selector: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\\s+/)[0] : ''),
+                                        rect: { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) },
+                                        detail: `Extends past viewport (${Math.round(r.right)}px > ${vw}px)`
+                                    });
+                                }
+                            });
+                            const smallTargets = [];
+                            document.querySelectorAll('button, a[href], input:not([type=hidden]), select').forEach(e => {
                                 const r = e.getBoundingClientRect();
-                                return r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24);
-                            }).length;
+                                if (r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24) && smallTargets.length < 15) {
+                                    smallTargets.push({
+                                        type: 'small_tap_target',
+                                        selector: e.tagName.toLowerCase() + (e.id ? '#' + e.id : ''),
+                                        rect: { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) },
+                                        detail: `${Math.round(r.width)}x${Math.round(r.height)}px < 24x24px WCAG 2.2`
+                                    });
+                                }
+                            });
+                            const brokenImages = [...document.querySelectorAll('img')].filter(im => im.complete && im.getAttribute('src') && im.naturalWidth === 0).length;
                             const tinyTextCount = [...document.querySelectorAll('p,li,span,a')].filter(e => {
                                 const cs = getComputedStyle(e);
                                 return e.innerText && e.innerText.trim().length > 3 && parseFloat(cs.fontSize || '16') < 12;
                             }).length;
-                            return { width: vw, documentWidth: docW, overflow, smallButtons: smallTargets, tinyTextCount };
+                            const stickyHdr = [...document.querySelectorAll('header, nav')].some(h => {
+                                const cs = getComputedStyle(h);
+                                return (cs.position === 'fixed' || cs.position === 'sticky') && h.getBoundingClientRect().height > 160;
+                            });
+                            const wordCount = (document.body?.innerText || '').trim().split(/\\s+/).filter(Boolean).length;
+                            return { width: vw, documentWidth: docW, overflow: overflowBoxes, smallTargets, smallButtons: smallTargets.length, brokenImages, tinyTextCount, oversizedStickyHeader: stickyHdr, wordCount };
                         }'''
                     )
-                    data.update(
-                        viewport=width,
-                        screenshot=base64.b64encode(page.screenshot(timeout=10000)).decode('ascii'),
-                        state='review' if data['documentWidth'] > width + 2 else 'pass',
-                    )
-                    results.append(data)
+
+                    axe_summary = None
+                    if axe_src and idx in (0, len(widths) - 1):
+                        try:
+                            page.add_script_tag(content=axe_src)
+                            axe_raw = page.evaluate('async () => await axe.run(document, { resultTypes: ["violations"] })')
+                            violations = axe_raw.get('violations', [])[:15]
+                            axe_summary = {
+                                'violationsCount': len(axe_raw.get('violations', [])),
+                                'violations': [
+                                    {
+                                        'id': v.get('id'),
+                                        'impact': v.get('impact'),
+                                        'description': v.get('description'),
+                                        'helpUrl': v.get('helpUrl'),
+                                        'nodesCount': len(v.get('nodes', [])),
+                                        'sampleTargets': [n.get('target', [''])[0] for n in v.get('nodes', [])[:3]],
+                                    }
+                                    for v in violations
+                                ],
+                            }
+                        except Exception as axe_exc:
+                            axe_summary = {'violationsCount': None, 'error': str(axe_exc)[:120]}
+
+                    if width >= 1200:
+                        desktop_word_count = metrics['wordCount']
+                    parity_warning = bool(desktop_word_count > 100 and width <= 430 and metrics['wordCount'] < desktop_word_count * 0.55)
+
+                    has_issues = metrics['documentWidth'] > width + 2 or metrics['brokenImages'] > 0
+                    results.append({
+                        **metrics,
+                        'viewport': width,
+                        'screenshot': base64.b64encode(page.screenshot(timeout=12000)).decode('ascii'),
+                        'state': 'review' if has_issues else 'pass',
+                        'axe': axe_summary,
+                        'contentParityWarning': parity_warning,
+                        'consoleErrorsCount': len(console_errors),
+                        'consoleErrorsSample': console_errors[:5],
+                        'blockedOrFailedAssets': len(failed_requests),
+                    })
                 except Exception as exc:
                     results.append({'viewport': width, 'state': 'unknown', 'error': str(exc)[:250]})
                 finally:
@@ -86,7 +195,9 @@ def audit_responsive(url: str, viewports: list[int] | None = None) -> dict:
             browser.close()
 
     return {
-        'mode': 'chromium_static',
+        'ok': True,
+        'mode': 'chromium_js_sandbox_axe',
+        'chromiumEnabled': True,
+        'emulationNotice': 'Rendered in isolated sandboxed headless Chromium (desktop viewport emulation; physical touch devices & network speeds may differ).',
         'results': results,
-        'note': 'Static rendered Chromium layout with site JavaScript disabled for SSRF isolation. Interactive JS states & real mobile devices require separate manual verification.',
     }

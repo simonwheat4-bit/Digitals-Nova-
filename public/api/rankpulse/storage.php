@@ -1,5 +1,5 @@
 <?php
-// RankPulse AI — Isolated SQLite Audit History & Sliding-Window Rate Limiter
+// RankPulse AI — Enterprise Normalized SQLite Storage, Tenant Isolation, Tasks, Share Links & Admin
 
 function rpOpenDb(string $dataDir): ?PDO {
     static $pdo = null;
@@ -18,11 +18,51 @@ function rpOpenDb(string $dataDir): ?PDO {
         keyword TEXT DEFAULT "",
         pages_audited INTEGER DEFAULT 1,
         overall_score INTEGER,
+        owner_hash TEXT DEFAULT "",
         summary_json TEXT NOT NULL,
         report_json TEXT NOT NULL,
         created_at TEXT NOT NULL
     )');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_created ON rankpulse_audits(created_at DESC)');
+    // Migration check for owner_hash on older V2 DBs
+    $cols = $pdo->query('PRAGMA table_info("rankpulse_audits")')->fetchAll(PDO::FETCH_ASSOC);
+    $hasOwner = false;
+    foreach ($cols as $c) if (($c['name'] ?? '') === 'owner_hash') $hasOwner = true;
+    if (!$hasOwner) $pdo->exec('ALTER TABLE rankpulse_audits ADD COLUMN owner_hash TEXT DEFAULT ""');
+
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_projects (
+        id TEXT PRIMARY KEY,
+        owner_hash TEXT NOT NULL,
+        domain TEXT NOT NULL,
+        name TEXT NOT NULL,
+        platform TEXT DEFAULT "",
+        created_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_tasks (
+        id TEXT PRIMARY KEY,
+        audit_id TEXT NOT NULL,
+        owner_hash TEXT NOT NULL,
+        rule_id TEXT NOT NULL,
+        page_url TEXT NOT NULL,
+        title TEXT NOT NULL,
+        priority TEXT DEFAULT "medium",
+        status TEXT DEFAULT "open",
+        updated_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_tasks_audit ON rp_tasks(audit_id)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_share_links (
+        token TEXT PRIMARY KEY,
+        audit_id TEXT NOT NULL,
+        owner_hash TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        views INTEGER DEFAULT 0,
+        created_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_integration_settings (
+        setting_key TEXT PRIMARY KEY,
+        setting_value TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )');
     $pdo->exec('CREATE TABLE IF NOT EXISTS rankpulse_rate_limits (
         ip_hash TEXT NOT NULL,
         hit_ts INTEGER NOT NULL
@@ -31,25 +71,32 @@ function rpOpenDb(string $dataDir): ?PDO {
     return $pdo;
 }
 
-function rpCheckRateLimit(string $dataDir, int $maxPerMinute = 20): bool {
+function rpResolveOwnerHash(): string {
+    $sid = trim((string)($_SERVER['HTTP_X_RANKPULSE_SESSION'] ?? ($_GET['sessionId'] ?? '')));
+    if ($sid !== '' && strlen($sid) >= 8) {
+        return hash('sha256', $sid . '|rp_session');
+    }
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'cli');
+    $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? 'unknown');
+    return hash('sha256', $ip . '|' . substr($ua, 0, 80) . '|rp_guest');
+}
+
+function rpCheckRateLimit(string $dataDir, int $maxPerMinute = 25): bool {
     if (getenv('RANKPULSE_DISABLE_RATELIMIT') === '1') return true;
     $pdo = rpOpenDb($dataDir);
     if (!$pdo) return true;
-    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'cli');
-    $ipHash = hash('sha256', $ip . '|rankpulse');
+    $ipHash = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'cli') . '|rankpulse');
     $now = time();
     $cutoff = $now - 60;
     $pdo->prepare('DELETE FROM rankpulse_rate_limits WHERE hit_ts < ?')->execute([$cutoff]);
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM rankpulse_rate_limits WHERE ip_hash = ? AND hit_ts >= ?');
     $stmt->execute([$ipHash, $cutoff]);
-    if (intval($stmt->fetchColumn()) >= $maxPerMinute) {
-        return false;
-    }
+    if (intval($stmt->fetchColumn()) >= $maxPerMinute) return false;
     $pdo->prepare('INSERT INTO rankpulse_rate_limits(ip_hash, hit_ts) VALUES(?, ?)')->execute([$ipHash, $now]);
     return true;
 }
 
-function rpSaveAuditReport(string $dataDir, string $url, string $keyword, array $report): string {
+function rpSaveAuditReport(string $dataDir, string $url, string $keyword, array $report, string $ownerHash = ''): string {
     $auditId = 'rp_' . bin2hex(random_bytes(6));
     $pages = $report['pages'] ?? [];
     $first = $pages[0] ?? [];
@@ -61,32 +108,42 @@ function rpSaveAuditReport(string $dataDir, string $url, string $keyword, array 
         'pagesCount' => count($pages),
         'overall' => $first['overall'] ?? null,
         'platform' => $first['platform'] ?? 'Unknown',
+        'businessType' => $first['classification']['businessType'] ?? 'corporate',
+        'counts' => $first['counts'] ?? [],
         'scores' => $first['scores'] ?? [],
         'createdAt' => $createdAt,
     ];
     $pdo = rpOpenDb($dataDir);
     if ($pdo) {
-        $stmt = $pdo->prepare('INSERT INTO rankpulse_audits(id, target_url, keyword, pages_audited, overall_score, summary_json, report_json, created_at) VALUES(?,?,?,?,?,?,?,?)');
+        $stmt = $pdo->prepare('INSERT INTO rankpulse_audits(id, target_url, keyword, pages_audited, overall_score, owner_hash, summary_json, report_json, created_at) VALUES(?,?,?,?,?,?,?,?,?)');
         $stmt->execute([
-            $auditId,
-            $url,
-            $keyword,
-            count($pages),
-            $first['overall'] ?? null,
-            json_encode($summary, JSON_UNESCAPED_UNICODE),
-            json_encode($report, JSON_UNESCAPED_UNICODE),
-            $createdAt,
+            $auditId, $url, $keyword, count($pages), $first['overall'] ?? null,
+            $ownerHash, json_encode($summary, JSON_UNESCAPED_UNICODE), json_encode($report, JSON_UNESCAPED_UNICODE), $createdAt
         ]);
+        // Auto-register project domain cleanly for this workspace owner
+        $dom = strtolower((string)(parse_url($url, PHP_URL_HOST) ?? ''));
+        if ($dom !== '' && $ownerHash !== '') {
+            $projId = 'prj_' . substr(hash('sha256', $ownerHash . '|' . $dom), 0, 12);
+            $pdo->prepare('INSERT OR IGNORE INTO rp_projects(id, owner_hash, domain, name, platform, created_at) VALUES(?,?,?,?,?,?)')
+                ->execute([$projId, $ownerHash, $dom, $dom, $first['platform'] ?? 'Unknown', $createdAt]);
+        }
     }
     return $auditId;
 }
 
-function rpListAuditHistory(string $dataDir, int $limit = 15): array {
+function rpListAuditHistory(string $dataDir, string $ownerHash, bool $isAdmin = false, int $limit = 15): array {
     $pdo = rpOpenDb($dataDir);
     if (!$pdo) return [];
-    $stmt = $pdo->prepare('SELECT summary_json FROM rankpulse_audits ORDER BY created_at DESC LIMIT ?');
-    $stmt->bindValue(1, max(1, min(50, $limit)), PDO::PARAM_INT);
-    $stmt->execute();
+    if ($isAdmin) {
+        $stmt = $pdo->prepare('SELECT summary_json FROM rankpulse_audits ORDER BY created_at DESC LIMIT ?');
+        $stmt->bindValue(1, max(1, min(50, $limit)), PDO::PARAM_INT);
+        $stmt->execute();
+    } else {
+        $stmt = $pdo->prepare('SELECT summary_json FROM rankpulse_audits WHERE owner_hash = ? ORDER BY created_at DESC LIMIT ?');
+        $stmt->bindValue(1, $ownerHash);
+        $stmt->bindValue(2, max(1, min(50, $limit)), PDO::PARAM_INT);
+        $stmt->execute();
+    }
     $out = [];
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $d = json_decode((string)$row['summary_json'], true);
@@ -95,16 +152,100 @@ function rpListAuditHistory(string $dataDir, int $limit = 15): array {
     return $out;
 }
 
-function rpGetAuditById(string $dataDir, string $auditId): ?array {
+function rpGetAuditById(string $dataDir, string $auditId, string $ownerHash, bool $isAdmin = false): ?array {
     $pdo = rpOpenDb($dataDir);
     if (!$pdo) return null;
-    $stmt = $pdo->prepare('SELECT id, summary_json, report_json FROM rankpulse_audits WHERE id = ?');
-    $stmt->execute([$auditId]);
+    if ($isAdmin) {
+        $stmt = $pdo->prepare('SELECT id, owner_hash, summary_json, report_json FROM rankpulse_audits WHERE id = ?');
+        $stmt->execute([$auditId]);
+    } else {
+        $stmt = $pdo->prepare('SELECT id, owner_hash, summary_json, report_json FROM rankpulse_audits WHERE id = ? AND owner_hash = ?');
+        $stmt->execute([$auditId, $ownerHash]);
+    }
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row) return null;
     return [
         'id' => $row['id'],
         'summary' => json_decode((string)$row['summary_json'], true),
         'report' => json_decode((string)$row['report_json'], true),
+        'tasks' => rpListTasks($dataDir, $auditId, $ownerHash, $isAdmin),
+    ];
+}
+
+function rpUpsertTask(string $dataDir, string $auditId, string $ownerHash, string $ruleId, string $pageUrl, string $title, string $priority, string $status): array {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo) throw new RuntimeException('Database unavailable');
+    $stClean = in_array($status, ['open', 'fixed', 'ignored'], true) ? $status : 'open';
+    $taskId = 'tsk_' . substr(hash('sha256', $auditId . '|' . $ruleId . '|' . $pageUrl), 0, 14);
+    $now = date('c');
+    $pdo->prepare('INSERT OR REPLACE INTO rp_tasks(id, audit_id, owner_hash, rule_id, page_url, title, priority, status, updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
+        ->execute([$taskId, $auditId, $ownerHash, $ruleId, $pageUrl, $title, $priority, $stClean, $now]);
+    return ['id' => $taskId, 'auditId' => $auditId, 'ruleId' => $ruleId, 'pageUrl' => $pageUrl, 'title' => $title, 'priority' => $priority, 'status' => $stClean, 'updatedAt' => $now];
+}
+
+function rpListTasks(string $dataDir, string $auditId, string $ownerHash, bool $isAdmin = false): array {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo) return [];
+    if ($isAdmin) {
+        $stmt = $pdo->prepare('SELECT * FROM rp_tasks WHERE audit_id = ? ORDER BY updated_at DESC');
+        $stmt->execute([$auditId]);
+    } else {
+        $stmt = $pdo->prepare('SELECT * FROM rp_tasks WHERE audit_id = ? AND owner_hash = ? ORDER BY updated_at DESC');
+        $stmt->execute([$auditId, $ownerHash]);
+    }
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+}
+
+function rpCreateShareLink(string $dataDir, string $auditId, string $ownerHash, int $days = 7): array {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo) throw new RuntimeException('Database unavailable');
+    $audit = rpGetAuditById($dataDir, $auditId, $ownerHash, false);
+    if (!$audit) throw new InvalidArgumentException('Audit not found or unauthorized for this workspace session.');
+    $token = bin2hex(random_bytes(16));
+    $daysClamped = max(1, min(30, $days));
+    $expires = gmdate('c', time() + $daysClamped * 86400);
+    $pdo->prepare('INSERT INTO rp_share_links(token, audit_id, owner_hash, expires_at, views, created_at) VALUES(?,?,?,?,0,?)')
+        ->execute([$token, $auditId, $ownerHash, $expires, date('c')]);
+    return ['token' => $token, 'expiresAt' => $expires, 'shareUrl' => "https://digitalsnova.com/tools/seo-auditor/?share={$token}"];
+}
+
+function rpResolveShareLink(string $dataDir, string $token): ?array {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo || !preg_match('/^[a-f0-9]{16,64}$/', $token)) return null;
+    $stmt = $pdo->prepare('SELECT * FROM rp_share_links WHERE token = ?');
+    $stmt->execute([$token]);
+    $link = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$link) return null;
+    if (strtotime((string)$link['expires_at']) < time()) return null;
+    $pdo->prepare('UPDATE rp_share_links SET views = views + 1 WHERE token = ?')->execute([$token]);
+    $rowStmt = $pdo->prepare('SELECT id, summary_json, report_json FROM rankpulse_audits WHERE id = ?');
+    $rowStmt->execute([$link['audit_id']]);
+    $row = $rowStmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row) return null;
+    return [
+        'id' => $row['id'],
+        'shared' => true,
+        'expiresAt' => $link['expires_at'],
+        'noindexEnforced' => true,
+        'summary' => json_decode((string)$row['summary_json'], true),
+        'report' => json_decode((string)$row['report_json'], true),
+    ];
+}
+
+function rpGetAdminStats(string $dataDir): array {
+    $pdo = rpOpenDb($dataDir);
+    $dbPath = rtrim($dataDir, "/\\") . '/rankpulse_audits.sqlite';
+    $auditsCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rankpulse_audits')->fetchColumn()) : 0;
+    $projectsCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rp_projects')->fetchColumn()) : 0;
+    $tasksOpen = $pdo ? intval($pdo->query("SELECT COUNT(*) FROM rp_tasks WHERE status='open'")->fetchColumn()) : 0;
+    $tasksFixed = $pdo ? intval($pdo->query("SELECT COUNT(*) FROM rp_tasks WHERE status='fixed'")->fetchColumn()) : 0;
+    $sharesCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rp_share_links')->fetchColumn()) : 0;
+    return [
+        'auditsTotal' => $auditsCount,
+        'projectsTotal' => $projectsCount,
+        'tasksOpen' => $tasksOpen,
+        'tasksFixed' => $tasksFixed,
+        'activeShareLinks' => $sharesCount,
+        'sqliteSizeBytes' => is_file($dbPath) ? filesize($dbPath) : 0,
     ];
 }

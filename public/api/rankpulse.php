@@ -1,8 +1,9 @@
 <?php
 // ==============================================================================
 // RankPulse AI — Powered by DigitalsNova
-// Isolated Website Intelligence & SEO Audit API / Reverse-Proxy Router
-// Routes: /api/rankpulse/{health|rules|audit|responsive|pagespeed|ai|history}
+// Isolated Enterprise Website Intelligence & SEO API / Reverse-Proxy Router
+// Routes: health, rules, connectors, audit, responsive, pagespeed, ai, copilot,
+//         compare, history, task_toggle, share_create, share, admin_status
 // ==============================================================================
 
 require_once __DIR__ . '/bootstrap.php';
@@ -11,6 +12,7 @@ if (is_file(__DIR__ . '/nova-core.php')) {
 }
 require_once __DIR__ . '/rankpulse/knowledge.php';
 require_once __DIR__ . '/rankpulse/fetcher.php';
+require_once __DIR__ . '/rankpulse/classifier_dns.php';
 require_once __DIR__ . '/rankpulse/analyzer.php';
 require_once __DIR__ . '/rankpulse/storage.php';
 require_once __DIR__ . '/rankpulse/integrations.php';
@@ -37,12 +39,21 @@ function rpJsonErr(string $msg, int $code = 400): void {
     rpJsonOut(['ok' => false, 'detail' => $msg, 'error' => $msg], $code);
 }
 
-// Optional isolated reverse proxy when RANKPULSE_PY_BACKEND_URL is configured
+function rpIsAuthenticatedSuperAdmin(string $dataDir): bool {
+    $hdr = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+    if (!preg_match('/Bearer\s+(\S+)/i', $hdr, $m)) return false;
+    $tok = $m[1];
+    $parts = explode('.', $tok);
+    if (count($parts) === 3 && function_exists('novaVerifyJwt')) {
+        $p = @novaVerifyJwt($tok, $dataDir);
+        if (is_array($p) && strcasecmp((string)($p['role'] ?? ''), 'superadmin') === 0) return true;
+    }
+    return false;
+}
+
 if (in_array($route, ['responsive'], true) || ($route === 'audit' && getenv('RANKPULSE_PROXY_ALL') === '1')) {
     $proxied = rpTryReverseProxy($route, $method, $body);
-    if ($proxied !== null) {
-        rpJsonOut($proxied['data'], $proxied['status']);
-    }
+    if ($proxied !== null) rpJsonOut($proxied['data'], $proxied['status']);
 }
 
 if ($route === 'health') {
@@ -51,11 +62,12 @@ if ($route === 'health') {
     rpJsonOut([
         'ok' => true,
         'service' => 'RankPulse AI — Powered by DigitalsNova',
-        'version' => '2.0.0',
+        'version' => '3.0.0',
         'runtime' => 'isolated_php_sqlite',
         'rulesCount' => count($eng['rules'] ?? []),
         'lastVerifiedDate' => $eng['lastVerifiedDate'] ?? '2026-12-17',
         'chromiumResponsiveWorker' => $pyConfigured,
+        'connectors' => rpGetConnectorStatus($dataDir),
     ]);
 }
 
@@ -63,28 +75,55 @@ if ($route === 'rules') {
     rpJsonOut(rpLoadKnowledgeEngine());
 }
 
+if ($route === 'connectors') {
+    rpJsonOut(['ok' => true, 'connectors' => rpGetConnectorStatus($dataDir)]);
+}
+
+if ($route === 'share') {
+    $tok = trim((string)($_GET['token'] ?? ''));
+    if ($tok === '') rpJsonErr('Missing share token.', 400);
+    $res = rpResolveShareLink($dataDir, $tok);
+    if (!$res) rpJsonErr('Shared audit report not found or link expired.', 404);
+    rpJsonOut(['ok' => true] + $res);
+}
+
+$ownerHash = rpResolveOwnerHash();
+$isSuperAdmin = rpIsAuthenticatedSuperAdmin($dataDir);
+
+if ($route === 'admin_status') {
+    if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required for RankPulse Admin metrics.', 403);
+    $eng = rpLoadKnowledgeEngine();
+    rpJsonOut([
+        'ok' => true,
+        'stats' => rpGetAdminStats($dataDir),
+        'connectors' => rpGetConnectorStatus($dataDir),
+        'knowledgeEngine' => ['version' => $eng['schemaVersion'] ?? '3.0.0', 'rulesCount' => count($eng['rules'] ?? []), 'lastVerifiedDate' => $eng['lastVerifiedDate'] ?? ''],
+    ]);
+}
+
 if ($route === 'history') {
     $id = trim((string)($_GET['id'] ?? ''));
     if ($id !== '') {
-        $item = rpGetAuditById($dataDir, $id);
-        if (!$item) rpJsonErr('Audit record not found.', 404);
+        $item = rpGetAuditById($dataDir, $id, $ownerHash, $isSuperAdmin);
+        if (!$item) rpJsonErr('Audit record not found in your workspace.', 404);
         rpJsonOut(['ok' => true] + $item);
     }
     $limit = intval($_GET['limit'] ?? 15);
-    rpJsonOut(['ok' => true, 'items' => rpListAuditHistory($dataDir, $limit)]);
+    rpJsonOut(['ok' => true, 'items' => rpListAuditHistory($dataDir, $ownerHash, $isSuperAdmin, $limit)]);
 }
 
 if ($method !== 'POST') {
-    rpJsonErr('POST request required for audit operations.', 405);
+    rpJsonErr('POST request required.', 405);
 }
 
-if (!rpCheckRateLimit($dataDir, 20)) {
-    rpJsonErr('Free audit rate limit reached (20 requests/minute). Please wait briefly and try again.', 429);
+if (!rpCheckRateLimit($dataDir, 25)) {
+    rpJsonErr('Free audit rate limit reached (25 requests/minute). Wait briefly and try again.', 429);
 }
 
 $targetUrl = trim((string)($body['url'] ?? ''));
 $keyword = substr(trim((string)($body['keyword'] ?? '')), 0, 200);
-$pagesRequested = max(1, min(5, intval($body['pages'] ?? 1))); // Free web tier capped at 5 pages per run
+$maxAllowedPages = $isSuperAdmin ? 25 : 5;
+$pagesRequested = max(1, min($maxAllowedPages, intval($body['pages'] ?? 1)));
 $strategy = ($body['strategy'] ?? 'mobile') === 'desktop' ? 'desktop' : 'mobile';
 
 try {
@@ -93,14 +132,14 @@ try {
         rpResolveSafeUrl($targetUrl);
         $rInfo = rpCheckRobotsAndSitemap($targetUrl);
         if ($rInfo['rankpulseAllowed'] === false) {
-            rpJsonErr('robots.txt disallows automated crawling by RankPulseAudit on this path.', 403);
+            rpJsonErr('robots.txt disallows automated crawling by RankPulseAudit on this URL.', 403);
         }
         $res = rpFetchUrl($targetUrl);
         $ct = strtolower((string)($res['headers']['content-type'] ?? ''));
         if ($ct !== '' && !str_contains($ct, 'html') && !str_contains($ct, 'xhtml')) {
-            rpJsonErr("Target URL did not return HTML content (got {$ct}).");
+            rpJsonErr("Target returned non-HTML content ({$ct}).");
         }
-        $first = rpAnalyzeHtml($res['body'], $res['finalUrl'], $res['status'], $res['headers'], $rInfo, $keyword, $res['redirectHops'], $res['fetchMs']);
+        $first = rpAnalyzeHtml($res['body'], $res['finalUrl'], $res['status'], $res['headers'], $rInfo, $keyword, $res['redirectHops'], $res['fetchMs'], $res['resolvedIp'] ?? '');
         $pages = [$first];
         $failures = [];
         $candidates = array_slice(array_values(array_filter($first['internal'] ?? [], fn($u) => $u !== $first['url'])), 0, $pagesRequested - 1);
@@ -109,7 +148,7 @@ try {
                 $sr = rpFetchUrl($subU, 2000000, 8);
                 $sct = strtolower((string)($sr['headers']['content-type'] ?? ''));
                 if ($sct === '' || str_contains($sct, 'html') || str_contains($sct, 'xhtml')) {
-                    $pages[] = rpAnalyzeHtml($sr['body'], $sr['finalUrl'], $sr['status'], $sr['headers'], $rInfo, $keyword, $sr['redirectHops'], $sr['fetchMs']);
+                    $pages[] = rpAnalyzeHtml($sr['body'], $sr['finalUrl'], $sr['status'], $sr['headers'], $rInfo, $keyword, $sr['redirectHops'], $sr['fetchMs'], $sr['resolvedIp'] ?? '');
                 }
             } catch (Throwable $ex) {
                 $failures[] = ['url' => $subU, 'error' => substr($ex->getMessage(), 0, 200)];
@@ -122,10 +161,12 @@ try {
             'failures' => $failures,
             'robotsAndSitemap' => $rInfo,
             'duplicates' => rpDetectDuplicates($pages),
-            'knowledgeEngineVersion' => $eng['schemaVersion'] ?? '2.0.0',
-            'freeTierPageCap' => 5,
+            'actionPlan' => rpBuildActionPlan($pages),
+            'knowledgeEngineVersion' => $eng['schemaVersion'] ?? '3.0.0',
+            'pageCap' => $maxAllowedPages,
+            'connectors' => rpGetConnectorStatus($dataDir),
         ];
-        $report['auditId'] = rpSaveAuditReport($dataDir, $first['url'], $keyword, $report);
+        $report['auditId'] = rpSaveAuditReport($dataDir, $first['url'], $keyword, $report, $ownerHash);
         rpJsonOut($report);
     }
 
@@ -144,7 +185,7 @@ try {
         }
         $imgs = $xp->query('//img');
         $srcsetCount = 0; $pictureCount = $xp->query('//picture')->length;
-        foreach ($imgs as $im) { if ($im->hasAttribute('srcset')) $srcsetCount++; }
+        foreach ($imgs as $im) if ($im->hasAttribute('srcset')) $srcsetCount++;
         $mediaQueries = preg_match_all('/@media\s*\(/i', $res['body']);
         rpJsonOut([
             'ok' => true,
@@ -153,12 +194,13 @@ try {
             'viewportMeta' => $vp ?: 'Missing',
             'responsiveSignals' => [
                 'hasViewportWidthDevice' => stripos($vp, 'width=device-width') !== false,
+                'blocksUserZoom' => (bool)preg_match('/(user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?)/i', $vp),
                 'totalImages' => $imgs->length,
                 'responsiveSrcsetImages' => $srcsetCount,
                 'pictureElements' => $pictureCount,
                 'inlineCssMediaQueries' => intval($mediaQueries),
             ],
-            'note' => 'Static Chromium 9-viewport screenshot rendering requires connecting the isolated RankPulse Python/Playwright worker (RANKPULSE_PY_BACKEND_URL). Above results reflect genuine live DOM responsive markup.',
+            'note' => 'Static Chromium multi-viewport screenshots & axe-core accessibility rendering run via external isolated worker (RANKPULSE_PY_BACKEND_URL). Live DOM viewport signals reported above without fabricated screenshots.',
             'results' => [],
         ]);
     }
@@ -175,9 +217,70 @@ try {
             rpResolveSafeUrl($targetUrl);
             $rInfo = rpCheckRobotsAndSitemap($targetUrl);
             $res = rpFetchUrl($targetUrl);
-            $auditData = rpAnalyzeHtml($res['body'], $res['finalUrl'], $res['status'], $res['headers'], $rInfo, $keyword, $res['redirectHops'], $res['fetchMs']);
+            $auditData = rpAnalyzeHtml($res['body'], $res['finalUrl'], $res['status'], $res['headers'], $rInfo, $keyword, $res['redirectHops'], $res['fetchMs'], $res['resolvedIp'] ?? '');
         }
         rpJsonOut(['ok' => true] + rpGenerateAiFixPlan($auditData, $dataDir));
+    }
+
+    if ($route === 'copilot') {
+        $q = trim((string)($body['question'] ?? ($body['message'] ?? '')));
+        if ($q === '') rpJsonErr('Question cannot be empty.');
+        $auditData = is_array($body['auditData'] ?? null) ? $body['auditData'] : [];
+        rpJsonOut(rpRunCopilot($q, $auditData, $dataDir));
+    }
+
+    if ($route === 'compare') {
+        $compUrls = is_array($body['competitors'] ?? null) ? $body['competitors'] : [];
+        $urls = array_slice(array_values(array_unique(array_filter(array_merge([$targetUrl], $compUrls)))), 0, 4);
+        if (count($urls) < 2) rpJsonErr('Enter your site URL and at least 1 valid competitor URL.');
+        $rows = []; $errs = [];
+        foreach ($urls as $u) {
+            try {
+                rpResolveSafeUrl($u);
+                $ri = rpCheckRobotsAndSitemap($u);
+                if ($ri['rankpulseAllowed'] === false) throw new RuntimeException('Disallowed in robots.txt');
+                $fr = rpFetchUrl($u, 2000000, 10);
+                $pg = rpAnalyzeHtml($fr['body'], $fr['finalUrl'], $fr['status'], $fr['headers'], $ri, $keyword, $fr['redirectHops'], $fr['fetchMs'], $fr['resolvedIp'] ?? '');
+                $rows[] = [
+                    'url' => $pg['url'],
+                    'platform' => $pg['platform'],
+                    'overall' => $pg['overall'],
+                    'statusCode' => $pg['statusCode'],
+                    'fetchMs' => $pg['fetchMs'],
+                    'htmlKb' => round(($pg['htmlBytes'] ?? 0) / 1024, 1),
+                    'wordCount' => $pg['wordCount'],
+                    'h1' => $pg['h1'],
+                    'title' => $pg['title'],
+                    'schemaTypes' => $pg['schemaTypes'],
+                    'internalLinks' => $pg['linksSummary']['internalCount'] ?? 0,
+                    'images' => $pg['imagesSummary']['total'] ?? 0,
+                    'missingAlt' => $pg['imagesSummary']['missingAlt'] ?? 0,
+                    'hsts' => $pg['publicDns']['hsts'] ?? false,
+                    'analytics' => $pg['socialTracking']['analyticsTags'] ?? [],
+                ];
+            } catch (Throwable $ex) {
+                $errs[] = ['url' => $u, 'error' => substr($ex->getMessage(), 0, 180)];
+            }
+        }
+        rpJsonOut(['ok' => true, 'comparison' => $rows, 'errors' => $errs]);
+    }
+
+    if ($route === 'task_toggle') {
+        $aid = trim((string)($body['auditId'] ?? ''));
+        $rid = trim((string)($body['ruleId'] ?? ''));
+        $purl = trim((string)($body['pageUrl'] ?? ''));
+        $title = trim((string)($body['title'] ?? $rid));
+        $pri = trim((string)($body['priority'] ?? 'medium'));
+        $st = trim((string)($body['status'] ?? 'fixed'));
+        if ($aid === '' || $rid === '') rpJsonErr('auditId and ruleId required.');
+        rpJsonOut(['ok' => true, 'task' => rpUpsertTask($dataDir, $aid, $ownerHash, $rid, $purl, $title, $pri, $st)]);
+    }
+
+    if ($route === 'share_create') {
+        $aid = trim((string)($body['auditId'] ?? ''));
+        $days = intval($body['days'] ?? 7);
+        if ($aid === '') rpJsonErr('auditId is required.');
+        rpJsonOut(['ok' => true] + rpCreateShareLink($dataDir, $aid, $ownerHash, $days));
     }
 
     rpJsonErr("Unknown RankPulse API route: {$route}", 404);
