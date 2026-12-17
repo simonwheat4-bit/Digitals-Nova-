@@ -52,6 +52,7 @@ def test_ecommerce_schema_hreflang_a11y_perf():
         <button></button>
         <form><input type="text" name="email"></form>
         <button>Add to cart - PKR 1500</button>
+        <form action="/cart/add" method="post" class="add_to_cart"></form>
       </body>
     </html>
     '''

@@ -256,7 +256,7 @@ def analyze(
         )
     )
 
-    is_ecom_page = bool(re.search(r'(add to cart|add-to-cart|buy now|/products/|/product/|woocommerce|cdn\.shopify\.com|Shopify\.shop)', html, re.I))
+    is_ecom_page = bool(re.search(r'(cdn\.shopify\.com/s/|Shopify\.shop\s*=|wp-content/plugins/woocommerce|/cart/add|add_to_cart|single_add_to_cart_button|data-product-id|schema\.org/Product|"@type"\s*:\s*"Product")', html, re.I))
     checks.append(
         build_finding(
             'ECOM-PRODUCT-SCHEMA',

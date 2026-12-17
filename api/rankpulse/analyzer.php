@@ -161,7 +161,7 @@ function rpAnalyzeHtml(string $html, string $url, int $status = 200, array $head
     $checks[] = rpBuildFinding('SCHEMA-JSONLD-SYNTAX', $ldErrors > 0 ? 'review' : ($ldScripts->length > 0 ? 'pass' : 'na'), "{$ldScripts->length} JSON-LD block(s); {$ldErrors} parse error(s); types: " . json_encode($ldTypesList, JSON_UNESCAPED_UNICODE));
     $checks[] = rpBuildFinding('SCHEMA-CONTENT-PARITY', $ldScripts->length > 0 ? 'manual' : 'na', $ldScripts->length > 0 ? 'Detected @types ' . json_encode($ldTypesList) . ' — confirm visible UI parity manually.' : 'No JSON-LD blocks present');
 
-    $isEcom = (bool)preg_match('/(add to cart|add-to-cart|buy now|\/products\/|\/product\/|woocommerce|cdn\.shopify\.com|Shopify\.shop)/i', $html);
+    $isEcom = (bool)preg_match('/(cdn\.shopify\.com\/s\/|Shopify\.shop\s*=|wp-content\/plugins\/woocommerce|\/cart\/add|add_to_cart|single_add_to_cart_button|data-product-id|schema\.org\/Product|"@type"\s*:\s*"Product")/i', $html);
     $checks[] = rpBuildFinding('ECOM-PRODUCT-SCHEMA', $isEcom ? (($hasProduct && $hasOffer) ? 'pass' : 'review') : 'na', $isEcom ? "Ecommerce signals=true; Product=" . ($hasProduct ? 'true' : 'false') . "; Offer/price=" . ($hasOffer ? 'true' : 'false') : 'No ecommerce signals detected');
 
     // 4. International SEO
