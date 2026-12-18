@@ -32,6 +32,12 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
     widths = [max(280, min(3840, int(w))) for w in widths[:14]]
     results = []
     asset_cache: dict[str, tuple[int, dict, bytes]] = {}
+    try:
+        fin_u, doc_st, doc_h, doc_b, _, _, _ = fetch(url, 2_500_000, timeout=8.0)
+        asset_cache[url] = (doc_st, doc_h, doc_b)
+        asset_cache[fin_u] = (doc_st, doc_h, doc_b)
+    except Exception:
+        pass
     axe_src = AXE_PATH.read_text(encoding='utf-8') if AXE_PATH.is_file() else ''
     exe_path = _find_browser_executable()
 
@@ -68,7 +74,7 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
                 def route(r):
                     try:
                         budget[0] += 1
-                        if budget[0] > 110 or r.request.method != 'GET':
+                        if budget[0] > 70 or r.request.method != 'GET':
                             return r.abort()
                         if r.request.frame != page.main_frame:
                             return r.abort()
@@ -76,7 +82,7 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
                         if r_url.startswith('data:') or r_url.startswith('blob:'):
                             return r.continue_()
                         r_low = r_url.lower()
-                        if r.request.resource_type in ('font', 'media', 'websocket', 'eventsource', 'manifest') or any(k in r_low for k in ('doubleclick', 'facebook.com/tr', 'connect.facebook.net', 'clarity.ms', 'hotjar', 'google-analytics', 'googletagmanager', 'klaviyo', 'tiktok', 'snapchat')):
+                        if r.request.resource_type in ('font', 'media', 'websocket', 'eventsource', 'manifest', 'other') or any(k in r_low for k in ('doubleclick', 'facebook.com/tr', 'connect.facebook.net', 'clarity.ms', 'hotjar', 'google-analytics', 'googletagmanager', 'klaviyo', 'tiktok', 'snapchat')):
                             return r.abort()
                         if r_url in asset_cache:
                             status, h, b = asset_cache[r_url]
@@ -84,7 +90,7 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
                                 return r.abort()
                         else:
                             try:
-                                _, status, h, b, _, _, _ = fetch(r_url, 2_500_000, timeout=4.5)
+                                _, status, h, b, _, _, _ = fetch(r_url, 1_500_000, timeout=3.0)
                                 if len(asset_cache) < 200:
                                     asset_cache[r_url] = (status, h, b)
                             except Exception:
@@ -102,11 +108,12 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
 
                 ctx.route('**/*', route)
                 try:
-                    page.goto(url, wait_until='domcontentloaded', timeout=35000 if idx == 0 else 22000)
-                    page.wait_for_timeout(350)
+                    page.goto(url, wait_until='domcontentloaded', timeout=28000 if idx == 0 else 15000)
+                    page.wait_for_timeout(250)
                     metrics = page.evaluate(
                         '''() => {
                             const vw = window.innerWidth;
+                            const vh = window.innerHeight;
                             const docW = document.documentElement.scrollWidth;
                             const overflowBoxes = [];
                             document.querySelectorAll('body *').forEach(e => {
@@ -121,6 +128,28 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
                                         detail: `Extends past viewport (${Math.round(r.right)}px > ${vw}px)`
                                     });
                                 }
+                            });
+                            const clippedOrDistorted = [];
+                            document.querySelectorAll('img').forEach(im => {
+                                if (clippedOrDistorted.length >= 10) return;
+                                const r = im.getBoundingClientRect();
+                                if (r.width > 0 && r.height > 0 && im.naturalWidth > 0 && im.naturalHeight > 0) {
+                                    const natRatio = im.naturalWidth / im.naturalHeight;
+                                    const renRatio = r.width / r.height;
+                                    if (Math.abs(natRatio - renRatio) / Math.max(natRatio, renRatio) > 0.35) {
+                                        clippedOrDistorted.push({
+                                            type: 'distorted_image',
+                                            selector: 'img' + (im.id ? '#' + im.id : ''),
+                                            rect: { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) },
+                                            detail: `Rendered aspect mismatch (${renRatio.toFixed(2)} vs natural ${natRatio.toFixed(2)})`
+                                        });
+                                    }
+                                }
+                            });
+                            const popupObstruction = [...document.querySelectorAll('div, section, aside')].some(el => {
+                                const cs = getComputedStyle(el);
+                                const r = el.getBoundingClientRect();
+                                return cs.position === 'fixed' && cs.display !== 'none' && cs.visibility !== 'hidden' && (r.width * r.height) > (vw * vh * 0.42);
                             });
                             const smallTargets = [];
                             document.querySelectorAll('button, a[href], input:not([type=hidden]), select').forEach(e => {
@@ -144,7 +173,7 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
                                 return (cs.position === 'fixed' || cs.position === 'sticky') && h.getBoundingClientRect().height > 160;
                             });
                             const wordCount = (document.body?.innerText || '').trim().split(/\\s+/).filter(Boolean).length;
-                            return { width: vw, documentWidth: docW, overflow: overflowBoxes, smallTargets, smallButtons: smallTargets.length, brokenImages, tinyTextCount, oversizedStickyHeader: stickyHdr, wordCount };
+                            return { width: vw, documentWidth: docW, overflow: overflowBoxes, distortedImages: clippedOrDistorted, popupObstruction, smallTargets, smallButtons: smallTargets.length, brokenImages, tinyTextCount, oversizedStickyHeader: stickyHdr, wordCount };
                         }'''
                     )
 

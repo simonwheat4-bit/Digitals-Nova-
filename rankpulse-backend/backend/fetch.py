@@ -8,7 +8,7 @@ import time
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
-UA = 'RankPulseAudit/2.0 (+https://digitalsnova.com/tools/seo-auditor/)'
+UA = 'RankPulseAudit/4.0 (+https://digitalsnova.com/tools/seo-auditor/)'
 CGNAT_NET = ipaddress.ip_network('100.64.0.0/10')
 
 
@@ -107,9 +107,14 @@ def fetch(url: str, limit: int = 2_500_000, timeout: float = 12.0):
     raise ValueError('Too many redirects (exceeded 5 hops)')
 
 
+def _extract_sitemap_locs(xml_text: str) -> list[str]:
+    return [m.strip() for m in re.findall(r'<loc>\s*(https?://[^<\s]+)\s*</loc>', xml_text, re.I)]
+
+
 def robots_and_sitemap(url: str) -> dict:
     p = urlsplit(url)
     origin = f'{p.scheme}://{p.netloc}'
+    orig_host = normalize_host(p.hostname or '')
     info = {
         'rankpulseAllowed': None,
         'googlebotAllowed': None,
@@ -118,7 +123,9 @@ def robots_and_sitemap(url: str) -> dict:
         'sitemapsDeclared': [],
         'sitemapValidXml': None,
         'sitemapEntryCount': 0,
+        'sitemapChildCount': 0,
         'sitemapCheckedUrl': '',
+        'sitemapUrlsSample': [],
     }
     try:
         _, r_status, _, r_body, _, _, _ = fetch(origin + '/robots.txt', limit=500_000, timeout=8.0)
@@ -137,23 +144,61 @@ def robots_and_sitemap(url: str) -> dict:
             info['googleExtendedAllowed'] = rp.can_fetch('Google-Extended', url)
             for line in lines:
                 m = re.match(r'^\s*Sitemap:\s*(\S+)', line, re.I)
-                if m:
+                if m and m.group(1).strip() not in info['sitemapsDeclared']:
                     info['sitemapsDeclared'].append(m.group(1).strip())
     except Exception:
         pass
 
-    candidate_sm = info['sitemapsDeclared'][0] if info['sitemapsDeclared'] else (origin + '/sitemap.xml')
-    try:
-        if normalize_host(urlsplit(candidate_sm).hostname or '') == normalize_host(p.hostname or ''):
-            final_sm, sm_status, _, sm_body, _, _, _ = fetch(candidate_sm, limit=1_500_000, timeout=8.0)
+    candidates = list(info['sitemapsDeclared']) or [origin + '/sitemap.xml', origin + '/sitemap_index.xml', origin + '/wp-sitemap.xml']
+    url_samples: list[str] = []
+    seen_urls: set[str] = set()
+    total_entries = 0
+    child_count = 0
+
+    for cand_sm in candidates[:3]:
+        try:
+            if normalize_host(urlsplit(cand_sm).hostname or '') != orig_host:
+                continue
+            final_sm, sm_status, _, sm_body, _, _, _ = fetch(cand_sm, limit=1_500_000, timeout=8.0)
+            if sm_status != 200:
+                continue
             info['sitemapCheckedUrl'] = final_sm
-            if sm_status == 200:
-                xml_text = sm_body.decode('utf-8', 'replace')
-                if '<urlset' in xml_text or '<sitemapindex' in xml_text:
-                    info['sitemapValidXml'] = True
-                    info['sitemapEntryCount'] = len(re.findall(r'<loc>', xml_text, re.I))
-                else:
-                    info['sitemapValidXml'] = False
-    except Exception:
-        pass
+            xml_text = sm_body.decode('utf-8', 'replace')
+            if '<sitemapindex' in xml_text:
+                info['sitemapValidXml'] = True
+                child_locs = _extract_sitemap_locs(xml_text)
+                child_count += len(child_locs)
+                for c_loc in child_locs[:4]:
+                    try:
+                        if normalize_host(urlsplit(c_loc).hostname or '') != orig_host:
+                            continue
+                        _, cs_st, _, cs_body, _, _, _ = fetch(c_loc, limit=1_500_000, timeout=7.0)
+                        if cs_st == 200:
+                            c_xml = cs_body.decode('utf-8', 'replace')
+                            locs = _extract_sitemap_locs(c_xml)
+                            total_entries += len(locs)
+                            for lu in locs:
+                                if lu not in seen_urls and len(url_samples) < 150:
+                                    seen_urls.add(lu)
+                                    url_samples.append(lu)
+                    except Exception:
+                        continue
+                break
+            elif '<urlset' in xml_text:
+                info['sitemapValidXml'] = True
+                locs = _extract_sitemap_locs(xml_text)
+                total_entries += len(locs)
+                for lu in locs:
+                    if lu not in seen_urls and len(url_samples) < 150:
+                        seen_urls.add(lu)
+                        url_samples.append(lu)
+                break
+            else:
+                info['sitemapValidXml'] = False
+        except Exception:
+            continue
+
+    info['sitemapEntryCount'] = total_entries
+    info['sitemapChildCount'] = child_count
+    info['sitemapUrlsSample'] = url_samples
     return info

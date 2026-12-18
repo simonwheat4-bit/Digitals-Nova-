@@ -1,7 +1,7 @@
 <?php
-// RankPulse AI — SSRF-Hardened Pinned-IP Fetcher, Robots.txt & XML Sitemap Parser
+// RankPulse AI — SSRF-Hardened Pinned-IP Fetcher, Robots.txt & Recursive XML Sitemap Index Parser
 
-define('RP_AUDIT_UA', 'RankPulseAudit/2.0 (+https://digitalsnova.com/tools/seo-auditor/)');
+define('RP_AUDIT_UA', 'RankPulseAudit/4.0 (+https://digitalsnova.com/tools/seo-auditor/)');
 
 function rpNormalizeHost(string $host): string {
     $h = strtolower(rtrim(trim($host), '.'));
@@ -22,7 +22,6 @@ function rpIsSafePublicIp(string $rawIp): bool {
     if (filter_var($cleanIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
         return false;
     }
-    // Explicitly reject CGNAT 100.64.0.0/10
     if (filter_var($cleanIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
         $long = ip2long($cleanIp);
         $cgnatStart = ip2long('100.64.0.0');
@@ -120,31 +119,33 @@ function rpFetchUrl(string $url, int $maxBytes = 2500000, int $timeoutSec = 12):
             $curlOpts = [
                 CURLOPT_RETURNTRANSFER => false,
                 CURLOPT_FOLLOWLOCATION => false,
-                CURLOPT_CONNECTTIMEOUT => $timeoutSec,
                 CURLOPT_TIMEOUT => $timeoutSec,
-                CURLOPT_USERAGENT => RP_AUDIT_UA,
-                CURLOPT_ENCODING => '',
+                CURLOPT_CONNECTTIMEOUT => min(8, $timeoutSec),
                 CURLOPT_SSL_VERIFYPEER => true,
                 CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_USERAGENT => RP_AUDIT_UA,
+                CURLOPT_ENCODING => '',
                 CURLOPT_HTTPHEADER => ['Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'],
-                CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"],
-                CURLOPT_HEADERFUNCTION => function($curl, $headerLine) use (&$respHeaders) {
-                    $len = strlen($headerLine);
-                    $parts = explode(':', $headerLine, 2);
+                CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$respHeaders) {
+                    $len = strlen($line);
+                    $parts = explode(':', $line, 2);
                     if (count($parts) === 2) {
                         $respHeaders[strtolower(trim($parts[0]))] = trim($parts[1]);
                     }
                     return $len;
                 },
-                CURLOPT_WRITEFUNCTION => function($curl, $chunk) use (&$body, &$overflow, $maxBytes) {
+                CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$body, &$overflow, $maxBytes) {
                     $body .= $chunk;
                     if (strlen($body) > $maxBytes) {
                         $overflow = true;
                         return 0;
                     }
                     return strlen($chunk);
-                }
+                },
             ];
+            if (getenv('RANKPULSE_ALLOW_TEST_LOCALHOST') !== '1' && defined('CURLOPT_RESOLVE')) {
+                $curlOpts[CURLOPT_RESOLVE] = ["{$host}:{$port}:{$ip}"];
+            }
             curl_setopt_array($ch, $curlOpts);
             $ok = curl_exec($ch);
             $status = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
@@ -218,9 +219,15 @@ function rpParseRobotsRule(string $robotsTxt, string $uaToken, string $pathWithQ
     return $allowed;
 }
 
+function rpExtractSitemapLocs(string $xml): array {
+    if (!preg_match_all('/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/i', $xml, $m)) return [];
+    return array_values(array_map('trim', $m[1]));
+}
+
 function rpCheckRobotsAndSitemap(string $url): array {
     $p = parse_url($url);
     $origin = ($p['scheme'] ?? 'https') . '://' . ($p['host'] ?? '') . (isset($p['port']) ? ':' . $p['port'] : '');
+    $origHost = rpNormalizeHost((string)($p['host'] ?? ''));
     $pathWithQuery = ($p['path'] ?? '/') . (isset($p['query']) ? '?' . $p['query'] : '');
     $info = [
         'rankpulseAllowed' => null,
@@ -230,7 +237,9 @@ function rpCheckRobotsAndSitemap(string $url): array {
         'sitemapsDeclared' => [],
         'sitemapValidXml' => null,
         'sitemapEntryCount' => 0,
+        'sitemapChildCount' => 0,
         'sitemapCheckedUrl' => '',
+        'sitemapUrlsSample' => [],
     ];
     try {
         $r = rpFetchUrl($origin . '/robots.txt', 500000, 8);
@@ -251,23 +260,63 @@ function rpCheckRobotsAndSitemap(string $url): array {
         // Leave null if unreachable
     }
 
-    $smUrl = $info['sitemapsDeclared'][0] ?? ($origin . '/sitemap.xml');
-    try {
-        $smHost = rpNormalizeHost((string)(parse_url($smUrl, PHP_URL_HOST) ?? ''));
-        $origHost = rpNormalizeHost((string)($p['host'] ?? ''));
-        if ($smHost === $origHost) {
+    $candidates = !empty($info['sitemapsDeclared'])
+        ? $info['sitemapsDeclared']
+        : [$origin . '/sitemap.xml', $origin . '/sitemap_index.xml', $origin . '/wp-sitemap.xml'];
+    $seenUrls = [];
+    $samples = [];
+    $totalEntries = 0;
+    $childCount = 0;
+
+    foreach (array_slice($candidates, 0, 3) as $smUrl) {
+        try {
+            $smHost = rpNormalizeHost((string)(parse_url($smUrl, PHP_URL_HOST) ?? ''));
+            if ($smHost !== $origHost) continue;
             $smRes = rpFetchUrl($smUrl, 1500000, 8);
+            if ($smRes['status'] !== 200) continue;
             $info['sitemapCheckedUrl'] = $smRes['finalUrl'];
-            if ($smRes['status'] === 200) {
-                $isXml = str_contains($smRes['body'], '<urlset') || str_contains($smRes['body'], '<sitemapindex');
-                $info['sitemapValidXml'] = $isXml;
-                if ($isXml) {
-                    $info['sitemapEntryCount'] = preg_match_all('/<loc>/i', $smRes['body']);
+            $xml = $smRes['body'];
+            if (str_contains($xml, '<sitemapindex')) {
+                $info['sitemapValidXml'] = true;
+                $childLocs = rpExtractSitemapLocs($xml);
+                $childCount += count($childLocs);
+                foreach (array_slice($childLocs, 0, 4) as $cLoc) {
+                    try {
+                        if (rpNormalizeHost((string)(parse_url($cLoc, PHP_URL_HOST) ?? '')) !== $origHost) continue;
+                        $csRes = rpFetchUrl($cLoc, 1500000, 7);
+                        if ($csRes['status'] === 200) {
+                            $locs = rpExtractSitemapLocs($csRes['body']);
+                            $totalEntries += count($locs);
+                            foreach ($locs as $lu) {
+                                if (!isset($seenUrls[$lu]) && count($samples) < 150) {
+                                    $seenUrls[$lu] = true;
+                                    $samples[] = $lu;
+                                }
+                            }
+                        }
+                    } catch (Throwable $ce) { continue; }
                 }
+                break;
+            } elseif (str_contains($xml, '<urlset')) {
+                $info['sitemapValidXml'] = true;
+                $locs = rpExtractSitemapLocs($xml);
+                $totalEntries += count($locs);
+                foreach ($locs as $lu) {
+                    if (!isset($seenUrls[$lu]) && count($samples) < 150) {
+                        $seenUrls[$lu] = true;
+                        $samples[] = $lu;
+                    }
+                }
+                break;
+            } else {
+                $info['sitemapValidXml'] = false;
             }
+        } catch (Throwable $e) {
+            continue;
         }
-    } catch (Throwable $e) {
-        // Leave null
     }
+    $info['sitemapEntryCount'] = $totalEntries;
+    $info['sitemapChildCount'] = $childCount;
+    $info['sitemapUrlsSample'] = $samples;
     return $info;
 }

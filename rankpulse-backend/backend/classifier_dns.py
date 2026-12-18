@@ -86,6 +86,8 @@ def classify_site_and_page(html: str, url: str, techs: list[dict]) -> dict:
         page_type = 'cart'
     elif re.search(r'/(account|login|my-account)(/|$)', path):
         page_type = 'account'
+    elif path in ('/', ''):
+        page_type = 'home'
     elif re.search(r'/products?/[^/]+', path) or ('"@type":"Product"' in html or '"@type": "Product"' in html):
         page_type = 'product'
     elif re.search(r'/collections?/|/category/|/shop/?$', path):
@@ -100,13 +102,14 @@ def classify_site_and_page(html: str, url: str, techs: list[dict]) -> dict:
         page_type = 'service'
     elif re.search(r'/blog|/news|/article', path):
         page_type = 'article'
-    elif path in ('/', ''):
-        page_type = 'home'
     else:
         page_type = 'landing'
 
+    secondary = None
     if is_ecom:
         biz = 'ecommerce'
+        if re.search(r'\b(clinic|hospital|pharmacy|medical|patient|dermatology|hair transplant)\b', html, re.I):
+            secondary = 'healthcare'
     elif re.search(r'\b(clinic|hospital|pharmacy|medical|patient|dermatology)\b', html, re.I):
         biz = 'healthcare'
     elif re.search(r'\b(software|saas|cloud|pos system|platform|dashboard|api)\b', html, re.I):
@@ -122,6 +125,7 @@ def classify_site_and_page(html: str, url: str, techs: list[dict]) -> dict:
     return {
         'platform': primary_platform,
         'businessType': biz,
+        'secondaryIndustry': secondary,
         'pageType': page_type,
         'isEcommerceSite': is_ecom,
         'isYmylContext': is_ymyl,
@@ -225,23 +229,33 @@ def compute_weighted_summary(checks: list[dict]) -> dict:
         by_cat.setdefault(c.get('category', 'General'), []).append(c)
 
     scores = {}
+    section_meta = {}
     weighted_sum = 0.0
     weighted_denom = 0.0
     for cat, items in by_cat.items():
         scored = [x for x in items if x.get('state') in ('pass', 'review', 'critical') and int(x.get('weight', 0)) > 0]
+        unk_cnt = sum(1 for x in items if x.get('state') == 'unknown')
+        man_cnt = sum(1 for x in items if x.get('state') == 'manual')
+        na_cnt = sum(1 for x in items if x.get('state') == 'na')
         if scored:
-            pw = sum(int(x['weight']) for x in scored if x['state'] == 'pass')
+            earned = sum(
+                float(x['weight']) if x['state'] == 'pass' else (0.5 * float(x['weight']) if x['state'] == 'review' else 0.0)
+                for x in scored
+            )
             tw = sum(int(x['weight']) for x in scored)
-            pct = round(100 * pw / tw) if tw > 0 else None
+            pct = round(100 * earned / tw) if tw > 0 else None
             scores[cat] = pct
+            status_lbl = 'Partial Coverage' if (unk_cnt > 0 or man_cnt > 0) else 'Tested'
+            section_meta[cat] = {'score': pct, 'status': status_lbl, 'evaluated': len(scored), 'unknown': unk_cnt, 'manual': man_cnt}
             if pct is not None and cat in SECTION_WEIGHTS:
                 w = SECTION_WEIGHTS[cat]
                 weighted_sum += pct * w
                 weighted_denom += w
         else:
             scores[cat] = None
+            status_lbl = 'Not Tested' if unk_cnt > 0 else ('Needs Review' if man_cnt > 0 else ('N/A' if na_cnt > 0 else 'Insufficient Data'))
+            section_meta[cat] = {'score': None, 'status': status_lbl, 'evaluated': 0, 'unknown': unk_cnt, 'manual': man_cnt}
 
-    # Only report numeric overall if sufficient measurable weight (>= 40%) evaluated
     overall = round(weighted_sum / weighted_denom) if weighted_denom >= 35 else None
     automated_evaluated = counts['critical'] + counts['warning'] + counts['pass']
     total_applicable = automated_evaluated + counts['manual'] + counts['unavailable']
@@ -249,6 +263,7 @@ def compute_weighted_summary(checks: list[dict]) -> dict:
     confidence = 'High' if coverage_pct >= 75 else ('Medium' if coverage_pct >= 50 else 'Partial')
     return {
         'scores': scores,
+        'sectionMeta': section_meta,
         'overall': overall,
         'counts': counts,
         'coveragePct': coverage_pct,
@@ -281,6 +296,7 @@ def build_action_plan(pages: list[dict]) -> dict:
                 'benefitCategory': cat,
                 'confidence': c.get('confidenceLevel', 'medium'),
                 'ownerRole': role,
+                'dependencies': 'Verify HTTP 200 & robots.txt crawl access first' if cat not in ('Technical SEO', 'Security') else 'DNS / server template access',
                 'verificationMethod': f"Re-audit {p.get('url')} in RankPulse AI & verify rule {c.get('ruleId')} returns PASS.",
             }
             if sev == 'critical':

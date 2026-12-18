@@ -604,34 +604,35 @@ document.addEventListener('DOMContentLoaded', function () {
       futureSlotText: 'Extensible AI Tools suite &mdash; future DigitalsNova commercial AI products will appear here automatically upon release.'
     },
     freeToolsMenu: {
-      label: 'Free Tools',
+      label: 'SEO Tools',
       defaultHref: '/tools/',
       tools: [
         {
           id: 'rankpulse-ai',
-          title: 'RankPulse AI — SEO Auditor',
-          badge: 'FREE TOOL',
+          title: 'RankPulse AI',
+          badge: 'FLAGSHIP · LIVE',
           icon: '&#128202;',
           href: '/tools/seo-auditor/',
-          desc: 'Enterprise SEO, technical crawl, JSON-LD, accessibility, AEO/GEO &amp; mobile layout intelligence aligned with Google docs.',
-          tags: ['31 Google Checks', 'AI Smart Fixer', 'Free Audit']
+          desc: 'AI-Powered SEO &amp; Website Intelligence &mdash; Powered by DigitalsNova. Technical crawl, AEO/GEO, E-E-A-T, schema, accessibility &amp; AI Smart Fixer.',
+          tags: ['39 Google Checks', 'AI Smart Fixer', 'Zero Login Gate']
         },
         {
           id: 'tools-directory',
-          title: 'Free Tools Directory',
+          title: 'SEO Tools Directory',
           badge: 'ALL TOOLS',
           icon: '&#128736;',
           href: '/tools/',
-          desc: 'Explore DigitalsNova free website diagnostics, technical SEO utilities &amp; audit playbooks.',
-          tags: ['Technical SEO', 'No Login Gate', 'Verified Sources']
+          desc: 'Browse DigitalsNova website diagnostics and upcoming standalone SEO utilities.',
+          tags: ['RankPulse AI', 'Official Google Docs']
         }
       ],
+      upcomingTools: ['Responsive Checker', 'Website Speed Checker', 'Schema Generator', 'Meta Tag Analyzer', 'Broken Link Checker', 'Sitemap Analyzer'],
       quickLinks: [
-        { label: 'Run Free SEO Audit &rarr;', href: '/tools/seo-auditor/' },
-        { label: 'Google Guidelines Catalog &rarr;', href: '/tools/seo-auditor/#knowledge-catalog' },
-        { label: 'Explore SEO Services &rarr;', href: '/service-seo' }
+        { label: 'Launch RankPulse AI &rarr;', href: '/tools/seo-auditor/' },
+        { label: 'Explore SEO Tools Directory &rarr;', href: '/tools/' },
+        { label: 'Managed SEO Services &rarr;', href: '/service-seo' }
       ],
-      footerNote: 'RankPulse AI &mdash; Powered by DigitalsNova &middot; Free public diagnostics without signup gates.'
+      footerNote: 'RankPulse AI &mdash; AI-Powered SEO &amp; Website Intelligence &middot; Powered by DigitalsNova.'
     },
     aiCategory: {
       key: 'ai',
@@ -808,19 +809,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const quickHtml = (cfg.quickLinks || []).map((q) =>
       '<a href="' + q.href + '">' + q.label + '</a>'
     ).join('');
+    const upcomingText = (cfg.upcomingTools || []).join(' &middot; ');
     return (
       '<div class="ds-ai-tools-head">' +
-        '<span>DigitalsNova Free Tools</span>' +
-        '<small>RankPulse AI Suite</small>' +
+        '<span>DigitalsNova SEO Tools</span>' +
+        '<small>RankPulse AI Platform</small>' +
       '</div>' +
       '<div class="ds-ai-tools-products">' + cardsHtml + '</div>' +
-      '<div class="ds-ai-future-slot" aria-label="Free tools access note">' +
-        '<span>&#10024; ' + cfg.footerNote + '</span>' +
+      '<div class="ds-ai-future-slot" aria-label="Upcoming standalone tools roadmap">' +
+        '<span>&#10024; Upcoming standalone tools (integrated inside RankPulse AI today): ' + upcomingText + '.</span>' +
       '</div>' +
       '<div class="ds-ai-tools-quick">' + quickHtml + '</div>' +
       '<div class="dropdown-footer">' +
-        '<a href="/tools/seo-auditor/">Launch RankPulse AI SEO Auditor &rarr;</a>' +
-        '<a href="/tools/" style="color:#64748B;">Browse Tools Directory &rarr;</a>' +
+        '<a href="/tools/seo-auditor/">Launch RankPulse AI &rarr;</a>' +
+        '<a href="/tools/" style="color:#64748B;">Browse SEO Tools Directory &rarr;</a>' +
       '</div>'
     );
   }
@@ -849,6 +851,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (triggerLink) {
         triggerLink.setAttribute('href', cfg.defaultHref);
         triggerLink.setAttribute('aria-haspopup', 'true');
+        triggerLink.innerHTML = cfg.label + ' &#9662;';
         if (isToolsActive) triggerLink.classList.add('active');
       }
       const menuEl = ftParent.querySelector('.dropdown-menu-free-tools');
@@ -865,8 +868,8 @@ document.addEventListener('DOMContentLoaded', function () {
         ftNode.className = 'drawer-srv-node drawer-free-tools-node';
         ftNode.innerHTML =
           '<div class="drawer-srv-row">' +
-            '<a href="' + cfg.defaultHref + '" style="color:#059669;font-weight:800;">&#128202; ' + cfg.label + ' <span style="background:#ECFDF5;color:#047857;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">FREE</span></a>' +
-            '<button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Free Tools menu">&#9662;</button>' +
+            '<a href="' + cfg.defaultHref + '" style="color:#059669;font-weight:800;">&#128202; ' + cfg.label + ' <span style="background:#ECFDF5;color:#047857;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">LIVE</span></a>' +
+            '<button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle SEO Tools menu">&#9662;</button>' +
           '</div>' +
           '<div class="drawer-srv-children">' + itemsHtml + '</div>';
         const aiNode = drawerNav.querySelector('.drawer-ai-tools-node');

@@ -67,6 +67,7 @@ function rpClassifySiteAndPage(string $html, string $url, array $techs): array {
     if (preg_match('/\/checkout(\/|$)/', $path)) $pageType = 'checkout';
     elseif (preg_match('/\/cart(\/|$)/', $path)) $pageType = 'cart';
     elseif (preg_match('/\/(account|login|my-account)(\/|$)/', $path)) $pageType = 'account';
+    elseif ($path === '/' || $path === '') $pageType = 'home';
     elseif (preg_match('/\/products?\/[^\/]+/', $path) || str_contains($html, '"@type":"Product"') || str_contains($html, '"@type": "Product"')) $pageType = 'product';
     elseif (preg_match('/\/collections?\/|\/category\/|\/shop\/?$/', $path)) $pageType = 'collection';
     elseif (preg_match('/\/contact/', $path)) $pageType = 'contact';
@@ -74,10 +75,13 @@ function rpClassifySiteAndPage(string $html, string $url, array $techs): array {
     elseif (preg_match('/\/location|\/branch/', $path)) $pageType = 'location';
     elseif (preg_match('/\/service/', $path)) $pageType = 'service';
     elseif (preg_match('/\/blog|\/news|\/article/', $path)) $pageType = 'article';
-    elseif ($path === '/' || $path === '') $pageType = 'home';
     else $pageType = 'landing';
 
-    if ($isEcom) $biz = 'ecommerce';
+    $secondary = null;
+    if ($isEcom) {
+        $biz = 'ecommerce';
+        if (preg_match('/\b(clinic|hospital|pharmacy|medical|patient|dermatology|hair transplant)\b/i', $html)) $secondary = 'healthcare';
+    }
     elseif (preg_match('/\b(clinic|hospital|pharmacy|medical|patient|dermatology)\b/i', $html)) $biz = 'healthcare';
     elseif (preg_match('/\b(software|saas|cloud|pos system|platform|dashboard|api)\b/i', $html)) $biz = 'saas';
     elseif (preg_match('/\b(agency|seo service|digital marketing|web development|consulting)\b/i', $html)) $biz = 'agency';
@@ -90,7 +94,7 @@ function rpClassifySiteAndPage(string $html, string $url, array $techs): array {
             $platform = $t['name']; break;
         }
     }
-    return ['platform' => $platform, 'businessType' => $biz, 'pageType' => $pageType, 'isEcommerceSite' => $isEcom, 'isYmylContext' => $isYmyl];
+    return ['platform' => $platform, 'businessType' => $biz, 'secondaryIndustry' => $secondary, 'pageType' => $pageType, 'isEcommerceSite' => $isEcom, 'isYmylContext' => $isYmyl];
 }
 
 function rpFetchPublicDnsInfo(string $host, array $headers, string $publicIp = ''): array {
@@ -160,17 +164,23 @@ function rpComputeWeightedSummary(array $checks): array {
         else $counts['na']++;
         $byCat[$c['category'] ?? 'General'][] = $c;
     }
-    $scores = []; $wSum = 0.0; $wDen = 0.0;
+    $scores = []; $sectionMeta = []; $wSum = 0.0; $wDen = 0.0;
     foreach ($byCat as $cat => $items) {
         $scored = array_filter($items, fn($x) => in_array($x['state'] ?? '', ['pass', 'review', 'critical'], true) && intval($x['weight'] ?? 0) > 0);
+        $unkCnt = count(array_filter($items, fn($x) => ($x['state'] ?? '') === 'unknown'));
+        $manCnt = count(array_filter($items, fn($x) => ($x['state'] ?? '') === 'manual'));
+        $naCnt = count(array_filter($items, fn($x) => ($x['state'] ?? '') === 'na'));
         if (!empty($scored)) {
-            $pw = array_sum(array_map(fn($x) => $x['state'] === 'pass' ? intval($x['weight']) : 0, $scored));
+            $earned = array_sum(array_map(fn($x) => $x['state'] === 'pass' ? floatval($x['weight']) : ($x['state'] === 'review' ? 0.5 * floatval($x['weight']) : 0.0), $scored));
             $tw = array_sum(array_map(fn($x) => intval($x['weight']), $scored));
-            $pct = $tw > 0 ? intval(round(100 * $pw / $tw)) : null;
+            $pct = $tw > 0 ? intval(round(100 * $earned / $tw)) : null;
             $scores[$cat] = $pct;
+            $sectionMeta[$cat] = ['score' => $pct, 'status' => ($unkCnt > 0 || $manCnt > 0) ? 'Partial Coverage' : 'Tested', 'evaluated' => count($scored), 'unknown' => $unkCnt, 'manual' => $manCnt];
             if ($pct !== null && isset($weights[$cat])) { $wSum += $pct * $weights[$cat]; $wDen += $weights[$cat]; }
         } else {
             $scores[$cat] = null;
+            $stLbl = $unkCnt > 0 ? 'Not Tested' : ($manCnt > 0 ? 'Needs Review' : ($naCnt > 0 ? 'N/A' : 'Insufficient Data'));
+            $sectionMeta[$cat] = ['score' => null, 'status' => $stLbl, 'evaluated' => 0, 'unknown' => $unkCnt, 'manual' => $manCnt];
         }
     }
     $overall = $wDen >= 35 ? intval(round($wSum / $wDen)) : null;
@@ -178,7 +188,7 @@ function rpComputeWeightedSummary(array $checks): array {
     $tot = $auto + $counts['manual'] + $counts['unavailable'];
     $cov = intval(round(100 * $auto / max(1, $tot)));
     $conf = $cov >= 75 ? 'High' : ($cov >= 50 ? 'Medium' : 'Partial');
-    return ['scores' => $scores, 'overall' => $overall, 'counts' => $counts, 'coveragePct' => $cov, 'confidence' => $conf, 'internalWeights' => $weights];
+    return ['scores' => $scores, 'sectionMeta' => $sectionMeta, 'overall' => $overall, 'counts' => $counts, 'coveragePct' => $cov, 'confidence' => $conf, 'internalWeights' => $weights];
 }
 
 function rpBuildActionPlan(array $pages): array {
@@ -203,6 +213,7 @@ function rpBuildActionPlan(array $pages): array {
                 'benefitCategory' => $cat,
                 'confidence' => $c['confidenceLevel'] ?? 'medium',
                 'ownerRole' => $role,
+                'dependencies' => in_array($cat, ['Technical SEO', 'Security'], true) ? 'DNS / server template access' : 'Confirm HTTP 200 & robots.txt crawl access first',
                 'verificationMethod' => 'Re-audit ' . ($p['url'] ?? '') . ' in RankPulse AI & verify rule ' . ($c['ruleId'] ?? '') . ' passes.',
             ];
             if ($sev === 'critical') $sprints['day7'][] = $item;

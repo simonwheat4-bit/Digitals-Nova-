@@ -63,10 +63,11 @@ if ($route === 'health') {
     rpJsonOut([
         'ok' => true,
         'service' => 'RankPulse AI — Powered by DigitalsNova',
-        'version' => '3.0.0',
+        'subtitle' => 'AI-Powered SEO & Website Intelligence',
+        'version' => '4.0.0',
         'runtime' => 'isolated_php_sqlite',
         'rulesCount' => count($eng['rules'] ?? []),
-        'lastVerifiedDate' => $eng['lastVerifiedDate'] ?? '2026-12-17',
+        'lastVerifiedDate' => $eng['lastVerifiedDate'] ?? '2026-12-18',
         'chromiumResponsiveWorker' => $pyConfigured,
         'connectors' => rpGetConnectorStatus($dataDir),
     ]);
@@ -125,7 +126,7 @@ $targetUrl = trim((string)($body['url'] ?? ''));
 $keyword = substr(trim((string)($body['keyword'] ?? '')), 0, 200);
 $maxAllowedPages = $isSuperAdmin ? 25 : 5;
 $pagesRequested = max(1, min($maxAllowedPages, intval($body['pages'] ?? 1)));
-$strategy = ($body['strategy'] ?? 'mobile') === 'desktop' ? 'desktop' : 'mobile';
+$strategy = in_array(($body['strategy'] ?? 'mobile'), ['desktop', 'both'], true) ? $body['strategy'] : 'mobile';
 
 try {
     if ($route === 'audit') {
@@ -141,9 +142,30 @@ try {
             rpJsonErr("Target returned non-HTML content ({$ct}).");
         }
         $first = rpAnalyzeHtml($res['body'], $res['finalUrl'], $res['status'], $res['headers'], $rInfo, $keyword, $res['redirectHops'], $res['fetchMs'], $res['resolvedIp'] ?? '');
+        $first['editorialIntelligence'] = rpAssessEditorialAeoGeoEeat($first, $dataDir);
+        if (!empty($first['editorialIntelligence']['aiActive']) && isset($first['sectionMeta'])) {
+            foreach (['Content Quality', 'AEO', 'GEO', 'E-E-A-T'] as $ecat) {
+                if (isset($first['sectionMeta'][$ecat])) {
+                    $first['sectionMeta'][$ecat]['status'] = ($ecat === 'E-E-A-T') ? 'AI-Assisted (Human Check)' : 'AI-Assisted';
+                }
+            }
+        }
         $pages = [$first];
         $failures = [];
-        $candidates = array_slice(array_values(array_filter($first['internal'] ?? [], fn($u) => $u !== $first['url'])), 0, $pagesRequested - 1);
+        $selectedUrls = is_array($body['selectedUrls'] ?? null) ? $body['selectedUrls'] : [];
+        $origHost = rpNormalizeHost((string)(parse_url($first['url'], PHP_URL_HOST) ?? ''));
+        if (!empty($selectedUrls)) {
+            $candidates = [];
+            foreach ($selectedUrls as $su) {
+                $suStr = trim((string)$su);
+                if ($suStr !== '' && $suStr !== $first['url'] && rpNormalizeHost((string)(parse_url($suStr, PHP_URL_HOST) ?? '')) === $origHost) {
+                    $candidates[] = $suStr;
+                }
+            }
+            $candidates = array_slice(array_values(array_unique($candidates)), 0, $maxAllowedPages - 1);
+        } else {
+            $candidates = array_slice(array_values(array_filter($first['internal'] ?? [], fn($u) => $u !== $first['url'])), 0, $pagesRequested - 1);
+        }
         foreach ($candidates as $subU) {
             try {
                 $sr = rpFetchUrl($subU, 2000000, 8);
@@ -158,12 +180,13 @@ try {
         $eng = rpLoadKnowledgeEngine();
         $report = [
             'ok' => true,
+            'version' => '4.0.0',
             'pages' => $pages,
             'failures' => $failures,
             'robotsAndSitemap' => $rInfo,
             'duplicates' => rpDetectDuplicates($pages),
             'actionPlan' => rpBuildActionPlan($pages),
-            'knowledgeEngineVersion' => $eng['schemaVersion'] ?? '3.0.0',
+            'knowledgeEngineVersion' => $eng['schemaVersion'] ?? '4.0.0',
             'pageCap' => $maxAllowedPages,
             'connectors' => rpGetConnectorStatus($dataDir),
         ];
@@ -211,7 +234,7 @@ try {
         rpJsonOut(['ok' => true] + rpFetchPageSpeedInsights($targetUrl, $strategy));
     }
 
-    if ($route === 'ai') {
+    if ($route === 'ai' || $route === 'editorial_assess') {
         $auditData = is_array($body['auditData'] ?? null) ? $body['auditData'] : null;
         if (!$auditData || empty($auditData['url'])) {
             if ($targetUrl === '') rpJsonErr('Provide auditData or a valid URL.');
@@ -220,7 +243,11 @@ try {
             $res = rpFetchUrl($targetUrl);
             $auditData = rpAnalyzeHtml($res['body'], $res['finalUrl'], $res['status'], $res['headers'], $rInfo, $keyword, $res['redirectHops'], $res['fetchMs'], $res['resolvedIp'] ?? '');
         }
-        rpJsonOut(['ok' => true] + rpGenerateAiFixPlan($auditData, $dataDir));
+        if ($route === 'editorial_assess') {
+            rpJsonOut(['ok' => true, 'editorialIntelligence' => rpAssessEditorialAeoGeoEeat($auditData, $dataDir)]);
+        }
+        $targetRule = trim((string)($body['ruleId'] ?? ''));
+        rpJsonOut(['ok' => true] + rpGenerateAiFixPlan($auditData, $dataDir, $targetRule));
     }
 
     if ($route === 'copilot') {

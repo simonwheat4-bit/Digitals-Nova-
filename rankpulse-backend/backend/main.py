@@ -11,8 +11,14 @@ from pydantic import BaseModel, Field
 
 from backend.analyzer import analyze, detect_cross_page_duplicates
 from backend.classifier_dns import build_action_plan
-from backend.fetch import fetch, robots_and_sitemap, validate
-from backend.integrations import fetch_pagespeed_insights, generate_ai_fix_plan, get_connector_status, run_copilot
+from backend.fetch import fetch, normalize_host, robots_and_sitemap, validate
+from backend.integrations import (
+    assess_editorial_aeo_geo_eeat,
+    fetch_pagespeed_insights,
+    generate_ai_fix_plan,
+    get_connector_status,
+    run_copilot,
+)
 from backend.knowledge import load_knowledge_engine
 from backend.responsive import audit_responsive
 from backend.storage import (
@@ -25,7 +31,7 @@ from backend.storage import (
     upsert_task,
 )
 
-app = FastAPI(title='RankPulse AI — Powered by DigitalsNova', version='3.0.0')
+app = FastAPI(title='RankPulse AI — Powered by DigitalsNova', version='4.0.0')
 
 _CONCURRENCY_SEM = threading.Semaphore(int(os.getenv('RANKPULSE_MAX_CONCURRENT', '4')))
 _RATE_LOCK = threading.Lock()
@@ -36,7 +42,8 @@ class AuditRequest(BaseModel):
     url: str = Field(default='', max_length=2048)
     keyword: str = Field(default='', max_length=200)
     pages: int = Field(default=1, ge=1, le=25)
-    strategy: str = Field(default='mobile', pattern='^(mobile|desktop)$')
+    selectedUrls: list[str] | None = None
+    strategy: str = Field(default='mobile', pattern='^(mobile|desktop|both)$')
     fullSweep: bool = False
     viewports: list[int] | None = None
     auditData: dict | None = None
@@ -112,7 +119,8 @@ def health():
     return {
         'ok': True,
         'service': 'RankPulse AI — Powered by DigitalsNova',
-        'version': '3.0.0',
+        'subtitle': 'AI-Powered SEO & Website Intelligence',
+        'version': '4.0.0',
         'runtime': 'python_fastapi_playwright',
         'rulesCount': len(engine.get('rules', [])),
         'lastVerifiedDate': engine.get('lastVerifiedDate'),
@@ -149,9 +157,21 @@ def run_audit(payload: AuditRequest, req: FastAPIRequest):
         validate(payload.url)
         r_info = robots_and_sitemap(payload.url)
         first = _audit_single_url(payload.url, payload.keyword, r_info=r_info)
+        first['editorialIntelligence'] = assess_editorial_aeo_geo_eeat(first)
+        if first['editorialIntelligence'].get('aiActive') and 'sectionMeta' in first:
+            for ecat in ('Content Quality', 'AEO', 'GEO', 'E-E-A-T'):
+                if ecat in first['sectionMeta']:
+                    first['sectionMeta'][ecat]['status'] = 'AI-Assisted (Human Check)' if ecat == 'E-E-A-T' else 'AI-Assisted'
         pages = [first]
         failures = []
-        candidates = [u for u in first.get('internal', []) if u != first['url']][: payload.pages - 1]
+        if payload.selectedUrls:
+            orig_host = normalize_host(first['url'].split('/')[2] if '//' in first['url'] else '')
+            candidates = [
+                u for u in dict.fromkeys(payload.selectedUrls)
+                if u != first['url'] and '://' in u and normalize_host(u.split('/')[2]) == orig_host
+            ][:24]
+        else:
+            candidates = [u for u in first.get('internal', []) if u != first['url']][: payload.pages - 1]
         for sub_url in candidates:
             try:
                 pages.append(_audit_single_url(sub_url, payload.keyword, r_info=r_info))
@@ -159,6 +179,7 @@ def run_audit(payload: AuditRequest, req: FastAPIRequest):
                 failures.append({'url': sub_url, 'error': str(exc)[:220]})
         report = {
             'ok': True,
+            'version': '4.0.0',
             'pages': pages,
             'failures': failures,
             'robotsAndSitemap': r_info,
@@ -211,9 +232,20 @@ def run_ai(payload: AuditRequest, req: FastAPIRequest):
     _check_rate_limit(req)
     try:
         page_data = payload.auditData if (payload.auditData and payload.auditData.get('url')) else _audit_single_url(payload.url, payload.keyword)
-        return {'ok': True, **generate_ai_fix_plan(page_data)}
+        return {'ok': True, **generate_ai_fix_plan(page_data, target_rule_id=payload.ruleId)}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f'AI draft unavailable: {str(exc)[:200]}') from exc
+
+
+@router.post('/editorial_assess')
+def run_editorial(payload: AuditRequest, req: FastAPIRequest):
+    _verify_proxy_secret(req)
+    _check_rate_limit(req)
+    try:
+        page_data = payload.auditData if (payload.auditData and payload.auditData.get('url')) else _audit_single_url(payload.url, payload.keyword)
+        return {'ok': True, 'editorialIntelligence': assess_editorial_aeo_geo_eeat(page_data)}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f'Editorial assessment unavailable: {str(exc)[:200]}') from exc
 
 
 @router.post('/copilot')

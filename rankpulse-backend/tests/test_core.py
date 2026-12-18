@@ -8,15 +8,15 @@ from backend.knowledge import load_knowledge_engine
 from backend.main import app
 
 
-def test_knowledge_engine_v3_no_arbitrary_quotas():
+def test_knowledge_engine_v4_no_arbitrary_quotas():
     engine = load_knowledge_engine()
     rules = engine['rules']
-    assert len(rules) >= 26
-    assert engine['schemaVersion'] == '3.0.0'
-    valid_classes = {'official_requirement', 'recommended_best_practice', 'industry_research', 'experimental_heuristic'}
+    assert len(rules) >= 34
+    assert engine['schemaVersion'] == '4.0.0'
+    valid_classes = {'official_requirement', 'official_recommendation', 'recommended_best_practice', 'industry_research', 'experimental_heuristic'}
     for r in rules:
         assert r['classification'] in valid_classes
-        assert r['lastVerifiedDate'] == '2026-12-17'
+        assert r['lastVerifiedDate'] == '2026-12-18'
 
 
 def test_technology_business_and_page_classification():
@@ -43,15 +43,45 @@ def test_technology_business_and_page_classification():
     assert is_crawl_trap_url('https://phloxofficial.com/products/cartilox') is False
 
 
-def test_noindex_and_manual_separation():
-    html = '<html lang="en"><head><title>Example Medical Clinic</title><meta name="robots" content="noindex"></head><body><main><h1>Example</h1><p>Helpful intro paragraph with clinical overview.</p></main></body></html>'
-    a = analyze(html, 'https://example.com/page', google_allowed=True)
-    noindex_check = next(c for c in a['checks'] if c['ruleId'] == 'TECH-NOINDEX')
-    assert noindex_check['state'] == 'critical'
-    assert a['scores']['GEO'] is None
-    assert a['scores']['AEO'] is None
-    assert a['scores']['E-E-A-T'] is None
-    assert a['classification']['isYmylContext'] is True
+def test_v4_section10_accuracy_regressions(monkeypatch):
+    monkeypatch.setenv('RANKPULSE_SKIP_DNS_LOOKUP', '1')
+    # Regression test: Shopify homepage with announcement bar, Organization schema, single unlabeled control
+    html = '''
+    <html lang="en">
+      <head>
+        <title>Phlox Storefront Home</title>
+        <meta name="description" content="Trusted supplements storefront.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script src="https://cdn.shopify.com/s/files/1/store.js"></script>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Phlox"}</script>
+      </head>
+      <body>
+        <div class="announcement-bar"><p>FREE SHIPPING ON ORDERS OVER PKR 3000!</p></div>
+        <header><nav><a href="/collections/all">Shop All</a><button type="button" class="icon-btn"></button></nav></header>
+        <main>
+          <h1>Wellness Formulated Cleanly</h1>
+          <p>Explore science-backed nutritional supplements designed to support daily wellness with transparent sourcing.</p>
+          <a href="/about">About Us</a><a href="/contact">Contact</a><a href="/policies/refund-policy">Returns</a>
+        </main>
+      </body>
+    </html>
+    '''
+    a = analyze(html, 'https://phlox-test.example.com/', google_allowed=True)
+    by_id = {c['ruleId']: c for c in a['checks']}
+    # Responsive must NOT report 100% when Playwright did not run
+    assert a['scores']['Usability & Responsive'] is None
+    assert a['sectionMeta']['Usability & Responsive']['status'] == 'Not Tested'
+    # E-commerce homepage must NOT trigger ECOM-PRODUCT-OFFER warning
+    assert by_id['ECOM-PRODUCT-OFFER']['state'] == 'na'
+    assert by_id['ECOM-MERCHANT-IDENTITY']['state'] == 'pass'
+    # Announcement bar MUST NOT pollute cleanMainParagraphs intro
+    assert 'FREE SHIPPING' not in (a['drafts']['intro'] or '')
+    assert 'science-backed nutritional supplements' in (a['drafts']['intro'] or '')
+    # Accessibility must NOT collapse to 0% when landmarks pass & 1 icon button misses aria-label
+    assert a['scores']['Accessibility'] is not None and a['scores']['Accessibility'] > 0
+    # Single-page audit must state Not Tested for cross-page duplicates
+    dup = detect_cross_page_duplicates([a])
+    assert 'Not Tested' in dup['status']
 
 
 def test_valid_ecommerce_passes_without_arbitrary_word_count(monkeypatch):
@@ -131,6 +161,10 @@ def test_tenant_isolation_tasks_share_copilot(monkeypatch, tmp_path):
     resolved = client.get(f'/api/rankpulse/share?token={tok}')
     assert resolved.status_code == 200 and resolved.json()['noindexEnforced'] is True
 
-    # Bilingual English + Roman Urdu SEO Copilot
+    # Bilingual English + Roman Urdu SEO Copilot + Deterministic 9-part Fixer + Connectors no-leak
     cop = client.post('/api/rankpulse/copilot', json={'question': 'SEO kaise fix karo?', 'auditData': {'url': 'https://example.com/', 'platform': 'Shopify', 'checks': [{'ruleId': 'ONPAGE-TITLE', 'name': 'Title', 'state': 'review', 'severity': 'high', 'fix': 'Update title'}]}}, headers={'X-RankPulse-Session': 'session_alpha_123456'})
     assert cop.status_code == 200 and cop.json()['language'] == 'roman_urdu'
+    fix_res = client.post('/api/rankpulse/ai', json={'url': 'https://example.com/', 'ruleId': 'ONPAGE-TITLE', 'auditData': {'url': 'https://example.com/', 'platform': 'Shopify', 'checks': [{'ruleId': 'ONPAGE-TITLE', 'name': 'Title', 'state': 'review', 'severity': 'high', 'fix': 'Update title'}]}}, headers={'X-RankPulse-Session': 'session_alpha_123456'})
+    assert fix_res.status_code == 200 and len(fix_res.json()['plan']['priorityFixes']) == 1
+    conn = client.get('/api/rankpulse/connectors').json()['connectors']
+    assert 'provider' not in conn['aiProvider']  # never leak vendor name publicly
