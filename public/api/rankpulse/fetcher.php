@@ -224,7 +224,7 @@ function rpExtractSitemapLocs(string $xml): array {
     return array_values(array_map('trim', $m[1]));
 }
 
-function rpCheckRobotsAndSitemap(string $url): array {
+function rpCheckRobotsAndSitemap(string $url, bool $expandSitemaps = true): array {
     $p = parse_url($url);
     $origin = ($p['scheme'] ?? 'https') . '://' . ($p['host'] ?? '') . (isset($p['port']) ? ':' . $p['port'] : '');
     $origHost = rpNormalizeHost((string)($p['host'] ?? ''));
@@ -280,6 +280,10 @@ function rpCheckRobotsAndSitemap(string $url): array {
                 $info['sitemapValidXml'] = true;
                 $childLocs = rpExtractSitemapLocs($xml);
                 $childCount += count($childLocs);
+                if (!$expandSitemaps) {
+                    $totalEntries = $childCount;
+                    break;
+                }
                 foreach (array_slice($childLocs, 0, 4) as $cLoc) {
                     try {
                         if (rpNormalizeHost((string)(parse_url($cLoc, PHP_URL_HOST) ?? '')) !== $origHost) continue;

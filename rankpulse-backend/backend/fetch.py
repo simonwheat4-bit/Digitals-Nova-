@@ -111,7 +111,7 @@ def _extract_sitemap_locs(xml_text: str) -> list[str]:
     return [m.strip() for m in re.findall(r'<loc>\s*(https?://[^<\s]+)\s*</loc>', xml_text, re.I)]
 
 
-def robots_and_sitemap(url: str) -> dict:
+def robots_and_sitemap(url: str, expand_sitemaps: bool = True) -> dict:
     p = urlsplit(url)
     origin = f'{p.scheme}://{p.netloc}'
     orig_host = normalize_host(p.hostname or '')
@@ -168,6 +168,9 @@ def robots_and_sitemap(url: str) -> dict:
                 info['sitemapValidXml'] = True
                 child_locs = _extract_sitemap_locs(xml_text)
                 child_count += len(child_locs)
+                if not expand_sitemaps:
+                    total_entries = child_count
+                    break
                 for c_loc in child_locs[:4]:
                     try:
                         if normalize_host(urlsplit(c_loc).hostname or '') != orig_host:

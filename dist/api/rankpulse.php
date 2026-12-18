@@ -265,7 +265,7 @@ try {
         foreach ($urls as $u) {
             try {
                 rpResolveSafeUrl($u);
-                $ri = rpCheckRobotsAndSitemap($u);
+                $ri = rpCheckRobotsAndSitemap($u, false);
                 if ($ri['rankpulseAllowed'] === false) throw new RuntimeException('Disallowed in robots.txt');
                 $fr = rpFetchUrl($u, 2000000, 10);
                 $pg = rpAnalyzeHtml($fr['body'], $fr['finalUrl'], $fr['status'], $fr['headers'], $ri, $keyword, $fr['redirectHops'], $fr['fetchMs'], $fr['resolvedIp'] ?? '');

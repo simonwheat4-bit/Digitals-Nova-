@@ -88,8 +88,8 @@ def _owner(req: FastAPIRequest) -> str:
     )
 
 
-def _audit_single_url(url: str, keyword: str, r_info: dict | None = None) -> dict:
-    r_data = r_info or robots_and_sitemap(url)
+def _audit_single_url(url: str, keyword: str, r_info: dict | None = None, expand_sitemaps: bool = True) -> dict:
+    r_data = r_info or robots_and_sitemap(url, expand_sitemaps=expand_sitemaps)
     if r_data.get('rankpulseAllowed') is False:
         raise ValueError('Crawler permission blocked in robots.txt for RankPulseAudit')
     final_url, status, headers, body, hops, fetch_ms, resolved_ip = fetch(url)
@@ -268,7 +268,7 @@ def compare(payload: AuditRequest, req: FastAPIRequest):
     for u in urls:
         try:
             validate(u)
-            pg = _audit_single_url(u, payload.keyword)
+            pg = _audit_single_url(u, payload.keyword, expand_sitemaps=False)
             rows.append({
                 'url': pg['url'], 'platform': pg['platform'], 'overall': pg['overall'], 'statusCode': pg['statusCode'],
                 'fetchMs': pg['fetchMs'], 'htmlKb': round(pg['htmlBytes'] / 1024, 1), 'wordCount': pg['wordCount'],

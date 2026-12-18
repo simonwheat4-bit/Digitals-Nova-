@@ -1,6 +1,9 @@
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import os
+import re
 from pathlib import Path
+from urllib.parse import urljoin
 
 from backend.fetch import fetch
 
@@ -36,6 +39,25 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
         fin_u, doc_st, doc_h, doc_b, _, _, _ = fetch(url, 2_500_000, timeout=8.0)
         asset_cache[url] = (doc_st, doc_h, doc_b)
         asset_cache[fin_u] = (doc_st, doc_h, doc_b)
+        html_str = doc_b.decode('utf-8', 'ignore')
+        raw_refs = re.findall(r'''(?:href|src)=["']([^"'#]+)["']''', html_str, re.I)
+        preload_urls = []
+        for rr in raw_refs:
+            ab = urljoin(fin_u, rr.strip())
+            if ab.startswith(('http://', 'https://')) and not any(k in ab.lower() for k in ('doubleclick', 'facebook', 'clarity.ms', 'hotjar', 'google-analytics', 'googletagmanager', 'klaviyo', 'tiktok', 'snapchat')):
+                if any(ext in ab.lower() for ext in ('.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', 'cdn/shop')):
+                    preload_urls.append(ab)
+        preload_urls = list(dict.fromkeys(preload_urls))[:32]
+        def _warm(u):
+            try:
+                _, st, h, b, _, _, _ = fetch(u, 1_500_000, timeout=3.5)
+                return u, (st, h, b)
+            except Exception:
+                return u, (0, {}, b'')
+        if preload_urls:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                for ku, val in pool.map(_warm, preload_urls):
+                    asset_cache[ku] = val
     except Exception:
         pass
     axe_src = AXE_PATH.read_text(encoding='utf-8') if AXE_PATH.is_file() else ''
@@ -74,7 +96,7 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
                 def route(r):
                     try:
                         budget[0] += 1
-                        if budget[0] > 70 or r.request.method != 'GET':
+                        if budget[0] > 45 or r.request.method != 'GET':
                             return r.abort()
                         if r.request.frame != page.main_frame:
                             return r.abort()
@@ -90,7 +112,7 @@ def audit_responsive(url: str, viewports: list[int] | None = None, full_sweep: b
                                 return r.abort()
                         else:
                             try:
-                                _, status, h, b, _, _, _ = fetch(r_url, 1_500_000, timeout=3.0)
+                                _, status, h, b, _, _, _ = fetch(r_url, 1_500_000, timeout=2.5)
                                 if len(asset_cache) < 200:
                                     asset_cache[r_url] = (status, h, b)
                             except Exception:
