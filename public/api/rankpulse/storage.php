@@ -68,6 +68,26 @@ function rpOpenDb(string $dataDir): ?PDO {
         hit_ts INTEGER NOT NULL
     )');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_rl ON rankpulse_rate_limits(ip_hash, hit_ts)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_audit_jobs (
+        job_id TEXT PRIMARY KEY,
+        owner_hash TEXT NOT NULL,
+        target_url TEXT NOT NULL,
+        keyword TEXT DEFAULT "",
+        pages_limit INTEGER DEFAULT 3,
+        competitors_json TEXT DEFAULT "[]",
+        status TEXT NOT NULL DEFAULT "queued",
+        progress_pct INTEGER DEFAULT 0,
+        current_stage TEXT DEFAULT "discovery",
+        cancel_requested INTEGER DEFAULT 0,
+        stages_json TEXT NOT NULL,
+        context_json TEXT DEFAULT "{}",
+        audit_id TEXT DEFAULT "",
+        result_json TEXT DEFAULT "",
+        error TEXT DEFAULT "",
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_jobs_owner ON rp_audit_jobs(owner_hash, created_at DESC)');
     return $pdo;
 }
 
@@ -248,4 +268,62 @@ function rpGetAdminStats(string $dataDir): array {
         'activeShareLinks' => $sharesCount,
         'sqliteSizeBytes' => is_file($dbPath) ? filesize($dbPath) : 0,
     ];
+}
+
+function rpCountActiveJobs(string $dataDir, string $ownerHash): int {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo) return 0;
+    $cutoff = gmdate('c', time() - 720);
+    $pdo->prepare("UPDATE rp_audit_jobs SET status = 'failed', error = 'Execution timeout exceeded', updated_at = ? WHERE status IN ('queued','running') AND updated_at < ?")
+        ->execute([date('c'), $cutoff]);
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM rp_audit_jobs WHERE owner_hash = ? AND status IN ('queued','running')");
+    $stmt->execute([$ownerHash]);
+    return intval($stmt->fetchColumn());
+}
+
+function rpCreateAuditJob(string $dataDir, string $ownerHash, string $url, string $keyword, int $pagesLimit, array $competitors, array $stages): array {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo) throw new RuntimeException('SQLite database unavailable for audit job orchestration.');
+    $jobId = 'job_' . bin2hex(random_bytes(7));
+    $now = date('c');
+    $pdo->prepare('INSERT INTO rp_audit_jobs(job_id, owner_hash, target_url, keyword, pages_limit, competitors_json, status, progress_pct, current_stage, cancel_requested, stages_json, context_json, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,0,?,?,?,?)')
+        ->execute([$jobId, $ownerHash, $url, $keyword, $pagesLimit, json_encode($competitors), 'queued', 5, 'discovery', json_encode($stages), '{}', $now, $now]);
+    return [
+        'jobId' => $jobId, 'status' => 'queued', 'progressPct' => 5, 'currentStage' => 'discovery',
+        'cancelRequested' => false, 'stages' => $stages, 'createdAt' => $now, 'updatedAt' => $now,
+    ];
+}
+
+function rpUpdateAuditJob(string $dataDir, string $jobId, array $fields): void {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo || empty($fields)) return;
+    $fields['updated_at'] = date('c');
+    $sets = []; $vals = [];
+    foreach ($fields as $k => $v) { $sets[] = "{$k} = ?"; $vals[] = $v; }
+    $vals[] = $jobId;
+    $pdo->prepare('UPDATE rp_audit_jobs SET ' . implode(', ', $sets) . ' WHERE job_id = ?')->execute($vals);
+}
+
+function rpGetAuditJob(string $dataDir, string $jobId, string $ownerHash, bool $isAdmin = false): ?array {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo) return null;
+    if ($isAdmin) {
+        $stmt = $pdo->prepare('SELECT * FROM rp_audit_jobs WHERE job_id = ?');
+        $stmt->execute([$jobId]);
+    } else {
+        $stmt = $pdo->prepare('SELECT * FROM rp_audit_jobs WHERE job_id = ? AND owner_hash = ?');
+        $stmt->execute([$jobId, $ownerHash]);
+    }
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+}
+
+function rpCancelAuditJob(string $dataDir, string $jobId, string $ownerHash, bool $isAdmin = false): bool {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo) return false;
+    $job = rpGetAuditJob($dataDir, $jobId, $ownerHash, $isAdmin);
+    if (!$job) return false;
+    $pdo->prepare("UPDATE rp_audit_jobs SET cancel_requested = 1, status = CASE WHEN status IN ('queued','running') THEN 'cancelled' ELSE status END, updated_at = ? WHERE job_id = ?")
+        ->execute([date('c'), $jobId]);
+    return true;
 }

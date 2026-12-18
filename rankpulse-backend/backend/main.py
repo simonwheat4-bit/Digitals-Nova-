@@ -1,4 +1,5 @@
 import hmac
+import json
 import os
 import threading
 import time
@@ -20,11 +21,15 @@ from backend.integrations import (
     run_copilot,
 )
 from backend.knowledge import load_knowledge_engine
+from backend.orchestrator import build_sitewide_summary, start_unified_audit_job
 from backend.responsive import audit_responsive
 from backend.storage import (
+    count_active_jobs,
     create_share_link,
     get_audit_by_id,
+    get_audit_job,
     list_audit_history,
+    request_cancel_audit_job,
     resolve_owner_hash,
     resolve_share_link,
     save_audit_report,
@@ -41,15 +46,17 @@ _IP_HITS: dict[str, list[float]] = defaultdict(list)
 class AuditRequest(BaseModel):
     url: str = Field(default='', max_length=2048)
     keyword: str = Field(default='', max_length=200)
-    pages: int = Field(default=1, ge=1, le=25)
+    pages: int = Field(default=3, ge=1, le=25)
     selectedUrls: list[str] | None = None
     strategy: str = Field(default='mobile', pattern='^(mobile|desktop|both)$')
     fullSweep: bool = False
+    runResponsive: bool = True
     viewports: list[int] | None = None
     auditData: dict | None = None
     competitors: list[str] | None = None
     question: str = Field(default='', max_length=1500)
     auditId: str = Field(default='', max_length=64)
+    jobId: str = Field(default='', max_length=64)
     ruleId: str = Field(default='', max_length=64)
     pageUrl: str = Field(default='', max_length=2048)
     title: str = Field(default='', max_length=300)
@@ -184,6 +191,7 @@ def run_audit(payload: AuditRequest, req: FastAPIRequest):
             'failures': failures,
             'robotsAndSitemap': r_info,
             'duplicates': detect_cross_page_duplicates(pages),
+            'sitewideSummary': build_sitewide_summary(pages, detect_cross_page_duplicates(pages), failures),
             'actionPlan': build_action_plan(pages),
             'knowledgeEngineVersion': load_knowledge_engine().get('schemaVersion'),
             'connectors': get_connector_status(),
@@ -196,6 +204,68 @@ def run_audit(payload: AuditRequest, req: FastAPIRequest):
         raise HTTPException(status_code=400, detail=str(exc)[:300]) from exc
     finally:
         _CONCURRENCY_SEM.release()
+
+
+@router.post('/job_start')
+def job_start(payload: AuditRequest, req: FastAPIRequest):
+    _verify_proxy_secret(req)
+    _check_rate_limit(req)
+    oh = _owner(req)
+    if count_active_jobs(oh) >= 2:
+        raise HTTPException(status_code=429, detail='Maximum 2 concurrent website audit jobs active per workspace. Wait or cancel a running job.')
+    try:
+        return {
+            'ok': True,
+            **start_unified_audit_job(
+                oh,
+                payload.url,
+                keyword=payload.keyword,
+                pages_limit=min(25, max(1, payload.pages)),
+                competitors=payload.competitors or [],
+                run_responsive=payload.runResponsive,
+            ),
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)[:250]) from exc
+
+
+@router.get('/job_status')
+def job_status(req: FastAPIRequest, jobId: str = ''):
+    _verify_proxy_secret(req)
+    row = get_audit_job(jobId, _owner(req))
+    if not row:
+        raise HTTPException(status_code=404, detail='Audit job not found in this workspace')
+    stages = {}
+    try:
+        stages = json.loads(row['stages_json']) if row.get('stages_json') else {}
+    except Exception:
+        pass
+    out = {
+        'ok': True,
+        'jobId': row['job_id'],
+        'status': row['status'],
+        'progressPct': int(row.get('progress_pct') or 0),
+        'currentStage': row.get('current_stage') or 'discovery',
+        'cancelRequested': bool(row.get('cancel_requested')),
+        'stages': stages,
+        'auditId': row.get('audit_id') or '',
+        'error': row.get('error') or '',
+    }
+    if row['status'] == 'completed' and row.get('result_json'):
+        out['report'] = json.loads(row['result_json'])
+    return out
+
+
+@router.post('/job_cancel')
+def job_cancel(payload: AuditRequest, req: FastAPIRequest):
+    _verify_proxy_secret(req)
+    jid = (payload.jobId or req.query_params.get('jobId', '')).strip()
+    if not jid:
+        raise HTTPException(status_code=400, detail='jobId is required')
+    ok = request_cancel_audit_job(jid, _owner(req))
+    if not ok:
+        raise HTTPException(status_code=404, detail='Audit job not found')
+    return {'ok': True, 'jobId': jid, 'status': 'cancelled'}
 
 
 @router.post('/responsive')

@@ -74,6 +74,28 @@ def _conn() -> sqlite3.Connection:
                 created_at TEXT NOT NULL
             )'''
         )
+        c.execute(
+            '''CREATE TABLE IF NOT EXISTS rp_audit_jobs (
+                job_id TEXT PRIMARY KEY,
+                owner_hash TEXT NOT NULL,
+                target_url TEXT NOT NULL,
+                keyword TEXT DEFAULT '',
+                pages_limit INTEGER DEFAULT 3,
+                competitors_json TEXT DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'queued',
+                progress_pct INTEGER DEFAULT 0,
+                current_stage TEXT DEFAULT 'discovery',
+                cancel_requested INTEGER DEFAULT 0,
+                stages_json TEXT NOT NULL,
+                context_json TEXT DEFAULT '{}',
+                audit_id TEXT DEFAULT '',
+                result_json TEXT DEFAULT '',
+                error TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )'''
+        )
+        c.execute('CREATE INDEX IF NOT EXISTS idx_rp_jobs_owner ON rp_audit_jobs(owner_hash, created_at DESC)')
     return c
 
 
@@ -231,5 +253,112 @@ def resolve_share_link(token: str) -> dict | None:
                 'summary': json.loads(row['summary_json']),
                 'report': json.loads(row['report_json']),
             }
+        finally:
+            c.close()
+
+
+def count_active_jobs(owner_hash: str) -> int:
+    with _DB_LOCK:
+        c = _conn()
+        try:
+            # Auto-expire hung jobs older than 12 minutes
+            cutoff = (datetime.now(timezone.utc) - timedelta(minutes=12)).isoformat()
+            with c:
+                c.execute(
+                    "UPDATE rp_audit_jobs SET status = 'failed', error = 'Execution timeout exceeded', updated_at = ? WHERE status IN ('queued', 'running') AND updated_at < ?",
+                    (datetime.now(timezone.utc).isoformat(), cutoff),
+                )
+            row = c.execute(
+                "SELECT COUNT(*) AS cnt FROM rp_audit_jobs WHERE owner_hash = ? AND status IN ('queued', 'running')",
+                (owner_hash,),
+            ).fetchone()
+            return int(row['cnt']) if row else 0
+        finally:
+            c.close()
+
+
+def create_audit_job(
+    owner_hash: str,
+    target_url: str,
+    keyword: str,
+    pages_limit: int,
+    competitors: list[str],
+    stages: dict,
+) -> dict:
+    job_id = f'job_{uuid.uuid4().hex[:14]}'
+    now = datetime.now(timezone.utc).isoformat()
+    with _DB_LOCK:
+        c = _conn()
+        try:
+            with c:
+                c.execute(
+                    '''INSERT INTO rp_audit_jobs(
+                        job_id, owner_hash, target_url, keyword, pages_limit, competitors_json,
+                        status, progress_pct, current_stage, cancel_requested, stages_json, context_json, created_at, updated_at
+                    ) VALUES(?,?,?,?,?,?,?,?,?,0,?,?,?,?)''',
+                    (
+                        job_id, owner_hash, target_url, keyword, int(pages_limit),
+                        json.dumps(competitors or [], ensure_ascii=False),
+                        'queued', 5, 'discovery', json.dumps(stages, ensure_ascii=False), '{}', now, now,
+                    ),
+                )
+        finally:
+            c.close()
+    return {
+        'jobId': job_id,
+        'status': 'queued',
+        'progressPct': 5,
+        'currentStage': 'discovery',
+        'cancelRequested': False,
+        'stages': stages,
+        'createdAt': now,
+        'updatedAt': now,
+    }
+
+
+def update_audit_job(job_id: str, **fields) -> None:
+    if not fields:
+        return
+    fields['updated_at'] = datetime.now(timezone.utc).isoformat()
+    cols = ', '.join(f'{k} = ?' for k in fields.keys())
+    vals = list(fields.values()) + [job_id]
+    with _DB_LOCK:
+        c = _conn()
+        try:
+            with c:
+                c.execute(f'UPDATE rp_audit_jobs SET {cols} WHERE job_id = ?', vals)
+        finally:
+            c.close()
+
+
+def get_audit_job(job_id: str, owner_hash: str, is_admin: bool = False) -> dict | None:
+    with _DB_LOCK:
+        c = _conn()
+        try:
+            if is_admin:
+                row = c.execute('SELECT * FROM rp_audit_jobs WHERE job_id = ?', (job_id,)).fetchone()
+            else:
+                row = c.execute('SELECT * FROM rp_audit_jobs WHERE job_id = ? AND owner_hash = ?', (job_id, owner_hash)).fetchone()
+            if not row:
+                return None
+            return dict(row)
+        finally:
+            c.close()
+
+
+def request_cancel_audit_job(job_id: str, owner_hash: str, is_admin: bool = False) -> bool:
+    now = datetime.now(timezone.utc).isoformat()
+    with _DB_LOCK:
+        c = _conn()
+        try:
+            row = c.execute('SELECT owner_hash, status FROM rp_audit_jobs WHERE job_id = ?', (job_id,)).fetchone()
+            if not row or (not is_admin and row['owner_hash'] != owner_hash):
+                return False
+            with c:
+                c.execute(
+                    "UPDATE rp_audit_jobs SET cancel_requested = 1, status = CASE WHEN status IN ('queued','running') THEN 'cancelled' ELSE status END, updated_at = ? WHERE job_id = ?",
+                    (now, job_id),
+                )
+            return True
         finally:
             c.close()

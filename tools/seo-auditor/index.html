@@ -177,7 +177,7 @@
             </div>
             <div id="rp-adv-panel" class="rp-adv-grid">
               <div class="rp-field"><label for="rp-keyword">Target Topic / Keyword (Optional)</label><input id="rp-keyword" type="text" maxlength="200" placeholder="e.g. skincare clinic or vitamins"></div>
-              <div class="rp-field"><label for="rp-pages">Crawl Depth (Pages 1&ndash;5 Public)</label><input id="rp-pages" type="number" min="1" max="5" value="1"></div>
+              <div class="rp-field"><label for="rp-pages">Crawl Scope (Eligible Pages 1&ndash;5)</label><input id="rp-pages" type="number" min="1" max="5" value="3"></div>
               <div class="rp-field"><label for="rp-country">Target Country (Context)</label><input id="rp-country" type="text" maxlength="60" placeholder="e.g. PK, US, UAE"></div>
               <div class="rp-field"><label for="rp-lang">Target Language (Context)</label><input id="rp-lang" type="text" maxlength="40" placeholder="e.g. English, Roman Urdu"></div>
               <div class="rp-field"><label for="rp-industry">Business Category (Optional)</label><input id="rp-industry" type="text" maxlength="60" placeholder="Auto-detected if blank"></div>
@@ -186,8 +186,9 @@
           </form>
 
           <div class="rp-progress-box">
-            <div id="rp-status" role="status" aria-live="polite">Ready &mdash; Enter a public HTTP(S) website URL above to launch the enterprise intelligence dashboard.</div>
+            <div id="rp-status" role="status" aria-live="polite">Ready &mdash; Enter any public HTTP(S) URL and click <strong>Audit Website</strong> to run the complete multi-page, technical, AI, responsive &amp; Core Web Vitals workflow in one click.</div>
             <div class="rp-progress-track"><div id="rp-progress-fill" class="rp-progress-fill"></div></div>
+            <div id="rp-pipeline-live" class="rp-pipeline-live" hidden></div>
           </div>
         </div>
       </div>

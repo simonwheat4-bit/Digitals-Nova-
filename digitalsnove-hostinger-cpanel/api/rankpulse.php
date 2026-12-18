@@ -16,6 +16,7 @@ require_once __DIR__ . '/rankpulse/classifier_dns.php';
 require_once __DIR__ . '/rankpulse/analyzer.php';
 require_once __DIR__ . '/rankpulse/storage.php';
 require_once __DIR__ . '/rankpulse/integrations.php';
+require_once __DIR__ . '/rankpulse/orchestrator.php';
 
 dnHandleCorsPreflight();
 dnSendApiHeaders('GET, POST, OPTIONS');
@@ -114,6 +115,36 @@ if ($route === 'history') {
     rpJsonOut(['ok' => true, 'items' => rpListAuditHistory($dataDir, $ownerHash, $isSuperAdmin, $limit)]);
 }
 
+if ($route === 'job_status') {
+    if (getenv('RANKPULSE_PROXY_ALL') === '1') {
+        $proxied = rpTryReverseProxy('job_status?jobId=' . rawurlencode((string)($_GET['jobId'] ?? '')), 'GET', []);
+        if ($proxied !== null) rpJsonOut($proxied['data'], $proxied['status']);
+    }
+    $jid = trim((string)($_GET['jobId'] ?? ''));
+    if ($jid === '') rpJsonErr('jobId is required.', 400);
+    $job = rpGetAuditJob($dataDir, $jid, $ownerHash, $isSuperAdmin);
+    if (!$job) rpJsonErr('Audit job not found in this workspace.', 404);
+    if (in_array($job['status'], ['queued', 'running'], true)) {
+        $job = rpAdvancePhpOrchestratedJob($dataDir, $job, $ownerHash);
+    }
+    $stages = json_decode((string)($job['stages_json'] ?? '{}'), true) ?: [];
+    $out = [
+        'ok' => true,
+        'jobId' => $job['job_id'],
+        'status' => $job['status'],
+        'progressPct' => intval($job['progress_pct'] ?? 0),
+        'currentStage' => $job['current_stage'] ?? 'discovery',
+        'cancelRequested' => intval($job['cancel_requested'] ?? 0) === 1,
+        'stages' => $stages,
+        'auditId' => $job['audit_id'] ?? '',
+        'error' => $job['error'] ?? '',
+    ];
+    if ($job['status'] === 'completed' && !empty($job['result_json'])) {
+        $out['report'] = json_decode((string)$job['result_json'], true);
+    }
+    rpJsonOut($out);
+}
+
 if ($method !== 'POST') {
     rpJsonErr('POST request required.', 405);
 }
@@ -129,6 +160,33 @@ $pagesRequested = max(1, min($maxAllowedPages, intval($body['pages'] ?? 1)));
 $strategy = in_array(($body['strategy'] ?? 'mobile'), ['desktop', 'both'], true) ? $body['strategy'] : 'mobile';
 
 try {
+    if ($route === 'job_start') {
+        if ($targetUrl === '') rpJsonErr('Please enter a valid public http(s) URL.');
+        $comps = is_array($body['competitors'] ?? null) ? $body['competitors'] : [];
+        $jobLimit = max(1, min($maxAllowedPages, intval($body['pages'] ?? 3)));
+        if (getenv('RANKPULSE_PROXY_ALL') === '1') {
+            $proxied = rpTryReverseProxy('job_start', 'POST', [
+                'url' => $targetUrl, 'keyword' => $keyword, 'pages' => $jobLimit, 'competitors' => $comps,
+            ]);
+            if ($proxied !== null) rpJsonOut($proxied['data'], $proxied['status']);
+        }
+        if (rpCountActiveJobs($dataDir, $ownerHash) >= 2) {
+            rpJsonErr('Maximum 2 concurrent audit jobs active per workspace. Wait or cancel a running job.', 429);
+        }
+        rpJsonOut(['ok' => true] + rpStartOrchestratedJob($dataDir, $ownerHash, $targetUrl, $keyword, $jobLimit, $comps));
+    }
+
+    if ($route === 'job_cancel') {
+        $jid = trim((string)($body['jobId'] ?? ($_GET['jobId'] ?? '')));
+        if ($jid === '') rpJsonErr('jobId is required.');
+        if (getenv('RANKPULSE_PROXY_ALL') === '1') {
+            $proxied = rpTryReverseProxy('job_cancel', 'POST', ['jobId' => $jid]);
+            if ($proxied !== null) rpJsonOut($proxied['data'], $proxied['status']);
+        }
+        if (!rpCancelAuditJob($dataDir, $jid, $ownerHash, $isSuperAdmin)) rpJsonErr('Audit job not found.', 404);
+        rpJsonOut(['ok' => true, 'jobId' => $jid, 'status' => 'cancelled']);
+    }
+
     if ($route === 'audit') {
         if ($targetUrl === '') rpJsonErr('Please enter a valid public http(s) URL.');
         rpResolveSafeUrl($targetUrl);
@@ -178,13 +236,15 @@ try {
             }
         }
         $eng = rpLoadKnowledgeEngine();
+        $dups = rpDetectDuplicates($pages);
         $report = [
             'ok' => true,
             'version' => '4.0.0',
             'pages' => $pages,
             'failures' => $failures,
             'robotsAndSitemap' => $rInfo,
-            'duplicates' => rpDetectDuplicates($pages),
+            'duplicates' => $dups,
+            'sitewideSummary' => rpBuildSitewideSummary($pages, $dups, $failures),
             'actionPlan' => rpBuildActionPlan($pages),
             'knowledgeEngineVersion' => $eng['schemaVersion'] ?? '4.0.0',
             'pageCap' => $maxAllowedPages,

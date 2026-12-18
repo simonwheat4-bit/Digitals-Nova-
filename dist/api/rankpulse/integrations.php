@@ -447,6 +447,8 @@ function rpTryReverseProxy(string $route, string $method, array $body = []): ?ar
     $target = $pyBase . '/api/rankpulse/' . ltrim($route, '/');
     $secret = trim((string)(getenv('RANKPULSE_PROXY_SECRET') ?: ''));
     $headers = ['Content-Type: application/json', 'Accept: application/json'];
+    $sess = trim((string)($_SERVER['HTTP_X_RANKPULSE_SESSION'] ?? ''));
+    if ($sess !== '') $headers[] = 'X-RankPulse-Session: ' . $sess;
     if ($secret !== '') $headers[] = 'X-RankPulse-Proxy-Secret: ' . $secret;
     $ch = curl_init($target);
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 55, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_HTTPHEADER => $headers]);

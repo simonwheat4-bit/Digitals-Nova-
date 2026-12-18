@@ -29,6 +29,8 @@
     ],
     controller: null,
     progressTimer: null,
+    activeJobId: '',
+    cancelRequested: false,
   };
 
   function getSessionId() {
@@ -191,6 +193,10 @@
     const psiMob = state.psiMobile?.available ? `${state.psiMobile.lighthouseScores?.performance ?? '—'}% Perf` : 'Not Tested';
     const psiDsk = state.psiDesktop?.available ? `${state.psiDesktop.lighthouseScores?.performance ?? '—'}% Perf` : 'Not Tested';
     const respTxt = state.responsiveData?.chromiumEnabled ? `${(state.responsiveData.results || []).length} viewports tested` : 'Not Tested (Worker Disconnected)';
+    const sw = r.sitewideSummary || {};
+    const pipBadges = r.pipelineStages ? Object.values(r.pipelineStages).map((st) =>
+      `<span class="rp-badge ${st.status === 'completed' ? 'rp-st-pass' : (st.status === 'not_tested' ? 'rp-st-review' : 'rp-st-unknown')}" title="${esc(st.detail)}">${esc(st.label)}: ${esc(st.status.replace('_', ' '))}</span>`
+    ).join('') : '';
 
     return `<div class="rp-section-card">
       <div class="rp-section-head">
@@ -198,18 +204,20 @@
           <img src="${esc(p.faviconUrl || '/assets/logo.svg')}" alt="" width="34" height="34" style="border-radius:8px;border:1px solid var(--rp-line);background:#FFF;" onerror="this.src='/assets/logo.svg'">
           <div>
             <h2>${esc(p.url)}</h2>
-            <p class="rp-muted">CMS/Stack: <strong>${esc(p.platform)}</strong> &middot; Business: <strong>${esc(cls.businessType)}${cls.secondaryIndustry ? ' / ' + esc(cls.secondaryIndustry) : ''}</strong> &middot; Page Type: <strong>${esc(cls.pageType)}</strong> &middot; Discovered URLs: <strong>${r.pages?.[0]?.childPagesDiscovered?.length || p.internalCount || 0}</strong> &middot; Audited: <strong>${r.pages.length}</strong></p>
+            <p class="rp-muted">CMS/Stack: <strong>${esc(p.platform)}</strong> &middot; Business: <strong>${esc(cls.businessType)}${cls.secondaryIndustry ? ' / ' + esc(cls.secondaryIndustry) : ''}</strong> &middot; Page Type: <strong>${esc(cls.pageType)}</strong> &middot; Discovered URLs: <strong>${r.pages?.[0]?.childPagesDiscovered?.length || p.internalCount || 0}</strong> &middot; Audited: <strong>${r.pages.length}</strong>${typeof sw.sitewideScore === 'number' ? ` &middot; Site-Wide Avg: <strong>${sw.sitewideScore}%</strong>` : ''}</p>
           </div>
         </div>
         <span class="rp-badge rp-st-unknown">Diagnostic Score (Not Official Google Rank)</span>
       </div>
 
+      ${pipBadges ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${pipBadges}</div>` : ''}
+
       <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-bottom:16px;">
-        ${gaugeSvg(p.overall, p.overall !== null ? 'Overall Score' : 'Partial')}
+        ${gaugeSvg(p.overall, p.overall !== null ? 'Page Score' : 'Partial')}
         <div class="rp-grid-4" style="flex:1;min-width:280px;">
-          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Critical Issues</div><div class="rp-kpi-val" style="color:var(--rp-fail);">${cnt.critical || 0}</div></div>
-          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Warnings</div><div class="rp-kpi-val" style="color:#CA8A04;">${cnt.warning || 0}</div></div>
-          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Passed Checks</div><div class="rp-kpi-val" style="color:var(--rp-pass);">${cnt.pass || 0}</div></div>
+          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Site-Wide Score (${r.pages.length} Pages)</div><div class="rp-kpi-val" style="color:var(--rp-accent);">${typeof sw.sitewideScore === 'number' ? sw.sitewideScore + '%' : (typeof p.overall === 'number' ? p.overall + '%' : 'Partial')}</div></div>
+          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Critical / Warnings</div><div class="rp-kpi-val" style="color:var(--rp-fail);">${sw.totalCritical ?? cnt.critical ?? 0} <span style="font-size:15px;color:#CA8A04;">/ ${sw.totalWarnings ?? cnt.warning ?? 0}</span></div></div>
+          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Passed Checks (Total)</div><div class="rp-kpi-val" style="color:var(--rp-pass);">${sw.totalPassed ?? cnt.pass ?? 0}</div></div>
           <div class="rp-kpi-box"><div class="rp-kpi-lbl">Not Tested / Manual</div><div class="rp-kpi-val">${(cnt.unavailable || 0) + (cnt.manual || 0)}</div></div>
         </div>
       </div>
@@ -618,16 +626,32 @@
   function applyAuditResponse(data, isShared) {
     state.report = data;
     state.pageIndex = 0;
-    state.responsiveData = null;
-    state.psiMobile = null;
-    state.psiDesktop = null;
-    state.fixerText = '';
+    state.responsiveData = data.responsiveData || null;
+    state.psiMobile = data.psiData ? (data.psiData.mobile || (data.psiData.strategy === 'mobile' ? data.psiData : null)) : null;
+    state.psiDesktop = data.psiData?.desktop || null;
+    state.compareData = data.compareData || null;
+    state.fixerMode = data.smartFixerPlan?.mode || '';
+    state.fixerText = data.smartFixerPlan?.text || '';
     if (data.connectors) state.connectors = data.connectors;
     document.getElementById('rp-hero-section')?.classList.add('rp-hero-compact');
     updateSidebarMeta();
     const sbBanner = document.getElementById('rp-share-banner');
     if (sbBanner && !isShared) sbBanner.hidden = true;
     renderActiveModule();
+  }
+
+  function renderPipelineLive(stages) {
+    const box = document.getElementById('rp-pipeline-live');
+    if (!box) return;
+    if (!stages || !Object.keys(stages).length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = Object.entries(stages).map(([k, s]) => `<div class="rp-pip-item rp-pip-${esc(s.status)}" data-stage="${esc(k)}">
+      <div class="rp-pip-head"><span>${esc(s.label)}</span><span>${esc(s.status.toUpperCase().replace('_', ' '))}</span></div>
+      <div class="rp-muted" style="font-size:11px;">${esc(s.detail || '')}</div>
+    </div>`).join('');
   }
 
   async function runAudit(extraBody) {
@@ -637,41 +661,80 @@
 
     if (state.controller) state.controller.abort();
     state.controller = new AbortController();
+    state.cancelRequested = false;
     const runBtn = document.getElementById('rp-run-btn');
     const cancelBtn = document.getElementById('rp-cancel-btn');
     if (runBtn) runBtn.disabled = true;
     if (cancelBtn) cancelBtn.hidden = false;
 
-    const stages = [
-      [18, 'Stage 1/4: Validating DNS safety & robots.txt / XML sitemap indexes...'],
-      [48, 'Stage 2/4: Fetching HTML cleanly & sanitizing main content...'],
-      [78, 'Stage 3/4: Evaluating SEO rules, Schema, AEO/GEO/E-E-A-T & DNS...'],
-    ];
-    let step = 0;
-    setStatus(stages[0][1], stages[0][0]);
-    clearInterval(state.progressTimer);
-    state.progressTimer = setInterval(() => {
-      if (step < stages.length - 1) {
-        step++;
-        setStatus(stages[step][1], stages[step][0]);
-      }
-    }, 1800);
+    const compRaw = document.getElementById('rp-competitors')?.value || '';
+    const competitors = compRaw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 3);
+    const pagesLimit = Number(document.getElementById('rp-pages')?.value || 3);
+    const keyword = document.getElementById('rp-keyword')?.value?.trim() || '';
 
+    // Targeted selected-URL crawl falls back cleanly to direct multi-URL endpoint
+    if (extraBody?.selectedUrls?.length) {
+      setStatus(`Auditing ${extraBody.selectedUrls.length} selected URL(s)...`, 45);
+      try {
+        const data = await apiReq('audit', 'POST', { url: targetUrl, keyword, pages: pagesLimit, selectedUrls: extraBody.selectedUrls }, state.controller.signal);
+        setStatus(`Selected URLs audit completed (${data.pages.length} page(s)) · Report ID: ${data.auditId || 'saved'}`, 100);
+        applyAuditResponse(data, false);
+      } catch (err) {
+        setStatus(err.name === 'AbortError' ? 'Audit cancelled by user.' : `Audit error: ${err.message}`, 0);
+      } finally {
+        if (runBtn) runBtn.disabled = false;
+        if (cancelBtn) cancelBtn.hidden = true;
+      }
+      return;
+    }
+
+    // Unified 1-Click Centralized Audit Orchestration Job
+    setStatus('Orchestrating complete website audit job (Discovery -> Multi-Page -> AI -> Browser -> CWV)...', 8);
     try {
-      const payload = {
-        url: targetUrl,
-        keyword: document.getElementById('rp-keyword')?.value?.trim() || '',
-        pages: Number(document.getElementById('rp-pages')?.value || 1),
-        ...(extraBody || {}),
-      };
-      const data = await apiReq('audit', 'POST', payload, state.controller.signal);
-      clearInterval(state.progressTimer);
-      setStatus(`Stage 4/4: Audit completed (${data.pages.length} page(s)) · Report ID: ${data.auditId || 'saved'}`, 100);
-      applyAuditResponse(data, false);
+      const startRes = await apiReq('job_start', 'POST', { url: targetUrl, keyword, pages: pagesLimit, competitors }, state.controller.signal);
+      state.activeJobId = startRes.jobId;
+      renderPipelineLive(startRes.stages);
+      setStatus(`Job ${startRes.jobId}: ${startRes.stages?.[startRes.currentStage]?.detail || 'Running modules...'}`, startRes.progressPct || 15);
+
+      let finished = false;
+      for (let poll = 0; poll < 180; poll++) {
+        if (state.cancelRequested || state.controller.signal.aborted) break;
+        await new Promise((r) => setTimeout(r, 750));
+        if (state.cancelRequested || state.controller.signal.aborted) break;
+
+        const stRes = await fetch(rpUrl('job_status', { jobId: state.activeJobId }), {
+          headers: { 'X-RankPulse-Session': getSessionId() },
+          signal: state.controller.signal,
+        }).then((r) => r.json());
+
+        if (!stRes.ok) throw new Error(stRes.detail || stRes.error || 'Job status error');
+        renderPipelineLive(stRes.stages);
+        const curLbl = stRes.stages?.[stRes.currentStage]?.label || stRes.currentStage;
+        const curDet = stRes.stages?.[stRes.currentStage]?.detail || '';
+        setStatus(`[${stRes.progressPct || 0}%] ${curLbl}${curDet ? ' — ' + curDet : ''}`, stRes.progressPct || 20);
+
+        if (stRes.status === 'completed' && stRes.report) {
+          setStatus(`Complete Website Audit Finished (${stRes.report.pages?.length || 1} page(s)) · Report ID: ${stRes.auditId || stRes.report.auditId || 'saved'}`, 100);
+          applyAuditResponse(stRes.report, false);
+          finished = true;
+          break;
+        }
+        if (stRes.status === 'cancelled') {
+          setStatus('Unified audit job cancelled by user.', 0);
+          finished = true;
+          break;
+        }
+        if (stRes.status === 'failed') {
+          throw new Error(stRes.error || 'Audit job failed');
+        }
+      }
+      if (!finished && !state.cancelRequested) {
+        throw new Error('Audit job polling timed out before completion.');
+      }
     } catch (err) {
-      clearInterval(state.progressTimer);
-      setStatus(err.name === 'AbortError' ? 'Audit cancelled by user.' : `Audit error: ${err.message}`, 0);
+      setStatus(err.name === 'AbortError' || state.cancelRequested ? 'Audit cancelled by user.' : `Audit error: ${err.message}`, 0);
     } finally {
+      state.activeJobId = '';
       if (runBtn) runBtn.disabled = false;
       if (cancelBtn) cancelBtn.hidden = true;
     }
@@ -698,13 +761,24 @@
     if (!p) return setStatus('Run an audit first before exporting PDF.', 0);
     const dEl = document.getElementById('rp-print-dossier');
     if (!dEl) return;
+    const r = state.report || {};
+    const sw = r.sitewideSummary || {};
     const ei = p.editorialIntelligence || {};
     const dns = p.publicDns || {};
     const actionable = (p.checks || []).filter((c) => c.state === 'critical' || c.state === 'review');
+    const pagesRows = (r.pages || []).map((pg) => `<li>${esc(pg.url)} &mdash; HTTP ${pg.statusCode}, Score ${pg.overall ?? 'Partial'}%</li>`).join('');
+    const respTxt = state.responsiveData?.chromiumEnabled
+      ? (state.responsiveData.results || []).map((vr) => `${vr.viewport}px: docWidth=${vr.documentWidth}px, tapTargets<24px=${vr.smallButtons || 0}`).join(' | ')
+      : 'Not Tested (Chromium worker disconnected)';
+    const psiTxt = state.psiMobile?.available
+      ? `Mobile Perf=${state.psiMobile.lighthouseScores?.performance ?? 'n/a'}% (LCP ${state.psiMobile.labMetrics?.lcp ?? 'n/a'}) · Desktop Perf=${state.psiDesktop?.lighthouseScores?.performance ?? 'n/a'}%`
+      : `Not Tested (${state.psiMobile?.reason || 'API quota/key unavailable'})`;
     dEl.innerHTML = `
-      <div class="rp-print-block"><h1>RankPulse AI &mdash; Complete Website Intelligence Dossier</h1><p><strong>URL:</strong> ${esc(p.url)} &middot; <strong>CMS:</strong> ${esc(p.platform)} &middot; <strong>Overall Score:</strong> ${p.overall ?? 'Partial'}% &middot; <strong>Coverage:</strong> ${p.coveragePct}% (${esc(p.confidence)})</p><p><small>${esc(p.note || '')}</small></p></div>
+      <div class="rp-print-block"><h1>RankPulse AI &mdash; Complete Website Intelligence Dossier</h1><p><strong>URL:</strong> ${esc(p.url)} &middot; <strong>CMS:</strong> ${esc(p.platform)} &middot; <strong>Page Score:</strong> ${p.overall ?? 'Partial'}% &middot; <strong>Site-Wide Avg:</strong> ${sw.sitewideScore ?? p.overall ?? 'Partial'}% &middot; <strong>Coverage:</strong> ${p.coveragePct}% (${esc(p.confidence)})</p><p><small>${esc(p.note || '')}</small></p></div>
+      <div class="rp-print-block"><h2>Audited Website Pages (${(r.pages || []).length})</h2><ul>${pagesRows}</ul><p>Duplicates: ${esc(r.duplicates?.status || 'Single-page')}</p></div>
       <div class="rp-print-block"><h2>Prioritized Actionable Issues (${actionable.length})</h2><ul>${actionable.map((c) => `<li><strong>[${esc(c.severity)}] ${esc(c.name)}</strong>: ${esc(c.evidence)} &rarr; <em>Fix:</em> ${esc(c.fix)}</li>`).join('')}</ul></div>
       <div class="rp-print-block"><h2>Content, AEO, GEO &amp; E-E-A-T Assessment (${esc(ei.modeLabel || '')})</h2><p><strong>Content:</strong> ${esc(ei.contentQuality?.summary || '')}</p><p><strong>AEO:</strong> ${esc(ei.aeo?.summary || '')}</p><p><strong>GEO:</strong> ${esc(ei.geo?.summary || '')}</p><p><strong>E-E-A-T:</strong> ${esc(ei.eeat?.summary || '')}</p></div>
+      <div class="rp-print-block"><h2>Responsive Browser &amp; Core Web Vitals</h2><p><strong>Responsive Rendering:</strong> ${esc(respTxt)}</p><p><strong>Performance / CWV:</strong> ${esc(psiTxt)}</p></div>
       <div class="rp-print-block"><h2>Technology &amp; Public DNS</h2><p>Public IP: ${esc(dns.publicIp || 'n/a')} &middot; Nameservers: ${esc((dns.nameservers || []).join(', '))} &middot; SPF: ${esc(dns.spfRecord || 'Missing')} &middot; DMARC: ${esc(dns.dmarcRecord || 'Missing')}</p></div>
     `;
     window.print();
@@ -741,7 +815,14 @@
     });
 
     document.getElementById('rp-audit-form')?.addEventListener('submit', (e) => { e.preventDefault(); runAudit(); });
-    document.getElementById('rp-cancel-btn')?.addEventListener('click', () => state.controller?.abort());
+    document.getElementById('rp-cancel-btn')?.addEventListener('click', async () => {
+      state.cancelRequested = true;
+      const jid = state.activeJobId;
+      state.controller?.abort();
+      if (jid) {
+        try { await fetch(rpUrl('job_cancel'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-RankPulse-Session': getSessionId() }, body: JSON.stringify({ jobId: jid }) }); } catch {}
+      }
+    });
     document.getElementById('rp-reaudit-btn')?.addEventListener('click', () => runAudit());
 
     document.getElementById('rp-sb-collapse')?.addEventListener('click', () => {

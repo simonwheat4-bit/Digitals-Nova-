@@ -168,3 +168,45 @@ def test_tenant_isolation_tasks_share_copilot(monkeypatch, tmp_path):
     assert fix_res.status_code == 200 and len(fix_res.json()['plan']['priorityFixes']) == 1
     conn = client.get('/api/rankpulse/connectors').json()['connectors']
     assert 'provider' not in conn['aiProvider']  # never leak vendor name publicly
+
+
+def test_unified_job_orchestration_concurrency_and_cancel(monkeypatch, tmp_path):
+    db_file = tmp_path / 'rp_v4_jobs.sqlite'
+    monkeypatch.setenv('RANKPULSE_DB_PATH', str(db_file))
+    monkeypatch.setenv('RANKPULSE_DISABLE_RATELIMIT', '1')
+    monkeypatch.setenv('RANKPULSE_SKIP_DNS_LOOKUP', '1')
+    monkeypatch.setenv('RANKPULSE_ALLOW_TEST_LOCALHOST', '1')
+
+    # Mock outbound network calls cleanly so orchestrator DAG finishes deterministically
+    import backend.orchestrator as orch
+    sample_html = '<html lang="en"><head><title>Orchestrated Site</title><meta name="description" content="Clean desc"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main><h1>Hello World</h1><p>Helpful unique overview content describing verified services clearly.</p><a href="/about">About</a><a href="/contact">Contact</a></main></body></html>'
+    monkeypatch.setattr(orch, 'validate', lambda u: None)
+    monkeypatch.setattr(orch, 'robots_and_sitemap', lambda u: {'rankpulseAllowed': True, 'googlebotAllowed': True, 'googleExtendedAllowed': True, 'robotsStatus': 200, 'sitemapValidXml': True, 'sitemapEntryCount': 2, 'sitemapUrlsSample': ['https://orch-test.example.com/about']})
+    monkeypatch.setattr(orch, 'fetch', lambda u, timeout=12.0: (u, 200, {'content-type': 'text/html', 'strict-transport-security': 'max-age=31536000'}, sample_html.encode(), [], 40, '93.184.216.34'))
+    monkeypatch.setattr(orch, 'fetch_pagespeed_insights', lambda u, strategy='both': {'available': True, 'strategy': 'both', 'mobile': {'available': True, 'lighthouseScores': {'performance': 92}, 'labMetrics': {'lcp': '1.8s', 'cls': '0.02'}}, 'desktop': {'available': True, 'lighthouseScores': {'performance': 98}, 'labMetrics': {'lcp': '0.9s', 'cls': '0.01'}}})
+
+    client = TestClient(app)
+    s_hdr = {'X-RankPulse-Session': 'session_orch_worker_01'}
+    st_res = client.post('/api/rankpulse/job_start', json={'url': 'https://orch-test.example.com/', 'pages': 2, 'runResponsive': False}, headers=s_hdr)
+    assert st_res.status_code == 200
+    jid = st_res.json()['jobId']
+    assert 'discovery' in st_res.json()['stages'] and 'finalize' in st_res.json()['stages']
+
+    import time
+    final_data = None
+    for _ in range(40):
+        poll = client.get(f'/api/rankpulse/job_status?jobId={jid}', headers=s_hdr).json()
+        if poll['status'] in ('completed', 'failed'):
+            final_data = poll
+            break
+        time.sleep(0.1)
+    assert final_data and final_data['status'] == 'completed'
+    rep = final_data['report']
+    assert rep['sitewideSummary']['pagesAudited'] == 2
+    assert rep['psiData']['mobile']['lighthouseScores']['performance'] == 92
+    assert rep['smartFixerPlan'] is not None
+    # Verify cancellation endpoint works cleanly
+    from backend.storage import create_audit_job
+    c_job = create_audit_job(st_res.json().get('ownerHash') or orch.load_knowledge_engine() and __import__('backend.storage', fromlist=['resolve_owner_hash']).resolve_owner_hash('session_cancel_01'), 'https://example.com/', '', 1, [], orch.default_pipeline_stages())
+    c_res = client.post('/api/rankpulse/job_cancel', json={'jobId': c_job['jobId']}, headers={'X-RankPulse-Session': 'session_cancel_01'})
+    assert c_res.status_code == 200 and c_res.json()['status'] == 'cancelled'

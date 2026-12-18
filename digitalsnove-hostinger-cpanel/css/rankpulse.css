@@ -118,6 +118,16 @@
 #rp-status { font-size: 12.5px; font-weight: 600; color: var(--rp-muted); margin-bottom: 5px; }
 .rp-progress-track { height: 6px; background: var(--rp-line); border-radius: 999px; overflow: hidden; }
 .rp-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rp-accent), #16A34A); transition: width 0.25s ease; }
+.rp-pipeline-live { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px; margin-top: 10px; }
+.rp-pip-item {
+  border: 1px solid var(--rp-line); background: var(--rp-bg); border-radius: 8px; padding: 6px 9px; font-size: 11.5px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.rp-pip-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 6px; }
+.rp-pip-running { border-color: var(--rp-accent); background: rgba(80, 70, 213, 0.08); }
+.rp-pip-completed { border-color: #86EFAC; background: var(--rp-pass-bg); }
+.rp-pip-not_tested { border-color: #FDE047; background: var(--rp-warn-bg); }
+.rp-pip-cancelled { border-color: #FCA5A5; background: var(--rp-fail-bg); }
 
 /* Full-Width Enterprise SaaS Workspace */
 .rp-workspace {
