@@ -54,7 +54,7 @@
     if (extraAddons) params.set('addons', extraAddons);
     if (extraReqs) params.set('requirements', extraReqs);
     params.set('source', slug || global.location.pathname);
-    return 'quote.html?' + params.toString();
+    return '/quote?' + params.toString();
   }
 
   function renderPricingSection(container, slug, cfg) {
@@ -106,7 +106,7 @@
           '<p>' + esc(svc.billingSummary || cfg.disclaimer) + '</p>' +
         '</div>' +
         '<div class="ds-pricing-grid">' + cardsHtml + '</div>' +
-        (svc.showCalculator ? '<div class="ds-calc-mount" data-calc-slug="' + esc(slug) + '"></div>' : '') +
+        (svc.showCalculator ? '<div id="calculator" class="ds-calc-mount" data-calc-slug="' + esc(slug) + '"></div>' : '') +
         '<p class="ds-pricing-disclaimer">' + esc(svc.note || cfg.disclaimer) + '</p>' +
       '</div>';
 
@@ -198,7 +198,7 @@
           '</div>' +
           '<div class="ds-calc-actions">' +
             '<button type="button" class="btn-outline ds-calc-copy-btn" id="dsCalcCopyBtn">Copy Estimate</button>' +
-            '<a href="quote.html" class="btn-primary ds-calc-quote-btn" id="dsCalcQuoteBtn">Request Scoped Quote &rarr;</a>' +
+            '<a href="/quote" class="btn-primary ds-calc-quote-btn" id="dsCalcQuoteBtn">Request Scoped Quote &rarr;</a>' +
           '</div>' +
         '</div>' +
         '<p class="ds-calc-disclaimer" id="dsCalcStatusNote">Indicative USD estimate, subject to written scope approval. Third-party licenses, domain, and paid hosting are excluded.</p>' +
@@ -363,15 +363,75 @@
     computeAndRender(false);
   }
 
+  var CANONICAL_SERVICE_URLS = {
+    'service-seo': '/services/seo/',
+    'service-technical-seo': '/services/seo/technical-seo/',
+    'service-ecommerce-seo': '/services/seo/ecommerce-seo/',
+    'service-local-seo': '/services/seo/local-seo/',
+    'service-ai-search-optimization': '/services/seo/aeo-geo/',
+    'service-on-page-seo': '/services/seo/',
+    'service-content-seo': '/services/seo/',
+    'service-off-page-seo': '/services/seo/',
+    'service-international-seo': '/services/seo/',
+    'service-seo-audit-analytics': '/services/seo/',
+    'service-web-development': '/services/web-development/',
+    'service-wordpress-development': '/services/web-development/wordpress-cms/',
+    'service-web-applications': '/services/web-development/web-apps-portals/',
+    'service-website-maintenance': '/services/web-development/core-web-vitals/',
+    'service-corporate-websites': '/services/web-development/',
+    'service-landing-page-development': '/services/web-development/',
+    'service-ui-ux-design': '/services/web-development/',
+    'service-ecommerce': '/services/ecommerce/',
+    'service-shopify-development': '/services/ecommerce/shopify/',
+    'service-woocommerce-development': '/services/ecommerce/woocommerce-cro/',
+    'service-checkout-optimization': '/services/ecommerce/',
+    'service-mobile-commerce': '/services/ecommerce/',
+    'service-global-commerce': '/services/ecommerce/',
+    'service-ai-automation': '/services/ai-automation/',
+    'service-digital-marketing': '/services/paid-ads/',
+    'service-google-ads': '/services/paid-ads/google-ads/',
+    'service-meta-ads': '/services/paid-ads/meta-ads/',
+    'service-cro': '/services/paid-ads/',
+    'service-analytics-attribution': '/services/paid-ads/',
+    'service-graphic-design': '/services/branding-content/',
+    'service-content-creation': '/services/branding-content/',
+    'service-logo-design': '/services/branding-content/logo-identity-packaging/',
+    'service-packaging-design': '/services/branding-content/logo-identity-packaging/',
+    'service-website-copywriting': '/services/branding-content/conversion-copy-content/',
+    'service-seo-content-writing': '/services/branding-content/conversion-copy-content/',
+    'service-email-copywriting': '/services/branding-content/conversion-copy-content/',
+    'service-social-media-design': '/services/branding-content/',
+    'service-advertising-creatives': '/services/branding-content/',
+    'service-print-design': '/services/branding-content/',
+    'service-pitch-deck-design': '/services/branding-content/',
+    'service-ad-copywriting': '/services/branding-content/',
+    'service-video-scriptwriting': '/services/branding-content/',
+    'service-case-study-writing': '/services/branding-content/'
+  };
+
+  function getCanonicalScopeUrl(slug, svc) {
+    return (svc && svc.canonicalUrl) || CANONICAL_SERVICE_URLS[slug] || '/services';
+  }
+
   function renderPricingCatalog(catalogEl, cfg) {
     var categories = ['All', 'Web Development', 'SEO Services', 'Digital Marketing & Ads', 'Design & Branding', 'E-Commerce Solutions', 'Content Creation', 'AI Tools & Automation'];
     var activeCat = 'All';
+
+    var MERGED_HIDDEN = {
+      'service-on-page-seo': true, 'service-content-seo': true, 'service-off-page-seo': true, 'service-international-seo': true, 'service-seo-audit-analytics': true,
+      'service-corporate-websites': true, 'service-landing-page-development': true, 'service-ui-ux-design': true,
+      'service-checkout-optimization': true, 'service-mobile-commerce': true, 'service-global-commerce': true,
+      'service-digital-marketing': true, 'service-cro': true, 'service-analytics-attribution': true,
+      'service-content-creation': true, 'service-packaging-design': true, 'service-seo-content-writing': true, 'service-email-copywriting': true,
+      'service-social-media-design': true, 'service-advertising-creatives': true, 'service-print-design': true, 'service-pitch-deck-design': true,
+      'service-ad-copywriting': true, 'service-video-scriptwriting': true, 'service-case-study-writing': true
+    };
 
     function draw() {
       var entries = Object.keys(cfg.services).map(function (slug) {
         return { slug: slug, svc: cfg.services[slug] };
       }).filter(function (entry) {
-        return activeCat === 'All' || entry.svc.category === activeCat;
+        return !MERGED_HIDDEN[entry.slug] && (activeCat === 'All' || entry.svc.category === activeCat);
       });
 
       var filterHtml = categories.map(function (c) {
@@ -390,6 +450,7 @@
         }).join('');
         var firstPlan = (svc.plans && svc.plans[1]) || (svc.plans && svc.plans[0]) || { name: 'Custom Scope', price: 'Custom Quote', billing: 'Scoped Proposal' };
         var qUrl = buildQuoteUrl(entry.slug, svc, firstPlan);
+        var scopeUrl = getCanonicalScopeUrl(entry.slug, svc);
 
         return (
           '<article class="service-card ds-catalog-card">' +
@@ -402,7 +463,7 @@
               '<div class="ds-cat-tiers">' + rows + '</div>' +
             '</div>' +
             '<div class="card-footer" style="margin-top:16px;padding-top:14px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
-              '<a href="' + esc(entry.slug) + '.html#pricing" class="card-link">View Full Scope &rarr;</a>' +
+              '<a href="' + esc(scopeUrl) + '#pricing" class="card-link">View Full Scope &rarr;</a>' +
               '<a href="' + esc(qUrl) + '" class="btn-outline" style="padding:7px 14px;font-size:12px;">Request Quote</a>' +
             '</div>' +
           '</article>'

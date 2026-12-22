@@ -3359,3 +3359,240 @@ section.ds-slate-section .ds-dark-card p {
   background: #0F172A !important;
   color: #FFFFFF !important;
 }
+
+/* =========================================================================
+   SECTION 8: PRODUCTS & TOOLS DROPDOWN + PILLAR MERGED CONTENT TABS
+   ========================================================================= */
+.dropdown-menu.dropdown-menu-products {
+  width: min(680px, calc(100vw - 24px)) !important;
+  max-width: min(680px, calc(100vw - 24px)) !important;
+  padding: 18px !important;
+  grid-template-columns: 1fr !important;
+  gap: 14px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.14) !important;
+  z-index: 10000 !important;
+}
+.ds-products-split {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(260px, 1.35fr);
+  gap: 14px;
+  align-items: start;
+}
+.ds-products-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+.ds-products-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #E2E8F0;
+}
+.ds-products-col-head strong {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #4F46E5;
+}
+.ds-products-col-head span {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748B;
+}
+.ds-products-pos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ds-products-pos-grid .dropdown-item {
+  padding: 10px 11px !important;
+}
+.ds-products-pos-grid .dropdown-item-title {
+  font-size: 12px !important;
+}
+.ds-products-pos-grid .dropdown-item-sub {
+  font-size: 10px !important;
+  margin-bottom: 0 !important;
+}
+@media (max-width: 760px) {
+  .ds-products-split, .ds-products-pos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pillar Merged Specializations Tabbed System */
+.ds-pillar-tabs-section {
+  padding: 64px 0;
+  background: #F8FAFC;
+  border-top: 1px solid #E2E8F0;
+  border-bottom: 1px solid #E2E8F0;
+}
+.ds-pillar-tabs-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.ds-pillar-tabs-head {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 28px;
+}
+.ds-pillar-tabs-head h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  color: #0F172A;
+  margin: 8px 0 10px;
+}
+.ds-pillar-tabs-head p {
+  font-size: 15px;
+  color: #475569;
+  line-height: 1.65;
+}
+.ds-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.ds-tab-btn {
+  appearance: none;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.ds-tab-btn:hover {
+  border-color: #4F46E5;
+  color: #4F46E5;
+}
+.ds-tab-btn.active {
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.22);
+}
+.ds-tab-panel {
+  display: none;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+}
+.ds-tab-panel.active {
+  display: block;
+}
+.ds-tab-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .ds-tab-grid { grid-template-columns: 1fr; }
+}
+.ds-tab-panel h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0 0 8px;
+}
+.ds-tab-panel p.ds-tab-lead {
+  font-size: 14.5px;
+  color: #475569;
+  line-height: 1.65;
+  margin: 0 0 16px;
+}
+.ds-tab-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.ds-tab-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #1E293B;
+  line-height: 1.5;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.ds-tab-list li::before {
+  content: "✓";
+  color: #4F46E5;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.ds-tab-side {
+  background: #0F172A;
+  color: #E2E8F0;
+  border-radius: 14px;
+  padding: 22px;
+}
+.ds-tab-side h4 {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #818CF8;
+  margin: 0 0 10px;
+}
+.ds-tab-side ul {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #CBD5E1;
+  line-height: 1.6;
+}
+.ds-tab-side .ds-tab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ds-tab-side .ds-tab-actions a.btn-outline {
+  background: transparent !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+.ds-tab-side .ds-tab-actions a.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: #818CF8 !important;
+}
+
+.footer-grid-wrap {
+  display: grid;
+  grid-template-columns: 1.45fr 0.9fr 1.15fr 1.2fr !important;
+  gap: 32px !important;
+}
+@media (max-width: 980px) {
+  .footer-grid-wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 600px) {
+  .footer-grid-wrap {
+    grid-template-columns: 1fr !important;
+  }
+}

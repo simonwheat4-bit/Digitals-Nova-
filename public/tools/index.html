@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="/css/rankpulse.css">
 </head>
 <body>
+    <!-- HEADER & NAVIGATION BAR (Simplified 7-Link Enterprise Architecture) -->
   <header class="site-header">
     <div class="container nav-wrapper">
       <a aria-label="DigitalSnove Home" class="brand-logo" href="/">
@@ -56,61 +57,315 @@
           <span>Think Digital. Go Global.</span>
         </div>
       </a>
+
+      <!-- Desktop Navigation Links (Exact 7 Links) -->
       <nav class="main-nav" aria-label="Main Navigation">
         <a class="nav-link" href="/">Home</a>
-        <a class="nav-link" href="/about">About Us</a>
+        <a class="nav-link" href="/about">About</a>
+
+        <!-- Services Mega Dropdown (6 Core Pillars + 15 Exact Indexable Sub-Pages) -->
         <div class="dropdown-parent">
-          <a class="nav-link" href="/services">Services &#9662;</a>
-          <div class="dropdown-menu ds-services-mega">
+          <a class="nav-link" href="/services" aria-haspopup="true" aria-expanded="false">Services &#9662;</a>
+          <div class="dropdown-menu ds-services-mega" role="menu">
             <div class="ds-mega-left">
-              <div class="ds-srv-trigger" data-srv="dm"><a href="/service-digital-marketing" class="ds-srv-trigger-link"><span class="icon-box">&#128227;</span><div class="ds-srv-trigger-text"><strong>Digital Marketing</strong><small>SEO, PPC, Meta Ads, CRO &amp; GA4</small></div></a><button type="button" class="ds-srv-caret-btn" aria-label="Show Digital Marketing sub-services">&#9656;</button></div>
-              <div class="ds-srv-trigger" data-srv="web"><a href="/service-web-development" class="ds-srv-trigger-link"><span class="icon-box">&lt;/&gt;</span><div class="ds-srv-trigger-text"><strong>Web Development</strong><small>Corporate, Portals, WP &amp; Speed</small></div></a><button type="button" class="ds-srv-caret-btn" aria-label="Show Web Development sub-services">&#9656;</button></div>
-              <div class="ds-srv-trigger" data-srv="ai"><a href="/service-ai-automation" class="ds-srv-trigger-link"><span class="icon-box">&#9881;</span><div class="ds-srv-trigger-text"><strong>AI Consulting &amp; Automation</strong><small>Custom Workflows, AEO SEO &amp; APIs</small></div></a><button type="button" class="ds-srv-caret-btn" aria-label="Show AI sub-services">&#9656;</button></div>
-              <div class="ds-srv-trigger" data-srv="ecom"><a href="/service-ecommerce" class="ds-srv-trigger-link"><span class="icon-box">&#128722;</span><div class="ds-srv-trigger-text"><strong>E-Commerce Solutions</strong><small>Shopify, WooCommerce, CRO &amp; Global</small></div></a><button type="button" class="ds-srv-caret-btn" aria-label="Show E-Commerce sub-services">&#9656;</button></div>
+              <div class="ds-srv-trigger" data-srv="seo">
+                <a href="/services/seo/" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#128269;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>SEO &amp; AI Search</strong>
+                    <small>Technical, eCommerce, Local &amp; AEO/GEO</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show SEO & AI Search sub-pages">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="web">
+                <a href="/services/web-development/" class="ds-srv-trigger-link">
+                  <span class="icon-box">&lt;/&gt;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>Web Development</strong>
+                    <small>WordPress CMS, Portals &amp; CWV Speed</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show Web Development sub-pages">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="ecom">
+                <a href="/services/ecommerce/" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#128722;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>E-Commerce</strong>
+                    <small>Shopify Plus, WooCommerce &amp; CRO</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show E-Commerce sub-pages">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="ai">
+                <a href="/services/ai-automation/" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#9881;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>AI &amp; Automation</strong>
+                    <small>Workflows, Webhooks &amp; NOVA AI</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show AI & Automation sub-pages">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="ads">
+                <a href="/services/paid-ads/" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#128227;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>Paid Growth</strong>
+                    <small>Google Ads, Meta Ads, CRO &amp; GA4</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show Paid Growth sub-pages">&#9656;</button>
+              </div>
+              <div class="ds-srv-trigger" data-srv="brand">
+                <a href="/services/branding-content/" class="ds-srv-trigger-link">
+                  <span class="icon-box">&#9670;</span>
+                  <div class="ds-srv-trigger-text">
+                    <strong>Brand &amp; Content</strong>
+                    <small>Identity, Packaging &amp; Copy</small>
+                  </div>
+                </a>
+                <button type="button" class="ds-srv-caret-btn" aria-label="Show Brand & Content sub-pages">&#9656;</button>
+              </div>
             </div>
             <div class="ds-mega-right">
-              <div class="ds-sub-pane active" data-srv="dm">
-                <div class="ds-sub-pane-head"><div><h4>Digital Marketing</h4><p>SEO, PPC, Meta Ads, CRO &amp; GA4</p></div><a href="/service-digital-marketing" class="ds-sub-overview-link">Overview &rarr;</a></div>
+              <div class="ds-sub-pane" data-srv="seo">
+                <div class="ds-sub-pane-head">
+                  <div><h4>SEO &amp; AI Search</h4><p>Crawling, local maps, ecommerce catalogs &amp; AI Overviews</p></div>
+                  <a href="/services/seo/" class="ds-sub-overview-link">SEO Pillar &rarr;</a>
+                </div>
                 <div class="ds-sub-grid">
-                  <a href="/service-seo" class="ds-sub-card"><strong>SEO Services <span>&rarr;</span></strong><small>Technical SEO, E-E-A-T &amp; organic growth</small></a>
-                  <a href="/service-technical-seo" class="ds-sub-card"><strong>Technical SEO <span>&rarr;</span></strong><small>Crawlability, Core Web Vitals &amp; schema</small></a>
-                  <a href="/service-ecommerce-seo" class="ds-sub-card"><strong>eCommerce SEO <span>&rarr;</span></strong><small>Shopify &amp; product structured data</small></a>
-                  <a href="/service-ai-search-optimization" class="ds-sub-card"><strong>AI Search (AEO/GEO) <span>&rarr;</span></strong><small>Clarity for AI Overviews &amp; citations</small></a>
+                  <a href="/services/seo/technical-seo/" class="ds-sub-card"><strong>Technical SEO <span>&rarr;</span></strong><small>Crawling, indexing, architecture, schema &amp; redirects</small></a>
+                  <a href="/services/seo/ecommerce-seo/" class="ds-sub-card"><strong>E-Commerce SEO <span>&rarr;</span></strong><small>Collection hierarchy, faceted nav, schema &amp; feeds</small></a>
+                  <a href="/services/seo/local-seo/" class="ds-sub-card"><strong>Local SEO <span>&rarr;</span></strong><small>GBP setup, multi-branch optimization &amp; city pages</small></a>
+                  <a href="/services/seo/aeo-geo/" class="ds-sub-card"><strong>AEO &amp; GEO <span>&rarr;</span></strong><small>AI Overviews, ChatGPT &amp; Perplexity visibility</small></a>
                 </div>
               </div>
-              <div class="ds-sub-pane" data-srv="web"><div class="ds-sub-pane-head"><div><h4>Web Development</h4><p>Custom Web, WordPress &amp; Speed</p></div><a href="/service-web-development" class="ds-sub-overview-link">Overview &rarr;</a></div><div class="ds-sub-grid"><a href="/service-website-maintenance" class="ds-sub-card"><strong>Core Web Vitals <span>&rarr;</span></strong><small>LCP, INP &amp; CLS optimization</small></a></div></div>
-              <div class="ds-sub-pane" data-srv="ai"><div class="ds-sub-pane-head"><div><h4>AI Consulting &amp; Automation</h4><p>Workflows &amp; AEO</p></div><a href="/service-ai-automation" class="ds-sub-overview-link">Overview &rarr;</a></div><div class="ds-sub-grid"></div></div>
-              <div class="ds-sub-pane" data-srv="ecom"><div class="ds-sub-pane-head"><div><h4>E-Commerce</h4><p>Shopify &amp; WooCommerce</p></div><a href="/service-ecommerce" class="ds-sub-overview-link">Overview &rarr;</a></div><div class="ds-sub-grid"></div></div>
+              <div class="ds-sub-pane" data-srv="web">
+                <div class="ds-sub-pane-head">
+                  <div><h4>Web Development</h4><p>Bloat-free WordPress, web portals, UI/UX &amp; Core Web Vitals</p></div>
+                  <a href="/services/web-development/" class="ds-sub-overview-link">Web Dev Pillar &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  <a href="/services/web-development/wordpress-cms/" class="ds-sub-card"><strong>WordPress &amp; CMS <span>&rarr;</span></strong><small>Custom themes, lightweight blocks &amp; security</small></a>
+                  <a href="/services/web-development/web-apps-portals/" class="ds-sub-card"><strong>Web Apps &amp; Portals <span>&rarr;</span></strong><small>Multi-tenant dashboards, REST APIs &amp; portals</small></a>
+                  <a href="/services/web-development/core-web-vitals/" class="ds-sub-card"><strong>Core Web Vitals &amp; Care <span>&rarr;</span></strong><small>LCP/INP speed tuning &amp; maintenance retainers</small></a>
+                </div>
+              </div>
+              <div class="ds-sub-pane" data-srv="ecom">
+                <div class="ds-sub-pane-head">
+                  <div><h4>E-Commerce</h4><p>Storefront builds, checkout CRO, mobile UX &amp; global markets</p></div>
+                  <a href="/services/ecommerce/" class="ds-sub-overview-link">E-Commerce Pillar &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  <a href="/services/ecommerce/shopify/" class="ds-sub-card"><strong>Shopify &amp; Shopify Plus <span>&rarr;</span></strong><small>Custom OS 2.0 Liquid themes, PDPs &amp; Markets</small></a>
+                  <a href="/services/ecommerce/woocommerce-cro/" class="ds-sub-card"><strong>WooCommerce &amp; CRO <span>&rarr;</span></strong><small>Custom stores, checkout/cart CRO &amp; speed</small></a>
+                </div>
+              </div>
+              <div class="ds-sub-pane" data-srv="ai">
+                <div class="ds-sub-pane-head">
+                  <div><h4>AI &amp; Automation</h4><p>Custom CRM/WhatsApp pipelines &amp; 24/7 website assistant SaaS</p></div>
+                  <a href="/services/ai-automation/" class="ds-sub-overview-link">AI Pillar &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  <a href="/services/ai-automation/workflow-automation/" class="ds-sub-card"><strong>Workflow Automation <span>&rarr;</span></strong><small>CRM pipelines, WhatsApp Cloud API &amp; webhooks</small></a>
+                  <a href="/services/ai-automation/nova-ai/" class="ds-sub-card"><strong>NOVA AI for Business <span>&rarr;</span></strong><small>Standalone 24/7 AI sales/support website assistant</small></a>
+                </div>
+              </div>
+              <div class="ds-sub-pane" data-srv="ads">
+                <div class="ds-sub-pane-head">
+                  <div><h4>Paid Growth</h4><p>High-intent paid acquisition, CRO &amp; GA4 attribution</p></div>
+                  <a href="/services/paid-ads/" class="ds-sub-overview-link">Paid Growth Pillar &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  <a href="/services/paid-ads/google-ads/" class="ds-sub-card"><strong>Google Ads <span>&rarr;</span></strong><small>Search, Shopping feeds, PMax &amp; remarketing</small></a>
+                  <a href="/services/paid-ads/meta-ads/" class="ds-sub-card"><strong>Meta Ads <span>&rarr;</span></strong><small>Creative testing, lead gen, Pixel &amp; Meta CAPI</small></a>
+                </div>
+              </div>
+              <div class="ds-sub-pane" data-srv="brand">
+                <div class="ds-sub-pane-head">
+                  <div><h4>Brand &amp; Content</h4><p>Visual identity, packaging, conversion copy &amp; editorial depth</p></div>
+                  <a href="/services/branding-content/" class="ds-sub-overview-link">Brand Pillar &rarr;</a>
+                </div>
+                <div class="ds-sub-grid">
+                  <a href="/services/branding-content/logo-identity-packaging/" class="ds-sub-card"><strong>Logo, Identity &amp; Packaging <span>&rarr;</span></strong><small>Vector logos, brand guidelines &amp; packaging/labels</small></a>
+                  <a href="/services/branding-content/conversion-copy-content/" class="ds-sub-card"><strong>Conversion Copy &amp; Content <span>&rarr;</span></strong><small>Website copy, SEO articles &amp; email flows</small></a>
+                </div>
+              </div>
             </div>
-            <div class="dropdown-footer"><a href="/services">View All Services &rarr;</a></div>
+            <div class="dropdown-footer">
+              <a href="/services">Explore All 6 Service Pillars &rarr;</a>
+              <a href="/pricing" style="color:#64748B;">Compare Packages &amp; Rates &rarr;</a>
+            </div>
           </div>
         </div>
+
+        <!-- Products & Tools Dropdown (RankPulse AI + 4 Cloud POS Suites — Cleanly Separated) -->
+        <div class="dropdown-parent">
+          <a class="nav-link active" href="/tools/" style="color:#4F46E5;font-weight:700;" aria-haspopup="true" aria-expanded="false">Products &amp; Tools &#9662;</a>
+          <div class="dropdown-menu dropdown-menu-products" role="menu">
+            <div class="ds-products-split">
+              <div class="ds-products-col">
+                <div class="ds-products-col-head">
+                  <strong>Free SEO Tool</strong>
+                  <span>Instant Live Audit</span>
+                </div>
+                <a class="dropdown-item" href="/tools/rankpulse-ai/">
+                  <span class="icon-box">&#128202;</span>
+                  <div class="dropdown-item-content">
+                    <div class="dropdown-item-title">RankPulse AI</div>
+                    <div class="dropdown-item-sub">Free 1-click technical SEO, AEO/GEO, CWV &amp; Smart Fixer</div>
+                    <div class="dropdown-subtags">
+                      <span class="dropdown-subtag">Free SEO Auditor</span>
+                      <span class="dropdown-subtag">40 Google Checks</span>
+                    </div>
+                  </div>
+                </a>
+                <a href="/tools/" class="ds-sub-overview-link" style="text-align:center;">Browse All SEO Tools &rarr;</a>
+              </div>
+              <div class="ds-products-col">
+                <div class="ds-products-col-head">
+                  <strong>Cloud POS Suites (4)</strong>
+                  <span>SaaS &amp; Desktop</span>
+                </div>
+                <div class="ds-products-pos-grid">
+                  <a class="dropdown-item" href="/pos/clinics-hms/">
+                    <span class="icon-box">&#127973;</span>
+                    <div class="dropdown-item-content">
+                      <div class="dropdown-item-title">Clinics &amp; HMS</div>
+                      <div class="dropdown-item-sub">OPD Queue, EMR &amp; Splits</div>
+                    </div>
+                  </a>
+                  <a class="dropdown-item" href="/pos/restaurants-cafes/">
+                    <span class="icon-box">&#127869;</span>
+                    <div class="dropdown-item-content">
+                      <div class="dropdown-item-title">Restaurants POS</div>
+                      <div class="dropdown-item-sub">KOT/BOT &amp; Tables</div>
+                    </div>
+                  </a>
+                  <a class="dropdown-item" href="/pos/pharmacy-medical/">
+                    <span class="icon-box">&#128138;</span>
+                    <div class="dropdown-item-content">
+                      <div class="dropdown-item-title">Pharmacy POS</div>
+                      <div class="dropdown-item-sub">Batch Expiry &amp; Strip Sales</div>
+                    </div>
+                  </a>
+                  <a class="dropdown-item" href="/pos/retail-mart/">
+                    <span class="icon-box">&#128722;</span>
+                    <div class="dropdown-item-content">
+                      <div class="dropdown-item-title">Retail Mart POS</div>
+                      <div class="dropdown-item-sub">1.8s Barcode &amp; Z-Reports</div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="dropdown-footer">
+              <a href="/cloud-pos-saas">Compare All 4 POS Suites &rarr;</a>
+              <a href="/portal/" style="color:#4F46E5;">&#128274; Client Portal Login &rarr;</a>
+              <a href="/nova-ai/studio/" style="color:#64748B;">NOVA AI Studio &rarr;</a>
+            </div>
+          </div>
+        </div>
+
         <a class="nav-link" href="/portfolio">Portfolio</a>
         <a class="nav-link" href="/blog">Blog</a>
         <a class="nav-link" href="/contact">Contact</a>
       </nav>
+
+      <!-- Header Right CTA -->
       <div style="display:flex;align-items:center;gap:14px;">
-        <a class="btn-primary header-cta" href="/tools/seo-auditor/" style="background:#4F46E5;color:#FFFFFF;font-weight:800;">Launch SEO Auditor &rarr;</a>
+        <a class="btn-primary header-cta" href="/quote" style="background:#4F46E5;color:#FFFFFF;font-weight:800;box-shadow:0 6px 18px rgba(79,70,229,0.25);">Get a Free Quote &rarr;</a>
         <button class="mobile-toggle" aria-label="Toggle navigation menu">&#9776;</button>
       </div>
     </div>
   </header>
 
+  <!-- Mobile Drawer -->
   <div class="mobile-overlay"></div>
   <aside class="mobile-nav-drawer" aria-label="Mobile Navigation Drawer">
     <div>
       <div class="drawer-header">
-        <a class="brand-logo" href="/"><div class="logo-badge"><img src="/assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40"></div><div class="brand-text"><div class="brand-title" style="font-size:16px;">Digital<em class="brand-snove">Snove</em></div></div></a>
+        <a class="brand-logo" href="/">
+          <div class="logo-badge"><img src="/assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
+          <div class="brand-text"><div class="brand-title" style="font-size:16px;">Digital<em class="brand-snove">Snove</em></div></div>
+        </a>
         <button class="drawer-close-btn" aria-label="Close menu">&times;</button>
       </div>
-      <nav class="drawer-nav">
+      <nav class="drawer-nav" aria-label="Mobile Navigation">
         <a href="/">Home</a>
-        <a href="/services">Services</a>
-        <a href="/tools/" class="active">SEO Tools Directory</a>
-        <a href="/tools/seo-auditor/">RankPulse AI</a>
         <a href="/about">About Us</a>
+        <div class="drawer-sub-services">
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row"><a href="/services/seo/">&bull; SEO &amp; AI Search</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle SEO & AI Search sub-pages">&#9662;</button></div>
+            <div class="drawer-srv-children">
+              <a href="/services/seo/technical-seo/">&rarr; Technical SEO</a>
+              <a href="/services/seo/ecommerce-seo/">&rarr; E-Commerce SEO</a>
+              <a href="/services/seo/local-seo/">&rarr; Local SEO</a>
+              <a href="/services/seo/aeo-geo/">&rarr; AEO &amp; GEO</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row"><a href="/services/web-development/">&bull; Web Development</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Web Development sub-pages">&#9662;</button></div>
+            <div class="drawer-srv-children">
+              <a href="/services/web-development/wordpress-cms/">&rarr; WordPress &amp; CMS</a>
+              <a href="/services/web-development/web-apps-portals/">&rarr; Web Apps &amp; Portals</a>
+              <a href="/services/web-development/core-web-vitals/">&rarr; Core Web Vitals &amp; Care</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row"><a href="/services/ecommerce/">&bull; E-Commerce</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle E-Commerce sub-pages">&#9662;</button></div>
+            <div class="drawer-srv-children">
+              <a href="/services/ecommerce/shopify/">&rarr; Shopify &amp; Shopify Plus</a>
+              <a href="/services/ecommerce/woocommerce-cro/">&rarr; WooCommerce &amp; CRO</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row"><a href="/services/ai-automation/">&bull; AI &amp; Automation</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle AI & Automation sub-pages">&#9662;</button></div>
+            <div class="drawer-srv-children">
+              <a href="/services/ai-automation/workflow-automation/">&rarr; Workflow Automation</a>
+              <a href="/services/ai-automation/nova-ai/">&rarr; NOVA AI for Business</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row"><a href="/services/paid-ads/">&bull; Paid Growth</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Paid Growth sub-pages">&#9662;</button></div>
+            <div class="drawer-srv-children">
+              <a href="/services/paid-ads/google-ads/">&rarr; Google Ads</a>
+              <a href="/services/paid-ads/meta-ads/">&rarr; Meta Ads</a>
+            </div>
+          </div>
+          <div class="drawer-srv-node">
+            <div class="drawer-srv-row"><a href="/services/branding-content/">&bull; Brand &amp; Content</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Brand & Content sub-pages">&#9662;</button></div>
+            <div class="drawer-srv-children">
+              <a href="/services/branding-content/logo-identity-packaging/">&rarr; Logo, Identity &amp; Packaging</a>
+              <a href="/services/branding-content/conversion-copy-content/">&rarr; Conversion Copy &amp; Content</a>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-srv-node">
+          <div class="drawer-srv-row">
+            <a href="/tools/" style="color:#4F46E5;font-weight:800;">Products &amp; Tools (5)</a>
+            <button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Products & Tools menu">&#9662;</button>
+          </div>
+          <div class="drawer-srv-children">
+            <a href="/tools/rankpulse-ai/">&rarr; RankPulse AI (Free SEO Auditor)</a>
+            <a href="/tools/">&rarr; SEO Tools Directory</a>
+            <a href="/cloud-pos-saas">&rarr; All 4 Cloud POS Suites</a>
+            <a href="/pos/clinics-hms/">&rarr; Clinics &amp; Hospitals HMS</a>
+            <a href="/pos/restaurants-cafes/">&rarr; Restaurants &amp; Cafes POS</a>
+            <a href="/pos/pharmacy-medical/">&rarr; Pharmacy &amp; Medical POS</a>
+            <a href="/pos/retail-mart/">&rarr; Retail Mart POS</a>
+          </div>
+        </div>
+        <a href="/portfolio">Portfolio</a>
+        <a href="/blog">Blog</a>
         <a href="/contact">Contact</a>
       </nav>
+    </div>
+    <div>
+      <a class="btn-primary" href="/quote" style="width:100%;justify-content:center;margin-top:24px;background:#4F46E5;color:#FFFFFF;font-weight:800;">Get a Free Quote &rarr;</a>
+      <p style="font-size:11px;color:#64748b;text-align:center;margin-top:14px;">&copy; 2026 DigitalSnove</p>
     </div>
   </aside>
 
@@ -125,8 +380,8 @@
         <h1>DigitalsNova SEO Tools &amp; Website Intelligence</h1>
         <p class="rp-lead">Inspect how your website actually performs across Google Search Essentials, structured data, Content Quality, AEO/GEO, E-E-A-T, Core Web Vitals, accessibility, and responsive layout&mdash;powered by RankPulse AI.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;">
-          <a href="/tools/seo-auditor/" class="rp-btn-primary" style="text-decoration:none;">Launch RankPulse AI &rarr;</a>
-          <a href="/service-seo" class="rp-btn-secondary">Explore Managed SEO Services</a>
+          <a href="/tools/rankpulse-ai/" class="rp-btn-primary" style="text-decoration:none;">Launch RankPulse AI &rarr;</a>
+          <a href="/services/seo/" class="rp-btn-secondary">Explore Managed SEO Services</a>
         </div>
       </div>
     </section>
@@ -147,7 +402,7 @@
               <p class="rp-muted" style="line-height:1.6;">Enterprise SEO &amp; website intelligence workspace covering Technical SEO, On-Page, Content/AEO/GEO/E-E-A-T, Structured Data, Responsive Checker, PageSpeed CWV, Accessibility, Public DNS, Competitor Analysis, SEO Copilot, and AI Smart Fixer.</p>
             </div>
             <div>
-              <a href="/tools/seo-auditor/" class="rp-btn-primary" style="display:inline-block;text-decoration:none;">Open RankPulse AI Workspace &rarr;</a>
+              <a href="/tools/rankpulse-ai/" class="rp-btn-primary" style="display:inline-block;text-decoration:none;">Open RankPulse AI Workspace &rarr;</a>
             </div>
           </article>
 
@@ -167,7 +422,7 @@
               </ul>
             </div>
             <div>
-              <a href="/tools/seo-auditor/" class="rp-btn-secondary">Use All Modules in RankPulse AI &rarr;</a>
+              <a href="/tools/rankpulse-ai/" class="rp-btn-secondary">Use All Modules in RankPulse AI &rarr;</a>
             </div>
           </article>
 
@@ -181,7 +436,7 @@
               <p class="rp-muted" style="line-height:1.6;">Already ran an audit and want DigitalsNova&rsquo;s engineers and technical SEO specialists to resolve crawl blocks, slow LCP/INP bottlenecks, missing product schema, or site migration risks?</p>
             </div>
             <div>
-              <a href="/service-technical-seo" class="rp-btn-secondary">View Technical SEO Services &rarr;</a>
+              <a href="/services/seo/technical-seo/" class="rp-btn-secondary">View Technical SEO Services &rarr;</a>
             </div>
           </article>
         </div>
@@ -189,34 +444,81 @@
     </section>
   </main>
 
+    <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container footer-grid-wrap">
+      <!-- Brand & Socials -->
       <div class="footer-col-brand">
-        <a class="brand-logo" href="/"><div class="logo-badge"><img src="/assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40"></div><div class="brand-text"><div class="brand-title" style="font-size:15px;">Digital<em class="brand-snove">Snove</em></div><span style="font-size:8px;">Think Digital. Go Global.</span></div></a>
-        <p style="font-size:12px;color:#94a3b8;margin:12px 0 16px;line-height:1.6;max-width:320px;">Full-stack engineering, technical SEO, AI automation, and multi-tenant Cloud SaaS solutions.</p>
+        <a class="brand-logo" href="/">
+          <div class="logo-badge"><img src="/assets/logo.svg" alt="DigitalSnove Logo" width="40" height="40" class="ds-brand-emblem"></div>
+          <div class="brand-text">
+            <div class="brand-title" style="font-size:15px;">Digital<em class="brand-snove">Snove</em></div>
+            <span style="font-size:8px;">Think Digital. Go Global.</span>
+          </div>
+        </a>
+        <p style="font-size:12px;color:#94a3b8;margin:12px 0 16px;line-height:1.6;max-width:320px;">
+          Full-stack web engineering, technical SEO, paid growth, brand systems, RankPulse AI, and Cloud POS SaaS empowering high-growth businesses globally.
+        </p>
+        <div class="social-links" style="padding-left:0;border-left:none;">
+          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">&#9670; Facebook</a>
+          <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">&#9670; X</a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">&#9670; LinkedIn</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">&#9670; Instagram</a>
+          <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">&#9670; YouTube</a>
+        </div>
       </div>
+
+      <!-- Company & Pricing -->
       <div class="footer-col">
-        <h4 style="font-size:13px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">Tools &amp; Products</h4>
+        <h4>Company</h4>
         <nav class="footer-nav-vertical">
-          <a href="/tools/">SEO Tools Directory</a>
-          <a href="/tools/seo-auditor/">RankPulse AI</a>
-          <a href="/nova-ai">NOVA AI for Business</a>
-          <a href="/cloud-pos-saas">Cloud POS SaaS</a>
+          <a href="/">Home</a>
+          <a href="/about">About Us</a>
+          <a href="/pricing">Pricing &amp; Packages</a>
+          <a href="/portfolio">Portfolio</a>
+          <a href="/blog">Blog</a>
+          <a href="/contact">Contact Us</a>
+          <a href="/quote">Get a Free Quote</a>
         </nav>
       </div>
+
+      <!-- 6 Service Pillars -->
       <div class="footer-col">
-        <h4 style="font-size:13px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">SEO Services</h4>
+        <h4>Service Pillars</h4>
         <nav class="footer-nav-vertical">
-          <a href="/service-seo">Managed SEO Services</a>
-          <a href="/service-technical-seo">Technical SEO</a>
-          <a href="/service-ecommerce-seo">eCommerce SEO</a>
-          <a href="/contact">Contact Us</a>
+          <a href="/services">All Service Pillars</a>
+          <a href="/services/seo/">SEO &amp; AI Search</a>
+          <a href="/services/web-development/">Web Development</a>
+          <a href="/services/ecommerce/">E-Commerce</a>
+          <a href="/services/ai-automation/">AI &amp; Automation</a>
+          <a href="/services/paid-ads/">Paid Growth</a>
+          <a href="/services/branding-content/">Brand &amp; Content</a>
+        </nav>
+      </div>
+
+      <!-- Products & Free Tools -->
+      <div class="footer-col">
+        <h4>Products &amp; Tools</h4>
+        <nav class="footer-nav-vertical">
+          <a href="/tools/rankpulse-ai/" style="color:#818CF8;font-weight:700;">&#128202; RankPulse AI (Free SEO Auditor)</a>
+          <a href="/tools/">SEO Tools Directory</a>
+          <a href="/cloud-pos-saas">All 4 Cloud POS Suites</a>
+          <a href="/pos/clinics-hms/">Clinics &amp; Hospital HMS</a>
+          <a href="/pos/restaurants-cafes/">Restaurants &amp; Cafes POS</a>
+          <a href="/pos/pharmacy-medical/">Pharmacy &amp; Medical POS</a>
+          <a href="/pos/retail-mart/">Retail Mart &amp; Superstore POS</a>
         </nav>
       </div>
     </div>
+
+    <!-- Legal & Copyright -->
     <div class="container footer-bottom-strip">
-      <p>&copy; 2026 DigitalSnove. All rights reserved. · Independent SEO diagnostic tool; not affiliated with Google LLC.</p>
-      <div class="footer-legal-links"><a href="/privacy-policy">Privacy Policy</a><span>&bull;</span><a href="/terms-conditions">Terms &amp; Conditions</a></div>
+      <p>&copy; 2026 DigitalSnove. All rights reserved.</p>
+      <div class="footer-legal-links">
+        <a href="/privacy-policy">Privacy Policy</a>
+        <span>&bull;</span>
+        <a href="/terms-conditions">Terms &amp; Conditions</a>
+      </div>
     </div>
   </footer>
   <script src="/js/main.js"></script>

@@ -3,28 +3,573 @@
   command = "npm run build"
 
 [[redirects]]
+  from = "/nova-ai/studio"
+  to = "/nova-ai/studio/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/nova-ai/studio/*"
+  to = "/nova-ai/studio/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/service-digital-marketing"
+  to = "/services"
+  status = 301
+
+[[redirects]]
+  from = "/service-digital-marketing.html"
+  to = "/services"
+  status = 301
+
+[[redirects]]
+  from = "/service-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-seo.html"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-on-page-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-on-page-seo.html"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-off-page-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-off-page-seo.html"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-content-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-content-seo.html"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-international-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-international-seo.html"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-seo-audit-analytics"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-seo-audit-analytics.html"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-technical-seo"
+  to = "/services/seo/technical-seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-technical-seo.html"
+  to = "/services/seo/technical-seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ecommerce-seo"
+  to = "/services/seo/ecommerce-seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ecommerce-seo.html"
+  to = "/services/seo/ecommerce-seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-local-seo"
+  to = "/services/seo/local-seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-local-seo.html"
+  to = "/services/seo/local-seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-search-optimization"
+  to = "/services/seo/aeo-geo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-search-optimization.html"
+  to = "/services/seo/aeo-geo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-web-development"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-web-development.html"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-corporate-websites"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-corporate-websites.html"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-landing-page-development"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-landing-page-development.html"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ui-ux-design"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ui-ux-design.html"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-wordpress-development"
+  to = "/services/web-development/wordpress-cms/"
+  status = 301
+
+[[redirects]]
+  from = "/service-wordpress-development.html"
+  to = "/services/web-development/wordpress-cms/"
+  status = 301
+
+[[redirects]]
+  from = "/service-web-applications"
+  to = "/services/web-development/web-apps-portals/"
+  status = 301
+
+[[redirects]]
+  from = "/service-web-applications.html"
+  to = "/services/web-development/web-apps-portals/"
+  status = 301
+
+[[redirects]]
+  from = "/service-website-maintenance"
+  to = "/services/web-development/core-web-vitals/"
+  status = 301
+
+[[redirects]]
+  from = "/service-website-maintenance.html"
+  to = "/services/web-development/core-web-vitals/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ecommerce"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ecommerce.html"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-checkout-optimization"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-checkout-optimization.html"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-mobile-commerce"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-mobile-commerce.html"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-global-commerce"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-global-commerce.html"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-shopify-development"
+  to = "/services/ecommerce/shopify/"
+  status = 301
+
+[[redirects]]
+  from = "/service-shopify-development.html"
+  to = "/services/ecommerce/shopify/"
+  status = 301
+
+[[redirects]]
+  from = "/service-woocommerce-development"
+  to = "/services/ecommerce/woocommerce-cro/"
+  status = 301
+
+[[redirects]]
+  from = "/service-woocommerce-development.html"
+  to = "/services/ecommerce/woocommerce-cro/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-automation"
+  to = "/services/ai-automation/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-automation.html"
+  to = "/services/ai-automation/"
+  status = 301
+
+[[redirects]]
+  from = "/nova-ai"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/nova-ai.html"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
   from = "/nova-ai-for-business"
-  to = "/nova-ai"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/nova-ai-for-business.html"
+  to = "/services/ai-automation/nova-ai/"
   status = 301
 
 [[redirects]]
   from = "/ai-sales-assistant"
-  to = "/nova-ai"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/ai-sales-assistant.html"
+  to = "/services/ai-automation/nova-ai/"
   status = 301
 
 [[redirects]]
   from = "/ai-chatbot"
-  to = "/nova-ai"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/ai-chatbot.html"
+  to = "/services/ai-automation/nova-ai/"
   status = 301
 
 [[redirects]]
   from = "/ai-tools"
-  to = "/nova-ai"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/ai-tools.html"
+  to = "/services/ai-automation/nova-ai/"
   status = 301
 
 [[redirects]]
   from = "/service-ai-chatbots"
-  to = "/nova-ai"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-chatbots.html"
+  to = "/services/ai-automation/nova-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/service-cro"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-cro.html"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-analytics-attribution"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-analytics-attribution.html"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-google-ads"
+  to = "/services/paid-ads/google-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-google-ads.html"
+  to = "/services/paid-ads/google-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-meta-ads"
+  to = "/services/paid-ads/meta-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-meta-ads.html"
+  to = "/services/paid-ads/meta-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-graphic-design"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-graphic-design.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-content-creation"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-content-creation.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-social-media-design"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-social-media-design.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-advertising-creatives"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-advertising-creatives.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-print-design"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-print-design.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-pitch-deck-design"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-pitch-deck-design.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ad-copywriting"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ad-copywriting.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-video-scriptwriting"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-video-scriptwriting.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-case-study-writing"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-case-study-writing.html"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-logo-design"
+  to = "/services/branding-content/logo-identity-packaging/"
+  status = 301
+
+[[redirects]]
+  from = "/service-logo-design.html"
+  to = "/services/branding-content/logo-identity-packaging/"
+  status = 301
+
+[[redirects]]
+  from = "/service-packaging-design"
+  to = "/services/branding-content/logo-identity-packaging/"
+  status = 301
+
+[[redirects]]
+  from = "/service-packaging-design.html"
+  to = "/services/branding-content/logo-identity-packaging/"
+  status = 301
+
+[[redirects]]
+  from = "/service-website-copywriting"
+  to = "/services/branding-content/conversion-copy-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-website-copywriting.html"
+  to = "/services/branding-content/conversion-copy-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-seo-content-writing"
+  to = "/services/branding-content/conversion-copy-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-seo-content-writing.html"
+  to = "/services/branding-content/conversion-copy-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-email-copywriting"
+  to = "/services/branding-content/conversion-copy-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-email-copywriting.html"
+  to = "/services/branding-content/conversion-copy-content/"
+  status = 301
+
+[[redirects]]
+  from = "/tools/seo-auditor"
+  to = "/tools/rankpulse-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/tools/seo-auditor.html"
+  to = "/tools/rankpulse-ai/"
+  status = 301
+
+[[redirects]]
+  from = "/clinics"
+  to = "/pos/clinics-hms/"
+  status = 301
+
+[[redirects]]
+  from = "/clinics.html"
+  to = "/pos/clinics-hms/"
+  status = 301
+
+[[redirects]]
+  from = "/clinic"
+  to = "/pos/clinics-hms/"
+  status = 301
+
+[[redirects]]
+  from = "/clinic.html"
+  to = "/pos/clinics-hms/"
+  status = 301
+
+[[redirects]]
+  from = "/restaurants"
+  to = "/pos/restaurants-cafes/"
+  status = 301
+
+[[redirects]]
+  from = "/restaurants.html"
+  to = "/pos/restaurants-cafes/"
+  status = 301
+
+[[redirects]]
+  from = "/restaurant"
+  to = "/pos/restaurants-cafes/"
+  status = 301
+
+[[redirects]]
+  from = "/restaurant.html"
+  to = "/pos/restaurants-cafes/"
+  status = 301
+
+[[redirects]]
+  from = "/pharmacy"
+  to = "/pos/pharmacy-medical/"
+  status = 301
+
+[[redirects]]
+  from = "/pharmacy.html"
+  to = "/pos/pharmacy-medical/"
+  status = 301
+
+[[redirects]]
+  from = "/retail"
+  to = "/pos/retail-mart/"
+  status = 301
+
+[[redirects]]
+  from = "/retail.html"
+  to = "/pos/retail-mart/"
   status = 301
 
 [[redirects]]
@@ -55,36 +600,6 @@
 [[redirects]]
   from = "/cloud-pos-saas"
   to = "/cloud-pos-saas.html"
-  status = 200
-
-[[redirects]]
-  from = "/clinics"
-  to = "/clinics.html"
-  status = 200
-
-[[redirects]]
-  from = "/clinic"
-  to = "/clinics.html"
-  status = 200
-
-[[redirects]]
-  from = "/pharmacy"
-  to = "/pharmacy.html"
-  status = 200
-
-[[redirects]]
-  from = "/retail"
-  to = "/retail.html"
-  status = 200
-
-[[redirects]]
-  from = "/restaurants"
-  to = "/restaurants.html"
-  status = 200
-
-[[redirects]]
-  from = "/restaurant"
-  to = "/restaurants.html"
   status = 200
 
 [[redirects]]

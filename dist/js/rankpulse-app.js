@@ -877,7 +877,7 @@
       if (!state.report?.auditId) return setStatus('Run an audit first before creating a share link.', 0);
       try {
         const res = await apiReq('share_create', 'POST', { auditId: state.report.auditId, days: 7 });
-        const link = `${location.origin}/tools/seo-auditor/?share=${res.token}`;
+        const link = `${location.origin}/tools/rankpulse-ai/?share=${res.token}`;
         const sb = document.getElementById('rp-share-banner');
         if (sb) {
           sb.hidden = false;

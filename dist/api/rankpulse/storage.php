@@ -226,7 +226,7 @@ function rpCreateShareLink(string $dataDir, string $auditId, string $ownerHash, 
     $expires = gmdate('c', time() + $daysClamped * 86400);
     $pdo->prepare('INSERT INTO rp_share_links(token, audit_id, owner_hash, expires_at, views, created_at) VALUES(?,?,?,?,0,?)')
         ->execute([$token, $auditId, $ownerHash, $expires, date('c')]);
-    return ['token' => $token, 'expiresAt' => $expires, 'shareUrl' => "https://digitalsnova.com/tools/seo-auditor/?share={$token}"];
+    return ['token' => $token, 'expiresAt' => $expires, 'shareUrl' => "https://digitalsnova.com/tools/rankpulse-ai/?share={$token}"];
 }
 
 function rpResolveShareLink(string $dataDir, string $token): ?array {
