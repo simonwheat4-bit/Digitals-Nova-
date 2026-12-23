@@ -1,6 +1,6 @@
 /**
- * DigitalSnove — Official JavaScript Engine
- * Brand: DigitalSnove | Tagline: Think Digital. Go Global.
+ * DigitalsNova — Official JavaScript Engine
+ * Brand: DigitalsNova | Tagline: Think Digital. Go Global.
  * Written in clean, vanilla JavaScript for 100% compatibility with Hostinger / cPanel
  * Easy to read and edit section-by-section.
  */

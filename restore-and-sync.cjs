@@ -60,9 +60,12 @@ function copyFolderRecursiveSync(source, target) {
   if (fs.lstatSync(source).isDirectory()) {
     const files = fs.readdirSync(source);
     files.forEach((file) => {
+      if (file.includes('.pre_master.bak')) return;
       const curSource = path.join(source, file);
       const curTarget = path.join(target, file);
+      const normSource = source.replace(/\\/g, '/');
       if (fs.lstatSync(curSource).isDirectory()) {
+        if ((file === 'assets' || file === 'portal') && (normSource.endsWith('portal/assets') || normSource.endsWith('assets'))) return;
         copyFolderRecursiveSync(curSource, curTarget);
       } else {
         fs.copyFileSync(curSource, curTarget);
@@ -87,7 +90,7 @@ targetDirectories.forEach(destDir => {
 
   // Remove legacy retired directories and root HTML files from destDir
   const retiredDirs = [
-    'tools/seo-auditor', 'pos',
+    'tools/seo-auditor', 'pos', 'assets/assets', 'assets/portal', 'portal/assets/assets', 'portal/assets/portal',
     'services/seo/technical-seo', 'services/seo/ecommerce-seo', 'services/seo/local-seo', 'services/seo/aeo-geo',
     'services/web-development/wordpress-cms', 'services/web-development/web-apps-portals', 'services/web-development/core-web-vitals',
     'services/ecommerce/shopify', 'services/ecommerce/woocommerce-cro',

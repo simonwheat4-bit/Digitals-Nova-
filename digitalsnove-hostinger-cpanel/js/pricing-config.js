@@ -1,5 +1,5 @@
 /**
- * DigitalSnove — Centralized Global Pricing Configuration & Calculator Rules
+ * DigitalsNova — Centralized Global Pricing Configuration & Calculator Rules
  * Edit prices, package names, deliverables, billing models, and timelines here
  * (or override dynamically via /api/sync.php?action=get_pricing_plans).
  *
@@ -14,7 +14,7 @@
   };
 
   var SEO_DEFAULTS = {
-    note: 'Indicative USD starting rates subject to final website audit and scope agreement. DigitalSnove never guarantees search rankings, backlinks, traffic volume, conversions, or AI search citations.'
+    note: 'Indicative USD starting rates subject to final website audit and scope agreement. DigitalsNova never guarantees search rankings, backlinks, traffic volume, conversions, or AI search citations.'
   };
 
   var ADS_DEFAULTS = {

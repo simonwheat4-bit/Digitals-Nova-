@@ -1,5 +1,5 @@
 /**
- * DigitalSnove — CTA Banner 3D Rotating Cyber Earth
+ * DigitalsNova — CTA Banner 3D Rotating Cyber Earth
  * Pure 3D Canvas / Three.js Code Animation
  */
 (function() {

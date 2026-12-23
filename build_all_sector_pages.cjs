@@ -42,7 +42,7 @@ const sectorsData = {
         {
           icon: '📓',
           problem: 'Lost Advance Payments & Session Disputes',
-          solution: 'Patients on 3- to 8-session dermatology, dental, or physiotherapy packages often ask how many visits remain. DigitalSnove maintains an immutable session-by-session ledger showing completed dates, partial payments, and exact remaining dues per branch.'
+          solution: 'Patients on 3- to 8-session dermatology, dental, or physiotherapy packages often ask how many visits remain. DigitalsNova maintains an immutable session-by-session ledger showing completed dates, partial payments, and exact remaining dues per branch.'
         },
         {
           icon: '🩺',
@@ -134,7 +134,7 @@ const sectorsData = {
       { label: 'Barcode & QR Scanning', val: 'Standard 1D/2D USB & Wireless scanners for products and patient MR# cards' },
       { label: 'Multi-Device Ready', val: 'Windows Desktop App (.bat launcher), Chrome/Edge Web, Tablets & Mobile' }
     ],
-    comparisonHeading: 'Paper Registers & Basic Software vs. DigitalSnove Clinic HMS',
+    comparisonHeading: 'Paper Registers & Basic Software vs. DigitalsNova Clinic HMS',
     comparisonRows: [
       ['Multi-Session Dues Tracking', 'Manual notebooks; lost pages cause patient disputes', 'Exact session count, paid history & balance badge per branch'],
       ['Branch Data Separation', 'Mixed spreadsheets across clinics with manual filtering', 'Dedicated branch portals + instant merged owner view'],
@@ -169,7 +169,7 @@ const sectorsData = {
     eeat: {
       badge: 'FIELD-TESTED CLINICAL ARCHITECTURE • LAST REVIEWED DEC 2026',
       title: 'Engineered With Real Clinic Administrators & Reception Teams',
-      body: 'DigitalSnove Clinic HMS was refined directly alongside multi-branch dermatology, dental, and outpatient centers worldwide. Every control—from branch-scoped staff logins and cash drawer handovers to single-click treatment additions and calendar-day reporting—addresses real operational gaps observed at busy reception desks. You retain full ownership of your patient and financial records with one-click CSV/Excel exports anytime.'
+      body: 'DigitalsNova Clinic HMS was refined directly alongside multi-branch dermatology, dental, and outpatient centers worldwide. Every control—from branch-scoped staff logins and cash drawer handovers to single-click treatment additions and calendar-day reporting—addresses real operational gaps observed at busy reception desks. You retain full ownership of your patient and financial records with one-click CSV/Excel exports anytime.'
     },
     faqs: [
       {
@@ -204,7 +204,7 @@ const sectorsData = {
     industryName: 'Restaurants, Cafes & Food Outlets',
     shortLabel: 'Restaurants & Cafes POS',
     appCategory: 'BusinessApplication, FoodEstablishment',
-    pageTitle: 'Restaurant, Cafe & KOT POS Software | DigitalSnove',
+    pageTitle: 'Restaurant, Cafe & KOT POS Software | DigitalsNova',
     metaDesc: 'Instant KOT and bar ticket printing, live dining table occupancy, modifier rules, recipe stock deduction, and daily Z-Reports for cafes and dining.',
     heroEyebrow: '🍽️ RESTAURANT, CAFE & CLOUD KITCHEN POS SUITE',
     heroH1: 'Restaurant & Cafe POS Engineered for Dinner Rush & Kitchen Speed',
@@ -231,7 +231,7 @@ const sectorsData = {
     painSection: {
       eyebrow: 'SOLVING REAL KITCHEN & COUNTER BOTTLENECKS',
       heading: 'Eliminate Missed Orders, Kitchen Chaos & Raw Stock Leakage',
-      intro: 'Friday night dining rushes expose every flaw in generic retail software or handwritten order pads. DigitalSnove aligns captains, kitchen cooks, cashiers, and owners on one live floor screen.',
+      intro: 'Friday night dining rushes expose every flaw in generic retail software or handwritten order pads. DigitalsNova aligns captains, kitchen cooks, cashiers, and owners on one live floor screen.',
       items: [
         {
           icon: '🔥',
@@ -328,7 +328,7 @@ const sectorsData = {
       { label: 'Offline Rush Protection', val: 'Orders, tables & KOT queues keep running even if Wi-Fi drops' },
       { label: 'Multi-Outlet Ready', val: 'Isolate menus, kitchen stock & cashiers cleanly across restaurant branches' }
     ],
-    comparisonHeading: 'Handwritten Pads & Generic Retail POS vs. DigitalSnove Restaurant POS',
+    comparisonHeading: 'Handwritten Pads & Generic Retail POS vs. DigitalsNova Restaurant POS',
     comparisonRows: [
       ['Kitchen Order Routing', 'Waiters walk slips to kitchen; lost or misread orders', 'Instant timestamped KOT/BOT with table ID & spice notes'],
       ['Open Table Management', 'Customers wait for new bills when adding naan or drinks', 'Open table buffers let staff append courses seamlessly'],
@@ -363,7 +363,7 @@ const sectorsData = {
     eeat: {
       badge: 'HOSPITALITY OPERATIONS ARCHITECTURE • REVIEWED DEC 2026',
       title: 'Tested Against Real Peak-Hour Kitchen & Dining Workflows',
-      body: 'DigitalSnove Restaurant POS was designed around high-volume cafe, fast-food, and family dining workflows—where a single delayed KOT or missed table modifier frustrates both guests and chefs. With dual thermal printing, offline buffering, and PIN-protected voids, owners gain honest end-of-shift numbers without slowing down the counter.'
+      body: 'DigitalsNova Restaurant POS was designed around high-volume cafe, fast-food, and family dining workflows—where a single delayed KOT or missed table modifier frustrates both guests and chefs. With dual thermal printing, offline buffering, and PIN-protected voids, owners gain honest end-of-shift numbers without slowing down the counter.'
     },
     faqs: [
       {
@@ -430,7 +430,7 @@ const sectorsData = {
         {
           icon: '⏳',
           problem: 'Silent Losses From Expired Medicines on Back Shelves',
-          solution: 'Every batch purchase records expiry dates. DigitalSnove automatically highlights near-expiry stock at 90, 60, and 30 days so you sell oldest batches first (FEFO) or return items to distributors before they expire.'
+          solution: 'Every batch purchase records expiry dates. DigitalsNova automatically highlights near-expiry stock at 90, 60, and 30 days so you sell oldest batches first (FEFO) or return items to distributors before they expire.'
         },
         {
           icon: '💊',
@@ -522,7 +522,7 @@ const sectorsData = {
       { label: 'Zero-Downtime Counter', val: 'Offline IndexedDB/desktop storage keeps dispensing alive during net outages' },
       { label: 'Multi-Branch Control', val: 'Manage multiple chemist outlets under separate branch inventories & shifts' }
     ],
-    comparisonHeading: 'Manual Registers & Outdated Billing Tools vs. DigitalSnove Pharmacy POS',
+    comparisonHeading: 'Manual Registers & Outdated Billing Tools vs. DigitalsNova Pharmacy POS',
     comparisonRows: [
       ['Batch & Expiry Visibility', 'Discovered only when checking shelves manually', 'Automated 90 / 60 / 30-day alerts with batch breakdown'],
       ['Strip & Tablet Fractions', 'Manual calculator math causes stock drift', 'Automated fractional deduction & exact unit pricing'],
@@ -557,7 +557,7 @@ const sectorsData = {
     eeat: {
       badge: 'PHARMACY INVENTORY & COMPLIANCE DESIGN • REVIEWED DEC 2026',
       title: 'Designed Around Real Chemist Counters & Wholesaler Workflows',
-      body: 'From handling fractional strip splits at peak evening rush to reconciling 10+1 distributor bonus schemes and DRAP-conscious controlled drug logs, DigitalSnove Pharmacy POS focuses on practical operational accuracy. Every batch, sale, and cash shift stays auditable and exportable in standard CSV/Excel formats owned completely by your pharmacy.'
+      body: 'From handling fractional strip splits at peak evening rush to reconciling 10+1 distributor bonus schemes and DRAP-conscious controlled drug logs, DigitalsNova Pharmacy POS focuses on practical operational accuracy. Every batch, sale, and cash shift stays auditable and exportable in standard CSV/Excel formats owned completely by your pharmacy.'
     },
     faqs: [
       {
@@ -566,7 +566,7 @@ const sectorsData = {
       },
       {
         q: 'How far in advance does the software warn us about expiring batches?',
-        a: 'DigitalSnove highlights near-expiry batches with color-coded warnings at 90, 60, and 30 days before expiration so you can prioritize clearance or return stock to your pharmaceutical distributor.'
+        a: 'DigitalsNova highlights near-expiry batches with color-coded warnings at 90, 60, and 30 days before expiration so you can prioritize clearance or return stock to your pharmaceutical distributor.'
       },
       {
         q: 'Can we import our existing pharmacy medicine list from Excel?',
@@ -619,7 +619,7 @@ const sectorsData = {
     painSection: {
       eyebrow: 'RETAIL COUNTER PAIN POINTS ELIMINATED',
       heading: 'Move Lines Faster While Closing Cash & Stock Shrinkage Gaps',
-      intro: 'In high-volume retail stores, slow software frustrates shoppers while loose cashier controls quietly eat into net profits. DigitalSnove speeds up checkout while locking down financial integrity.',
+      intro: 'In high-volume retail stores, slow software frustrates shoppers while loose cashier controls quietly eat into net profits. DigitalsNova speeds up checkout while locking down financial integrity.',
       items: [
         {
           icon: '⏸️',
@@ -716,7 +716,7 @@ const sectorsData = {
       { label: 'Offline Failover Mode', val: 'Local cache ensures billing continues nonstop even without internet' },
       { label: 'Desktop & Multi-OS', val: 'Dedicated Windows PC App Setup (.bat), Chrome PWA, Tablets & Laptops' }
     ],
-    comparisonHeading: 'Legacy Desktop Tools vs. DigitalSnove Cloud Retail POS',
+    comparisonHeading: 'Legacy Desktop Tools vs. DigitalsNova Cloud Retail POS',
     comparisonRows: [
       ['Queue Handling at Rush Hour', 'Slow screens; holding a cart cancels scanned items', '1-key Hold Cart [F6] keeps multiple queues moving'],
       ['Register Theft & Discount Control', 'Cashiers discount or delete items without trace', '4-digit Owner PIN mandatory + full audit log'],
@@ -751,7 +751,7 @@ const sectorsData = {
     eeat: {
       badge: 'RETAIL COUNTER ENGINEERING • REVIEWED DEC 2026',
       title: 'Engineered for Speed, Cash Discipline & Clear Margin Visibility',
-      body: 'DigitalSnove Retail POS focuses on what actually slows down store counters in practice: awkward mouse-heavy screens, unparkable customer baskets, and loose register accountability. Keyboard-ready checkout, offline resilience, and instant Z-Reports help store owners run disciplined, modern retail counters without expensive enterprise hardware.'
+      body: 'DigitalsNova Retail POS focuses on what actually slows down store counters in practice: awkward mouse-heavy screens, unparkable customer baskets, and loose register accountability. Keyboard-ready checkout, offline resilience, and instant Z-Reports help store owners run disciplined, modern retail counters without expensive enterprise hardware.'
     },
     faqs: [
       {
@@ -768,7 +768,7 @@ const sectorsData = {
       },
       {
         q: 'What happens if the store internet connection drops?',
-        a: 'DigitalSnove’s offline failover stores products and new invoices locally so your checkout lanes keep scanning and printing receipts normally until internet returns.'
+        a: 'DigitalsNova’s offline failover stores products and new invoices locally so your checkout lanes keep scanning and printing receipts normally until internet returns.'
       },
       {
         q: 'Can we migrate our existing Excel item list into the POS?',
@@ -789,7 +789,7 @@ function generateSectorPageHtml(data) {
       {
         '@type': ['Organization', 'ProfessionalService'],
         '@id': 'https://digitalsnova.com/#organization',
-        name: 'DigitalSnove',
+        name: 'DigitalsNova',
         alternateName: 'DigitalsNova',
         url: 'https://digitalsnova.com',
         logo: {
@@ -797,7 +797,7 @@ function generateSectorPageHtml(data) {
           '@id': 'https://digitalsnova.com/#logo',
           url: 'https://digitalsnova.com/assets/logo.png',
           contentUrl: 'https://digitalsnova.com/assets/logo.png',
-          caption: 'DigitalSnove Official Emblem'
+          caption: 'DigitalsNova Official Emblem'
         },
         image: 'https://digitalsnova.com/assets/logo.png',
         email: 'info@digitalsnove.com',
@@ -817,7 +817,7 @@ function generateSectorPageHtml(data) {
         '@type': 'WebSite',
         '@id': 'https://digitalsnova.com/#website',
         url: 'https://digitalsnova.com',
-        name: 'DigitalSnove',
+        name: 'DigitalsNova',
         publisher: { '@id': 'https://digitalsnova.com/#organization' },
         inLanguage: 'en'
       },
@@ -878,7 +878,7 @@ function generateSectorPageHtml(data) {
 
   <!-- Open Graph & Twitter -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="DigitalSnove">
+  <meta property="og:site_name" content="DigitalsNova">
   <meta property="og:url" content="https://digitalsnova.com/${data.canonicalSlug}">
   <meta property="og:title" content="${data.pageTitle}">
   <meta property="og:description" content="${data.metaDesc}">
@@ -1419,7 +1419,7 @@ function generateSectorPageHtml(data) {
         </div>
       </a>
 
-      <!-- Desktop Navigation (Max 6 Items: Services, Tools, Products, Case Studies, About, Book a Call) -->
+      <!-- Desktop Navigation (Max 6 Items: Services, Free SEO Audit, POS Suites, Case Studies, About, Book a Call) -->
       <nav class="main-nav" aria-label="Main Navigation">
         <div class="dropdown-parent">
           <a class="nav-link" href="/services/seo/" aria-haspopup="true" aria-expanded="false">Services &#9662;</a>
@@ -1473,25 +1473,10 @@ function generateSectorPageHtml(data) {
           </div>
         </div>
 
-        <div class="dropdown-parent">
-          <a class="nav-link" href="/tools/rankpulse-ai/" aria-haspopup="true" aria-expanded="false">Tools &#9662;</a>
-          <div class="dropdown-menu dropdown-menu-tools" role="menu">
-            <a class="dropdown-item" href="/tools/rankpulse-ai/">
-              <span class="icon-box">&#128202;</span>
-              <div class="dropdown-item-content">
-                <div class="dropdown-item-title">RankPulse AI</div>
-                <div class="dropdown-item-sub">Free SEO, AEO &amp; GEO Auditor with email-unlocked executive PDF dossier</div>
-                <div class="dropdown-subtags">
-                  <span class="dropdown-subtag">40 Google Checks</span>
-                  <span class="dropdown-subtag">AI Smart Fixer</span>
-                </div>
-              </div>
-            </a>
-          </div>
-        </div>
+        <a class="nav-link" href="/tools/rankpulse-ai/">Free SEO Audit</a>
 
         <div class="dropdown-parent">
-          <a class="nav-link active" href="/products/" aria-haspopup="true" aria-expanded="false">Products &#9662;</a>
+          <a class="nav-link active" href="/products/" aria-haspopup="true" aria-expanded="false">POS Suites &#9662;</a>
           <div class="dropdown-menu dropdown-menu-products" role="menu">
             <div class="ds-products-pos-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
               <a class="dropdown-item" href="/products/clinic-management/">
@@ -1565,14 +1550,9 @@ function generateSectorPageHtml(data) {
             <a href="/services/branding-content/">&rarr; Branding &amp; Content</a>
           </div>
         </div>
+        <a href="/tools/rankpulse-ai/" style="font-weight:800;">Free SEO Audit</a>
         <div class="drawer-srv-node">
-          <div class="drawer-srv-row"><a href="/tools/rankpulse-ai/" style="font-weight:800;">Tools (RankPulse AI)</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Free Tools">&#9662;</button></div>
-          <div class="drawer-srv-children">
-            <a href="/tools/rankpulse-ai/">&rarr; RankPulse AI (Free SEO Auditor)</a>
-          </div>
-        </div>
-        <div class="drawer-srv-node">
-          <div class="drawer-srv-row"><a href="/products/" style="color:#4F46E5;font-weight:800;">Products (4 Cloud Suites)</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Cloud Suites">&#9662;</button></div>
+          <div class="drawer-srv-row"><a href="/products/" style="color:#4F46E5;font-weight:800;">POS Suites (4 Cloud Suites)</a><button type="button" class="drawer-srv-toggle" aria-expanded="false" aria-label="Toggle Cloud Suites">&#9662;</button></div>
           <div class="drawer-srv-children">
             <a href="/products/">&rarr; All Suites Overview</a>
             <a href="/products/clinic-management/">&rarr; Clinic &amp; Hospital HMS</a>
@@ -1913,7 +1893,7 @@ function generateSectorPageHtml(data) {
           Need help migrating your old system or setting up printers? Talk directly to our implementation team.
         </p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
-          <a href="https://wa.me/923019643900?text=${encodeURIComponent('Hello DigitalSnove Team, I want a live demo for ' + data.shortLabel)}" target="_blank" rel="noopener" class="btn-saas-primary" style="justify-content: center; text-decoration: none; background: #4F46E5; color: #FFFFFF !important;">
+          <a href="https://wa.me/923019643900?text=${encodeURIComponent('Hello DigitalsNova Team, I want a live demo for ' + data.shortLabel)}" target="_blank" rel="noopener" class="btn-saas-primary" style="justify-content: center; text-decoration: none; background: #4F46E5; color: #FFFFFF !important;">
             &#128172; WhatsApp Onboarding (+92 301 9643900)
           </a>
           <a href="/contact" class="btn-saas-secondary" style="justify-content: center; text-decoration: none;">

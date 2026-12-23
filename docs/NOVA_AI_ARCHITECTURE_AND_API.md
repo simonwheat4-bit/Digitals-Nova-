@@ -1,6 +1,6 @@
 # NOVA AI — Architecture, Security Model, API & Deployment Guide
 
-**NOVA AI** is DigitalSnove's centralized, multilingual, zero-trust AI Growth Consultant and Multi-Tenant Portal Copilot shared across `digitalsnova.com` and all connected SaaS portals (`/portal/`, Clinic HMS, Pharmacy POS, Restaurant POS, Retail Mart POS, Super Admin).
+**NOVA AI** is DigitalsNova's centralized, multilingual, zero-trust AI Growth Consultant and Multi-Tenant Portal Copilot shared across `digitalsnova.com` and all connected SaaS portals (`/portal/`, Clinic HMS, Pharmacy POS, Restaurant POS, Retail Mart POS, Super Admin).
 
 ---
 

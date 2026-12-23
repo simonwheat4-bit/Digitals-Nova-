@@ -1,5 +1,5 @@
 /**
- * DigitalSnove — Why Choose Us 3D Floating Isometric Cubes
+ * DigitalsNova — Why Choose Us 3D Floating Isometric Cubes
  * Pure 3D Canvas / Three.js Code Animation — High-Definition & Enlarged
  */
 (function() {

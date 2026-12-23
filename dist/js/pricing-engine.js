@@ -1,5 +1,5 @@
 /**
- * DigitalSnove — Global Pricing Renderer, Cost Calculator & Non-PII Conversion Telemetry
+ * DigitalsNova — Global Pricing Renderer, Cost Calculator & Non-PII Conversion Telemetry
  * Reads window.DIGITALSNOVE_PRICING_CONFIG (js/pricing-config.js).
  */
 (function (global, doc) {
@@ -292,7 +292,7 @@
       var copyBtn = doc.getElementById('dsCalcCopyBtn');
       if (copyBtn) {
         copyBtn.onclick = function () {
-          var fullText = 'DigitalSnove Project Estimate\n' + summaryLines.join('\n') + '\n(Indicative USD estimate subject to written scope approval.)';
+          var fullText = 'DigitalsNova Project Estimate\n' + summaryLines.join('\n') + '\n(Indicative USD estimate subject to written scope approval.)';
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(fullText).then(function () {
               copyBtn.textContent = 'Copied Estimate ✓';

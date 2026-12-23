@@ -102,7 +102,7 @@ server.on('error', (err) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`DigitalSnove Localhost Server running at: http://localhost:${PORT}`);
+  console.log(`DigitalsNova Localhost Server running at: http://localhost:${PORT}`);
   console.log(`Serving files from: ${PUBLIC_DIR}`);
   console.log(`Direct link to SaaS: http://localhost:${PORT}/cloud-pos-saas`);
 });

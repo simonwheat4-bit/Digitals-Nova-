@@ -909,7 +909,7 @@
       card.className = 'nova-confirm-box';
       card.innerHTML =
         '<strong>&#128221; Request Personalized Quotation</strong>' +
-        (bizSummary || pkgVal ? '<div style="margin:5px 0 8px;padding:7px 9px;border-radius:8px;background:#EEF2FF;font-size:11px;color:#3730A3;line-height:1.45;"><strong>Auto-filled from our chat:</strong> ' + esc([bizSummary, pkgVal ? ('Package: ' + pkgVal) : ''].filter(Boolean).join(' | ')) + '</div>' : '<p style="margin:4px 0 8px;color:#64748B;">Confirm your details before submitting to DigitalSnove.</p>') +
+        (bizSummary || pkgVal ? '<div style="margin:5px 0 8px;padding:7px 9px;border-radius:8px;background:#EEF2FF;font-size:11px;color:#3730A3;line-height:1.45;"><strong>Auto-filled from our chat:</strong> ' + esc([bizSummary, pkgVal ? ('Package: ' + pkgVal) : ''].filter(Boolean).join(' | ')) + '</div>' : '<p style="margin:4px 0 8px;color:#64748B;">Confirm your details before submitting to DigitalsNova.</p>') +
         '<input type="text" id="novaLeadHp" value="" style="display:none;" tabindex="-1">' +
         '<input type="text" id="novaLeadName" placeholder="Your Full Name *" required>' +
         '<input type="text" id="novaLeadBusiness" placeholder="Business / Store Name" value="' + esc(pre.businessType || '') + '">' +
@@ -1515,7 +1515,7 @@
       card.id = 'novaEscalateConfirmCard';
       card.className = 'nova-confirm-box';
       card.innerHTML =
-        '<strong>&#128100; Confirm Escalation to DigitalSnove Human Specialist</strong>' +
+        '<strong>&#128100; Confirm Escalation to DigitalsNova Human Specialist</strong>' +
         '<p style="margin:4px 0 8px;color:#64748B;">NOVA AI will mark this conversation for specialist review and provide a WhatsApp handoff link.</p>' +
         '<div style="display:flex;gap:8px;">' +
           '<button type="button" class="nova-send-btn" id="novaEscConfirmBtn" style="height:34px;">Confirm Escalation</button>' +
@@ -1540,7 +1540,7 @@
           state.messages.push({
             id: 'm_esc_' + Date.now(),
             role: 'assistant',
-            content: d.message || 'Escalated to DigitalSnove Human Support.',
+            content: d.message || 'Escalated to DigitalsNova Human Support.',
             actions: d.whatsappUrl ? [{ label: 'Continue on WhatsApp Support', href: d.whatsappUrl, type: 'cta' }] : []
           });
           renderMessages();

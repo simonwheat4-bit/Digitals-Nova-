@@ -2413,14 +2413,14 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
             'namespace' => 'public_website',
             'sourceUrl' => $route,
             'title' => $title,
-            'category' => strpos($slug, 'seo') !== false ? 'SEO Services' : (strpos($slug, 'web') !== false ? 'Web Development' : 'DigitalSnove Page'),
+            'category' => strpos($slug, 'seo') !== false ? 'SEO Services' : (strpos($slug, 'web') !== false ? 'Web Development' : 'DigitalsNova Page'),
             'text' => $text,
             'tokens' => novaExpandTokens($slug . ' ' . $text),
             'updatedAt' => date('c')
         ];
     }
 
-    $posText = "DigitalSnove Cloud POS & HMS (3-Day Free Trial): Clinics HMS Rs. {$plans['clinicMonthly']}/mo, Restaurants POS Rs. {$plans['restaurantMonthly']}/mo, Pharmacy POS Rs. {$plans['pharmacyMonthly']}/mo, Retail Mart POS Rs. {$plans['retailMonthly']}/mo.";
+    $posText = "DigitalsNova Cloud POS & HMS (3-Day Free Trial): Clinics HMS Rs. {$plans['clinicMonthly']}/mo, Restaurants POS Rs. {$plans['restaurantMonthly']}/mo, Pharmacy POS Rs. {$plans['pharmacyMonthly']}/mo, Retail Mart POS Rs. {$plans['retailMonthly']}/mo.";
     $docs[] = [
         'id' => 'doc_saas_pos_pricing',
         'scope' => 'public',
@@ -2803,7 +2803,7 @@ if ($action === 'escalate') {
     echo json_encode([
         'success' => true,
         'message' => 'Support escalation recorded. Direct team WhatsApp: +92-301-964-3900 / info@digitalsnove.com.',
-        'whatsappUrl' => 'https://wa.me/923019643900?text=' . urlencode('Hello DigitalSnove Support, escalating NOVA AI thread ' . $cid . ': ' . $reason)
+        'whatsappUrl' => 'https://wa.me/923019643900?text=' . urlencode('Hello DigitalsNova Support, escalating NOVA AI thread ' . $cid . ': ' . $reason)
     ]);
     exit();
 }
@@ -3657,8 +3657,8 @@ function novaLimitedKnowledgeReply($msg, $lang, $docs, $toolResult, $sess, $memo
         return "No pressure at all! Take your time researching—let me know what topic you want practical DIY guidance on and I will walk you through it.";
     }
     if (preg_match('/kaun ho|who are you|are you human|insan ho|bot ho/i', $low)) {
-        if ($lc === 'roman_ur') return "Main NOVA AI hoon — DigitalSnove ka AI assistant (human nahi, AI hoon). Websites, SEO/Ads growth aur Cloud POS portals mein madad karta hoon.";
-        return "I am NOVA AI, DigitalSnove's artificial intelligence assistant designed to help with web development, SEO, digital marketing, and Cloud POS/HMS portals.";
+        if ($lc === 'roman_ur') return "Main NOVA AI hoon — DigitalsNova ka AI assistant (human nahi, AI hoon). Websites, SEO/Ads growth aur Cloud POS portals mein madad karta hoon.";
+        return "I am NOVA AI, DigitalsNova's artificial intelligence assistant designed to help with web development, SEO, digital marketing, and Cloud POS/HMS portals.";
     }
 
     if (preg_match('/website.*(sale|order).*(nhy|nahi|nai)|orders?\s+(nahi|nhy|nai)\s+a+t[ie]|website hai lakin sale nhy ati/i', $low)) {

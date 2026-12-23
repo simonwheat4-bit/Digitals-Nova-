@@ -1,5 +1,5 @@
 ================================================================================
-DIGITALSNOVE — HOSTINGER / CPANEL UPLOAD & EDITING GUIDE
+DIGITALSNOVA — HOSTINGER / CPANEL UPLOAD & EDITING GUIDE
 Tagline: Think Digital. Go Global.
 ================================================================================
 
@@ -34,7 +34,7 @@ Aap Hostinger File Manager mein kisi bhi file par right-click karke "Edit" daba 
    - Har section ke upar clear comment likha hua hai:
      <!-- SECTION 1: HERO SECTION --> -> Title, description, trust numbers
      <!-- SECTION 2: SERVICES SECTION --> -> Services cards, sub-services list
-     <!-- SECTION 3: ABOUT DIGITALSNOVE --> -> Company story aur glowing stats
+     <!-- SECTION 3: ABOUT DIGITALSNOVA --> -> Company story aur glowing stats
      <!-- SECTION 4: FEATURED PROJECTS --> -> Portfolio cards
      <!-- SECTION 5: OUR PROCESS --> -> 5 steps timeline
      <!-- SECTION 6: WHY CHOOSE US --> -> 4 benefits

@@ -152,9 +152,9 @@ if (!function_exists('novaDefaultSettings')) {
                 '- Handle tight budgets, existing competitor agencies, and non-buying research respectfully without sales pressure or forced CTAs.',
                 '- Collect lead details only when the user shows genuine interest and with consent. Mark AI Tools & Automation custom enterprise pods separately from launched NOVA AI for Business SaaS.'
             ]),
-            'welcomeEn' => 'Hi! I am **NOVA AI**, an AI consultant here at DigitalSnove. Tell me what you are working on or trying to grow, and we will figure it out together.',
-            'welcomeUr' => 'السلام علیکم! میں **NOVA AI** ہوں، DigitalSnove کا ذہین AI اسسٹنٹ۔ آپ اپنے کاروبار یا پورٹل کے بارے میں جو چاہیں پوچھ سکتے ہیں — میں آپ کی مکمل مدد کے لیے حاضر ہوں۔',
-            'welcomeRoman' => 'Assalam-o-Alaikum! Main **NOVA AI** hoon, DigitalSnove ka AI assistant. Batayein aaj aap kis project, website, marketing growth, ya Cloud POS kaam par discuss karna chahte hain?',
+            'welcomeEn' => 'Hi! I am **NOVA AI**, an AI consultant here at DigitalsNova. Tell me what you are working on or trying to grow, and we will figure it out together.',
+            'welcomeUr' => 'السلام علیکم! میں **NOVA AI** ہوں، DigitalsNova کا ذہین AI اسسٹنٹ۔ آپ اپنے کاروبار یا پورٹل کے بارے میں جو چاہیں پوچھ سکتے ہیں — میں آپ کی مکمل مدد کے لیے حاضر ہوں۔',
+            'welcomeRoman' => 'Assalam-o-Alaikum! Main **NOVA AI** hoon, DigitalsNova ka AI assistant. Batayein aaj aap kis project, website, marketing growth, ya Cloud POS kaam par discuss karna chahte hain?',
             'rateLimitPerMin' => intval(getenv('NOVA_RATE_LIMIT_PER_MIN') ?: 24),
             'dailyRequestLimit' => intval(getenv('NOVA_DAILY_REQUEST_LIMIT') ?: 1500),
             'maxTokensPerResponse' => intval(getenv('NOVA_MAX_TOKENS_PER_RESPONSE') ?: 1400),
@@ -229,7 +229,7 @@ if (!function_exists('novaLoadSettings')) {
             }
         }
         $curSys = (string)($merged['systemInstructions'] ?? '');
-        if (trim($curSys) === '' || (strpos($curSys, 'DigitalSnove') !== false && strpos($curSys, 'GUIDANCE-FIRST') === false)) {
+        if (trim($curSys) === '' || (strpos($curSys, 'DigitalsNova') !== false && strpos($curSys, 'GUIDANCE-FIRST') === false)) {
             $merged['systemInstructions'] = $def['systemInstructions'];
             $migrated = true;
         }

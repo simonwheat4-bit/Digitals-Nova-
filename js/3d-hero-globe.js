@@ -1,5 +1,5 @@
 /**
- * DigitalSnove — Hero 3D Holographic Globe
+ * DigitalsNova — Hero 3D Holographic Globe
  * Pure 3D Canvas / Three.js Code Animation
  */
 (function() {
