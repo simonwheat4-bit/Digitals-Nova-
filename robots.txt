@@ -1,10 +1,11 @@
 User-agent: *
 Allow: /
 
-# Disallow private SaaS portal, admin panels, API endpoints, and internal duplicate templates
+# Private portals, admin consoles, API endpoints, and internal templates
 Disallow: /admin
 Disallow: /super-admin
 Disallow: /portal/
+Disallow: /nova-ai/studio/
 Disallow: /api/
 Disallow: /downloads/
 Disallow: /netlify-live.html

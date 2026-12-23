@@ -3364,8 +3364,8 @@ section.ds-slate-section .ds-dark-card p {
    SECTION 8: PRODUCTS & TOOLS DROPDOWN + PILLAR MERGED CONTENT TABS
    ========================================================================= */
 .dropdown-menu.dropdown-menu-products {
-  width: min(680px, calc(100vw - 24px)) !important;
-  max-width: min(680px, calc(100vw - 24px)) !important;
+  width: min(640px, calc(100vw - 24px)) !important;
+  max-width: min(640px, calc(100vw - 24px)) !important;
   padding: 18px !important;
   grid-template-columns: 1fr !important;
   gap: 14px !important;
@@ -3373,6 +3373,36 @@ section.ds-slate-section .ds-dark-card p {
   border: 1px solid #E2E8F0 !important;
   box-shadow: 0 24px 50px rgba(15, 23, 42, 0.14) !important;
   z-index: 10000 !important;
+}
+.dropdown-menu.dropdown-menu-pillars {
+  width: min(600px, calc(100vw - 24px)) !important;
+  max-width: min(600px, calc(100vw - 24px)) !important;
+  padding: 16px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.14) !important;
+  z-index: 10000 !important;
+}
+.dropdown-menu.dropdown-menu-pillars .dropdown-footer {
+  grid-column: 1 / -1;
+}
+.dropdown-menu.dropdown-menu-tools {
+  width: min(360px, calc(100vw - 24px)) !important;
+  max-width: min(360px, calc(100vw - 24px)) !important;
+  padding: 16px !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.14) !important;
+  z-index: 10000 !important;
+}
+@media (max-width: 680px) {
+  .dropdown-menu.dropdown-menu-pillars {
+    grid-template-columns: 1fr !important;
+  }
 }
 .ds-products-split {
   display: grid;

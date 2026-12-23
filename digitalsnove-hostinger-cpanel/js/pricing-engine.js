@@ -54,7 +54,7 @@
     if (extraAddons) params.set('addons', extraAddons);
     if (extraReqs) params.set('requirements', extraReqs);
     params.set('source', slug || global.location.pathname);
-    return '/quote?' + params.toString();
+    return '/contact/?' + params.toString() + '#book-call';
   }
 
   function renderPricingSection(container, slug, cfg) {
@@ -198,7 +198,7 @@
           '</div>' +
           '<div class="ds-calc-actions">' +
             '<button type="button" class="btn-outline ds-calc-copy-btn" id="dsCalcCopyBtn">Copy Estimate</button>' +
-            '<a href="/quote" class="btn-primary ds-calc-quote-btn" id="dsCalcQuoteBtn">Request Scoped Quote &rarr;</a>' +
+            '<a href="/contact/#book-call" class="btn-primary ds-calc-quote-btn" id="dsCalcQuoteBtn">Request Scoped Quote &rarr;</a>' +
           '</div>' +
         '</div>' +
         '<p class="ds-calc-disclaimer" id="dsCalcStatusNote">Indicative USD estimate, subject to written scope approval. Third-party licenses, domain, and paid hosting are excluded.</p>' +
@@ -365,41 +365,41 @@
 
   var CANONICAL_SERVICE_URLS = {
     'service-seo': '/services/seo/',
-    'service-technical-seo': '/services/seo/technical-seo/',
-    'service-ecommerce-seo': '/services/seo/ecommerce-seo/',
-    'service-local-seo': '/services/seo/local-seo/',
-    'service-ai-search-optimization': '/services/seo/aeo-geo/',
+    'service-technical-seo': '/services/seo/',
+    'service-ecommerce-seo': '/services/seo/',
+    'service-local-seo': '/services/seo/',
+    'service-ai-search-optimization': '/services/seo/',
     'service-on-page-seo': '/services/seo/',
     'service-content-seo': '/services/seo/',
     'service-off-page-seo': '/services/seo/',
     'service-international-seo': '/services/seo/',
     'service-seo-audit-analytics': '/services/seo/',
     'service-web-development': '/services/web-development/',
-    'service-wordpress-development': '/services/web-development/wordpress-cms/',
-    'service-web-applications': '/services/web-development/web-apps-portals/',
-    'service-website-maintenance': '/services/web-development/core-web-vitals/',
+    'service-wordpress-development': '/services/web-development/',
+    'service-web-applications': '/services/web-development/',
+    'service-website-maintenance': '/services/web-development/',
     'service-corporate-websites': '/services/web-development/',
     'service-landing-page-development': '/services/web-development/',
     'service-ui-ux-design': '/services/web-development/',
     'service-ecommerce': '/services/ecommerce/',
-    'service-shopify-development': '/services/ecommerce/shopify/',
-    'service-woocommerce-development': '/services/ecommerce/woocommerce-cro/',
+    'service-shopify-development': '/services/ecommerce/',
+    'service-woocommerce-development': '/services/ecommerce/',
     'service-checkout-optimization': '/services/ecommerce/',
     'service-mobile-commerce': '/services/ecommerce/',
     'service-global-commerce': '/services/ecommerce/',
     'service-ai-automation': '/services/ai-automation/',
     'service-digital-marketing': '/services/paid-ads/',
-    'service-google-ads': '/services/paid-ads/google-ads/',
-    'service-meta-ads': '/services/paid-ads/meta-ads/',
+    'service-google-ads': '/services/paid-ads/',
+    'service-meta-ads': '/services/paid-ads/',
     'service-cro': '/services/paid-ads/',
     'service-analytics-attribution': '/services/paid-ads/',
     'service-graphic-design': '/services/branding-content/',
     'service-content-creation': '/services/branding-content/',
-    'service-logo-design': '/services/branding-content/logo-identity-packaging/',
-    'service-packaging-design': '/services/branding-content/logo-identity-packaging/',
-    'service-website-copywriting': '/services/branding-content/conversion-copy-content/',
-    'service-seo-content-writing': '/services/branding-content/conversion-copy-content/',
-    'service-email-copywriting': '/services/branding-content/conversion-copy-content/',
+    'service-logo-design': '/services/branding-content/',
+    'service-packaging-design': '/services/branding-content/',
+    'service-website-copywriting': '/services/branding-content/',
+    'service-seo-content-writing': '/services/branding-content/',
+    'service-email-copywriting': '/services/branding-content/',
     'service-social-media-design': '/services/branding-content/',
     'service-advertising-creatives': '/services/branding-content/',
     'service-print-design': '/services/branding-content/',
@@ -410,7 +410,7 @@
   };
 
   function getCanonicalScopeUrl(slug, svc) {
-    return (svc && svc.canonicalUrl) || CANONICAL_SERVICE_URLS[slug] || '/services';
+    return (svc && svc.canonicalUrl) || CANONICAL_SERVICE_URLS[slug] || '/services/seo/';
   }
 
   function renderPricingCatalog(catalogEl, cfg) {

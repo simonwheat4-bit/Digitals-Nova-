@@ -1093,23 +1093,21 @@ function novaAnalyzeActionIntent($msg, $portalCtx, $intentInfo, $lang, $sess = [
     $steps = [];
     if (!$isPortal) {
         if (preg_match('/\b(open|go|take|visit|show|khol|chalo|jao|le\s*jao|dikhao)\b/i', $low)) {
-            if (preg_match('/\b(nova\s*ai|ai\s*tools|ai\s*chatbot|ai\s*sales\s*assistant|chatbot\s*saas)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/ai-automation/nova-ai/']];
-            elseif (preg_match('/\b(ai\s*automation|workflow\s*automation)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/ai-automation/']];
+            if (preg_match('/\b(nova\s*ai|ai\s*tools|ai\s*chatbot|ai\s*sales\s*assistant|chatbot\s*saas|ai\s*automation|workflow\s*automation)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/ai-automation/']];
             elseif (preg_match('/\b(rankpulse|seo\s*audit(?:or)?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/tools/rankpulse-ai/']];
-            elseif (preg_match('/\b(pricing|packages?|rates?|plans?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pricing']];
-            elseif (preg_match('/\b(quote|quotation|estimate)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/quote']];
-            elseif (preg_match('/\b(portfolio|work|projects?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/portfolio']];
-            elseif (preg_match('/\b(contact|call|whatsapp)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/contact']];
-            elseif (preg_match('/\b(restaurant|cafe)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pos/restaurants-cafes/']];
-            elseif (preg_match('/\b(clinic|hospital|hms)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pos/clinics-hms/']];
-            elseif (preg_match('/\b(pharmacy|medical)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pos/pharmacy-medical/']];
-            elseif (preg_match('/\b(retail|superstore)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/pos/retail-mart/']];
-            elseif (preg_match('/\b(seo)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/seo/']];
+            elseif (preg_match('/\b(pricing|packages?|rates?|plans?|products?|cloud\s*pos)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/products/']];
+            elseif (preg_match('/\b(quote|quotation|estimate|contact|call|whatsapp|book)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/contact/']];
+            elseif (preg_match('/\b(portfolio|case\s*stud(?:y|ies)|work|projects?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/case-studies/']];
+            elseif (preg_match('/\b(about|founder|ubaid|karachi)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/about/']];
+            elseif (preg_match('/\b(restaurant|cafe)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/products/restaurant-pos/']];
+            elseif (preg_match('/\b(clinic|hospital|hms)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/products/clinic-management/']];
+            elseif (preg_match('/\b(pharmacy|medical)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/products/pharmacy-pos/']];
+            elseif (preg_match('/\b(retail|superstore)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/products/cloud-pos/']];
+            elseif (preg_match('/\b(seo|services?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/seo/']];
             elseif (preg_match('/\b(web\s*dev|website)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/web-development/']];
             elseif (preg_match('/\b(ecommerce|shopify|woocommerce)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/ecommerce/']];
             elseif (preg_match('/\b(paid\s*ads|google\s*ads|meta\s*ads|ppc)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/paid-ads/']];
             elseif (preg_match('/\b(brand|branding|logo|copywriting|content)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services/branding-content/']];
-            elseif (preg_match('/\b(services?)\b/i', $low)) $steps[] = ['actionId' => 'public.navigate_page', 'params' => ['path' => '/services']];
         }
     } else {
         $effAuthUpper = strtoupper((string)($sess['role'] ?? ($portalCtx['authenticatedRole'] ?? '')));

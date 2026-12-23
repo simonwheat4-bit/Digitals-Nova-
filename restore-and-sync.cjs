@@ -85,49 +85,34 @@ targetDirectories.forEach(destDir => {
     fs.mkdirSync(destDir, { recursive: true });
   }
 
-  // Remove legacy retired root HTML files & old seo-auditor dir from destDir
-  const retiredDirs = ['tools/seo-auditor'];
+  // Remove legacy retired directories and root HTML files from destDir
+  const retiredDirs = [
+    'tools/seo-auditor', 'pos',
+    'services/seo/technical-seo', 'services/seo/ecommerce-seo', 'services/seo/local-seo', 'services/seo/aeo-geo',
+    'services/web-development/wordpress-cms', 'services/web-development/web-apps-portals', 'services/web-development/core-web-vitals',
+    'services/ecommerce/shopify', 'services/ecommerce/woocommerce-cro',
+    'services/ai-automation/workflow-automation', 'services/ai-automation/nova-ai',
+    'services/paid-ads/google-ads', 'services/paid-ads/meta-ads',
+    'services/branding-content/logo-identity-packaging', 'services/branding-content/conversion-copy-content'
+  ];
   retiredDirs.forEach(rd => {
     const p = path.join(destDir, rd);
-    if (fs.existsSync(p)) {
-      fs.rmSync(p, { recursive: true, force: true });
-    }
+    if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true });
   });
+  if (fs.existsSync(path.join(destDir, 'tools', 'index.html'))) {
+    try { fs.unlinkSync(path.join(destDir, 'tools', 'index.html')); } catch (_) {}
+  }
   fs.readdirSync(destDir).forEach(f => {
-    if (/^(service-.*|clinics|restaurants|pharmacy|retail|nova-ai)\.html$/i.test(f) && !fs.existsSync(f)) {
+    if (/^(service-.*|clinics|restaurants|pharmacy|retail|nova-ai|about|portfolio|contact|quote|pricing|blog|services|cloud-pos-saas|privacy-policy|terms-conditions)\.html$/i.test(f) && !fs.existsSync(f)) {
       try { fs.unlinkSync(path.join(destDir, f)); } catch (_) {}
     }
   });
 
   // Copy root HTML files
-  if (fs.existsSync('index.html')) {
-    fs.copyFileSync('index.html', path.join(destDir, 'index.html'));
-  }
-  if (fs.existsSync('cloud-pos-saas.html')) {
-    fs.copyFileSync('cloud-pos-saas.html', path.join(destDir, 'cloud-pos-saas.html'));
-  }
-  if (fs.existsSync('agency-home.html')) {
-    fs.copyFileSync('agency-home.html', path.join(destDir, 'agency-home.html'));
-  }
-  if (fs.existsSync('style.css')) {
-    fs.copyFileSync('style.css', path.join(destDir, 'style.css'));
-  }
-  if (fs.existsSync('sw.js')) {
-    fs.copyFileSync('sw.js', path.join(destDir, 'sw.js'));
-  }
-  if (fs.existsSync('manifest.json')) {
-    fs.copyFileSync('manifest.json', path.join(destDir, 'manifest.json'));
-  }
-  ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.ico', 'sitemap.xml', 'robots.txt'].forEach(iconFile => {
-    if (fs.existsSync(iconFile)) {
-      fs.copyFileSync(iconFile, path.join(destDir, iconFile));
-    }
-  });
-
-  // Copy all other subpage HTML files
   const rootFiles = fs.readdirSync('.');
   rootFiles.forEach(file => {
-    if (file.endsWith('.html') && file !== 'index.html' && file !== 'netlify-live.html') {
+    const ROOT_ALLOW = new Set(['sitemap.xml', 'robots.txt', 'style.css', 'sw.js', 'manifest.json', 'favicon.ico', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']);
+    if ((file.endsWith('.html') && file !== 'netlify-live.html') || ROOT_ALLOW.has(file)) {
       fs.copyFileSync(file, path.join(destDir, file));
     }
   });
@@ -143,7 +128,7 @@ targetDirectories.forEach(destDir => {
       });
     }
   });
-  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations', 'tools', 'services', 'pos'].forEach(folder => {
+  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations', 'tools', 'services', 'products', 'case-studies', 'about', 'contact', 'blog', 'privacy-policy', 'terms', 'sitemap'].forEach(folder => {
     if (fs.existsSync(folder)) {
       copyFolderRecursiveSync(folder, path.join(destDir, folder));
     }
@@ -166,119 +151,259 @@ const redirectRules = `# NOVA Studio & SaaS App Routes (Before /nova-ai 301!)
 /nova-ai/studio     /nova-ai/studio/index.html 200
 /nova-ai/studio/*   /nova-ai/studio/index.html 200
 
-# Consolidated Service Architecture & Tool/POS Single-Hop 301 Redirects
-/service-digital-marketing  /services  301!
-/service-digital-marketing.html  /services  301!
+# Consolidated Single-Hop 301 Redirects
+/services  /services/seo/  301!
+/services/  /services/seo/  301!
+/services.html  /services/seo/  301!
+/service-digital-marketing  /services/paid-ads/  301!
+/service-digital-marketing/  /services/paid-ads/  301!
+/service-digital-marketing.html  /services/paid-ads/  301!
+/pricing  /services/web-development/  301!
+/pricing/  /services/web-development/  301!
+/pricing.html  /services/web-development/  301!
+/services/seo/technical-seo  /services/seo/  301!
+/services/seo/technical-seo/  /services/seo/  301!
+/services/seo/technical-seo.html  /services/seo/  301!
+/services/seo/ecommerce-seo  /services/seo/  301!
+/services/seo/ecommerce-seo/  /services/seo/  301!
+/services/seo/ecommerce-seo.html  /services/seo/  301!
+/services/seo/local-seo  /services/seo/  301!
+/services/seo/local-seo/  /services/seo/  301!
+/services/seo/local-seo.html  /services/seo/  301!
+/services/seo/aeo-geo  /services/seo/  301!
+/services/seo/aeo-geo/  /services/seo/  301!
+/services/seo/aeo-geo.html  /services/seo/  301!
 /service-seo  /services/seo/  301!
+/service-seo/  /services/seo/  301!
 /service-seo.html  /services/seo/  301!
+/service-technical-seo  /services/seo/  301!
+/service-technical-seo/  /services/seo/  301!
+/service-technical-seo.html  /services/seo/  301!
+/service-ecommerce-seo  /services/seo/  301!
+/service-ecommerce-seo/  /services/seo/  301!
+/service-ecommerce-seo.html  /services/seo/  301!
+/service-local-seo  /services/seo/  301!
+/service-local-seo/  /services/seo/  301!
+/service-local-seo.html  /services/seo/  301!
+/service-ai-search-optimization  /services/seo/  301!
+/service-ai-search-optimization/  /services/seo/  301!
+/service-ai-search-optimization.html  /services/seo/  301!
 /service-on-page-seo  /services/seo/  301!
+/service-on-page-seo/  /services/seo/  301!
 /service-on-page-seo.html  /services/seo/  301!
 /service-off-page-seo  /services/seo/  301!
+/service-off-page-seo/  /services/seo/  301!
 /service-off-page-seo.html  /services/seo/  301!
 /service-content-seo  /services/seo/  301!
+/service-content-seo/  /services/seo/  301!
 /service-content-seo.html  /services/seo/  301!
 /service-international-seo  /services/seo/  301!
+/service-international-seo/  /services/seo/  301!
 /service-international-seo.html  /services/seo/  301!
 /service-seo-audit-analytics  /services/seo/  301!
+/service-seo-audit-analytics/  /services/seo/  301!
 /service-seo-audit-analytics.html  /services/seo/  301!
-/service-technical-seo  /services/seo/technical-seo/  301!
-/service-technical-seo.html  /services/seo/technical-seo/  301!
-/service-ecommerce-seo  /services/seo/ecommerce-seo/  301!
-/service-ecommerce-seo.html  /services/seo/ecommerce-seo/  301!
-/service-local-seo  /services/seo/local-seo/  301!
-/service-local-seo.html  /services/seo/local-seo/  301!
-/service-ai-search-optimization  /services/seo/aeo-geo/  301!
-/service-ai-search-optimization.html  /services/seo/aeo-geo/  301!
+/services/web-development/wordpress-cms  /services/web-development/  301!
+/services/web-development/wordpress-cms/  /services/web-development/  301!
+/services/web-development/wordpress-cms.html  /services/web-development/  301!
+/services/web-development/web-apps-portals  /services/web-development/  301!
+/services/web-development/web-apps-portals/  /services/web-development/  301!
+/services/web-development/web-apps-portals.html  /services/web-development/  301!
+/services/web-development/core-web-vitals  /services/web-development/  301!
+/services/web-development/core-web-vitals/  /services/web-development/  301!
+/services/web-development/core-web-vitals.html  /services/web-development/  301!
 /service-web-development  /services/web-development/  301!
+/service-web-development/  /services/web-development/  301!
 /service-web-development.html  /services/web-development/  301!
+/service-wordpress-development  /services/web-development/  301!
+/service-wordpress-development/  /services/web-development/  301!
+/service-wordpress-development.html  /services/web-development/  301!
+/service-web-applications  /services/web-development/  301!
+/service-web-applications/  /services/web-development/  301!
+/service-web-applications.html  /services/web-development/  301!
+/service-website-maintenance  /services/web-development/  301!
+/service-website-maintenance/  /services/web-development/  301!
+/service-website-maintenance.html  /services/web-development/  301!
 /service-corporate-websites  /services/web-development/  301!
+/service-corporate-websites/  /services/web-development/  301!
 /service-corporate-websites.html  /services/web-development/  301!
 /service-landing-page-development  /services/web-development/  301!
+/service-landing-page-development/  /services/web-development/  301!
 /service-landing-page-development.html  /services/web-development/  301!
 /service-ui-ux-design  /services/web-development/  301!
+/service-ui-ux-design/  /services/web-development/  301!
 /service-ui-ux-design.html  /services/web-development/  301!
-/service-wordpress-development  /services/web-development/wordpress-cms/  301!
-/service-wordpress-development.html  /services/web-development/wordpress-cms/  301!
-/service-web-applications  /services/web-development/web-apps-portals/  301!
-/service-web-applications.html  /services/web-development/web-apps-portals/  301!
-/service-website-maintenance  /services/web-development/core-web-vitals/  301!
-/service-website-maintenance.html  /services/web-development/core-web-vitals/  301!
+/services/ecommerce/shopify  /services/ecommerce/  301!
+/services/ecommerce/shopify/  /services/ecommerce/  301!
+/services/ecommerce/shopify.html  /services/ecommerce/  301!
+/services/ecommerce/woocommerce-cro  /services/ecommerce/  301!
+/services/ecommerce/woocommerce-cro/  /services/ecommerce/  301!
+/services/ecommerce/woocommerce-cro.html  /services/ecommerce/  301!
 /service-ecommerce  /services/ecommerce/  301!
+/service-ecommerce/  /services/ecommerce/  301!
 /service-ecommerce.html  /services/ecommerce/  301!
+/service-shopify-development  /services/ecommerce/  301!
+/service-shopify-development/  /services/ecommerce/  301!
+/service-shopify-development.html  /services/ecommerce/  301!
+/service-woocommerce-development  /services/ecommerce/  301!
+/service-woocommerce-development/  /services/ecommerce/  301!
+/service-woocommerce-development.html  /services/ecommerce/  301!
 /service-checkout-optimization  /services/ecommerce/  301!
+/service-checkout-optimization/  /services/ecommerce/  301!
 /service-checkout-optimization.html  /services/ecommerce/  301!
 /service-mobile-commerce  /services/ecommerce/  301!
+/service-mobile-commerce/  /services/ecommerce/  301!
 /service-mobile-commerce.html  /services/ecommerce/  301!
 /service-global-commerce  /services/ecommerce/  301!
+/service-global-commerce/  /services/ecommerce/  301!
 /service-global-commerce.html  /services/ecommerce/  301!
-/service-shopify-development  /services/ecommerce/shopify/  301!
-/service-shopify-development.html  /services/ecommerce/shopify/  301!
-/service-woocommerce-development  /services/ecommerce/woocommerce-cro/  301!
-/service-woocommerce-development.html  /services/ecommerce/woocommerce-cro/  301!
+/services/ai-automation/workflow-automation  /services/ai-automation/  301!
+/services/ai-automation/workflow-automation/  /services/ai-automation/  301!
+/services/ai-automation/workflow-automation.html  /services/ai-automation/  301!
+/services/ai-automation/nova-ai  /services/ai-automation/  301!
+/services/ai-automation/nova-ai/  /services/ai-automation/  301!
+/services/ai-automation/nova-ai.html  /services/ai-automation/  301!
 /service-ai-automation  /services/ai-automation/  301!
+/service-ai-automation/  /services/ai-automation/  301!
 /service-ai-automation.html  /services/ai-automation/  301!
-/nova-ai  /services/ai-automation/nova-ai/  301!
-/nova-ai.html  /services/ai-automation/nova-ai/  301!
-/nova-ai-for-business  /services/ai-automation/nova-ai/  301!
-/nova-ai-for-business.html  /services/ai-automation/nova-ai/  301!
-/ai-sales-assistant  /services/ai-automation/nova-ai/  301!
-/ai-sales-assistant.html  /services/ai-automation/nova-ai/  301!
-/ai-chatbot  /services/ai-automation/nova-ai/  301!
-/ai-chatbot.html  /services/ai-automation/nova-ai/  301!
-/ai-tools  /services/ai-automation/nova-ai/  301!
-/ai-tools.html  /services/ai-automation/nova-ai/  301!
-/service-ai-chatbots  /services/ai-automation/nova-ai/  301!
-/service-ai-chatbots.html  /services/ai-automation/nova-ai/  301!
+/nova-ai  /services/ai-automation/  301!
+/nova-ai/  /services/ai-automation/  301!
+/nova-ai.html  /services/ai-automation/  301!
+/nova-ai-for-business  /services/ai-automation/  301!
+/nova-ai-for-business/  /services/ai-automation/  301!
+/nova-ai-for-business.html  /services/ai-automation/  301!
+/ai-sales-assistant  /services/ai-automation/  301!
+/ai-sales-assistant/  /services/ai-automation/  301!
+/ai-sales-assistant.html  /services/ai-automation/  301!
+/ai-chatbot  /services/ai-automation/  301!
+/ai-chatbot/  /services/ai-automation/  301!
+/ai-chatbot.html  /services/ai-automation/  301!
+/ai-tools  /services/ai-automation/  301!
+/ai-tools/  /services/ai-automation/  301!
+/ai-tools.html  /services/ai-automation/  301!
+/service-ai-chatbots  /services/ai-automation/  301!
+/service-ai-chatbots/  /services/ai-automation/  301!
+/service-ai-chatbots.html  /services/ai-automation/  301!
+/services/paid-ads/google-ads  /services/paid-ads/  301!
+/services/paid-ads/google-ads/  /services/paid-ads/  301!
+/services/paid-ads/google-ads.html  /services/paid-ads/  301!
+/services/paid-ads/meta-ads  /services/paid-ads/  301!
+/services/paid-ads/meta-ads/  /services/paid-ads/  301!
+/services/paid-ads/meta-ads.html  /services/paid-ads/  301!
+/service-google-ads  /services/paid-ads/  301!
+/service-google-ads/  /services/paid-ads/  301!
+/service-google-ads.html  /services/paid-ads/  301!
+/service-meta-ads  /services/paid-ads/  301!
+/service-meta-ads/  /services/paid-ads/  301!
+/service-meta-ads.html  /services/paid-ads/  301!
 /service-cro  /services/paid-ads/  301!
+/service-cro/  /services/paid-ads/  301!
 /service-cro.html  /services/paid-ads/  301!
 /service-analytics-attribution  /services/paid-ads/  301!
+/service-analytics-attribution/  /services/paid-ads/  301!
 /service-analytics-attribution.html  /services/paid-ads/  301!
-/service-google-ads  /services/paid-ads/google-ads/  301!
-/service-google-ads.html  /services/paid-ads/google-ads/  301!
-/service-meta-ads  /services/paid-ads/meta-ads/  301!
-/service-meta-ads.html  /services/paid-ads/meta-ads/  301!
+/services/branding-content/logo-identity-packaging  /services/branding-content/  301!
+/services/branding-content/logo-identity-packaging/  /services/branding-content/  301!
+/services/branding-content/logo-identity-packaging.html  /services/branding-content/  301!
+/services/branding-content/conversion-copy-content  /services/branding-content/  301!
+/services/branding-content/conversion-copy-content/  /services/branding-content/  301!
+/services/branding-content/conversion-copy-content.html  /services/branding-content/  301!
 /service-graphic-design  /services/branding-content/  301!
+/service-graphic-design/  /services/branding-content/  301!
 /service-graphic-design.html  /services/branding-content/  301!
 /service-content-creation  /services/branding-content/  301!
+/service-content-creation/  /services/branding-content/  301!
 /service-content-creation.html  /services/branding-content/  301!
+/service-logo-design  /services/branding-content/  301!
+/service-logo-design/  /services/branding-content/  301!
+/service-logo-design.html  /services/branding-content/  301!
+/service-packaging-design  /services/branding-content/  301!
+/service-packaging-design/  /services/branding-content/  301!
+/service-packaging-design.html  /services/branding-content/  301!
+/service-website-copywriting  /services/branding-content/  301!
+/service-website-copywriting/  /services/branding-content/  301!
+/service-website-copywriting.html  /services/branding-content/  301!
+/service-seo-content-writing  /services/branding-content/  301!
+/service-seo-content-writing/  /services/branding-content/  301!
+/service-seo-content-writing.html  /services/branding-content/  301!
+/service-email-copywriting  /services/branding-content/  301!
+/service-email-copywriting/  /services/branding-content/  301!
+/service-email-copywriting.html  /services/branding-content/  301!
 /service-social-media-design  /services/branding-content/  301!
+/service-social-media-design/  /services/branding-content/  301!
 /service-social-media-design.html  /services/branding-content/  301!
 /service-advertising-creatives  /services/branding-content/  301!
+/service-advertising-creatives/  /services/branding-content/  301!
 /service-advertising-creatives.html  /services/branding-content/  301!
 /service-print-design  /services/branding-content/  301!
+/service-print-design/  /services/branding-content/  301!
 /service-print-design.html  /services/branding-content/  301!
 /service-pitch-deck-design  /services/branding-content/  301!
+/service-pitch-deck-design/  /services/branding-content/  301!
 /service-pitch-deck-design.html  /services/branding-content/  301!
 /service-ad-copywriting  /services/branding-content/  301!
+/service-ad-copywriting/  /services/branding-content/  301!
 /service-ad-copywriting.html  /services/branding-content/  301!
 /service-video-scriptwriting  /services/branding-content/  301!
+/service-video-scriptwriting/  /services/branding-content/  301!
 /service-video-scriptwriting.html  /services/branding-content/  301!
 /service-case-study-writing  /services/branding-content/  301!
+/service-case-study-writing/  /services/branding-content/  301!
 /service-case-study-writing.html  /services/branding-content/  301!
-/service-logo-design  /services/branding-content/logo-identity-packaging/  301!
-/service-logo-design.html  /services/branding-content/logo-identity-packaging/  301!
-/service-packaging-design  /services/branding-content/logo-identity-packaging/  301!
-/service-packaging-design.html  /services/branding-content/logo-identity-packaging/  301!
-/service-website-copywriting  /services/branding-content/conversion-copy-content/  301!
-/service-website-copywriting.html  /services/branding-content/conversion-copy-content/  301!
-/service-seo-content-writing  /services/branding-content/conversion-copy-content/  301!
-/service-seo-content-writing.html  /services/branding-content/conversion-copy-content/  301!
-/service-email-copywriting  /services/branding-content/conversion-copy-content/  301!
-/service-email-copywriting.html  /services/branding-content/conversion-copy-content/  301!
+/tools  /tools/rankpulse-ai/  301!
+/tools/  /tools/rankpulse-ai/  301!
+/tools.html  /tools/rankpulse-ai/  301!
 /tools/seo-auditor  /tools/rankpulse-ai/  301!
+/tools/seo-auditor/  /tools/rankpulse-ai/  301!
 /tools/seo-auditor.html  /tools/rankpulse-ai/  301!
-/clinics  /pos/clinics-hms/  301!
-/clinics.html  /pos/clinics-hms/  301!
-/clinic  /pos/clinics-hms/  301!
-/clinic.html  /pos/clinics-hms/  301!
-/restaurants  /pos/restaurants-cafes/  301!
-/restaurants.html  /pos/restaurants-cafes/  301!
-/restaurant  /pos/restaurants-cafes/  301!
-/restaurant.html  /pos/restaurants-cafes/  301!
-/pharmacy  /pos/pharmacy-medical/  301!
-/pharmacy.html  /pos/pharmacy-medical/  301!
-/retail  /pos/retail-mart/  301!
-/retail.html  /pos/retail-mart/  301!
+/cloud-pos-saas  /products/  301!
+/cloud-pos-saas/  /products/  301!
+/cloud-pos-saas.html  /products/  301!
+/pos  /products/  301!
+/pos/  /products/  301!
+/pos.html  /products/  301!
+/products/hms  /products/clinic-management/  301!
+/products/hms/  /products/clinic-management/  301!
+/products/hms.html  /products/clinic-management/  301!
+/pos/clinics-hms  /products/clinic-management/  301!
+/pos/clinics-hms/  /products/clinic-management/  301!
+/pos/clinics-hms.html  /products/clinic-management/  301!
+/clinics  /products/clinic-management/  301!
+/clinics/  /products/clinic-management/  301!
+/clinics.html  /products/clinic-management/  301!
+/clinic  /products/clinic-management/  301!
+/clinic/  /products/clinic-management/  301!
+/clinic.html  /products/clinic-management/  301!
+/pos/restaurants-cafes  /products/restaurant-pos/  301!
+/pos/restaurants-cafes/  /products/restaurant-pos/  301!
+/pos/restaurants-cafes.html  /products/restaurant-pos/  301!
+/restaurants  /products/restaurant-pos/  301!
+/restaurants/  /products/restaurant-pos/  301!
+/restaurants.html  /products/restaurant-pos/  301!
+/restaurant  /products/restaurant-pos/  301!
+/restaurant/  /products/restaurant-pos/  301!
+/restaurant.html  /products/restaurant-pos/  301!
+/pos/pharmacy-medical  /products/pharmacy-pos/  301!
+/pos/pharmacy-medical/  /products/pharmacy-pos/  301!
+/pos/pharmacy-medical.html  /products/pharmacy-pos/  301!
+/pharmacy  /products/pharmacy-pos/  301!
+/pharmacy/  /products/pharmacy-pos/  301!
+/pharmacy.html  /products/pharmacy-pos/  301!
+/pos/retail-mart  /products/cloud-pos/  301!
+/pos/retail-mart/  /products/cloud-pos/  301!
+/pos/retail-mart.html  /products/cloud-pos/  301!
+/retail  /products/cloud-pos/  301!
+/retail/  /products/cloud-pos/  301!
+/retail.html  /products/cloud-pos/  301!
+/portfolio  /case-studies/  301!
+/portfolio/  /case-studies/  301!
+/portfolio.html  /case-studies/  301!
+/quote  /contact/  301!
+/quote/  /contact/  301!
+/quote.html  /contact/  301!
+/terms-conditions  /terms/  301!
+/terms-conditions/  /terms/  301!
+/terms-conditions.html  /terms/  301!
 /tools/seo-auditor/* /tools/rankpulse-ai/ 301!
 
 # Rewrites & App Routes
@@ -288,15 +413,7 @@ const redirectRules = `# NOVA Studio & SaaS App Routes (Before /nova-ai 301!)
 /super-admin/*      /portal/index.html?view=super-admin 200
 /portal/super-admin /portal/index.html?view=super-admin 200
 /portal/admin       /portal/index.html?view=super-admin 200
-/tools              /tools/index.html      200
-/tools/             /tools/index.html      200
-/tools/rankpulse-ai /tools/rankpulse-ai/index.html 200
-/tools/rankpulse-ai/ /tools/rankpulse-ai/index.html 200
 /api/rankpulse/:route /api/rankpulse.php?route=:route 200
-/super-admin/nova-saas   /portal/index.html?view=super-admin 200
-/super-admin/nova-saas/* /portal/index.html?view=super-admin 200
-/pricing            /pricing.html           200
-/cloud-pos-saas     /cloud-pos-saas.html    200
 /api/subscription/card-checkout   /api/stripe-checkout.php 200
 /api/webhooks/subscription-payment /api/stripe-webhook.php 200
 /api/stripe-checkout              /api/stripe-checkout.php 200
@@ -308,7 +425,7 @@ fs.writeFileSync('_redirects', redirectRules, 'utf8');
 fs.writeFileSync('public/_redirects', redirectRules, 'utf8');
 fs.writeFileSync('dist/_redirects', redirectRules, 'utf8');
 fs.writeFileSync('digitalsnove-hostinger-cpanel/_redirects', redirectRules, 'utf8');
-console.log('✓ Wrote _redirects to root, public/, dist/, and cPanel');
+console.log('✓ Wrote _redirects');
 
 const tomlContent = `[build]
   publish = "dist"
@@ -325,13 +442,38 @@ const tomlContent = `[build]
   status = 200
 
 [[redirects]]
-  from = "/service-digital-marketing"
-  to = "/services"
+  from = "/services"
+  to = "/services/seo/"
   status = 301
 
 [[redirects]]
-  from = "/service-digital-marketing.html"
-  to = "/services"
+  from = "/service-digital-marketing"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/pricing"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/services/seo/technical-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/services/seo/ecommerce-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/services/seo/local-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/services/seo/aeo-geo"
+  to = "/services/seo/"
   status = 301
 
 [[redirects]]
@@ -340,7 +482,22 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-seo.html"
+  from = "/service-technical-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ecommerce-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-local-seo"
+  to = "/services/seo/"
+  status = 301
+
+[[redirects]]
+  from = "/service-ai-search-optimization"
   to = "/services/seo/"
   status = 301
 
@@ -350,17 +507,7 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-on-page-seo.html"
-  to = "/services/seo/"
-  status = 301
-
-[[redirects]]
   from = "/service-off-page-seo"
-  to = "/services/seo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-off-page-seo.html"
   to = "/services/seo/"
   status = 301
 
@@ -370,17 +517,7 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-content-seo.html"
-  to = "/services/seo/"
-  status = 301
-
-[[redirects]]
   from = "/service-international-seo"
-  to = "/services/seo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-international-seo.html"
   to = "/services/seo/"
   status = 301
 
@@ -390,48 +527,18 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-seo-audit-analytics.html"
-  to = "/services/seo/"
+  from = "/services/web-development/wordpress-cms"
+  to = "/services/web-development/"
   status = 301
 
 [[redirects]]
-  from = "/service-technical-seo"
-  to = "/services/seo/technical-seo/"
+  from = "/services/web-development/web-apps-portals"
+  to = "/services/web-development/"
   status = 301
 
 [[redirects]]
-  from = "/service-technical-seo.html"
-  to = "/services/seo/technical-seo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-ecommerce-seo"
-  to = "/services/seo/ecommerce-seo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-ecommerce-seo.html"
-  to = "/services/seo/ecommerce-seo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-local-seo"
-  to = "/services/seo/local-seo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-local-seo.html"
-  to = "/services/seo/local-seo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-ai-search-optimization"
-  to = "/services/seo/aeo-geo/"
-  status = 301
-
-[[redirects]]
-  from = "/service-ai-search-optimization.html"
-  to = "/services/seo/aeo-geo/"
+  from = "/services/web-development/core-web-vitals"
+  to = "/services/web-development/"
   status = 301
 
 [[redirects]]
@@ -440,7 +547,17 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-web-development.html"
+  from = "/service-wordpress-development"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-web-applications"
+  to = "/services/web-development/"
+  status = 301
+
+[[redirects]]
+  from = "/service-website-maintenance"
   to = "/services/web-development/"
   status = 301
 
@@ -450,17 +567,7 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-corporate-websites.html"
-  to = "/services/web-development/"
-  status = 301
-
-[[redirects]]
   from = "/service-landing-page-development"
-  to = "/services/web-development/"
-  status = 301
-
-[[redirects]]
-  from = "/service-landing-page-development.html"
   to = "/services/web-development/"
   status = 301
 
@@ -470,38 +577,13 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-ui-ux-design.html"
-  to = "/services/web-development/"
+  from = "/services/ecommerce/shopify"
+  to = "/services/ecommerce/"
   status = 301
 
 [[redirects]]
-  from = "/service-wordpress-development"
-  to = "/services/web-development/wordpress-cms/"
-  status = 301
-
-[[redirects]]
-  from = "/service-wordpress-development.html"
-  to = "/services/web-development/wordpress-cms/"
-  status = 301
-
-[[redirects]]
-  from = "/service-web-applications"
-  to = "/services/web-development/web-apps-portals/"
-  status = 301
-
-[[redirects]]
-  from = "/service-web-applications.html"
-  to = "/services/web-development/web-apps-portals/"
-  status = 301
-
-[[redirects]]
-  from = "/service-website-maintenance"
-  to = "/services/web-development/core-web-vitals/"
-  status = 301
-
-[[redirects]]
-  from = "/service-website-maintenance.html"
-  to = "/services/web-development/core-web-vitals/"
+  from = "/services/ecommerce/woocommerce-cro"
+  to = "/services/ecommerce/"
   status = 301
 
 [[redirects]]
@@ -510,7 +592,12 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-ecommerce.html"
+  from = "/service-shopify-development"
+  to = "/services/ecommerce/"
+  status = 301
+
+[[redirects]]
+  from = "/service-woocommerce-development"
   to = "/services/ecommerce/"
   status = 301
 
@@ -520,17 +607,7 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-checkout-optimization.html"
-  to = "/services/ecommerce/"
-  status = 301
-
-[[redirects]]
   from = "/service-mobile-commerce"
-  to = "/services/ecommerce/"
-  status = 301
-
-[[redirects]]
-  from = "/service-mobile-commerce.html"
   to = "/services/ecommerce/"
   status = 301
 
@@ -540,28 +617,13 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-global-commerce.html"
-  to = "/services/ecommerce/"
+  from = "/services/ai-automation/workflow-automation"
+  to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
-  from = "/service-shopify-development"
-  to = "/services/ecommerce/shopify/"
-  status = 301
-
-[[redirects]]
-  from = "/service-shopify-development.html"
-  to = "/services/ecommerce/shopify/"
-  status = 301
-
-[[redirects]]
-  from = "/service-woocommerce-development"
-  to = "/services/ecommerce/woocommerce-cro/"
-  status = 301
-
-[[redirects]]
-  from = "/service-woocommerce-development.html"
-  to = "/services/ecommerce/woocommerce-cro/"
+  from = "/services/ai-automation/nova-ai"
+  to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
@@ -570,77 +632,57 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-ai-automation.html"
+  from = "/nova-ai"
   to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
-  from = "/nova-ai"
-  to = "/services/ai-automation/nova-ai/"
-  status = 301
-
-[[redirects]]
-  from = "/nova-ai.html"
-  to = "/services/ai-automation/nova-ai/"
-  status = 301
-
-[[redirects]]
   from = "/nova-ai-for-business"
-  to = "/services/ai-automation/nova-ai/"
-  status = 301
-
-[[redirects]]
-  from = "/nova-ai-for-business.html"
-  to = "/services/ai-automation/nova-ai/"
+  to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
   from = "/ai-sales-assistant"
-  to = "/services/ai-automation/nova-ai/"
-  status = 301
-
-[[redirects]]
-  from = "/ai-sales-assistant.html"
-  to = "/services/ai-automation/nova-ai/"
+  to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
   from = "/ai-chatbot"
-  to = "/services/ai-automation/nova-ai/"
-  status = 301
-
-[[redirects]]
-  from = "/ai-chatbot.html"
-  to = "/services/ai-automation/nova-ai/"
+  to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
   from = "/ai-tools"
-  to = "/services/ai-automation/nova-ai/"
-  status = 301
-
-[[redirects]]
-  from = "/ai-tools.html"
-  to = "/services/ai-automation/nova-ai/"
+  to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
   from = "/service-ai-chatbots"
-  to = "/services/ai-automation/nova-ai/"
+  to = "/services/ai-automation/"
   status = 301
 
 [[redirects]]
-  from = "/service-ai-chatbots.html"
-  to = "/services/ai-automation/nova-ai/"
-  status = 301
-
-[[redirects]]
-  from = "/service-cro"
+  from = "/services/paid-ads/google-ads"
   to = "/services/paid-ads/"
   status = 301
 
 [[redirects]]
-  from = "/service-cro.html"
+  from = "/services/paid-ads/meta-ads"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-google-ads"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-meta-ads"
+  to = "/services/paid-ads/"
+  status = 301
+
+[[redirects]]
+  from = "/service-cro"
   to = "/services/paid-ads/"
   status = 301
 
@@ -650,37 +692,17 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-analytics-attribution.html"
-  to = "/services/paid-ads/"
-  status = 301
-
-[[redirects]]
-  from = "/service-google-ads"
-  to = "/services/paid-ads/google-ads/"
-  status = 301
-
-[[redirects]]
-  from = "/service-google-ads.html"
-  to = "/services/paid-ads/google-ads/"
-  status = 301
-
-[[redirects]]
-  from = "/service-meta-ads"
-  to = "/services/paid-ads/meta-ads/"
-  status = 301
-
-[[redirects]]
-  from = "/service-meta-ads.html"
-  to = "/services/paid-ads/meta-ads/"
-  status = 301
-
-[[redirects]]
-  from = "/service-graphic-design"
+  from = "/services/branding-content/logo-identity-packaging"
   to = "/services/branding-content/"
   status = 301
 
 [[redirects]]
-  from = "/service-graphic-design.html"
+  from = "/services/branding-content/conversion-copy-content"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-graphic-design"
   to = "/services/branding-content/"
   status = 301
 
@@ -690,7 +712,27 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-content-creation.html"
+  from = "/service-logo-design"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-packaging-design"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-website-copywriting"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-seo-content-writing"
+  to = "/services/branding-content/"
+  status = 301
+
+[[redirects]]
+  from = "/service-email-copywriting"
   to = "/services/branding-content/"
   status = 301
 
@@ -700,17 +742,7 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-social-media-design.html"
-  to = "/services/branding-content/"
-  status = 301
-
-[[redirects]]
   from = "/service-advertising-creatives"
-  to = "/services/branding-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-advertising-creatives.html"
   to = "/services/branding-content/"
   status = 301
 
@@ -720,17 +752,7 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-print-design.html"
-  to = "/services/branding-content/"
-  status = 301
-
-[[redirects]]
   from = "/service-pitch-deck-design"
-  to = "/services/branding-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-pitch-deck-design.html"
   to = "/services/branding-content/"
   status = 301
 
@@ -740,17 +762,7 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-ad-copywriting.html"
-  to = "/services/branding-content/"
-  status = 301
-
-[[redirects]]
   from = "/service-video-scriptwriting"
-  to = "/services/branding-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-video-scriptwriting.html"
   to = "/services/branding-content/"
   status = 301
 
@@ -760,58 +772,8 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/service-case-study-writing.html"
-  to = "/services/branding-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-logo-design"
-  to = "/services/branding-content/logo-identity-packaging/"
-  status = 301
-
-[[redirects]]
-  from = "/service-logo-design.html"
-  to = "/services/branding-content/logo-identity-packaging/"
-  status = 301
-
-[[redirects]]
-  from = "/service-packaging-design"
-  to = "/services/branding-content/logo-identity-packaging/"
-  status = 301
-
-[[redirects]]
-  from = "/service-packaging-design.html"
-  to = "/services/branding-content/logo-identity-packaging/"
-  status = 301
-
-[[redirects]]
-  from = "/service-website-copywriting"
-  to = "/services/branding-content/conversion-copy-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-website-copywriting.html"
-  to = "/services/branding-content/conversion-copy-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-seo-content-writing"
-  to = "/services/branding-content/conversion-copy-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-seo-content-writing.html"
-  to = "/services/branding-content/conversion-copy-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-email-copywriting"
-  to = "/services/branding-content/conversion-copy-content/"
-  status = 301
-
-[[redirects]]
-  from = "/service-email-copywriting.html"
-  to = "/services/branding-content/conversion-copy-content/"
+  from = "/tools"
+  to = "/tools/rankpulse-ai/"
   status = 301
 
 [[redirects]]
@@ -820,68 +782,83 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
-  from = "/tools/seo-auditor.html"
-  to = "/tools/rankpulse-ai/"
+  from = "/cloud-pos-saas"
+  to = "/products/"
+  status = 301
+
+[[redirects]]
+  from = "/pos"
+  to = "/products/"
+  status = 301
+
+[[redirects]]
+  from = "/products/hms"
+  to = "/products/clinic-management/"
+  status = 301
+
+[[redirects]]
+  from = "/pos/clinics-hms"
+  to = "/products/clinic-management/"
   status = 301
 
 [[redirects]]
   from = "/clinics"
-  to = "/pos/clinics-hms/"
-  status = 301
-
-[[redirects]]
-  from = "/clinics.html"
-  to = "/pos/clinics-hms/"
+  to = "/products/clinic-management/"
   status = 301
 
 [[redirects]]
   from = "/clinic"
-  to = "/pos/clinics-hms/"
+  to = "/products/clinic-management/"
   status = 301
 
 [[redirects]]
-  from = "/clinic.html"
-  to = "/pos/clinics-hms/"
+  from = "/pos/restaurants-cafes"
+  to = "/products/restaurant-pos/"
   status = 301
 
 [[redirects]]
   from = "/restaurants"
-  to = "/pos/restaurants-cafes/"
-  status = 301
-
-[[redirects]]
-  from = "/restaurants.html"
-  to = "/pos/restaurants-cafes/"
+  to = "/products/restaurant-pos/"
   status = 301
 
 [[redirects]]
   from = "/restaurant"
-  to = "/pos/restaurants-cafes/"
+  to = "/products/restaurant-pos/"
   status = 301
 
 [[redirects]]
-  from = "/restaurant.html"
-  to = "/pos/restaurants-cafes/"
+  from = "/pos/pharmacy-medical"
+  to = "/products/pharmacy-pos/"
   status = 301
 
 [[redirects]]
   from = "/pharmacy"
-  to = "/pos/pharmacy-medical/"
+  to = "/products/pharmacy-pos/"
   status = 301
 
 [[redirects]]
-  from = "/pharmacy.html"
-  to = "/pos/pharmacy-medical/"
+  from = "/pos/retail-mart"
+  to = "/products/cloud-pos/"
   status = 301
 
 [[redirects]]
   from = "/retail"
-  to = "/pos/retail-mart/"
+  to = "/products/cloud-pos/"
   status = 301
 
 [[redirects]]
-  from = "/retail.html"
-  to = "/pos/retail-mart/"
+  from = "/portfolio"
+  to = "/case-studies/"
+  status = 301
+
+[[redirects]]
+  from = "/quote"
+  to = "/contact/"
+  status = 301
+
+[[redirects]]
+  from = "/terms-conditions"
+  to = "/terms/"
   status = 301
 
 [[redirects]]
@@ -895,26 +872,6 @@ const tomlContent = `[build]
   status = 200
 
 [[redirects]]
-  from = "/portal/super-admin"
-  to = "/portal/index.html?view=super-admin"
-  status = 200
-
-[[redirects]]
-  from = "/portal/admin"
-  to = "/portal/index.html?view=super-admin"
-  status = 200
-
-[[redirects]]
-  from = "/pricing"
-  to = "/pricing.html"
-  status = 200
-
-[[redirects]]
-  from = "/cloud-pos-saas"
-  to = "/cloud-pos-saas.html"
-  status = 200
-
-[[redirects]]
   from = "/portal/*"
   to = "/portal/index.html"
   status = 200
@@ -925,7 +882,7 @@ console.log('✓ Wrote netlify.toml');
 
 console.log('--- 4. Updating .htaccess ---');
 const htaccessRules = `# ==============================================================================
-# DigitalSnove — Hostinger / cPanel Apache Configuration (.htaccess)
+# DigitalsNova — Hostinger / cPanel Apache Configuration (.htaccess)
 # ==============================================================================
 
 ErrorDocument 404 /404.html
@@ -938,66 +895,105 @@ ErrorDocument 404 /404.html
   RewriteRule ^nova-ai/studio/?$ nova-ai/studio/index.html [L,QSA]
 
   # Permanent Single-Hop 301 SEO Redirects (Zero Chains, Zero 404s)
-  RewriteRule ^services/$ /services [R=301,L]
-  RewriteRule ^pos/?$ /cloud-pos-saas [R=301,L]
-  RewriteRule ^service-digital-marketing(?:\.html)?/?$ /services [R=301,L]
-  RewriteRule ^service-seo(?:\.html)?/?$ /services/seo/ [R=301,L]
-  RewriteRule ^service-on-page-seo(?:\.html)?/?$ /services/seo/ [R=301,L]
-  RewriteRule ^service-off-page-seo(?:\.html)?/?$ /services/seo/ [R=301,L]
-  RewriteRule ^service-content-seo(?:\.html)?/?$ /services/seo/ [R=301,L]
-  RewriteRule ^service-international-seo(?:\.html)?/?$ /services/seo/ [R=301,L]
-  RewriteRule ^service-seo-audit-analytics(?:\.html)?/?$ /services/seo/ [R=301,L]
-  RewriteRule ^service-technical-seo(?:\.html)?/?$ /services/seo/technical-seo/ [R=301,L]
-  RewriteRule ^service-ecommerce-seo(?:\.html)?/?$ /services/seo/ecommerce-seo/ [R=301,L]
-  RewriteRule ^service-local-seo(?:\.html)?/?$ /services/seo/local-seo/ [R=301,L]
-  RewriteRule ^service-ai-search-optimization(?:\.html)?/?$ /services/seo/aeo-geo/ [R=301,L]
-  RewriteRule ^service-web-development(?:\.html)?/?$ /services/web-development/ [R=301,L]
-  RewriteRule ^service-corporate-websites(?:\.html)?/?$ /services/web-development/ [R=301,L]
-  RewriteRule ^service-landing-page-development(?:\.html)?/?$ /services/web-development/ [R=301,L]
-  RewriteRule ^service-ui-ux-design(?:\.html)?/?$ /services/web-development/ [R=301,L]
-  RewriteRule ^service-wordpress-development(?:\.html)?/?$ /services/web-development/wordpress-cms/ [R=301,L]
-  RewriteRule ^service-web-applications(?:\.html)?/?$ /services/web-development/web-apps-portals/ [R=301,L]
-  RewriteRule ^service-website-maintenance(?:\.html)?/?$ /services/web-development/core-web-vitals/ [R=301,L]
-  RewriteRule ^service-ecommerce(?:\.html)?/?$ /services/ecommerce/ [R=301,L]
-  RewriteRule ^service-checkout-optimization(?:\.html)?/?$ /services/ecommerce/ [R=301,L]
-  RewriteRule ^service-mobile-commerce(?:\.html)?/?$ /services/ecommerce/ [R=301,L]
-  RewriteRule ^service-global-commerce(?:\.html)?/?$ /services/ecommerce/ [R=301,L]
-  RewriteRule ^service-shopify-development(?:\.html)?/?$ /services/ecommerce/shopify/ [R=301,L]
-  RewriteRule ^service-woocommerce-development(?:\.html)?/?$ /services/ecommerce/woocommerce-cro/ [R=301,L]
-  RewriteRule ^service-ai-automation(?:\.html)?/?$ /services/ai-automation/ [R=301,L]
-  RewriteRule ^nova-ai(?:\.html)?/?$ /services/ai-automation/nova-ai/ [R=301,L]
-  RewriteRule ^nova-ai-for-business(?:\.html)?/?$ /services/ai-automation/nova-ai/ [R=301,L]
-  RewriteRule ^ai-sales-assistant(?:\.html)?/?$ /services/ai-automation/nova-ai/ [R=301,L]
-  RewriteRule ^ai-chatbot(?:\.html)?/?$ /services/ai-automation/nova-ai/ [R=301,L]
-  RewriteRule ^ai-tools(?:\.html)?/?$ /services/ai-automation/nova-ai/ [R=301,L]
-  RewriteRule ^service-ai-chatbots(?:\.html)?/?$ /services/ai-automation/nova-ai/ [R=301,L]
-  RewriteRule ^service-cro(?:\.html)?/?$ /services/paid-ads/ [R=301,L]
-  RewriteRule ^service-analytics-attribution(?:\.html)?/?$ /services/paid-ads/ [R=301,L]
-  RewriteRule ^service-google-ads(?:\.html)?/?$ /services/paid-ads/google-ads/ [R=301,L]
-  RewriteRule ^service-meta-ads(?:\.html)?/?$ /services/paid-ads/meta-ads/ [R=301,L]
-  RewriteRule ^service-graphic-design(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-content-creation(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-social-media-design(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-advertising-creatives(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-print-design(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-pitch-deck-design(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-ad-copywriting(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-video-scriptwriting(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-case-study-writing(?:\.html)?/?$ /services/branding-content/ [R=301,L]
-  RewriteRule ^service-logo-design(?:\.html)?/?$ /services/branding-content/logo-identity-packaging/ [R=301,L]
-  RewriteRule ^service-packaging-design(?:\.html)?/?$ /services/branding-content/logo-identity-packaging/ [R=301,L]
-  RewriteRule ^service-website-copywriting(?:\.html)?/?$ /services/branding-content/conversion-copy-content/ [R=301,L]
-  RewriteRule ^service-seo-content-writing(?:\.html)?/?$ /services/branding-content/conversion-copy-content/ [R=301,L]
-  RewriteRule ^service-email-copywriting(?:\.html)?/?$ /services/branding-content/conversion-copy-content/ [R=301,L]
+  RewriteRule ^tools/?$ /tools/rankpulse-ai/ [R=301,L]
+  RewriteRule ^tools/index\.html$ /tools/rankpulse-ai/ [R=301,L]
   RewriteRule ^tools/seo-auditor(?:/index\.html|/?)$ /tools/rankpulse-ai/ [R=301,L,QSA]
-  RewriteRule ^clinics(?:\.html)?/?$ /pos/clinics-hms/ [R=301,L]
-  RewriteRule ^clinic(?:\.html)?/?$ /pos/clinics-hms/ [R=301,L]
-  RewriteRule ^restaurants(?:\.html)?/?$ /pos/restaurants-cafes/ [R=301,L]
-  RewriteRule ^restaurant(?:\.html)?/?$ /pos/restaurants-cafes/ [R=301,L]
-  RewriteRule ^pharmacy(?:\.html)?/?$ /pos/pharmacy-medical/ [R=301,L]
-  RewriteRule ^retail(?:\.html)?/?$ /pos/retail-mart/ [R=301,L]
-
-    RewriteRule ^services$ services.html [L,QSA]
+  RewriteRule ^services(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-digital-marketing(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
+  RewriteRule ^pricing(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^services/seo/technical-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^services/seo/ecommerce-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^services/seo/local-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^services/seo/aeo-geo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-technical-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-ecommerce-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-local-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-ai-search-optimization(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-on-page-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-off-page-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-content-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-international-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^service-seo-audit-analytics(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^services/web-development/wordpress-cms(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^services/web-development/web-apps-portals(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^services/web-development/core-web-vitals(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^service-web-development(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^service-wordpress-development(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^service-web-applications(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^service-website-maintenance(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^service-corporate-websites(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^service-landing-page-development(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^service-ui-ux-design(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
+  RewriteRule ^services/ecommerce/shopify(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^services/ecommerce/woocommerce-cro(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^service-ecommerce(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^service-shopify-development(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^service-woocommerce-development(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^service-checkout-optimization(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^service-mobile-commerce(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^service-global-commerce(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
+  RewriteRule ^services/ai-automation/workflow-automation(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^services/ai-automation/nova-ai(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^service-ai-automation(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^nova-ai(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^nova-ai-for-business(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^ai-sales-assistant(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^ai-chatbot(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^ai-tools(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^service-ai-chatbots(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^services/paid-ads/google-ads(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
+  RewriteRule ^services/paid-ads/meta-ads(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
+  RewriteRule ^service-google-ads(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
+  RewriteRule ^service-meta-ads(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
+  RewriteRule ^service-cro(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
+  RewriteRule ^service-analytics-attribution(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
+  RewriteRule ^services/branding-content/logo-identity-packaging(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^services/branding-content/conversion-copy-content(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-graphic-design(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-content-creation(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-logo-design(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-packaging-design(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-website-copywriting(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-seo-content-writing(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-email-copywriting(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-social-media-design(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-advertising-creatives(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-print-design(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-pitch-deck-design(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-ad-copywriting(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-video-scriptwriting(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^service-case-study-writing(?:/index\.html|\.html)?/?$ /services/branding-content/ [R=301,L]
+  RewriteRule ^cloud-pos-saas(?:/index\.html|\.html)?/?$ /products/ [R=301,L]
+  RewriteRule ^pos(?:/index\.html|\.html)?/?$ /products/ [R=301,L]
+  RewriteRule ^products/hms(?:/index\.html|\.html)?/?$ /products/clinic-management/ [R=301,L]
+  RewriteRule ^pos/clinics-hms(?:/index\.html|\.html)?/?$ /products/clinic-management/ [R=301,L]
+  RewriteRule ^clinics(?:/index\.html|\.html)?/?$ /products/clinic-management/ [R=301,L]
+  RewriteRule ^clinic(?:/index\.html|\.html)?/?$ /products/clinic-management/ [R=301,L]
+  RewriteRule ^pos/restaurants-cafes(?:/index\.html|\.html)?/?$ /products/restaurant-pos/ [R=301,L]
+  RewriteRule ^restaurants(?:/index\.html|\.html)?/?$ /products/restaurant-pos/ [R=301,L]
+  RewriteRule ^restaurant(?:/index\.html|\.html)?/?$ /products/restaurant-pos/ [R=301,L]
+  RewriteRule ^pos/pharmacy-medical(?:/index\.html|\.html)?/?$ /products/pharmacy-pos/ [R=301,L]
+  RewriteRule ^pharmacy(?:/index\.html|\.html)?/?$ /products/pharmacy-pos/ [R=301,L]
+  RewriteRule ^pos/retail-mart(?:/index\.html|\.html)?/?$ /products/cloud-pos/ [R=301,L]
+  RewriteRule ^retail(?:/index\.html|\.html)?/?$ /products/cloud-pos/ [R=301,L]
+  RewriteRule ^portfolio(?:/index\.html|\.html)?/?$ /case-studies/ [R=301,L]
+  RewriteRule ^quote(?:/index\.html|\.html)?/?$ /contact/ [R=301,L]
+  RewriteRule ^terms-conditions(?:/index\.html|\.html)?/?$ /terms/ [R=301,L]
+  RewriteRule ^about(?:\.html)$ /about/ [R=301,L]
+  RewriteRule ^about$ /about/ [R=301,L]
+  RewriteRule ^contact(?:\.html)$ /contact/ [R=301,L]
+  RewriteRule ^contact$ /contact/ [R=301,L]
+  RewriteRule ^blog(?:\.html)$ /blog/ [R=301,L]
+  RewriteRule ^blog$ /blog/ [R=301,L]
+  RewriteRule ^privacy-policy(?:\.html)$ /privacy-policy/ [R=301,L]
+  RewriteRule ^privacy-policy$ /privacy-policy/ [R=301,L]
+  RewriteRule ^terms(?:\.html)$ /terms/ [R=301,L]
+  RewriteRule ^terms$ /terms/ [R=301,L]
+  RewriteRule ^case-studies(?:\.html)$ /case-studies/ [R=301,L]
+  RewriteRule ^case-studies$ /case-studies/ [R=301,L]
+  RewriteRule ^sitemap(?:\.html)$ /sitemap/ [R=301,L]
+  RewriteRule ^sitemap$ /sitemap/ [R=301,L]
 
   # Dedicated Super Admin SaaS Control Panel & API Routes
   RewriteRule ^admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
@@ -1005,7 +1001,6 @@ ErrorDocument 404 /404.html
   RewriteRule ^portal/super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^portal/admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^tools/rankpulse-ai/?$ tools/rankpulse-ai/index.html [L,QSA]
-  RewriteRule ^tools/?$ tools/index.html [L,QSA]
   RewriteRule ^api/rankpulse/([A-Za-z0-9_-]+)/?$ api/rankpulse.php?route=$1 [L,QSA]
 
   # Automated Stripe & Card Payment Gateway Endpoints
@@ -1016,19 +1011,18 @@ ErrorDocument 404 /404.html
   RewriteRule ^portal/api/subscription/card-checkout/?$ portal/api/stripe-checkout.php [L,QSA]
   RewriteRule ^portal/api/webhooks/subscription-payment/?$ portal/api/stripe-webhook.php [L,QSA]
 
-  # Enforce trailing slash on canonical pillar/subpage/pos directories (zero duplicate URLs)
+  # Enforce trailing slash on subfolder directories
   RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^((?:services|pos|tools)/.*[^/])$ /$1/ [R=301,L]
+  RewriteRule ^((?:services|products|tools|case-studies|about|contact|blog|privacy-policy|terms|sitemap)(?:/.*)?[^/])$ /$1/ [R=301,L]
 
   # Redirect /index.html and /dir/index.html to / and /dir/
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /.*index\.html\ HTTP/ [NC]
   RewriteRule ^(.*)index\.html$ /$1 [R=301,L]
 
-  # Clean URLs for root .html pages
+  # Clean URLs for any residual root .html pages
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([^.]+)\.html\ HTTP/ [NC]
   RewriteRule ^ %1 [R=301,L]
 
-  # Serve root .html silently without extension
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}\.html -f
   RewriteRule ^(.*)$ $1.html [L]

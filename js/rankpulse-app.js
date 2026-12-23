@@ -870,7 +870,63 @@
     });
     document.getElementById('rp-csv-btn')?.addEventListener('click', () => exportFile('csv'));
     document.getElementById('rp-json-btn')?.addEventListener('click', () => exportFile('json'));
-    document.getElementById('rp-print-btn')?.addEventListener('click', printFullReport);
+    document.getElementById('rp-print-btn')?.addEventListener('click', () => {
+      const p = activePage();
+      if (!p) return setStatus('Run an audit first before exporting PDF.', 0);
+      let unlocked = '';
+      try { unlocked = sessionStorage.getItem('rp_pdf_unlocked') || ''; } catch (_) {}
+      if (unlocked) {
+        printFullReport();
+        return;
+      }
+      const gateModal = document.getElementById('rp-pdf-gate-modal');
+      if (gateModal) {
+        const urlInput = document.getElementById('rp-pdf-url');
+        if (urlInput && !urlInput.value) urlInput.value = p.url || '';
+        gateModal.hidden = false;
+      } else {
+        printFullReport();
+      }
+    });
+    document.getElementById('rp-pdf-gate-close')?.addEventListener('click', () => {
+      const gm = document.getElementById('rp-pdf-gate-modal');
+      if (gm) gm.hidden = true;
+    });
+    document.getElementById('rp-pdf-gate-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = (document.getElementById('rp-pdf-name')?.value || '').trim();
+      const email = (document.getElementById('rp-pdf-email')?.value || '').trim();
+      const phone = (document.getElementById('rp-pdf-phone')?.value || '').trim();
+      const siteUrl = (document.getElementById('rp-pdf-url')?.value || activePage()?.url || '').trim();
+      const st = document.getElementById('rp-pdf-gate-status');
+      if (!name || !email || !email.includes('@')) {
+        if (st) st.textContent = 'Please enter your name and valid work email.';
+        return;
+      }
+      if (st) st.textContent = 'Unlocking executive PDF dossier...';
+      try {
+        await fetch('/api/sync.php?action=submit_lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            email,
+            phone: phone || 'Not Provided',
+            service: 'RankPulse AI Full PDF Dossier',
+            website: siteUrl,
+            notes: `Unlocked full PDF audit export for ${siteUrl}`,
+            source: 'rankpulse_pdf_gate'
+          })
+        });
+      } catch (_) {}
+      try { sessionStorage.setItem('rp_pdf_unlocked', email); } catch (_) {}
+      const btn = document.getElementById('rp-print-btn');
+      if (btn) btn.textContent = 'PDF Unlocked ✓';
+      const gm = document.getElementById('rp-pdf-gate-modal');
+      if (gm) gm.hidden = true;
+      if (st) st.textContent = '';
+      printFullReport();
+    });
     document.getElementById('rp-zoom-close')?.addEventListener('click', () => { document.getElementById('rp-zoom-modal').hidden = true; });
 
     document.getElementById('rp-share-btn')?.addEventListener('click', async () => {
