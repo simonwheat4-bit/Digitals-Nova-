@@ -433,6 +433,11 @@
   status = 301
 
 [[redirects]]
+  from = "/admin/rankpulse"
+  to = "/admin/rankpulse/index.html"
+  status = 200
+
+[[redirects]]
   from = "/admin"
   to = "/portal/index.html?view=super-admin"
   status = 200

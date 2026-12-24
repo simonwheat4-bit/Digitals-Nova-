@@ -31,6 +31,11 @@
     progressTimer: null,
     activeJobId: '',
     cancelRequested: false,
+    actor: null,
+    plans: [],
+    workspaces: [],
+    selectedUpgradePlan: '',
+    authMode: 'signin',
   };
 
   function getSessionId() {
@@ -54,9 +59,15 @@
   }
 
   async function apiReq(route, method, body, signal) {
+    const hdrs = { 'Content-Type': 'application/json', 'X-RankPulse-Session': getSessionId() };
+    try {
+      const tok = localStorage.getItem('rpUserToken') || localStorage.getItem('dnNovaToken') || '';
+      if (tok) hdrs['Authorization'] = `Bearer ${tok}`;
+    } catch {}
     const res = await fetch(rpUrl(route), {
       method: method || 'GET',
-      headers: { 'Content-Type': 'application/json', 'X-RankPulse-Session': getSessionId() },
+      credentials: 'include',
+      headers: hdrs,
       body: body ? JSON.stringify(body) : undefined,
       signal,
     });
@@ -198,32 +209,52 @@
       `<span class="rp-badge ${st.status === 'completed' ? 'rp-st-pass' : (st.status === 'not_tested' ? 'rp-st-review' : 'rp-st-unknown')}" title="${esc(st.detail)}">${esc(st.label)}: ${esc(st.status.replace('_', ' '))}</span>`
     ).join('') : '';
 
+    const cop = r.copilot || {};
+    const cSc = cop.scores || {};
+    const oScore = typeof cSc.overall === 'number' ? cSc.overall : p.overall;
+    const seoScore = typeof cSc.seo === 'number' ? cSc.seo : (p.scores?.['Technical SEO'] ?? oScore);
+    const aeoScore = typeof cSc.aeo === 'number' ? cSc.aeo : (p.scores?.['AEO'] ?? null);
+    const geoScore = typeof cSc.geo === 'number' ? cSc.geo : (p.scores?.['GEO'] ?? null);
+    const vDelta = r.verificationDelta;
+    const deltaHtml = vDelta ? `<span class="rp-delta-pill">Before: ${vDelta.beforeScore}% &rarr; After: ${vDelta.afterScore}% (${vDelta.delta >= 0 ? '+' : ''}${vDelta.delta}%)</span>` : '';
+
     return `<div class="rp-section-card">
       <div class="rp-section-head">
         <div style="display:flex;align-items:center;gap:12px;">
           <img src="${esc(p.faviconUrl || '/assets/logo.svg')}" alt="" width="34" height="34" style="border-radius:8px;border:1px solid var(--rp-line);background:#FFF;" onerror="this.src='/assets/logo.svg'">
           <div>
             <h2>${esc(p.url)}</h2>
-            <p class="rp-muted">CMS/Stack: <strong>${esc(p.platform)}</strong> &middot; Business: <strong>${esc(cls.businessType)}${cls.secondaryIndustry ? ' / ' + esc(cls.secondaryIndustry) : ''}</strong> &middot; Page Type: <strong>${esc(cls.pageType)}</strong> &middot; Discovered URLs: <strong>${r.pages?.[0]?.childPagesDiscovered?.length || p.internalCount || 0}</strong> &middot; Audited: <strong>${r.pages.length}</strong>${typeof sw.sitewideScore === 'number' ? ` &middot; Site-Wide Avg: <strong>${sw.sitewideScore}%</strong>` : ''}</p>
+            <p class="rp-muted">CMS/Stack: <strong>${esc(p.platform)}</strong> &middot; Business: <strong>${esc(cls.businessType)}${cls.secondaryIndustry ? ' / ' + esc(cls.secondaryIndustry) : ''}</strong> &middot; Audited: <strong>${r.pages.length}</strong>${typeof sw.sitewideScore === 'number' ? ` &middot; Site-Wide Avg: <strong>${sw.sitewideScore}%</strong>` : ''}</p>
           </div>
         </div>
-        <span class="rp-badge rp-st-unknown">Diagnostic Score (Not Official Google Rank)</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          ${deltaHtml}
+          <button type="button" id="rp-verify-fix-top" class="rp-btn-sm" style="border-color:var(--rp-accent);color:var(--rp-accent);font-weight:700;">&#8635; Re-Analyze &amp; Verify Fix</button>
+          <span class="rp-badge rp-st-unknown">Diagnostic Score</span>
+        </div>
       </div>
 
       ${pipBadges ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${pipBadges}</div>` : ''}
 
+      <div class="rp-scores-4">
+        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">Overall Score</div><div class="rp-score-num" style="color:var(--rp-accent);">${typeof oScore === 'number' ? oScore : '—'}<small style="font-size:13px;">/100</small></div></div><button type="button" class="rp-btn-sm" data-jump-mod="pinpoint">Fixes &rarr;</button></div>
+        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">SEO Score</div><div class="rp-score-num">${typeof seoScore === 'number' ? seoScore : '—'}<small style="font-size:13px;">/100</small></div></div><button type="button" class="rp-btn-sm" data-jump-mod="technical">Details</button></div>
+        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">AEO Score</div><div class="rp-score-num">${typeof aeoScore === 'number' ? aeoScore : '—'}<small style="font-size:13px;">/100</small></div></div><button type="button" class="rp-btn-sm" data-jump-mod="aeo">Details</button></div>
+        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">GEO Score</div><div class="rp-score-num">${typeof geoScore === 'number' ? geoScore : '—'}<small style="font-size:13px;">/100</small></div></div><button type="button" class="rp-btn-sm" data-jump-mod="geo">Details</button></div>
+      </div>
+
       <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-bottom:16px;">
-        ${gaugeSvg(p.overall, p.overall !== null ? 'Page Score' : 'Partial')}
+        ${gaugeSvg(oScore, typeof oScore === 'number' ? 'Copilot Index' : 'Partial')}
         <div class="rp-grid-4" style="flex:1;min-width:280px;">
           <div class="rp-kpi-box"><div class="rp-kpi-lbl">Site-Wide Score (${r.pages.length} Pages)</div><div class="rp-kpi-val" style="color:var(--rp-accent);">${typeof sw.sitewideScore === 'number' ? sw.sitewideScore + '%' : (typeof p.overall === 'number' ? p.overall + '%' : 'Partial')}</div></div>
           <div class="rp-kpi-box"><div class="rp-kpi-lbl">Critical / Warnings</div><div class="rp-kpi-val" style="color:var(--rp-fail);">${sw.totalCritical ?? cnt.critical ?? 0} <span style="font-size:15px;color:#CA8A04;">/ ${sw.totalWarnings ?? cnt.warning ?? 0}</span></div></div>
           <div class="rp-kpi-box"><div class="rp-kpi-lbl">Passed Checks (Total)</div><div class="rp-kpi-val" style="color:var(--rp-pass);">${sw.totalPassed ?? cnt.pass ?? 0}</div></div>
-          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Not Tested / Manual</div><div class="rp-kpi-val">${(cnt.unavailable || 0) + (cnt.manual || 0)}</div></div>
+          <div class="rp-kpi-box"><div class="rp-kpi-lbl">Cannibalization Alerts</div><div class="rp-kpi-val">${(r.antiCannibalization?.cannibalizationAlerts || []).length}</div></div>
         </div>
       </div>
 
       <div class="rp-grid-3" style="margin-bottom:14px;">
-        <div class="rp-kpi-box"><div class="rp-kpi-lbl">Coverage &amp; Confidence</div><div style="font-weight:700;margin-top:4px;">${p.coveragePct || 0}% Automated &middot; Confidence: ${esc(p.confidence)}</div><div class="rp-muted" style="font-size:12px;">HTTP ${p.statusCode} (${p.fetchMs}ms) &middot; Duplicates: ${esc(r.duplicates?.status || 'Single-page')}</div></div>
+        <div class="rp-kpi-box"><div class="rp-kpi-lbl">Coverage &amp; Confidence</div><div style="font-weight:700;margin-top:4px;">${p.coveragePct || 0}% Automated &middot; Confidence: ${esc(p.confidence)}</div><div class="rp-muted" style="font-size:12px;">HTTP ${p.statusCode} (${p.fetchMs}ms) &middot; Indexed Snapshots: ${r.antiCannibalization?.indexedCount || 1}</div></div>
         <div class="rp-kpi-box"><div class="rp-kpi-lbl">Responsive Browser Test</div><div style="font-weight:700;margin-top:4px;">${esc(respTxt)}</div><button type="button" class="rp-btn-sm" style="margin-top:6px;" data-jump-mod="responsive">Open Responsive Checker</button></div>
         <div class="rp-kpi-box"><div class="rp-kpi-lbl">Performance (Mobile / Desktop)</div><div style="font-weight:700;margin-top:4px;">Mobile: ${esc(psiMob)} &middot; Desktop: ${esc(psiDsk)}</div><button type="button" class="rp-btn-sm" style="margin-top:6px;" data-jump-mod="performance">Open Performance</button></div>
       </div>
@@ -233,7 +264,7 @@
     </div>
 
     <div class="rp-section-card">
-      <div class="rp-section-head"><h2>Top Priority Recommendations</h2><button type="button" class="rp-btn-sm" data-jump-mod="recommendations">View All &rarr;</button></div>
+      <div class="rp-section-head"><h2>Top Priority Recommendations</h2><button type="button" class="rp-btn-sm" data-jump-mod="pinpoint">Open Pinpoint Copy-Paste Fixes &rarr;</button></div>
       <div class="rp-table-wrap"><table class="rp-table"><thead><tr><th>Actionable Issue</th><th>Priority</th><th>Action</th></tr></thead><tbody>${recs || '<tr><td colspan="3">No critical or warning issues detected.</td></tr>'}</tbody></table></div>
     </div>`;
   }
@@ -464,15 +495,18 @@
     const p = activePage();
     const emptyEl = document.getElementById('rp-empty-state');
     document.querySelectorAll('.rp-mod-pane').forEach((s) => { s.hidden = true; });
-    document.querySelectorAll('.rp-nav-item').forEach((b) => b.classList.toggle('active', b.dataset.module === state.activeModule));
+    document.querySelectorAll('.rp-nav-item, .rp-top-tab').forEach((b) => b.classList.toggle('active', b.dataset.module === state.activeModule));
 
     // Workspace modules accessible even before auditing a URL:
-    if (['history', 'integrations', 'settings'].includes(state.activeModule)) {
+    if (['history', 'integrations', 'settings', 'workspaces'].includes(state.activeModule)) {
       if (emptyEl) emptyEl.hidden = true;
       const sec = document.getElementById(`mod-${state.activeModule}`);
       if (!sec) return;
       sec.hidden = false;
-      if (state.activeModule === 'history') {
+      if (state.activeModule === 'workspaces') {
+        sec.innerHTML = renderWorkspacesModule();
+        loadWorkspaces();
+      } else if (state.activeModule === 'history') {
         sec.innerHTML = `<div class="rp-section-card"><div class="rp-section-head"><h2>Audit History</h2><button type="button" class="rp-btn-sm" id="rp-reload-hist-btn">Refresh</button></div><div id="rp-history-list"><p class="rp-muted">Loading workspace history...</p></div></div>`;
         loadHistory();
       } else if (state.activeModule === 'integrations') {
@@ -504,6 +538,8 @@
 
     const m = state.activeModule;
     if (m === 'overview') sec.innerHTML = renderOverview(p);
+    else if (m === 'pinpoint') sec.innerHTML = renderPinpointModule(p);
+    else if (m === 'contentgaps') sec.innerHTML = renderContentGapsModule(p);
     else if (m === 'recommendations') {
       const list = (p.checks || []).filter((c) => c.state === 'critical' || c.state === 'review').map((c, i) => buildFindingCard(c, i, p.url)).join('');
       sec.innerHTML = `<div class="rp-section-card"><div class="rp-section-head"><div><h2>Prioritized Recommendations</h2><p class="rp-muted">Actionable Critical &amp; Warning findings sorted by SEO impact.</p></div></div>${list || '<p class="rp-muted">No actionable recommendations found.</p>'}</div>`;
@@ -558,21 +594,13 @@
           <div class="rp-kpi-box"><div class="rp-kpi-lbl">SPF &amp; DMARC Email Auth</div><div style="font-size:12px;margin-top:4px;"><strong>SPF:</strong> ${esc(dns.spfRecord || 'Not Detected')}<br><strong>DMARC:</strong> ${esc(dns.dmarcRecord || 'Not Detected')}</div></div>
         </div>
       </div>`;
-    } else if (m === 'local') sec.innerHTML = renderCategoryCard(p, ['Local SEO'], 'Local SEO & NAP Consistency', '');
+    } else if (m === 'local') sec.innerHTML = renderLocalSeoModule(p) + renderCategoryCard(p, ['Local SEO'], 'Local SEO & NAP Consistency', '');
     else if (m === 'ecommerce') sec.innerHTML = renderCategoryCard(p, ['Ecommerce SEO'], 'E-Commerce Schema & Merchant Identity', 'Evaluates Organization/WebSite & policies on homepages; Product & Offer strictly on product pages.');
     else if (m === 'international') sec.innerHTML = renderCategoryCard(p, ['International SEO'], 'International SEO & Hreflang', '');
     else if (m === 'social') sec.innerHTML = renderCategoryCard(p, ['Social & Tracking'], 'Open Graph, Social & Analytics Tags', '');
     else if (m === 'security') sec.innerHTML = renderCategoryCard(p, ['Security'], 'Transport Security Headers & DNS Protection', '');
     else if (m === 'competitors') {
-      const cRows = (state.compareData?.comparison || []).map((x) => `<tr><td>${esc(x.url)}</td><td>${esc(x.platform)}</td><td>${x.overall ?? '—'}%</td><td>${x.fetchMs}ms</td><td>${x.wordCount}</td><td>${x.internalLinks}</td><td>${x.hsts ? 'Yes' : 'No'}</td></tr>`).join('');
-      sec.innerHTML = `<div class="rp-section-card">
-        <div class="rp-section-head"><div><h2>Competitor Comparison</h2><p class="rp-muted">Side-by-side live measurable metrics (never fabricated rankings/search volumes).</p></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <input id="rp-comp-inline" type="text" class="rp-input-sm" style="flex:1;min-width:240px;" value="${esc(document.getElementById('rp-competitors')?.value || '')}" placeholder="https://competitor1.com, https://competitor2.com">
-          <button type="button" id="rp-btn-compare" class="rp-btn-primary" style="height:34px;font-size:12.5px;">Compare Competitors</button>
-        </div>
-        <div id="rp-compare-out" class="rp-table-wrap">${cRows ? `<table class="rp-table"><thead><tr><th>Website</th><th>Platform</th><th>Score</th><th>Fetch</th><th>Words</th><th>Internal Links</th><th>HSTS</th></tr></thead><tbody>${cRows}</tbody></table>` : '<p class="rp-muted">Enter up to 3 competitor URLs above to run side-by-side measurements.</p>'}</div>
-      </div>`;
+      sec.innerHTML = renderCompetitorsAndSerpModule(p);
     } else if (m === 'fixer') sec.innerHTML = renderFixerModule(p);
     else if (m === 'copilot') {
       const msgs = state.copilotMsgs.map((mg) => `<div class="rp-msg ${mg.role === 'user' ? 'rp-msg-user' : 'rp-msg-bot'}">${esc(mg.text)}</div>`).join('');
@@ -671,6 +699,10 @@
     const competitors = compRaw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 3);
     const pagesLimit = Number(document.getElementById('rp-pages')?.value || 3);
     const keyword = document.getElementById('rp-keyword')?.value?.trim() || '';
+    const country = document.getElementById('rp-country')?.value?.trim() || 'PK';
+    const city = document.getElementById('rp-city')?.value?.trim() || '';
+    const brandTone = document.getElementById('rp-lang')?.value?.trim() || 'authoritative';
+    const businessCategory = document.getElementById('rp-industry')?.value?.trim() || '';
 
     // Targeted selected-URL crawl falls back cleanly to direct multi-URL endpoint
     if (extraBody?.selectedUrls?.length) {
@@ -691,7 +723,11 @@
     // Unified 1-Click Centralized Audit Orchestration Job
     setStatus('Orchestrating complete website audit job (Discovery -> Multi-Page -> AI -> Browser -> CWV)...', 8);
     try {
-      const startRes = await apiReq('job_start', 'POST', { url: targetUrl, keyword, pages: pagesLimit, competitors }, state.controller.signal);
+      const startRes = await apiReq('job_start', 'POST', {
+        url: targetUrl, keyword, pages: pagesLimit, competitors, country, city, brandTone, businessCategory,
+        workspaceId: extraBody?.workspaceId || '',
+        clientName: extraBody?.clientName || '',
+      }, state.controller.signal);
       state.activeJobId = startRes.jobId;
       renderPipelineLive(startRes.stages);
       setStatus(`Job ${startRes.jobId}: ${startRes.stages?.[startRes.currentStage]?.detail || 'Running modules...'}`, startRes.progressPct || 15);
@@ -703,7 +739,8 @@
         if (state.cancelRequested || state.controller.signal.aborted) break;
 
         const stRes = await fetch(rpUrl('job_status', { jobId: state.activeJobId }), {
-          headers: { 'X-RankPulse-Session': getSessionId() },
+          credentials: 'include',
+          headers: Object.assign({ 'X-RankPulse-Session': getSessionId() }, (localStorage.getItem('rpUserToken') ? { 'Authorization': 'Bearer ' + localStorage.getItem('rpUserToken') } : {})),
           signal: state.controller.signal,
         }).then((r) => r.json());
 
@@ -773,11 +810,16 @@
     const psiTxt = state.psiMobile?.available
       ? `Mobile Perf=${state.psiMobile.lighthouseScores?.performance ?? 'n/a'}% (LCP ${state.psiMobile.labMetrics?.lcp ?? 'n/a'}) · Desktop Perf=${state.psiDesktop?.lighthouseScores?.performance ?? 'n/a'}%`
       : `Not Tested (${state.psiMobile?.reason || 'API quota/key unavailable'})`;
+    const cop = r.copilot || {};
+    const cSc = cop.scores || {};
+    const gapSum = r.serpAndCompetitors?.gaps || {};
+    const hiFixes = (cop.priorityChecklist?.highImpact || []).map((fx) => `<li><strong>${esc(fx.title)}</strong> (${esc(fx.location)}): ${esc(fx.diagnosis)}${fx.contentFix?.readyDraft && !fx.paywallLocked ? `<br><em>Draft:</em> ${esc(fx.contentFix.readyDraft)}` : ''}</li>`).join('');
+    const vDelta = r.verificationDelta ? `<p><strong>Score Verification:</strong> Before ${vDelta.beforeScore}% &rarr; After ${vDelta.afterScore}% (${vDelta.delta >= 0 ? '+' : ''}${vDelta.delta}%)</p>` : '';
     dEl.innerHTML = `
-      <div class="rp-print-block"><h1>RankPulse AI &mdash; Complete Website Intelligence Dossier</h1><p><strong>URL:</strong> ${esc(p.url)} &middot; <strong>CMS:</strong> ${esc(p.platform)} &middot; <strong>Page Score:</strong> ${p.overall ?? 'Partial'}% &middot; <strong>Site-Wide Avg:</strong> ${sw.sitewideScore ?? p.overall ?? 'Partial'}% &middot; <strong>Coverage:</strong> ${p.coveragePct}% (${esc(p.confidence)})</p><p><small>${esc(p.note || '')}</small></p></div>
-      <div class="rp-print-block"><h2>Audited Website Pages (${(r.pages || []).length})</h2><ul>${pagesRows}</ul><p>Duplicates: ${esc(r.duplicates?.status || 'Single-page')}</p></div>
-      <div class="rp-print-block"><h2>Prioritized Actionable Issues (${actionable.length})</h2><ul>${actionable.map((c) => `<li><strong>[${esc(c.severity)}] ${esc(c.name)}</strong>: ${esc(c.evidence)} &rarr; <em>Fix:</em> ${esc(c.fix)}</li>`).join('')}</ul></div>
-      <div class="rp-print-block"><h2>Content, AEO, GEO &amp; E-E-A-T Assessment (${esc(ei.modeLabel || '')})</h2><p><strong>Content:</strong> ${esc(ei.contentQuality?.summary || '')}</p><p><strong>AEO:</strong> ${esc(ei.aeo?.summary || '')}</p><p><strong>GEO:</strong> ${esc(ei.geo?.summary || '')}</p><p><strong>E-E-A-T:</strong> ${esc(ei.eeat?.summary || '')}</p></div>
+      <div class="rp-print-block"><h1>RankPulse AI &mdash; Complete SEO, AEO &amp; GEO Dossier</h1><p><strong>URL:</strong> ${esc(p.url)} &middot; <strong>CMS:</strong> ${esc(p.platform)} &middot; <strong>Overall:</strong> ${cSc.overall ?? p.overall ?? 'Partial'}/100 &middot; <strong>SEO:</strong> ${cSc.seo ?? '—'}/100 &middot; <strong>AEO:</strong> ${cSc.aeo ?? '—'}/100 &middot; <strong>GEO:</strong> ${cSc.geo ?? '—'}/100</p>${vDelta}<p><small>${esc(p.note || '')}</small></p></div>
+      <div class="rp-print-block"><h2>High-Impact Pinpoint Fixes &amp; Copy-Paste Guidance</h2><ul>${hiFixes || actionable.map((c) => `<li><strong>[${esc(c.severity)}] ${esc(c.name)}</strong>: ${esc(c.evidence)} &rarr; <em>Fix:</em> ${esc(c.fix)}</li>`).join('')}</ul></div>
+      <div class="rp-print-block"><h2>Competitor &amp; Content Gap Summary</h2><p><strong>Content Gap:</strong> ${esc(gapSum.contentGap?.summary || 'N/A')}</p><p><strong>Depth &amp; Structure:</strong> ${esc(gapSum.depthStructureGap?.summary || 'N/A')}</p><p><strong>E-E-A-T:</strong> ${esc(gapSum.eeatTrustGap?.summary || 'N/A')}</p><p><strong>AEO / GEO:</strong> ${esc(gapSum.aeoGeoGap?.summary || 'N/A')}</p></div>
+      <div class="rp-print-block"><h2>Audited Website Pages (${(r.pages || []).length})</h2><ul>${pagesRows}</ul><p>Indexed Sitemap Snapshots: ${r.antiCannibalization?.indexedCount || 1} &middot; Cannibalization Alerts: ${(r.antiCannibalization?.cannibalizationAlerts || []).length}</p></div>
       <div class="rp-print-block"><h2>Responsive Browser &amp; Core Web Vitals</h2><p><strong>Responsive Rendering:</strong> ${esc(respTxt)}</p><p><strong>Performance / CWV:</strong> ${esc(psiTxt)}</p></div>
       <div class="rp-print-block"><h2>Technology &amp; Public DNS</h2><p>Public IP: ${esc(dns.publicIp || 'n/a')} &middot; Nameservers: ${esc((dns.nameservers || []).join(', '))} &middot; SPF: ${esc(dns.spfRecord || 'Missing')} &middot; DMARC: ${esc(dns.dmarcRecord || 'Missing')}</p></div>
     `;
@@ -801,6 +843,363 @@
     a.href = URL.createObjectURL(blob);
     a.download = name;
     a.click();
+  }
+
+  function renderPinpointGroup(items, heading, badgeClass) {
+    if (!items || !items.length) return `<p class="rp-muted">No items in ${esc(heading)}.</p>`;
+    return items.map((it) => {
+      const cf = it.contentFix || {};
+      const lf = it.linkingFix || {};
+      const tf = it.technicalFix || {};
+      const locked = Boolean(it.paywallLocked);
+      const copyBlob = [tf.titleDraft ? `<title>${tf.titleDraft}</title>` : '', tf.metaDescriptionDraft ? `<meta name="description" content="${tf.metaDescriptionDraft}">` : '', tf.redirectRule301 || '', tf.codeSnippet || '', cf.readyDraft || ''].filter(Boolean).join('\n\n');
+      return `<div class="rp-fix-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="rp-badge ${badgeClass}">${esc(heading)}</span>
+            ${it.isFreeSample ? '<span class="rp-badge rp-st-pass">Free Preview Sample</span>' : ''}
+            <h3 style="margin:6px 0 4px;font-size:15.5px;">${esc(it.title)}</h3>
+            <div class="rp-muted" style="font-size:12px;"><strong>Exact Location:</strong> <code>${esc(it.location)}</code></div>
+            <p class="rp-muted" style="margin-top:4px;font-size:13px;">${esc(it.diagnosis)}</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${!locked && copyBlob ? `<button type="button" class="rp-btn-sm rp-copy-text" data-copy="${esc(copyBlob)}">Copy Fix</button>` : ''}
+            <button type="button" class="rp-btn-sm rp-verify-rule-btn" data-rule="${esc(it.ruleId)}">&#8635; Verify Fix</button>
+          </div>
+        </div>
+        ${locked ? `<div class="rp-locked-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="font-size:13px;font-weight:700;color:var(--rp-accent);">&#128274; Copy-paste Title/Meta, Internal Link Anchor &amp; JSON-LD fix locked on Free Preview</span>
+            <button type="button" class="rp-btn-primary rp-upgrade-trigger" style="height:32px;font-size:12px;padding:0 14px;">Upgrade to Unlock &rarr;</button>
+          </div>
+        </div>` : `<div class="rp-fix-grid">
+          <div class="rp-fix-box">
+            <h4>Content Fix (BLUF / Heading)</h4>
+            <div><strong>${esc(cf.heading || '')}</strong></div>
+            <p style="margin:4px 0 0;">${esc(cf.readyDraft || '')}</p>
+          </div>
+          <div class="rp-fix-box">
+            <h4>Internal &amp; Authority Linking Fix</h4>
+            <div><strong>Anchor:</strong> ${esc(lf.anchorText || '')} &rarr; <code>${esc(lf.targetUrl || '')}</code></div>
+            <p style="margin:4px 0;">${esc(lf.placementSentence || '')}</p>
+            ${lf.externalAuthoritySource ? `<a href="${esc(lf.externalAuthoritySource)}" target="_blank" rel="noopener" style="font-size:11.5px;color:var(--rp-accent);">Authoritative Source Ref &rarr;</a>` : ''}
+          </div>
+          <div class="rp-fix-box">
+            <h4>Technical / Meta / Schema / 301 Fix</h4>
+            ${tf.titleDraft ? `<div><strong>Title:</strong> <code>${esc(tf.titleDraft)}</code></div>` : ''}
+            ${tf.metaDescriptionDraft ? `<div style="margin-top:4px;"><strong>Meta:</strong> <code>${esc(tf.metaDescriptionDraft)}</code></div>` : ''}
+            ${tf.redirectRule301 ? `<pre class="rp-code" style="margin-top:6px;">${esc(tf.redirectRule301)}</pre>` : ''}
+            ${tf.codeSnippet ? `<pre class="rp-code" style="margin-top:6px;">${esc(tf.codeSnippet)}</pre>` : ''}
+          </div>
+        </div>`}
+      </div>`;
+    }).join('');
+  }
+
+  function renderPinpointModule(p) {
+    const cop = state.report?.copilot;
+    const pc = cop?.priorityChecklist;
+    if (!pc) {
+      return `<div class="rp-section-card"><h2>Pinpoint Fixes</h2><p class="rp-muted">Run a full audit to generate grouped High Impact, Medium Impact, and Growth copy-paste fixes.</p></div>`;
+    }
+    const ent = state.report?.entitlements || {};
+    return `<div class="rp-section-card">
+      <div class="rp-section-head">
+        <div><h2>Pinpoint Diagnosis &amp; Copy-Paste Fixes</h2><p class="rp-muted">Grouped by impact with exact HTML locations, BLUF content drafts, internal link anchors, JSON-LD &amp; 301 rules. Active Plan: <strong>${esc(ent.planName || 'Free Preview')}</strong></p></div>
+        <button type="button" id="rp-verify-fix-top" class="rp-btn-primary" style="height:36px;font-size:12.5px;">&#8635; Re-Analyze &amp; Verify Fix</button>
+      </div>
+      <h3 style="margin:12px 0 8px;color:var(--rp-fail);">High Impact (Fix Now)</h3>
+      ${renderPinpointGroup(pc.highImpact, 'High Impact', 'rp-st-critical')}
+      <h3 style="margin:18px 0 8px;color:#B45309;">Medium Impact (Next Step)</h3>
+      ${renderPinpointGroup(pc.mediumImpact, 'Medium Impact', 'rp-st-review')}
+      <h3 style="margin:18px 0 8px;color:var(--rp-accent);">Growth Tasks (New Content &amp; AEO)</h3>
+      ${renderPinpointGroup(pc.growthTasks, 'Growth Task', 'rp-st-pass')}
+    </div>`;
+  }
+
+  function renderContentGapsModule(p) {
+    const ac = state.report?.antiCannibalization || {};
+    const cop = state.report?.copilot || {};
+    const alerts = ac.cannibalizationAlerts || [];
+    const topics = cop.freshTopics || [];
+    const snaps = ac.snapshots || [];
+
+    return `<div class="rp-section-card">
+      <div class="rp-section-head"><div><h2>Anti-Cannibalization &amp; Sitemap Inventory</h2><p class="rp-muted">Indexed <strong>${ac.indexedCount || 1}</strong> URLs (${ac.discoveredUrlsCount || 0} discovered in sitemap/links) so fresh blog topics never duplicate your existing site.</p></div></div>
+      ${alerts.length ? alerts.map((a) => `<div class="rp-fix-card" style="border-left:4px solid var(--rp-fail);">
+        <strong>${a.overlapPct}% Keyword/Topic Overlap Detected</strong>
+        <div class="rp-muted" style="font-size:12.5px;margin-top:4px;"><code>${esc(a.urlA)}</code> &harr; <code>${esc(a.urlB)}</code></div>
+        <div style="font-size:12.5px;margin-top:4px;"><strong>Shared Tokens:</strong> ${esc((a.sharedKeywords || []).join(', '))}</div>
+        <p style="font-size:12.5px;margin:4px 0 0;">${esc(a.fixRecommendation)}</p>
+      </div>`).join('') : '<div class="rp-banner-info" style="background:var(--rp-pass-bg);border-color:#86EFAC;color:#166534;">No high-overlap cannibalization detected across indexed URLs.</div>'}
+      ${snaps.length ? `<div class="rp-table-wrap" style="margin-top:12px;"><table class="rp-table"><thead><tr><th>Indexed URL</th><th>Title / H1</th><th>Words</th></tr></thead><tbody>${snaps.slice(0, 10).map((s) => `<tr><td><code>${esc(s.url)}</code></td><td>${esc(s.title || s.h1 || '—')}</td><td>${s.wordCount || 0}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    </div>
+
+    <div class="rp-section-card">
+      <div class="rp-section-head"><div><h2>Fresh Non-Duplicate Topic Generator</h2><p class="rp-muted">Topics verified against your ${ac.indexedCount || 1} indexed pages to guarantee zero cannibalization.</p></div></div>
+      <div class="rp-grid-2">${topics.map((t) => `<div class="rp-fix-card">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="rp-badge rp-st-pass">${esc(t.intent || 'Informational')}</span>
+          <span class="rp-muted" style="font-size:11px;">${esc(t.cannibalizationCheck || '')}</span>
+        </div>
+        <h3 style="margin:8px 0 6px;font-size:15px;">${esc(t.title)}</h3>
+        <div class="rp-muted" style="font-size:12px;"><strong>Target Keywords:</strong> ${esc((t.targetKeywords || []).join(', '))}</div>
+        <ul style="margin:6px 0 6px 18px;font-size:12.5px;">${(t.outlineH2H3 || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+        <div class="rp-fix-box" style="margin-top:6px;"><strong>Featured Image Prompt:</strong> ${esc(t.featuredImagePrompt || '')}</div>
+      </div>`).join('') || '<p class="rp-muted">Run a full audit to generate fresh topics.</p>'}</div>
+    </div>`;
+  }
+
+  function renderCompetitorsAndSerpModule(p) {
+    const sc = state.report?.serpAndCompetitors || {};
+    const serp = sc.serp || {};
+    const comps = sc.competitorsAnalyzed || [];
+    const gaps = sc.gaps || {};
+    const legacyRows = (state.compareData?.comparison || []).map((x) => `<tr><td>${esc(x.url)}</td><td>${esc(x.platform)}</td><td>${x.overall ?? '—'}%</td><td>${x.fetchMs}ms</td><td>${x.wordCount}</td><td>${x.internalLinks}</td><td>${x.hsts ? 'Yes' : 'No'}</td></tr>`).join('');
+
+    return `<div class="rp-section-card">
+      <div class="rp-section-head"><div><h2>Competitor &amp; Live SERP X-Ray</h2><p class="rp-muted">Mode: <strong>${esc(serp.mode || 'direct_competitor_crawl')}</strong>${serp.reason ? ' — ' + esc(serp.reason) : ''}</p></div></div>
+      <div class="rp-grid-2" style="margin-bottom:14px;">
+        <div class="rp-fix-box"><h4>Content Gap</h4><p>${esc(gaps.contentGap?.summary || 'Run audit with competitor URLs.')}</p>${(gaps.contentGap?.paaQuestions || []).length ? `<div style="margin-top:6px;"><strong>SERP Questions:</strong> ${esc(gaps.contentGap.paaQuestions.join(' · '))}</div>` : ''}</div>
+        <div class="rp-fix-box"><h4>Depth &amp; Structure Gap</h4><p>${esc(gaps.depthStructureGap?.summary || '')}</p></div>
+        <div class="rp-fix-box"><h4>E-E-A-T &amp; Trust Gap</h4><p>${esc(gaps.eeatTrustGap?.summary || '')}</p></div>
+        <div class="rp-fix-box"><h4>AEO / GEO Gap</h4><p>${esc(gaps.aeoGeoGap?.summary || '')}</p></div>
+      </div>
+      ${comps.length ? `<div class="rp-table-wrap" style="margin-bottom:14px;"><table class="rp-table"><thead><tr><th>Competitor URL</th><th>Score</th><th>Words</th><th>H2/H3s</th><th>Citations</th><th>Schemas</th></tr></thead><tbody>${comps.map((c) => `<tr><td><code>${esc(c.url)}</code></td><td>${c.overall}%</td><td>${c.wordCount}</td><td>${c.headingsCount}</td><td>${c.citationsCount}</td><td>${esc((c.schemaTypes || []).join(', ') || 'None')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${(serp.topResults || []).length ? `<h3 style="font-size:14.5px;margin:10px 0;">Top Live Google SERP Results</h3><div class="rp-table-wrap"><table class="rp-table"><thead><tr><th>#</th><th>Title &amp; URL</th><th>Snippet</th></tr></thead><tbody>${serp.topResults.map((sr) => `<tr><td>${sr.position}</td><td><strong>${esc(sr.title)}</strong><br><small>${esc(sr.link)}</small></td><td class="rp-muted">${esc(sr.snippet)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <input id="rp-comp-inline" type="text" class="rp-input-sm" style="flex:1;min-width:240px;" value="${esc(document.getElementById('rp-competitors')?.value || '')}" placeholder="https://competitor1.com, https://competitor2.com">
+        <button type="button" id="rp-btn-compare" class="rp-btn-primary" style="height:34px;font-size:12.5px;">Compare Competitors</button>
+      </div>
+      <div id="rp-compare-out" class="rp-table-wrap" style="margin-top:10px;">${legacyRows ? `<table class="rp-table"><thead><tr><th>Website</th><th>Platform</th><th>Score</th><th>Fetch</th><th>Words</th><th>Internal Links</th><th>HSTS</th></tr></thead><tbody>${legacyRows}</tbody></table>` : ''}</div>
+    </div>`;
+  }
+
+  function renderLocalSeoModule(p) {
+    const loc = state.report?.copilot?.localSeo;
+    if (!loc) return '';
+    return `<div class="rp-section-card">
+      <div class="rp-section-head"><div><h2>Local SEO / GBP &amp; NAP Alignment</h2><p class="rp-muted">Status: <strong>${esc(loc.napStatus)}</strong> &middot; Target: <strong>${esc(loc.targetCity || 'All Cities')}, ${esc(loc.targetCountry || 'PK')}</strong></p></div></div>
+      <div class="rp-grid-4" style="margin-bottom:12px;">
+        <div class="rp-kpi-box"><div class="rp-kpi-lbl">LocalBusiness Schema</div><div style="font-weight:700;margin-top:4px;">${loc.hasLocalBusinessSchema ? 'Present' : 'Missing'}</div></div>
+        <div class="rp-kpi-box"><div class="rp-kpi-lbl">Visible Phone / NAP</div><div style="font-weight:700;margin-top:4px;">${loc.hasVisiblePhonePattern ? 'Detected' : 'Missing'}</div></div>
+        <div class="rp-kpi-box"><div class="rp-kpi-lbl">City in Title</div><div style="font-weight:700;margin-top:4px;">${loc.targetCity ? (loc.cityInTitle ? 'Yes' : 'Missing') : 'No City Set'}</div></div>
+        <div class="rp-kpi-box"><div class="rp-kpi-lbl">City in H1 / Copy</div><div style="font-weight:700;margin-top:4px;">${loc.targetCity ? (loc.cityInH1 || loc.cityInBody ? 'Present' : 'Missing') : 'No City Set'}</div></div>
+      </div>
+      <div class="rp-fix-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h4>Copy-Paste LocalBusiness JSON-LD</h4><button type="button" class="rp-btn-sm rp-copy-text" data-copy="${esc(loc.jsonLdSnippet || '')}">Copy Schema</button></div>
+        <pre class="rp-code" style="margin-top:6px;">${esc(loc.jsonLdSnippet || '')}</pre>
+      </div>
+    </div>`;
+  }
+
+  function renderWorkspacesModule() {
+    if (!state.actor?.authenticated) {
+      return `<div class="rp-section-card">
+        <h2>Saved Client Workspaces</h2>
+        <p class="rp-muted" style="margin-bottom:12px;">Sign in to save client domains, competitor lists, target cities, and scheduled weekly/bi-weekly audits.</p>
+        <button type="button" id="rp-ws-signin-prompt" class="rp-btn-primary">Sign In / Create Account &rarr;</button>
+      </div>`;
+    }
+    return `<div class="rp-section-card">
+      <div class="rp-section-head"><div><h2>Client Workspaces</h2><p class="rp-muted">Save website profiles, 2–3 competitors, target city/country, and scheduled scans.</p></div></div>
+      <form id="rp-ws-save-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px;">
+        <div class="rp-field"><label>Client / Site Name *</label><input id="rp-ws-name" type="text" required placeholder="e.g. Phlox Store"></div>
+        <div class="rp-field"><label>Website URL *</label><input id="rp-ws-url" type="url" required placeholder="https://example.com"></div>
+        <div class="rp-field"><label>Target Keyword</label><input id="rp-ws-kw" type="text" placeholder="e.g. skincare pakistan"></div>
+        <div class="rp-field"><label>Country / City</label><input id="rp-ws-city" type="text" placeholder="e.g. Karachi"></div>
+        <div class="rp-field"><label>Competitors (comma-sep)</label><input id="rp-ws-comps" type="text" placeholder="https://comp1.com, https://comp2.com"></div>
+        <div class="rp-field"><label>Recurring Schedule</label><select id="rp-ws-sched" class="rp-select"><option value="none">Manual Only</option><option value="weekly">Weekly (Pro+)</option><option value="biweekly">Bi-Weekly (Agency)</option></select></div>
+        <div style="display:flex;align-items:end;"><button type="submit" class="rp-btn-primary" style="width:100%;height:38px;">Save Workspace</button></div>
+      </form>
+      <div id="rp-ws-list"><p class="rp-muted">Loading workspaces...</p></div>
+    </div>`;
+  }
+
+  async function loadWorkspaces() {
+    const out = document.getElementById('rp-ws-list');
+    if (!out) return;
+    try {
+      const res = await apiReq('workspace_list', 'GET');
+      state.workspaces = res.workspaces || [];
+      if (!state.workspaces.length) { out.innerHTML = '<p class="rp-muted">No saved client workspaces yet.</p>'; return; }
+      out.innerHTML = `<div class="rp-table-wrap"><table class="rp-table"><thead><tr><th>Client</th><th>Website</th><th>Location</th><th>Last Score</th><th>Schedule</th><th>Actions</th></tr></thead><tbody>${state.workspaces.map((w) => `<tr>
+        <td><strong>${esc(w.client_name)}</strong></td>
+        <td><code>${esc(w.website_url)}</code></td>
+        <td>${esc(w.target_city || '—')}, ${esc(w.target_country || 'PK')}</td>
+        <td>${w.last_score !== null && w.last_score !== undefined ? w.last_score + '/100' : '—'}</td>
+        <td>${esc(w.schedule_freq || 'none')}</td>
+        <td style="display:flex;gap:6px;"><button type="button" class="rp-btn-sm rp-ws-analyze" data-id="${esc(w.id)}">Analyze Now</button><button type="button" class="rp-btn-sm rp-ws-del" data-id="${esc(w.id)}">Delete</button></td>
+      </tr>`).join('')}</tbody></table></div>`;
+    } catch (e) { out.innerHTML = `<p class="rp-muted">${esc(e.message)}</p>`; }
+  }
+
+  async function runVerifyFix(ruleId) {
+    const p = activePage();
+    if (!p) return;
+    const prevScore = state.report?.copilot?.scores?.overall ?? p.overall ?? 0;
+    setStatus(`Re-crawling ${p.url} to verify fix (${ruleId || 'full score'})...`, 40);
+    try {
+      const res = await apiReq('verify_fix', 'POST', {
+        url: p.url,
+        keyword: p.keyword || document.getElementById('rp-keyword')?.value || '',
+        country: document.getElementById('rp-country')?.value || 'PK',
+        city: document.getElementById('rp-city')?.value || '',
+        ruleId: ruleId || '',
+        previousAuditId: state.report?.auditId || '',
+        beforeScore: prevScore,
+      });
+      setStatus(`Verification complete! Before: ${prevScore}% -> After: ${res.copilot?.scores?.overall ?? res.pages?.[0]?.overall ?? '—'}%`, 100);
+      applyAuditResponse(res, false);
+      await refreshAuthActor();
+    } catch (err) {
+      setStatus(`Verify fix error: ${err.message}`, 0);
+    }
+  }
+
+  function updateSaasAccountBar() {
+    const a = state.actor;
+    if (!a) return;
+    const pb = document.getElementById('rp-plan-badge');
+    const cb = document.getElementById('rp-credits-badge');
+    const ul = document.getElementById('rp-user-label');
+    const ab = document.getElementById('rp-open-auth-btn');
+    const lb = document.getElementById('rp-logout-btn');
+    const adm = document.getElementById('rp-admin-jump');
+    if (pb) pb.textContent = a.planConfig?.name || a.plan || 'Free Preview';
+    if (cb) cb.textContent = a.isSuperAdmin ? 'Credits: Unlimited' : `Credits: ${a.creditsRemaining ?? 0} / ${a.creditsMonthly ?? 2}`;
+    if (ul) ul.textContent = a.authenticated ? `${a.name} (${a.email})` : 'Free Preview Mode · Sign in for workspaces & upgrades';
+    if (ab) ab.hidden = Boolean(a.authenticated);
+    if (lb) lb.hidden = !Boolean(a.authenticated);
+    if (adm) adm.hidden = !Boolean(a.isSuperAdmin);
+  }
+
+  async function refreshAuthActor() {
+    try {
+      const res = await apiReq('auth_me', 'GET');
+      state.actor = res.actor || null;
+      state.plans = res.plans || [];
+      updateSaasAccountBar();
+    } catch {}
+  }
+
+  function openPricingModal(defaultPlanId) {
+    const modal = document.getElementById('rp-saas-pricing-modal');
+    const grid = document.getElementById('rp-plans-grid');
+    if (!modal || !grid) return;
+    const plans = state.plans.length ? state.plans : [
+      { id: 'free', name: 'Free Preview', priceUsd: 0, highlights: ['2 preview scans/mo', '0-100 SEO/AEO/GEO scores'] },
+      { id: 'starter', name: 'Starter', priceUsd: 29, highlights: ['25 full audits/mo', 'Copy-paste fixes & PDF'] },
+      { id: 'pro', name: 'Pro Copilot', priceUsd: 79, highlights: ['100 full audits/mo', 'SERP X-Ray & Weekly Cron'] },
+      { id: 'agency', name: 'Agency Suite', priceUsd: 199, highlights: ['400 audits/mo', 'White-label PDF & 50 clients'] },
+    ];
+    grid.innerHTML = plans.map((pl) => `<div class="rp-plan-card ${pl.id === 'pro' ? 'rp-plan-featured' : ''}">
+      <div>
+        <span class="rp-badge ${pl.id === state.actor?.plan ? 'rp-st-pass' : 'rp-st-unknown'}">${pl.id === state.actor?.plan ? 'Current Plan' : esc(pl.id.toUpperCase())}</span>
+        <h3 style="margin:8px 0 4px;">${esc(pl.name)}</h3>
+        <div style="font-size:26px;font-weight:800;color:var(--rp-accent);">$${pl.priceUsd}<small style="font-size:13px;color:var(--rp-muted);">/mo</small></div>
+        <ul style="margin:10px 0 0 18px;font-size:12.5px;color:var(--rp-muted);">${(pl.highlights || []).map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+      </div>
+      ${pl.priceUsd > 0 ? `<button type="button" class="rp-btn-primary rp-select-plan-btn" data-plan="${esc(pl.id)}" style="height:36px;font-size:12.5px;">Select ${esc(pl.name)} &rarr;</button>` : '<button type="button" class="rp-btn-sm" disabled>Included Free</button>'}
+    </div>`).join('');
+    if (defaultPlanId && defaultPlanId !== 'free') {
+      state.selectedUpgradePlan = defaultPlanId;
+      const cp = document.getElementById('rp-checkout-panel');
+      if (cp) cp.hidden = false;
+      const ct = document.getElementById('rp-checkout-title');
+      if (ct) ct.textContent = `Upgrade to ${defaultPlanId.toUpperCase()} Plan`;
+    }
+    modal.hidden = false;
+  }
+
+  function wireSaasUiControls() {
+    document.getElementById('rp-open-auth-btn')?.addEventListener('click', () => {
+      document.getElementById('rp-saas-auth-modal').hidden = false;
+    });
+    document.getElementById('rp-auth-close')?.addEventListener('click', () => {
+      document.getElementById('rp-saas-auth-modal').hidden = true;
+    });
+    document.getElementById('rp-tab-signin')?.addEventListener('click', () => {
+      state.authMode = 'signin';
+      document.getElementById('rp-tab-signin').classList.add('active');
+      document.getElementById('rp-tab-signup').classList.remove('active');
+      document.getElementById('rp-auth-name-wrap').hidden = true;
+      document.getElementById('rp-auth-submit').textContent = 'Sign In →';
+    });
+    document.getElementById('rp-tab-signup')?.addEventListener('click', () => {
+      state.authMode = 'signup';
+      document.getElementById('rp-tab-signup').classList.add('active');
+      document.getElementById('rp-tab-signin').classList.remove('active');
+      document.getElementById('rp-auth-name-wrap').hidden = false;
+      document.getElementById('rp-auth-submit').textContent = 'Create Account →';
+    });
+    document.getElementById('rp-saas-auth-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = document.getElementById('rp-auth-status');
+      const email = (document.getElementById('rp-auth-email')?.value || '').trim();
+      const password = document.getElementById('rp-auth-password')?.value || '';
+      const name = (document.getElementById('rp-auth-name')?.value || '').trim();
+      try {
+        const res = await apiReq(state.authMode === 'signup' ? 'auth_register' : 'auth_login', 'POST', { name, email, password });
+        if (res.token) try { localStorage.setItem('rpUserToken', res.token); } catch {}
+        state.actor = res.actor || null;
+        updateSaasAccountBar();
+        document.getElementById('rp-saas-auth-modal').hidden = true;
+        if (st) st.textContent = '';
+        if (state.activeModule === 'workspaces') renderActiveModule();
+      } catch (err) {
+        if (st) st.textContent = err.message;
+      }
+    });
+    document.getElementById('rp-logout-btn')?.addEventListener('click', async () => {
+      try { localStorage.removeItem('rpUserToken'); } catch {}
+      await apiReq('auth_logout', 'POST', {});
+      await refreshAuthActor();
+      if (state.activeModule === 'workspaces') renderActiveModule();
+    });
+    document.getElementById('rp-open-pricing-btn')?.addEventListener('click', () => openPricingModal(''));
+    document.getElementById('rp-pricing-close')?.addEventListener('click', () => {
+      document.getElementById('rp-saas-pricing-modal').hidden = true;
+    });
+    document.getElementById('rp-plans-grid')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.rp-select-plan-btn');
+      if (!btn) return;
+      if (!state.actor?.authenticated) {
+        document.getElementById('rp-saas-pricing-modal').hidden = true;
+        document.getElementById('rp-saas-auth-modal').hidden = false;
+        return;
+      }
+      state.selectedUpgradePlan = btn.dataset.plan;
+      document.getElementById('rp-checkout-panel').hidden = false;
+      document.getElementById('rp-checkout-title').textContent = `Upgrade to ${btn.dataset.plan.toUpperCase()} Plan`;
+    });
+    document.getElementById('rp-pay-stripe')?.addEventListener('click', async () => {
+      const st = document.getElementById('rp-checkout-status');
+      try {
+        const res = await apiReq('checkout_create', 'POST', { plan: state.selectedUpgradePlan || 'starter', method: 'stripe' });
+        if (res.checkoutUrl) { location.href = res.checkoutUrl; return; }
+        if (st) st.textContent = res.message || 'Stripe checkout unavailable; submit Bank/QR reference below.';
+      } catch (err) { if (st) st.textContent = err.message; }
+    });
+    document.getElementById('rp-pay-ls')?.addEventListener('click', async () => {
+      const st = document.getElementById('rp-checkout-status');
+      try {
+        const res = await apiReq('checkout_create', 'POST', { plan: state.selectedUpgradePlan || 'starter', method: 'lemonsqueezy' });
+        if (res.checkoutUrl) { location.href = res.checkoutUrl; return; }
+        if (st) st.textContent = res.message || 'LemonSqueezy link unavailable; submit Bank/QR reference below.';
+      } catch (err) { if (st) st.textContent = err.message; }
+    });
+    document.getElementById('rp-manual-pay-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = document.getElementById('rp-checkout-status');
+      const reference = (document.getElementById('rp-pay-ref')?.value || '').trim();
+      const notes = (document.getElementById('rp-pay-notes')?.value || '').trim();
+      try {
+        const res = await apiReq('checkout_create', 'POST', { plan: state.selectedUpgradePlan || 'starter', method: 'bank_transfer', reference, notes });
+        if (st) st.textContent = res.message || 'Submitted for admin approval.';
+        await refreshAuthActor();
+      } catch (err) { if (st) st.textContent = err.message; }
+    });
   }
 
   // Event Wiring
@@ -839,6 +1238,10 @@
       if (bd) bd.hidden = true;
     });
 
+    document.getElementById('rp-quick-tabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.rp-top-tab');
+      if (btn?.dataset.module) switchModule(btn.dataset.module, true);
+    });
     document.getElementById('rp-sb-nav')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.rp-nav-item');
       if (btn?.dataset.module) switchModule(btn.dataset.module, true);
@@ -873,6 +1276,12 @@
     document.getElementById('rp-print-btn')?.addEventListener('click', () => {
       const p = activePage();
       if (!p) return setStatus('Run an audit first before exporting PDF.', 0);
+      const ent = state.report?.entitlements || {};
+      const paidUnlocked = Boolean(state.actor?.isSuperAdmin || ent.pdfExport);
+      if (paidUnlocked) {
+        printFullReport();
+        return;
+      }
       let unlocked = '';
       try { unlocked = sessionStorage.getItem('rp_pdf_unlocked') || ''; } catch (_) {}
       if (unlocked) {
@@ -885,7 +1294,7 @@
         if (urlInput && !urlInput.value) urlInput.value = p.url || '';
         gateModal.hidden = false;
       } else {
-        printFullReport();
+        openPricingModal('starter');
       }
     });
     document.getElementById('rp-pdf-gate-close')?.addEventListener('click', () => {
@@ -984,6 +1393,33 @@
       if (decBtn) {
         state.fixerDecisions[decBtn.dataset.rule] = decBtn.dataset.dec;
         return renderActiveModule();
+      }
+
+      if (e.target.closest('#rp-verify-fix-top')) return runVerifyFix('');
+      const verRule = e.target.closest('.rp-verify-rule-btn');
+      if (verRule) return runVerifyFix(verRule.dataset.rule || '');
+      if (e.target.closest('.rp-upgrade-trigger')) return openPricingModal('starter');
+      if (e.target.closest('#rp-ws-signin-prompt')) {
+        document.getElementById('rp-saas-auth-modal').hidden = false;
+        return;
+      }
+      const wsAn = e.target.closest('.rp-ws-analyze');
+      if (wsAn) {
+        const w = (state.workspaces || []).find((x) => x.id === wsAn.dataset.id);
+        if (w) {
+          document.getElementById('rp-url').value = w.website_url;
+          if (document.getElementById('rp-keyword')) document.getElementById('rp-keyword').value = w.target_keyword || '';
+          if (document.getElementById('rp-country')) document.getElementById('rp-country').value = w.target_country || 'PK';
+          if (document.getElementById('rp-city')) document.getElementById('rp-city').value = w.target_city || '';
+          if (document.getElementById('rp-competitors')) document.getElementById('rp-competitors').value = (w.competitors || []).join(', ');
+          switchModule('overview', true);
+          return runAudit({ workspaceId: w.id, clientName: w.client_name });
+        }
+      }
+      const wsDel = e.target.closest('.rp-ws-del');
+      if (wsDel) {
+        await apiReq('workspace_delete', 'POST', { id: wsDel.dataset.id });
+        return loadWorkspaces();
       }
 
       if (e.target.closest('#rp-fixer-reaudit')) return runAudit();
@@ -1097,6 +1533,24 @@
       if (e.target.id === 'rp-pages-search-inp') { state.pagesSearch = e.target.value; state.pagesPage = 1; renderActiveModule(); }
     });
     document.getElementById('rp-module-viewport')?.addEventListener('submit', async (e) => {
+      if (e.target.id === 'rp-ws-save-form') {
+        e.preventDefault();
+        try {
+          const comps = (document.getElementById('rp-ws-comps')?.value || '').split(',').map((s) => s.trim()).filter(Boolean);
+          await apiReq('workspace_save', 'POST', {
+            clientName: document.getElementById('rp-ws-name')?.value || '',
+            websiteUrl: document.getElementById('rp-ws-url')?.value || '',
+            targetKeyword: document.getElementById('rp-ws-kw')?.value || '',
+            targetCity: document.getElementById('rp-ws-city')?.value || '',
+            targetCountry: document.getElementById('rp-country')?.value || 'PK',
+            competitors: comps,
+            scheduleFreq: document.getElementById('rp-ws-sched')?.value || 'none',
+          });
+          await loadWorkspaces();
+        } catch (err) { alert(err.message); }
+        return;
+      }
+
       if (e.target.id === 'rp-copilot-form') {
         e.preventDefault();
         const inp = document.getElementById('rp-copilot-input');
@@ -1141,7 +1595,9 @@
       if (m) switchModule(m[1], false);
     });
 
-    // Bootstrap catalog, connectors & shared link
+    // Bootstrap catalog, connectors, SaaS auth & shared link
+    await refreshAuthActor();
+    wireSaasUiControls();
     try {
       const [rulesRes, connRes] = await Promise.all([apiReq('rules', 'GET'), apiReq('connectors', 'GET')]);
       state.rulesCatalog = rulesRes.rules || [];

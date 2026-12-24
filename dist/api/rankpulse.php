@@ -17,9 +17,16 @@ require_once __DIR__ . '/rankpulse/analyzer.php';
 require_once __DIR__ . '/rankpulse/storage.php';
 require_once __DIR__ . '/rankpulse/integrations.php';
 require_once __DIR__ . '/rankpulse/orchestrator.php';
+require_once __DIR__ . '/rankpulse/saas.php';
+require_once __DIR__ . '/rankpulse/copilot_engine.php';
 
+rpLoadDotEnvOnce();
 dnHandleCorsPreflight();
 dnSendApiHeaders('GET, POST, OPTIONS');
+if (php_sapi_name() !== 'cli' && !headers_sent()) {
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Tenant-Subdomain, X-RankPulse-Session, X-RankPulse-Auth');
+    header('Access-Control-Allow-Credentials: true');
+}
 
 $dataDir = dnResolveDataDir();
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -78,8 +85,21 @@ if ($route === 'rules') {
     rpJsonOut(rpLoadKnowledgeEngine());
 }
 
+if ($route === 'plans') {
+    rpJsonOut(['ok' => true, 'plans' => array_values(rpGetPlansCatalog())]);
+}
+
 if ($route === 'connectors') {
     rpJsonOut(['ok' => true, 'connectors' => rpGetConnectorStatus($dataDir)]);
+}
+
+if ($route === 'payment_webhook') {
+    if ($method !== 'POST') rpJsonErr('POST required for payment webhook.', 405);
+    try {
+        rpJsonOut(rpHandlePaymentWebhook($dataDir, (string)$rawBody));
+    } catch (Throwable $ex) {
+        rpJsonErr($ex->getMessage(), 400);
+    }
 }
 
 if ($route === 'share') {
@@ -91,7 +111,18 @@ if ($route === 'share') {
 }
 
 $ownerHash = rpResolveOwnerHash();
-$isSuperAdmin = rpIsAuthenticatedSuperAdmin($dataDir);
+$actor = rpResolveActor($dataDir);
+$isSuperAdmin = !empty($actor['isSuperAdmin']);
+
+if ($route === 'auth_me') {
+    rpJsonOut(['ok' => true, 'actor' => $actor, 'plans' => array_values(rpGetPlansCatalog())]);
+}
+
+if ($route === 'auth_logout') {
+    rpSetUserCookie('', 0);
+    if (function_exists('dnClearNovaAuthCookie')) dnClearNovaAuthCookie();
+    rpJsonOut(['ok' => true]);
+}
 
 if ($route === 'admin_status') {
     if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required for RankPulse Admin metrics.', 403);
@@ -100,8 +131,67 @@ if ($route === 'admin_status') {
         'ok' => true,
         'stats' => rpGetAdminStats($dataDir),
         'connectors' => rpGetConnectorStatus($dataDir),
-        'knowledgeEngine' => ['version' => $eng['schemaVersion'] ?? '3.0.0', 'rulesCount' => count($eng['rules'] ?? []), 'lastVerifiedDate' => $eng['lastVerifiedDate'] ?? ''],
+        'knowledgeEngine' => ['version' => $eng['schemaVersion'] ?? '4.0.0', 'rulesCount' => count($eng['rules'] ?? []), 'lastVerifiedDate' => $eng['lastVerifiedDate'] ?? ''],
     ]);
+}
+
+if ($route === 'admin_users') {
+    if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required.', 403);
+    rpJsonOut(['ok' => true, 'users' => rpAdminListUsers($dataDir), 'plans' => array_values(rpGetPlansCatalog())]);
+}
+
+if ($route === 'admin_payments') {
+    if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required.', 403);
+    rpJsonOut(['ok' => true, 'payments' => rpAdminListPayments($dataDir)]);
+}
+
+if ($route === 'admin_cron_jobs') {
+    if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required.', 403);
+    $pdo = rpOpenDb($dataDir);
+    $jobs = $pdo ? ($pdo->query('SELECT j.*, w.client_name, w.website_url FROM rp_scheduled_jobs j LEFT JOIN rp_workspaces w ON w.id = j.workspace_id ORDER BY j.next_run_at ASC')->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+    rpJsonOut(['ok' => true, 'jobs' => $jobs]);
+}
+
+if ($route === 'admin_audits') {
+    if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required.', 403);
+    rpJsonOut(['ok' => true, 'items' => rpListAuditHistory($dataDir, $ownerHash, true, 50)]);
+}
+
+if ($route === 'workspace_list') {
+    rpJsonOut(['ok' => true, 'workspaces' => rpListWorkspaces($dataDir, $actor)]);
+}
+
+if ($route === 'workspace_snapshots') {
+    if (!$actor['authenticated']) rpJsonErr('Authentication required.', 401);
+    $wsId = trim((string)($_GET['workspaceId'] ?? ''));
+    $domain = rpNormalizeHost(trim((string)($_GET['domain'] ?? '')));
+    $pdo = rpOpenDb($dataDir);
+    $snaps = [];
+    if ($pdo) {
+        if ($wsId !== '') {
+            $st = $pdo->prepare('SELECT * FROM rp_sitemap_snapshots WHERE workspace_id = ? ORDER BY scanned_at DESC LIMIT 60');
+            $st->execute([$wsId]);
+            $snaps = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } elseif ($domain !== '') {
+            $st = $pdo->prepare('SELECT * FROM rp_sitemap_snapshots WHERE domain = ? ORDER BY scanned_at DESC LIMIT 60');
+            $st->execute([$domain]);
+            $snaps = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        }
+    }
+    rpJsonOut(['ok' => true, 'snapshots' => $snaps]);
+}
+
+if ($route === 'cron_run') {
+    $cronSecret = trim((string)(getenv('RANKPULSE_CRON_SECRET') ?: ''));
+    $given = trim((string)($_GET['secret'] ?? ($body['secret'] ?? ($_SERVER['HTTP_X_CRON_SECRET'] ?? ''))));
+    if (!$isSuperAdmin && ($cronSecret === '' || !hash_equals($cronSecret, $given))) {
+        rpJsonErr('Unauthorized cron execution.', 403);
+    }
+    $superActor = [
+        'authenticated' => true, 'role' => 'SUPER_ADMIN', 'isSuperAdmin' => true, 'userId' => 'cron_system',
+        'plan' => 'agency', 'planConfig' => ['maxPagesPerScan' => 25, 'maxCompetitors' => 3, 'features' => ['copyPasteFixes' => true, 'jsonLdDownload' => true, 'pdfExport' => true, 'serpXray' => true, 'scheduledScans' => true, 'whiteLabel' => true]],
+    ];
+    rpJsonOut(rpRunDueScheduledAudits($dataDir, $superActor));
 }
 
 if ($route === 'history') {
@@ -140,7 +230,8 @@ if ($route === 'job_status') {
         'error' => $job['error'] ?? '',
     ];
     if ($job['status'] === 'completed' && !empty($job['result_json'])) {
-        $out['report'] = json_decode((string)$job['result_json'], true);
+        $rawRep = json_decode((string)$job['result_json'], true);
+        if (is_array($rawRep)) $out['report'] = rpApplyPlanRedactions($rawRep, $actor);
     }
     rpJsonOut($out);
 }
@@ -160,10 +251,109 @@ $pagesRequested = max(1, min($maxAllowedPages, intval($body['pages'] ?? 1)));
 $strategy = in_array(($body['strategy'] ?? 'mobile'), ['desktop', 'both'], true) ? $body['strategy'] : 'mobile';
 
 try {
+    if ($route === 'auth_register') {
+        $reg = rpRegisterSaasUser($dataDir, (string)($body['name'] ?? ''), (string)($body['email'] ?? ''), (string)($body['password'] ?? ''));
+        $_COOKIE['rp_user_token'] = $reg['token'];
+        $freshActor = rpResolveActor($dataDir);
+        rpJsonOut(['ok' => true, 'token' => $reg['token'], 'user' => $reg['user'], 'actor' => $freshActor]);
+    }
+
+    if ($route === 'auth_login') {
+        $log = rpLoginSaasUser($dataDir, (string)($body['email'] ?? ''), (string)($body['password'] ?? ''));
+        $_COOKIE['rp_user_token'] = $log['token'];
+        $freshActor = rpResolveActor($dataDir);
+        rpJsonOut(['ok' => true, 'token' => $log['token'], 'user' => $log['user'], 'actor' => $freshActor]);
+    }
+
+    if ($route === 'admin_login') {
+        $ident = trim((string)($body['username'] ?? ($body['email'] ?? '')));
+        $pw = trim((string)($body['password'] ?? ''));
+        $chk = dnVerifySuperAdminLogin($dataDir, $ident, $pw);
+        if (empty($chk['matched']) || empty($chk['ok'])) {
+            rpJsonErr('Invalid Super Admin credentials.', 401);
+        }
+        $sa = $chk['sa'];
+        $saUser = [
+            'id' => $sa['id'] ?? 'u_ubaid',
+            'name' => $sa['name'] ?? 'Ubaid Ur Rehman (Platform Owner)',
+            'username' => $sa['username'] ?? 'ubaid',
+            'email' => $sa['email'] ?? '',
+            'role' => 'SUPER_ADMIN',
+        ];
+        $tok = dnIssueNovaAuthToken($saUser, $dataDir);
+        dnSetNovaAuthCookie($tok, 43200);
+        rpJsonOut(['ok' => true, 'token' => $tok, 'user' => $saUser]);
+    }
+
+    if ($route === 'admin_user_update') {
+        if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required.', 403);
+        $uid = trim((string)($body['userId'] ?? ''));
+        if ($uid === '') rpJsonErr('userId required.');
+        rpJsonOut(['ok' => true, 'user' => rpAdminUpdateUser($dataDir, $uid, $body)]);
+    }
+
+    if ($route === 'admin_payment_review') {
+        if (!$isSuperAdmin) rpJsonErr('Super Admin authentication required.', 403);
+        $rid = trim((string)($body['requestId'] ?? ''));
+        $dec = trim((string)($body['decision'] ?? 'approve'));
+        if ($rid === '') rpJsonErr('requestId required.');
+        rpJsonOut(['ok' => true] + rpAdminReviewPayment($dataDir, $actor, $rid, $dec));
+    }
+
+    if ($route === 'checkout_create') {
+        rpJsonOut(['ok' => true] + rpCreateCheckoutOrManualRequest(
+            $dataDir, $actor,
+            (string)($body['plan'] ?? ''),
+            (string)($body['method'] ?? 'bank_transfer'),
+            (string)($body['reference'] ?? ''),
+            (string)($body['notes'] ?? '')
+        ));
+    }
+
+    if ($route === 'workspace_save') {
+        rpJsonOut(['ok' => true, 'workspace' => rpSaveWorkspace($dataDir, $actor, $body)]);
+    }
+
+    if ($route === 'workspace_delete') {
+        $wsId = trim((string)($body['id'] ?? ''));
+        if ($wsId === '') rpJsonErr('Workspace id required.');
+        rpJsonOut(['ok' => true, 'deleted' => rpDeleteWorkspace($dataDir, $actor, $wsId)]);
+    }
+
+    if ($route === 'copilot_audit') {
+        rpJsonOut(rpRunFullCopilotAudit($dataDir, $actor, $body));
+    }
+
+    if ($route === 'verify_fix') {
+        $body['pages'] = 1;
+        $rep = rpRunFullCopilotAudit($dataDir, $actor, $body);
+        $auditId = (string)($body['previousAuditId'] ?? ($rep['auditId'] ?? ''));
+        $targetRuleId = trim((string)($body['ruleId'] ?? ''));
+        $resolved = false;
+        if ($targetRuleId !== '' && !empty($rep['pages'][0]['checks'])) {
+            foreach ($rep['pages'][0]['checks'] as $ck) {
+                if (($ck['ruleId'] ?? '') === $targetRuleId && ($ck['state'] ?? '') === 'pass') {
+                    $resolved = true;
+                    if ($auditId !== '') {
+                        rpUpsertTask($dataDir, $auditId, $ownerHash, $targetRuleId, $rep['pages'][0]['url'], $ck['name'] ?? $targetRuleId, $ck['severity'] ?? 'medium', 'fixed');
+                        $pdo = rpOpenDb($dataDir);
+                        if ($pdo) {
+                            $pdo->prepare('UPDATE rp_tasks SET verified_fixed = 1, verified_at = ? WHERE audit_id = ? AND rule_id = ?')
+                                ->execute([date('c'), $auditId, $targetRuleId]);
+                        }
+                    }
+                }
+            }
+        }
+        $rep['verifiedRule'] = ['ruleId' => $targetRuleId, 'resolved' => $resolved];
+        rpJsonOut($rep);
+    }
+
     if ($route === 'job_start') {
         if ($targetUrl === '') rpJsonErr('Please enter a valid public http(s) URL.');
         $comps = is_array($body['competitors'] ?? null) ? $body['competitors'] : [];
-        $jobLimit = max(1, min($maxAllowedPages, intval($body['pages'] ?? 3)));
+        $maxPlanPages = intval($actor['planConfig']['maxPagesPerScan'] ?? ($isSuperAdmin ? 25 : 1));
+        $jobLimit = max(1, min($maxPlanPages, intval($body['pages'] ?? ($isSuperAdmin ? 5 : $maxPlanPages))));
         if (getenv('RANKPULSE_PROXY_ALL') === '1') {
             $proxied = rpTryReverseProxy('job_start', 'POST', [
                 'url' => $targetUrl, 'keyword' => $keyword, 'pages' => $jobLimit, 'competitors' => $comps,
@@ -173,7 +363,19 @@ try {
         if (rpCountActiveJobs($dataDir, $ownerHash) >= 2) {
             rpJsonErr('Maximum 2 concurrent audit jobs active per workspace. Wait or cancel a running job.', 429);
         }
-        rpJsonOut(['ok' => true] + rpStartOrchestratedJob($dataDir, $ownerHash, $targetUrl, $keyword, $jobLimit, $comps));
+        $creditInfo = rpConsumeScanCredit($dataDir, $actor);
+        $opts = [
+            'country' => strtoupper(substr(trim((string)($body['country'] ?? 'PK')), 0, 8)),
+            'city' => trim(strip_tags((string)($body['city'] ?? ''))),
+            'workspaceId' => trim((string)($body['workspaceId'] ?? '')),
+            'clientName' => trim(strip_tags((string)($body['clientName'] ?? ''))),
+            'brandTone' => trim(strip_tags((string)($body['brandTone'] ?? 'authoritative'))),
+            'businessCategory' => trim(strip_tags((string)($body['businessCategory'] ?? ''))),
+            'userId' => $actor['userId'] ?? '',
+            'isSuperAdmin' => $isSuperAdmin,
+            'creditsRemaining' => $creditInfo['creditsRemaining'] ?? 0,
+        ];
+        rpJsonOut(['ok' => true] + rpStartOrchestratedJob($dataDir, $ownerHash, $targetUrl, $keyword, $jobLimit, $comps, $opts));
     }
 
     if ($route === 'job_cancel') {
@@ -250,8 +452,8 @@ try {
             'pageCap' => $maxAllowedPages,
             'connectors' => rpGetConnectorStatus($dataDir),
         ];
-        $report['auditId'] = rpSaveAuditReport($dataDir, $first['url'], $keyword, $report, $ownerHash);
-        rpJsonOut($report);
+        $report['auditId'] = rpSaveAuditReport($dataDir, $first['url'], $keyword, $report, $ownerHash, ['userId' => $actor['userId'] ?? '']);
+        rpJsonOut(rpApplyPlanRedactions($report, $actor));
     }
 
     if ($route === 'responsive') {

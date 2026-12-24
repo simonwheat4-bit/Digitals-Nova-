@@ -1,13 +1,21 @@
 <?php
 // RankPulse AI — Enterprise Normalized SQLite Storage, Tenant Isolation, Tasks, Share Links & Admin
 
+function rpEnsureColumn(PDO $pdo, string $table, string $col, string $definition): void {
+    $cols = $pdo->query('PRAGMA table_info("' . $table . '")')->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($cols as $c) {
+        if (($c['name'] ?? '') === $col) return;
+    }
+    $pdo->exec('ALTER TABLE "' . $table . '" ADD COLUMN ' . $col . ' ' . $definition);
+}
+
 function rpOpenDb(string $dataDir): ?PDO {
-    static $pdo = null;
-    if ($pdo !== null) return $pdo;
+    static $pdos = [];
     if (!class_exists('PDO') || !in_array('sqlite', PDO::getAvailableDrivers(), true)) {
         return null;
     }
     $dbPath = rtrim($dataDir, "/\\") . '/rankpulse_audits.sqlite';
+    if (isset($pdos[$dbPath])) return $pdos[$dbPath];
     $pdo = new PDO('sqlite:' . $dbPath);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->exec('PRAGMA busy_timeout = 5000');
@@ -24,11 +32,13 @@ function rpOpenDb(string $dataDir): ?PDO {
         created_at TEXT NOT NULL
     )');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_created ON rankpulse_audits(created_at DESC)');
-    // Migration check for owner_hash on older V2 DBs
-    $cols = $pdo->query('PRAGMA table_info("rankpulse_audits")')->fetchAll(PDO::FETCH_ASSOC);
-    $hasOwner = false;
-    foreach ($cols as $c) if (($c['name'] ?? '') === 'owner_hash') $hasOwner = true;
-    if (!$hasOwner) $pdo->exec('ALTER TABLE rankpulse_audits ADD COLUMN owner_hash TEXT DEFAULT ""');
+    rpEnsureColumn($pdo, 'rankpulse_audits', 'owner_hash', 'TEXT DEFAULT ""');
+    rpEnsureColumn($pdo, 'rankpulse_audits', 'user_id', 'TEXT DEFAULT ""');
+    rpEnsureColumn($pdo, 'rankpulse_audits', 'workspace_id', 'TEXT DEFAULT ""');
+    rpEnsureColumn($pdo, 'rankpulse_audits', 'seo_score', 'INTEGER');
+    rpEnsureColumn($pdo, 'rankpulse_audits', 'aeo_score', 'INTEGER');
+    rpEnsureColumn($pdo, 'rankpulse_audits', 'geo_score', 'INTEGER');
+    rpEnsureColumn($pdo, 'rankpulse_audits', 'before_score', 'INTEGER');
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS rp_projects (
         id TEXT PRIMARY KEY,
@@ -88,6 +98,104 @@ function rpOpenDb(string $dataDir): ?PDO {
         updated_at TEXT NOT NULL
     )');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_jobs_owner ON rp_audit_jobs(owner_hash, created_at DESC)');
+    rpEnsureColumn($pdo, 'rp_tasks', 'verified_fixed', 'INTEGER DEFAULT 0');
+    rpEnsureColumn($pdo, 'rp_tasks', 'verified_at', 'TEXT DEFAULT ""');
+
+    // SaaS Users, Credits & Subscriptions
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_users (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT "USER",
+        plan TEXT NOT NULL DEFAULT "free",
+        credits_monthly INTEGER NOT NULL DEFAULT 2,
+        credits_used INTEGER NOT NULL DEFAULT 0,
+        credit_reset_at TEXT NOT NULL,
+        subscription_status TEXT NOT NULL DEFAULT "active",
+        billing_provider TEXT DEFAULT "",
+        external_sub_id TEXT DEFAULT "",
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_users_email ON rp_users(email)');
+
+    // Guest Preview Usage Limits (by session/IP hash + month)
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_guest_usage (
+        guest_key TEXT PRIMARY KEY,
+        scans_used INTEGER NOT NULL DEFAULT 0,
+        month_key TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )');
+
+    // Multi-Client Agency & User Workspaces
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_workspaces (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL,
+        owner_role TEXT NOT NULL DEFAULT "USER",
+        client_name TEXT NOT NULL,
+        website_url TEXT NOT NULL,
+        competitors_json TEXT DEFAULT "[]",
+        target_country TEXT DEFAULT "PK",
+        target_city TEXT DEFAULT "",
+        target_keyword TEXT DEFAULT "",
+        business_category TEXT DEFAULT "",
+        brand_tone TEXT DEFAULT "authoritative",
+        gsc_ga4_notes TEXT DEFAULT "",
+        schedule_freq TEXT DEFAULT "none",
+        next_run_at TEXT DEFAULT "",
+        last_audit_id TEXT DEFAULT "",
+        last_score INTEGER,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_ws_owner ON rp_workspaces(owner_id, updated_at DESC)');
+
+    // Sitemap Snapshots & Covered Topics (Anti-Cannibalization DB)
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_sitemap_snapshots (
+        id TEXT PRIMARY KEY,
+        workspace_id TEXT DEFAULT "",
+        domain TEXT NOT NULL,
+        url TEXT NOT NULL,
+        title TEXT DEFAULT "",
+        h1 TEXT DEFAULT "",
+        topics_json TEXT DEFAULT "[]",
+        word_count INTEGER DEFAULT 0,
+        scanned_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_snap_domain ON rp_sitemap_snapshots(domain, workspace_id)');
+
+    // Scheduled Recurring Audit Jobs
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_scheduled_jobs (
+        id TEXT PRIMARY KEY,
+        workspace_id TEXT NOT NULL,
+        frequency TEXT NOT NULL DEFAULT "weekly",
+        status TEXT NOT NULL DEFAULT "scheduled",
+        last_run_at TEXT DEFAULT "",
+        next_run_at TEXT NOT NULL,
+        last_audit_id TEXT DEFAULT "",
+        last_error TEXT DEFAULT "",
+        created_at TEXT NOT NULL
+    )');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_sched_ws ON rp_scheduled_jobs(workspace_id)');
+
+    // Manual Bank/QR & Gateway Payment Requests
+    $pdo->exec('CREATE TABLE IF NOT EXISTS rp_payment_requests (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        plan TEXT NOT NULL,
+        method TEXT NOT NULL DEFAULT "bank_transfer",
+        amount_usd REAL NOT NULL DEFAULT 0,
+        reference TEXT DEFAULT "",
+        notes TEXT DEFAULT "",
+        status TEXT NOT NULL DEFAULT "pending",
+        reviewed_by TEXT DEFAULT "",
+        created_at TEXT NOT NULL,
+        reviewed_at TEXT DEFAULT ""
+    )');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_rp_pay_user ON rp_payment_requests(user_id, created_at DESC)');
+
+    $pdos[$dbPath] = $pdo;
     return $pdo;
 }
 
@@ -116,17 +224,30 @@ function rpCheckRateLimit(string $dataDir, int $maxPerMinute = 25): bool {
     return true;
 }
 
-function rpSaveAuditReport(string $dataDir, string $url, string $keyword, array $report, string $ownerHash = ''): string {
+function rpSaveAuditReport(string $dataDir, string $url, string $keyword, array $report, string $ownerHash = '', array $meta = []): string {
     $auditId = 'rp_' . bin2hex(random_bytes(6));
     $pages = $report['pages'] ?? [];
     $first = $pages[0] ?? [];
     $createdAt = date('c');
+    $copilotScores = $report['copilot']['scores'] ?? [];
+    $overall = $copilotScores['overall'] ?? ($first['overall'] ?? null);
+    $seoScore = $copilotScores['seo'] ?? null;
+    $aeoScore = $copilotScores['aeo'] ?? null;
+    $geoScore = $copilotScores['geo'] ?? null;
+    $beforeScore = $meta['beforeScore'] ?? null;
+    $userId = (string)($meta['userId'] ?? '');
+    $workspaceId = (string)($meta['workspaceId'] ?? '');
     $summary = [
         'id' => $auditId,
         'url' => $url,
         'keyword' => $keyword,
         'pagesCount' => count($pages),
-        'overall' => $first['overall'] ?? null,
+        'overall' => $overall,
+        'seoScore' => $seoScore,
+        'aeoScore' => $aeoScore,
+        'geoScore' => $geoScore,
+        'beforeScore' => $beforeScore,
+        'workspaceId' => $workspaceId,
         'platform' => $first['platform'] ?? 'Unknown',
         'businessType' => $first['classification']['businessType'] ?? 'corporate',
         'counts' => $first['counts'] ?? [],
@@ -135,11 +256,16 @@ function rpSaveAuditReport(string $dataDir, string $url, string $keyword, array 
     ];
     $pdo = rpOpenDb($dataDir);
     if ($pdo) {
-        $stmt = $pdo->prepare('INSERT INTO rankpulse_audits(id, target_url, keyword, pages_audited, overall_score, owner_hash, summary_json, report_json, created_at) VALUES(?,?,?,?,?,?,?,?,?)');
+        $stmt = $pdo->prepare('INSERT INTO rankpulse_audits(id, target_url, keyword, pages_audited, overall_score, owner_hash, user_id, workspace_id, seo_score, aeo_score, geo_score, before_score, summary_json, report_json, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         $stmt->execute([
-            $auditId, $url, $keyword, count($pages), $first['overall'] ?? null,
-            $ownerHash, json_encode($summary, JSON_UNESCAPED_UNICODE), json_encode($report, JSON_UNESCAPED_UNICODE), $createdAt
+            $auditId, $url, $keyword, count($pages), $overall,
+            $ownerHash, $userId, $workspaceId, $seoScore, $aeoScore, $geoScore, $beforeScore,
+            json_encode($summary, JSON_UNESCAPED_UNICODE), json_encode($report, JSON_UNESCAPED_UNICODE), $createdAt
         ]);
+        if ($workspaceId !== '') {
+            $pdo->prepare('UPDATE rp_workspaces SET last_audit_id = ?, last_score = ?, updated_at = ? WHERE id = ?')
+                ->execute([$auditId, $overall, $createdAt, $workspaceId]);
+        }
         // Auto-register project domain cleanly for this workspace owner
         $dom = strtolower((string)(parse_url($url, PHP_URL_HOST) ?? ''));
         if ($dom !== '' && $ownerHash !== '') {
@@ -260,12 +386,24 @@ function rpGetAdminStats(string $dataDir): array {
     $tasksOpen = $pdo ? intval($pdo->query("SELECT COUNT(*) FROM rp_tasks WHERE status='open'")->fetchColumn()) : 0;
     $tasksFixed = $pdo ? intval($pdo->query("SELECT COUNT(*) FROM rp_tasks WHERE status='fixed'")->fetchColumn()) : 0;
     $sharesCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rp_share_links')->fetchColumn()) : 0;
+    $usersCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rp_users')->fetchColumn()) : 0;
+    $paidUsersCount = $pdo ? intval($pdo->query("SELECT COUNT(*) FROM rp_users WHERE plan != 'free' AND subscription_status = 'active'")->fetchColumn()) : 0;
+    $workspacesCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rp_workspaces')->fetchColumn()) : 0;
+    $snapshotsCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rp_sitemap_snapshots')->fetchColumn()) : 0;
+    $pendingPayments = $pdo ? intval($pdo->query("SELECT COUNT(*) FROM rp_payment_requests WHERE status='pending'")->fetchColumn()) : 0;
+    $schedCount = $pdo ? intval($pdo->query('SELECT COUNT(*) FROM rp_scheduled_jobs')->fetchColumn()) : 0;
     return [
         'auditsTotal' => $auditsCount,
         'projectsTotal' => $projectsCount,
         'tasksOpen' => $tasksOpen,
         'tasksFixed' => $tasksFixed,
         'activeShareLinks' => $sharesCount,
+        'usersTotal' => $usersCount,
+        'paidUsers' => $paidUsersCount,
+        'workspacesTotal' => $workspacesCount,
+        'snapshotsTotal' => $snapshotsCount,
+        'pendingPayments' => $pendingPayments,
+        'scheduledJobsTotal' => $schedCount,
         'sqliteSizeBytes' => is_file($dbPath) ? filesize($dbPath) : 0,
     ];
 }

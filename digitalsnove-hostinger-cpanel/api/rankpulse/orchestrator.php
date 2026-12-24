@@ -4,6 +4,7 @@
 require_once __DIR__ . '/analyzer.php';
 require_once __DIR__ . '/integrations.php';
 require_once __DIR__ . '/storage.php';
+require_once __DIR__ . '/copilot_engine.php';
 
 function rpDefaultPipelineStages(bool $hasCompetitors = false): array {
     return [
@@ -133,7 +134,7 @@ function rpBuildSitewideSummary(array $pages, array $duplicates, array $failures
     ];
 }
 
-function rpStartOrchestratedJob(string $dataDir, string $ownerHash, string $url, string $keyword, int $pagesLimit, array $competitors): array {
+function rpStartOrchestratedJob(string $dataDir, string $ownerHash, string $url, string $keyword, int $pagesLimit, array $competitors, array $opts = []): array {
     rpResolveSafeUrl($url);
     $rInfo = rpCheckRobotsAndSitemap($url);
     if ($rInfo['rankpulseAllowed'] === false) {
@@ -154,7 +155,7 @@ function rpStartOrchestratedJob(string $dataDir, string $ownerHash, string $url,
     $stages['pages_audit']['detail'] = $pagesLimit > 1 ? "Homepage audited · queueing sub-pages (up to {$pagesLimit})..." : '1 page audited';
 
     $job = rpCreateAuditJob($dataDir, $ownerHash, $first['url'], $keyword, $pagesLimit, $comps, $stages);
-    $ctx = ['pages' => [$first], 'failures' => [], 'rInfo' => $rInfo, 'respData' => null, 'psiData' => null, 'editorial' => null, 'smartFixer' => null, 'compareData' => null];
+    $ctx = ['pages' => [$first], 'failures' => [], 'rInfo' => $rInfo, 'respData' => null, 'psiData' => null, 'editorial' => null, 'smartFixer' => null, 'compareData' => null, 'opts' => $opts];
     rpUpdateAuditJob($dataDir, $job['jobId'], [
         'status' => 'running',
         'progress_pct' => 22,
@@ -303,7 +304,7 @@ function rpAdvancePhpOrchestratedJob(string $dataDir, array $job, string $ownerH
             'context_json' => json_encode($ctx, JSON_UNESCAPED_UNICODE),
         ]);
     } else {
-        // Finalize Website-Wide Report & Action Plan
+        // Finalize Website-Wide Report & Action Plan + Google Rulebook Copilot / SERP Gaps
         rpMergeRuntimeModules($first, $ctx['respData'] ?? null, $ctx['psiData'] ?? null, $ctx['editorial'] ?? null);
         $pages[0] = $first;
         $failures = $ctx['failures'] ?? [];
@@ -311,22 +312,40 @@ function rpAdvancePhpOrchestratedJob(string $dataDir, array $job, string $ownerH
         $ap = rpBuildActionPlan($pages);
         $sitewide = rpBuildSitewideSummary($pages, $dups, $failures);
         $eng = rpLoadKnowledgeEngine();
+
+        $opts = is_array($ctx['opts'] ?? null) ? $ctx['opts'] : [];
+        $compUrls = json_decode((string)($job['competitors_json'] ?? '[]'), true) ?: [];
+        $wsId = (string)($opts['workspaceId'] ?? '');
+        $country = (string)($opts['country'] ?? 'PK');
+        $city = (string)($opts['city'] ?? '');
+        $antiCannib = rpIndexSitemapAndDetectCannibalization($dataDir, $first, $rInfo, $wsId, !empty($opts['isSuperAdmin']) ? 6 : 2);
+        $compGap = rpAnalyzeSerpAndCompetitors($first, $keyword, $compUrls, $country, $city);
+        $localSeo = rpBuildLocalSeoAudit($first, $country, $city, (string)($opts['clientName'] ?? ''));
+        $copilot = rpRunGoogleRulebookCopilot($dataDir, $first, $antiCannib, $compGap, $localSeo, $keyword, (string)($opts['brandTone'] ?? 'authoritative'), (string)($opts['businessCategory'] ?? ''));
+
         $stages['finalize']['status'] = 'completed';
-        $stages['finalize']['detail'] = 'Complete website-wide report ready';
+        $stages['finalize']['detail'] = 'Complete SEO/AEO/GEO Copilot report ready';
 
         $report = [
-            'ok' => true, 'version' => '4.0.0', 'jobId' => $job['job_id'], 'orchestratedAt' => date('c'),
+            'ok' => true, 'version' => '5.0.0-copilot', 'jobId' => $job['job_id'], 'orchestratedAt' => date('c'),
             'pages' => $pages, 'failures' => $failures, 'robotsAndSitemap' => $rInfo,
             'duplicates' => $dups, 'sitewideSummary' => $sitewide, 'actionPlan' => $ap,
             'smartFixerPlan' => $ctx['smartFixer'] ?? null,
             'responsiveData' => $ctx['respData'] ?? null, 'psiData' => $ctx['psiData'] ?? null,
             'compareData' => $ctx['compareData'] ?? null,
+            'antiCannibalization' => $antiCannib,
+            'serpAndCompetitors' => $compGap,
+            'copilot' => $copilot,
+            'creditsRemaining' => $opts['creditsRemaining'] ?? null,
             'knowledgeEngineVersion' => $eng['schemaVersion'] ?? '4.0.0',
             'pageCap' => intval($job['pages_limit'] ?? 5),
             'connectors' => rpGetConnectorStatus($dataDir),
             'pipelineStages' => $stages,
         ];
-        $aid = rpSaveAuditReport($dataDir, $first['url'], $keyword, $report, $ownerHash);
+        $aid = rpSaveAuditReport($dataDir, $first['url'], $keyword, $report, $ownerHash, [
+            'userId' => $opts['userId'] ?? '',
+            'workspaceId' => $wsId,
+        ]);
         $report['auditId'] = $aid;
         rpUpdateAuditJob($dataDir, $job['job_id'], [
             'status' => 'completed', 'progress_pct' => 100, 'current_stage' => 'finalize',

@@ -202,8 +202,22 @@
             <span class="rp-pill">AI-Powered SEO &amp; Website Intelligence</span>
             <span class="rp-pill">Powered by DigitalsNova</span>
           </div>
-          <h1>AI-Powered SEO &amp; Website Intelligence Platform</h1>
-          <p class="rp-lead">Inspect Technical SEO, On-Page Optimization, Content Quality, AEO/GEO, E-E-A-T, Core Web Vitals, Accessibility, Responsive UI, Public DNS &amp; AI Smart Fixes &mdash; built without login gates or fake scores.</p>
+          <h1>AI-Powered SEO, AEO &amp; GEO Copilot</h1>
+          <p class="rp-lead">Inspect Technical SEO, On-Page Optimization, Content Gaps, Competitor SERP X-Ray, Anti-Cannibalization, AEO/GEO Answers, Core Web Vitals &amp; Pinpoint Copy-Paste Fixes &mdash; built strictly on Google Search Essentials.</p>
+        </div>
+
+        <div id="rp-saas-account-bar" class="rp-saas-bar">
+          <div class="rp-saas-bar-left">
+            <span id="rp-plan-badge" class="rp-pill rp-pill-accent">Free Preview</span>
+            <span id="rp-credits-badge" class="rp-pill">Credits: 2 / 2</span>
+            <span id="rp-user-label" style="font-size:12.5px;color:#CBD5E1;">Sign in to save client workspaces &amp; unlock full audits</span>
+          </div>
+          <div class="rp-saas-bar-right">
+            <a id="rp-admin-jump" href="/admin/rankpulse/" class="rp-btn-sm" hidden style="text-decoration:none;background:#4F46E5;color:#FFF;border-color:#818CF8;">Agency Admin &rarr;</a>
+            <button type="button" id="rp-open-pricing-btn" class="rp-btn-sm" style="background:#EEF2FF;color:#312E81;border-color:#C7D2FE;font-weight:700;">Plans &amp; Pricing</button>
+            <button type="button" id="rp-open-auth-btn" class="rp-btn-sm" style="background:#FFFFFF;color:#0F172A;font-weight:700;">Sign In / Sign Up</button>
+            <button type="button" id="rp-logout-btn" class="rp-btn-sm" hidden>Sign Out</button>
+          </div>
         </div>
 
         <div class="rp-launch-card" id="rp-launch-card">
@@ -223,10 +237,11 @@
             <div id="rp-adv-panel" class="rp-adv-grid">
               <div class="rp-field"><label for="rp-keyword">Target Topic / Keyword (Optional)</label><input id="rp-keyword" type="text" maxlength="200" placeholder="e.g. skincare clinic or vitamins"></div>
               <div class="rp-field"><label for="rp-pages">Crawl Scope (Eligible Pages 1&ndash;5)</label><input id="rp-pages" type="number" min="1" max="5" value="3"></div>
-              <div class="rp-field"><label for="rp-country">Target Country (Context)</label><input id="rp-country" type="text" maxlength="60" placeholder="e.g. PK, US, UAE"></div>
-              <div class="rp-field"><label for="rp-lang">Target Language (Context)</label><input id="rp-lang" type="text" maxlength="40" placeholder="e.g. English, Roman Urdu"></div>
-              <div class="rp-field"><label for="rp-industry">Business Category (Optional)</label><input id="rp-industry" type="text" maxlength="60" placeholder="Auto-detected if blank"></div>
-              <div class="rp-field"><label for="rp-competitors">Competitor URLs (Comma-separated)</label><input id="rp-competitors" type="text" maxlength="600" placeholder="https://competitor1.com, https://competitor2.com"></div>
+              <div class="rp-field"><label for="rp-country">Target Country (SERP)</label><input id="rp-country" type="text" maxlength="10" value="PK" placeholder="e.g. PK, US, UK, AE"></div>
+              <div class="rp-field"><label for="rp-city">Target City (Local SEO / GBP)</label><input id="rp-city" type="text" maxlength="60" placeholder="e.g. Karachi, Dubai, London"></div>
+              <div class="rp-field"><label for="rp-lang">Target Language / Tone</label><input id="rp-lang" type="text" maxlength="40" placeholder="e.g. English, Authoritative"></div>
+              <div class="rp-field"><label for="rp-industry">Business Category (Optional)</label><input id="rp-industry" type="text" maxlength="60" placeholder="e.g. Skincare E-commerce, Clinic"></div>
+              <div class="rp-field"><label for="rp-competitors">2–3 Competitor URLs (Comma-separated)</label><input id="rp-competitors" type="text" maxlength="600" placeholder="https://competitor1.com, https://competitor2.com"></div>
             </div>
           </form>
 
@@ -268,9 +283,11 @@
         </div>
 
         <nav class="rp-sb-nav" id="rp-sb-nav" aria-label="Dashboard Modules">
-          <div class="rp-sb-group-lbl">REPORT</div>
+          <div class="rp-sb-group-lbl">COPILOT &amp; REPORT</div>
           <button type="button" class="rp-nav-item active" data-module="overview"><span class="rp-nav-ico">&#9635;</span><span class="rp-nav-lbl">Overview</span><span class="rp-nav-meta" id="nm-overview"></span></button>
-          <button type="button" class="rp-nav-item" data-module="recommendations"><span class="rp-nav-ico">&#9733;</span><span class="rp-nav-lbl">Recommendations</span><span class="rp-nav-meta" id="nm-recommendations"></span></button>
+          <button type="button" class="rp-nav-item" data-module="pinpoint"><span class="rp-nav-ico">&#10024;</span><span class="rp-nav-lbl">Pinpoint Fixes</span><span class="rp-nav-meta" id="nm-pinpoint"></span></button>
+          <button type="button" class="rp-nav-item" data-module="contentgaps"><span class="rp-nav-ico">&#128218;</span><span class="rp-nav-lbl">Content Gaps &amp; Topics</span><span class="rp-nav-meta" id="nm-contentgaps"></span></button>
+          <button type="button" class="rp-nav-item" data-module="recommendations"><span class="rp-nav-ico">&#9733;</span><span class="rp-nav-lbl">All Recommendations</span><span class="rp-nav-meta" id="nm-recommendations"></span></button>
           <button type="button" class="rp-nav-item" data-module="pages"><span class="rp-nav-ico">&#128196;</span><span class="rp-nav-lbl">Website Pages</span><span class="rp-nav-meta" id="nm-pages"></span></button>
 
           <div class="rp-sb-group-lbl">SEO OPTIMIZATION</div>
@@ -304,6 +321,7 @@
           <button type="button" class="rp-nav-item" data-module="actionplan"><span class="rp-nav-ico">&#9745;</span><span class="rp-nav-lbl">SEO Action Plan</span><span class="rp-nav-meta" id="nm-actionplan"></span></button>
 
           <div class="rp-sb-group-lbl">WORKSPACE</div>
+          <button type="button" class="rp-nav-item" data-module="workspaces"><span class="rp-nav-ico">&#128193;</span><span class="rp-nav-lbl">Saved Workspaces</span><span class="rp-nav-meta" id="nm-workspaces"></span></button>
           <button type="button" class="rp-nav-item" data-module="history"><span class="rp-nav-ico">&#128339;</span><span class="rp-nav-lbl">Audit History</span><span class="rp-nav-meta" id="nm-history"></span></button>
           <button type="button" class="rp-nav-item" data-module="integrations"><span class="rp-nav-ico">&#128268;</span><span class="rp-nav-lbl">Integrations</span><span class="rp-nav-meta" id="nm-integrations"></span></button>
           <button type="button" class="rp-nav-item" data-module="settings"><span class="rp-nav-ico">&#9881;</span><span class="rp-nav-lbl">Settings</span><span class="rp-nav-meta" id="nm-settings"></span></button>
@@ -343,15 +361,28 @@
 
         <div id="rp-share-banner" class="rp-banner-info" hidden></div>
 
+        <!-- Primary Copilot Quick Tabs -->
+        <div class="rp-top-tabs" id="rp-quick-tabs" role="tablist" aria-label="Primary Copilot Sections">
+          <button type="button" class="rp-top-tab active" data-module="overview">Overview</button>
+          <button type="button" class="rp-top-tab" data-module="pinpoint">Pinpoint Fixes</button>
+          <button type="button" class="rp-top-tab" data-module="competitors">Competitor &amp; SERP</button>
+          <button type="button" class="rp-top-tab" data-module="contentgaps">Content Gaps</button>
+          <button type="button" class="rp-top-tab" data-module="local">Local SEO</button>
+          <button type="button" class="rp-top-tab" data-module="workspaces">Workspaces</button>
+        </div>
+
         <!-- Module Views (Only active module rendered/shown without losing audit state) -->
         <div id="rp-module-viewport" class="rp-module-viewport">
           <div id="rp-empty-state" class="rp-empty-card">
-            <h2>Ready for Website Intelligence</h2>
-            <p class="rp-muted">Enter any public website URL above and click <strong>Audit Website</strong> to generate a structured V4.0 audit across Technical SEO, On-Page, Content/AEO/GEO/E-E-A-T, Core Web Vitals, Accessibility, Responsive UI, and AI Smart Fixes.</p>
-            <p class="rp-muted" style="font-size:12px;margin-top:8px;">Or pick a previously saved run from <strong>Workspace &rarr; Audit History</strong> or explore <strong>Workspace &rarr; Integrations</strong> &amp; <strong>Settings</strong> on the left.</p>
+            <h2>Ready for SEO, AEO &amp; GEO Copilot Analysis</h2>
+            <p class="rp-muted">Enter any public website URL above and click <strong>Audit Website</strong> for 0–100 SEO/AEO/GEO scores, Competitor &amp; SERP X-Ray, Anti-Cannibalization checks, Local SEO alignment, and Pinpoint copy-paste fixes.</p>
+            <p class="rp-muted" style="font-size:12px;margin-top:8px;">Free Preview includes 2 teaser scans. Create an account or choose Starter/Pro/Agency to unlock full copy-paste code, JSON-LD downloads, saved client workspaces, and 1-click PDF reports.</p>
           </div>
 
           <section id="mod-overview" class="rp-mod-pane" hidden></section>
+          <section id="mod-pinpoint" class="rp-mod-pane" hidden></section>
+          <section id="mod-contentgaps" class="rp-mod-pane" hidden></section>
+          <section id="mod-workspaces" class="rp-mod-pane" hidden></section>
           <section id="mod-recommendations" class="rp-mod-pane" hidden></section>
           <section id="mod-pages" class="rp-mod-pane" hidden></section>
           <section id="mod-onpage" class="rp-mod-pane" hidden></section>
@@ -410,6 +441,56 @@
 
     <!-- Complete Printable PDF Dossier (Populated dynamically on Print/PDF so ALL sections export cleanly) -->
     <div id="rp-print-dossier" class="rp-print-dossier" aria-hidden="true"></div>
+
+    <!-- SaaS Auth Modal (Sign In / Sign Up) -->
+    <div id="rp-saas-auth-modal" class="rp-modal" hidden>
+      <div class="rp-modal-dialog" style="max-width:440px;">
+        <div class="rp-modal-head">
+          <strong id="rp-auth-modal-title">Sign In to RankPulse AI SaaS</strong>
+          <button type="button" id="rp-auth-close" class="rp-btn-sm">&times; Close</button>
+        </div>
+        <div class="rp-modal-body">
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button type="button" id="rp-tab-signin" class="rp-top-tab active" style="flex:1;">Sign In</button>
+            <button type="button" id="rp-tab-signup" class="rp-top-tab" style="flex:1;">Create Account</button>
+          </div>
+          <form id="rp-saas-auth-form" style="display:grid;gap:10px;">
+            <div class="rp-field" id="rp-auth-name-wrap" hidden><label for="rp-auth-name">Full Name *</label><input id="rp-auth-name" type="text" placeholder="Your name"></div>
+            <div class="rp-field"><label for="rp-auth-email">Work Email *</label><input id="rp-auth-email" type="email" required placeholder="you@company.com"></div>
+            <div class="rp-field"><label for="rp-auth-password">Password * (min 8 chars)</label><input id="rp-auth-password" type="password" required minlength="8" placeholder="••••••••"></div>
+            <button type="submit" id="rp-auth-submit" class="rp-btn-primary" style="width:100%;">Sign In &rarr;</button>
+            <p id="rp-auth-status" class="rp-muted" style="font-size:12px;margin:0;"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SaaS Pricing & Upgrade Modal (Stripe / LemonSqueezy / Bank-QR Manual Approval) -->
+    <div id="rp-saas-pricing-modal" class="rp-modal" hidden>
+      <div class="rp-modal-dialog" style="max-width:980px;">
+        <div class="rp-modal-head">
+          <strong>RankPulse AI Plans &amp; Credits</strong>
+          <button type="button" id="rp-pricing-close" class="rp-btn-sm">&times; Close</button>
+        </div>
+        <div class="rp-modal-body">
+          <div id="rp-plans-grid" class="rp-plan-grid"></div>
+          <div id="rp-checkout-panel" class="rp-fix-box" style="margin-top:16px;" hidden>
+            <h4 id="rp-checkout-title">Complete Plan Upgrade</h4>
+            <p class="rp-muted" style="font-size:12.5px;margin-bottom:10px;">Choose online card checkout (when Stripe/LemonSqueezy is active) or submit a Bank / Raast / QR transfer reference for instant Admin verification.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" id="rp-pay-stripe" class="rp-btn-primary" style="height:36px;font-size:12.5px;">Pay with Card (Stripe)</button>
+              <button type="button" id="rp-pay-ls" class="rp-btn-sm">LemonSqueezy</button>
+            </div>
+            <form id="rp-manual-pay-form" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;">
+              <div class="rp-field"><label for="rp-pay-ref">Bank / Raast / QR Txn Reference *</label><input id="rp-pay-ref" type="text" placeholder="e.g. TXN-9843120"></div>
+              <div class="rp-field"><label for="rp-pay-notes">Notes (Optional)</label><input id="rp-pay-notes" type="text" placeholder="Bank name or WhatsApp number"></div>
+              <button type="submit" class="rp-btn-primary" style="height:36px;font-size:12.5px;">Submit Reference</button>
+            </form>
+            <p id="rp-checkout-status" class="rp-muted" style="font-size:12px;margin:8px 0 0;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Email-Gated Full Executive PDF Report Modal -->
     <div id="rp-pdf-gate-modal" class="rp-modal" hidden>

@@ -6,7 +6,9 @@ require_once __DIR__ . '/fetcher.php';
 function rpResolveLlmCredentials(string $dataDir): array {
     $openAiKey = trim((string)(getenv('RANKPULSE_OPENAI_KEY') ?: getenv('OPENAI_API_KEY') ?: ''));
     $gemKey = trim((string)(getenv('RANKPULSE_GEMINI_KEY') ?: getenv('GEMINI_API_KEY') ?: ''));
+    $antKey = trim((string)(getenv('RANKPULSE_ANTHROPIC_KEY') ?: getenv('ANTHROPIC_API_KEY') ?: ''));
     $gemModel = trim((string)(getenv('RANKPULSE_GEMINI_MODEL') ?: getenv('GEMINI_MODEL') ?: 'gemini-2.5-flash'));
+    $antModel = trim((string)(getenv('RANKPULSE_ANTHROPIC_MODEL') ?: getenv('ANTHROPIC_MODEL') ?: 'claude-3-5-sonnet-latest'));
 
     $novaSettings = null;
     $novaDir = rtrim($dataDir, "/\\") . '/nova';
@@ -32,6 +34,7 @@ function rpResolveLlmCredentials(string $dataDir): array {
         }
     }
     if ($gemKey !== '') return ['provider' => 'gemini', 'key' => $gemKey, 'model' => $gemModel, 'novaSettings' => $novaSettings, 'novaDir' => $novaDir];
+    if ($antKey !== '') return ['provider' => 'anthropic', 'key' => $antKey, 'model' => $antModel, 'novaSettings' => $novaSettings, 'novaDir' => $novaDir];
     if ($openAiKey !== '') return ['provider' => 'openai', 'key' => $openAiKey, 'model' => trim((string)(getenv('OPENAI_MODEL') ?: 'gpt-4o-mini')), 'novaSettings' => $novaSettings, 'novaDir' => $novaDir];
     return ['provider' => 'deterministic', 'key' => '', 'model' => 'extractive', 'novaSettings' => null, 'novaDir' => $novaDir];
 }
@@ -44,11 +47,15 @@ function rpGetConnectorStatus(string $dataDir): array {
     $gscClient = trim((string)(getenv('GSC_CLIENT_ID') ?: ''));
     $ga4Client = trim((string)(getenv('GA4_PROPERTY_ID') ?: ''));
     $dfsLogin = trim((string)(getenv('DATAFORSEO_LOGIN') ?: ''));
+    $serperKey = trim((string)(getenv('SERPER_API_KEY') ?: getenv('SERPAPI_KEY') ?: ''));
+    $stripeKey = trim((string)(getenv('STRIPE_SECRET_KEY') ?: ''));
 
     // Public-facing status intentionally omits underlying third-party AI vendor/model names.
     return [
         'psi' => ['configured' => $psiKey !== '', 'label' => $psiKey !== '' ? 'Configured (Dedicated PSI API Key)' : 'Anonymous Quota Only (429 Risk)'],
         'aiProvider' => ['configured' => $hasAi, 'label' => $hasAi ? 'Active (RankPulse AI Engine)' : 'Deterministic Fallback (No AI Key Connected)'],
+        'serpProvider' => ['configured' => ($serperKey !== '' || $dfsLogin !== ''), 'label' => ($serperKey !== '' || $dfsLogin !== '') ? 'Configured (Live Google SERP X-Ray Active)' : 'Direct Competitor Crawl Mode (Connect SERPER_API_KEY for Top-10 SERP)'],
+        'stripeBilling' => ['configured' => $stripeKey !== '', 'label' => $stripeKey !== '' ? 'Stripe Live/Test Checkout Connected' : 'Manual Bank/QR & Webhook Ready'],
         'chromiumVisualWorker' => ['configured' => $pyWorker !== '', 'label' => $pyWorker !== '' ? 'Connected Isolated Playwright Worker' : 'Not Connected (Deploy rankpulse-backend Worker for Multi-Viewport Chromium)'],
         'googleSearchConsole' => ['configured' => $gscClient !== '', 'label' => $gscClient !== '' ? 'Connected' : 'Not Connected (Requires OAuth & Property Authorization)'],
         'googleAnalytics4' => ['configured' => $ga4Client !== '', 'label' => $ga4Client !== '' ? 'Connected' : 'Not Connected (Requires GA4 Data API OAuth & Property ID)'],
@@ -90,6 +97,35 @@ function rpCallLlm(string $systemPrompt, string $userPrompt, string $dataDir, bo
         if ($raw && $status === 200) {
             $j = json_decode((string)$raw, true);
             $txt = $j['candidates'][0]['content']['parts'][0]['text'] ?? '';
+            if (trim($txt) !== '') return trim($txt);
+        }
+    } elseif ($creds['provider'] === 'anthropic') {
+        $ch = curl_init('https://api.anthropic.com/v1/messages');
+        $bodyArr = [
+            'model' => $creds['model'],
+            'max_tokens' => 1800,
+            'system' => $systemPrompt,
+            'messages' => [['role' => 'user', 'content' => $userPrompt]],
+            'temperature' => $jsonMode ? 0.2 : 0.3,
+        ];
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_TIMEOUT => 25,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'x-api-key: ' . $creds['key'],
+                'anthropic-version: 2023-06-01',
+            ],
+            CURLOPT_POSTFIELDS => json_encode($bodyArr),
+        ]);
+        $raw = curl_exec($ch);
+        $status = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
+        curl_close($ch);
+        if ($raw && $status === 200) {
+            $j = json_decode((string)$raw, true);
+            $txt = $j['content'][0]['text'] ?? '';
             if (trim($txt) !== '') return trim($txt);
         }
     } elseif ($creds['provider'] === 'openai') {

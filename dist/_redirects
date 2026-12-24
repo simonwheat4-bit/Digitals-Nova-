@@ -258,6 +258,8 @@
 /tools/seo-auditor/* /tools/rankpulse-ai/ 301!
 
 # Rewrites & App Routes
+/admin/rankpulse    /admin/rankpulse/index.html 200
+/admin/rankpulse/*  /admin/rankpulse/index.html 200
 /admin              /portal/index.html?view=super-admin 200
 /admin/*            /portal/index.html?view=super-admin 200
 /super-admin        /portal/index.html?view=super-admin 200

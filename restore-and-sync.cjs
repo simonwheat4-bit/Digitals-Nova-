@@ -131,7 +131,7 @@ targetDirectories.forEach(destDir => {
       });
     }
   });
-  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations', 'tools', 'services', 'products', 'case-studies', 'about', 'contact', 'blog', 'privacy-policy', 'terms', 'sitemap'].forEach(folder => {
+  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations', 'tools', 'services', 'products', 'case-studies', 'about', 'contact', 'blog', 'privacy-policy', 'terms', 'sitemap', 'admin'].forEach(folder => {
     if (fs.existsSync(folder)) {
       copyFolderRecursiveSync(folder, path.join(destDir, folder));
     }
@@ -410,6 +410,8 @@ const redirectRules = `# NOVA Studio & SaaS App Routes (Before /nova-ai 301!)
 /tools/seo-auditor/* /tools/rankpulse-ai/ 301!
 
 # Rewrites & App Routes
+/admin/rankpulse    /admin/rankpulse/index.html 200
+/admin/rankpulse/*  /admin/rankpulse/index.html 200
 /admin              /portal/index.html?view=super-admin 200
 /admin/*            /portal/index.html?view=super-admin 200
 /super-admin        /portal/index.html?view=super-admin 200
@@ -865,6 +867,11 @@ const tomlContent = `[build]
   status = 301
 
 [[redirects]]
+  from = "/admin/rankpulse"
+  to = "/admin/rankpulse/index.html"
+  status = 200
+
+[[redirects]]
   from = "/admin"
   to = "/portal/index.html?view=super-admin"
   status = 200
@@ -999,6 +1006,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^sitemap$ /sitemap/ [R=301,L]
 
   # Dedicated Super Admin SaaS Control Panel & API Routes
+  RewriteRule ^admin/rankpulse/?$ admin/rankpulse/index.html [L,QSA]
   RewriteRule ^admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^portal/super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
