@@ -7,23 +7,23 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/css/rankpulse.css">
 </head>
 <body class="rp-body">
   <!-- Strict SUPER_ADMIN Authentication Gate -->
-  <section id="rpa-login-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#171A35,#242159);">
-    <div class="rp-card" style="max-width:440px;width:100%;padding:28px;">
+  <section id="rpa-login-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#0F172A,#1E1B4B);">
+    <div class="rp-card" style="max-width:430px;width:100%;padding:28px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
         <span class="rp-sb-logo">RP</span>
         <div>
-          <strong style="font-size:16px;">RankPulse AI Agency Admin</strong>
+          <strong style="font-size:15.5px;">RankPulse AI Agency Admin</strong>
           <div class="rp-muted" style="font-size:12px;">Private Super Admin Access Only</div>
         </div>
       </div>
       <h1 style="font-size:20px;margin:0 0 8px;">Sign In as Super Admin</h1>
-      <p class="rp-muted" style="font-size:13px;margin-bottom:16px;">Strictly restricted to DigitalsNova Platform Owner credentials (<code>SUPER_ADMIN</code> role — unlimited agency scans, client workspaces &amp; billing approvals).</p>
+      <p class="rp-muted" style="font-size:13px;margin-bottom:16px;">Restricted to DigitalsNova Platform Owner credentials (<code>SUPER_ADMIN</code> role &mdash; unlimited agency scans, client workspaces &amp; billing approvals).</p>
       <form id="rpa-login-form" style="display:grid;gap:12px;">
         <div class="rp-field"><label for="rpa-user">Username or Email *</label><input id="rpa-user" type="text" required placeholder="ubaid"></div>
         <div class="rp-field"><label for="rpa-pass">Password *</label><input id="rpa-pass" type="password" required placeholder="••••••••"></div>
@@ -37,107 +37,187 @@
     </div>
   </section>
 
-  <!-- Private Super Admin Workspace -->
+  <!-- Private Super Admin Workspace Shell (240px Sidebar + Top Sticky Header) -->
   <div id="rpa-dashboard-screen" hidden>
-    <header style="background:#171A35;color:#FFF;padding:12px 24px;border-bottom:1px solid rgba(129,140,248,0.3);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <span class="rp-sb-logo">RP</span>
-        <div>
-          <strong style="font-size:15.5px;">RankPulse AI &mdash; Private Agency Control Center</strong>
-          <div style="font-size:11.5px;color:#A5B4FC;" id="rpa-admin-identity">SUPER_ADMIN &middot; Unlimited Audits (Zero Credit Deduction)</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <a href="/tools/rankpulse-ai/" class="rp-btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.1);color:#FFF;border-color:rgba(255,255,255,0.2);">Public Tool</a>
-        <a href="/admin" class="rp-btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.1);color:#FFF;border-color:rgba(255,255,255,0.2);">Portal Super Admin</a>
-        <button type="button" id="rpa-theme-btn" class="rp-btn-sm" style="background:rgba(255,255,255,0.1);color:#FFF;border-color:rgba(255,255,255,0.2);">Theme</button>
-        <button type="button" id="rpa-logout-btn" class="rp-btn-sm" style="background:#DC2626;color:#FFF;border-color:#EF4444;">Sign Out</button>
-      </div>
-    </header>
+    <div class="rpa-shell">
+      <div id="rpa-sidebar-backdrop" class="rp-sidebar-backdrop" hidden></div>
 
-    <main class="rp-shell-container" style="padding:22px 24px 60px;">
-      <!-- Agency KPIs -->
-      <div class="rp-scores-4" id="rpa-kpis">
-        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">Client Workspaces</div><div class="rp-score-num" id="kpi-ws">&mdash;</div></div></div>
-        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">Total Audits Saved</div><div class="rp-score-num" id="kpi-audits">&mdash;</div></div></div>
-        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">SaaS Users (Paid)</div><div class="rp-score-num" id="kpi-users">&mdash;</div></div></div>
-        <div class="rp-score-tile"><div><div class="rp-kpi-lbl">Pending Bank Approvals</div><div class="rp-score-num" id="kpi-pay" style="color:var(--rp-accent);">&mdash;</div></div></div>
-      </div>
-
-      <!-- Agency Navigation Tabs -->
-      <div class="rp-top-tabs" id="rpa-tabs" role="tablist">
-        <button type="button" class="rp-top-tab active" data-tab="clients">Client Workspaces</button>
-        <button type="button" class="rp-top-tab" data-tab="inspector">Audit Inspector &amp; Fixes</button>
-        <button type="button" class="rp-top-tab" data-tab="saas">SaaS Users &amp; Billing</button>
-        <button type="button" class="rp-top-tab" data-tab="cron">Scheduled Audits &amp; APIs</button>
-      </div>
-
-      <div id="rpa-status-bar" class="rp-banner-info" hidden></div>
-
-      <!-- TAB 1: Multi-Client Workspaces -->
-      <section id="rpa-tab-clients">
-        <div class="rp-section-card">
-          <div class="rp-section-head">
-            <div><h2>Create / Update Client SEO Workspace</h2><p class="rp-muted">Manage unlimited client businesses (E-commerce, Pharma, Local Clinics, SaaS) with competitors, local targets &amp; GSC/GA4 notes.</p></div>
-            <button type="button" id="rpa-ws-reset" class="rp-btn-sm">New Client Form</button>
+      <!-- Left Sticky Sidebar (240px Desktop / Drawer Mobile) -->
+      <aside id="rpa-sidebar" class="rpa-sidebar" aria-label="Agency Navigation">
+        <div class="rp-sb-header">
+          <div class="rp-sb-brand">
+            <span class="rp-sb-logo">RP</span>
+            <div class="rp-sb-brand-txt">
+              <strong>RankPulse AI</strong>
+              <small>Agency Control Center</small>
+            </div>
           </div>
-          <form id="rpa-ws-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
-            <input type="hidden" id="rpa-ws-id">
-            <div class="rp-field"><label>Client Name *</label><input id="rpa-ws-name" type="text" required placeholder="e.g. Al Tahir Clinics"></div>
-            <div class="rp-field"><label>Website URL *</label><input id="rpa-ws-url" type="url" required placeholder="https://example.com"></div>
-            <div class="rp-field"><label>Target Keyword</label><input id="rpa-ws-kw" type="text" placeholder="e.g. skin clinic karachi"></div>
-            <div class="rp-field"><label>Target Country</label><input id="rpa-ws-country" type="text" value="PK" placeholder="PK, US, AE, UK"></div>
-            <div class="rp-field"><label>Target City (Local SEO)</label><input id="rpa-ws-city" type="text" placeholder="Karachi, Lahore, Dubai"></div>
-            <div class="rp-field"><label>Business Category</label><input id="rpa-ws-cat" type="text" placeholder="E-commerce, Pharma, Clinic"></div>
-            <div class="rp-field"><label>Brand Tone</label><input id="rpa-ws-tone" type="text" value="Authoritative & Helpful"></div>
-            <div class="rp-field"><label>Schedule</label><select id="rpa-ws-sched" class="rp-select"><option value="none">Manual Only</option><option value="weekly">Weekly Auto-Audit</option><option value="biweekly">Bi-Weekly Auto-Audit</option></select></div>
-            <div class="rp-field" style="grid-column:span 2;"><label>2–3 Competitor URLs (comma-separated)</label><input id="rpa-ws-comps" type="text" placeholder="https://comp1.com, https://comp2.com, https://comp3.com"></div>
-            <div class="rp-field" style="grid-column:span 2;"><label>GSC / GA4 Performance Notes</label><input id="rpa-ws-notes" type="text" placeholder="e.g. Top impressions on dermatology laser; low CTR on pricing page"></div>
-            <div style="display:flex;align-items:end;"><button type="submit" class="rp-btn-primary" style="width:100%;height:38px;">Save Client Workspace</button></div>
-          </form>
         </div>
 
-        <div class="rp-section-card">
-          <div class="rp-section-head"><h2>All Client Workspaces</h2><button type="button" id="rpa-refresh-ws" class="rp-btn-sm">Refresh</button></div>
-          <div id="rpa-ws-table"><p class="rp-muted">Loading client workspaces...</p></div>
-        </div>
-      </section>
-
-      <!-- TAB 2: Audit Inspector & Pinpoint Fixes -->
-      <section id="rpa-tab-inspector" hidden>
-        <div id="rpa-inspector-out" class="rp-section-card">
-          <h2>Agency Audit Inspector</h2>
-          <p class="rp-muted">Click <strong>Analyze Now (Unlimited)</strong> or <strong>Open Last Audit</strong> on any Client Workspace to inspect full 0–100 SEO/AEO/GEO scores, Competitor &amp; SERP X-Ray gaps, Anti-Cannibalization alerts, Fresh Topics, and copy-paste fixes.</p>
-        </div>
-      </section>
-
-      <!-- TAB 3: SaaS Users, Credits & Manual Bank/QR Payment Approvals -->
-      <section id="rpa-tab-saas" hidden>
-        <div class="rp-section-card">
-          <div class="rp-section-head"><div><h2>Pending &amp; Recent Manual Payment Requests</h2><p class="rp-muted">Approve or reject Bank / Raast / QR upgrades cleanly.</p></div><button type="button" id="rpa-refresh-saas" class="rp-btn-sm">Refresh</button></div>
-          <div id="rpa-payments-table"></div>
-        </div>
-        <div class="rp-section-card">
-          <div class="rp-section-head"><div><h2>Registered SaaS Users &amp; Credit Quotas</h2><p class="rp-muted">Upgrade/downgrade plans, reset monthly credits, or revoke subscriptions.</p></div></div>
-          <div id="rpa-users-table"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: Scheduled Cron Jobs & API Connectors -->
-      <section id="rpa-tab-cron" hidden>
-        <div class="rp-section-card">
-          <div class="rp-section-head">
-            <div><h2>Recurring Scheduled Audits (Cron)</h2><p class="rp-muted">Hostinger cron endpoint: <code>/api/rankpulse.php?route=cron_run&amp;secret=YOUR_CRON_SECRET</code></p></div>
-            <button type="button" id="rpa-run-cron-now" class="rp-btn-primary" style="height:36px;font-size:12.5px;">Run Due Cron Jobs Now</button>
+        <div class="rp-sb-site-card">
+          <div class="rp-sb-site-row">
+            <div class="rp-sb-site-meta">
+              <strong id="rpa-sb-client-name">All Workspaces</strong>
+              <small id="rpa-admin-identity">SUPER_ADMIN &middot; Unlimited</small>
+            </div>
+            <span id="rpa-sb-score" class="rp-sb-score-badge">&mdash;</span>
           </div>
-          <div id="rpa-cron-table"></div>
         </div>
-        <div class="rp-section-card">
-          <div class="rp-section-head"><h2>Server API Keys &amp; Connectors</h2></div>
-          <div id="rpa-connectors-grid" class="rp-grid-3"></div>
+
+        <nav class="rp-sb-nav" id="rpa-tabs" role="tablist" aria-label="Agency Sections">
+          <div class="rp-sb-group-lbl">Agency Console</div>
+          <button type="button" class="rp-nav-item rp-top-tab" data-tab="overview"><span class="rp-nav-ico">&#9635;</span><span class="rp-nav-lbl">Overview</span></button>
+          <button type="button" class="rp-nav-item rp-top-tab active" data-tab="clients"><span class="rp-nav-ico">&#128193;</span><span class="rp-nav-lbl">Workspaces</span><span class="rp-nav-meta" id="nm-rpa-ws"></span></button>
+          <button type="button" class="rp-nav-item rp-top-tab" data-tab="inspector"><span class="rp-nav-ico">&#128269;</span><span class="rp-nav-lbl">Audit Inspector</span></button>
+          <button type="button" class="rp-nav-item rp-top-tab" data-tab="saas"><span class="rp-nav-ico">&#128179;</span><span class="rp-nav-lbl">Billing &amp; Users</span><span class="rp-nav-meta" id="nm-rpa-pay"></span></button>
+          <button type="button" class="rp-nav-item rp-top-tab" data-tab="cron"><span class="rp-nav-ico">&#9881;</span><span class="rp-nav-lbl">Schedules &amp; APIs</span></button>
+        </nav>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="rpa-main-col">
+        <!-- Sticky Top Header -->
+        <header class="rpa-topbar">
+          <div class="rpa-topbar-left">
+            <button type="button" id="rpa-mobile-sb-open" class="rp-btn-sm rp-mobile-only" aria-label="Open Agency Menu">&#9776; Menu</button>
+            <label for="rpa-client-switcher" class="rp-kpi-lbl" style="margin:0;">Active Client</label>
+            <select id="rpa-client-switcher" class="rp-select" style="min-width:210px;max-width:300px;" aria-label="Select Active Client Workspace">
+              <option value="">Select client workspace...</option>
+            </select>
+            <button type="button" id="rpa-top-run-audit" class="rp-btn-primary" style="height:34px;padding:0 14px;font-size:12.5px;">Run Audit</button>
+          </div>
+          <div class="rpa-topbar-right">
+            <a href="/tools/rankpulse-ai/" class="rp-btn-sm" style="text-decoration:none;">Public Tool</a>
+            <a href="/admin" class="rp-btn-sm" style="text-decoration:none;">Portal Super Admin</a>
+            <button type="button" id="rpa-theme-btn" class="rp-btn-sm">Theme</button>
+            <button type="button" id="rpa-logout-btn" class="rp-btn-sm" style="color:var(--rp-fail);border-color:rgba(220,38,38,0.3);">Sign Out</button>
+          </div>
+        </header>
+
+        <main class="rpa-content">
+          <!-- Compact Single-Line 4-KPI Strip -->
+          <div class="rpa-kpi-strip" id="rpa-kpis">
+            <div class="rpa-kpi-card"><span class="rp-kpi-lbl">Workspaces</span><span class="rp-kpi-val-inline" id="kpi-ws">&mdash;</span></div>
+            <div class="rpa-kpi-card"><span class="rp-kpi-lbl">Audits Run</span><span class="rp-kpi-val-inline" id="kpi-audits">&mdash;</span></div>
+            <div class="rpa-kpi-card"><span class="rp-kpi-lbl">Paid Users</span><span class="rp-kpi-val-inline" id="kpi-users">&mdash;</span></div>
+            <div class="rpa-kpi-card"><span class="rp-kpi-lbl">Pending Approvals</span><span class="rp-kpi-val-inline" id="kpi-pay" style="color:var(--rp-accent);">&mdash;</span></div>
+          </div>
+
+          <div id="rpa-status-bar" class="rp-banner-info" hidden></div>
+
+          <!-- TAB 0: Overview -->
+          <section id="rpa-tab-overview" hidden>
+            <div class="rp-section-card">
+              <div class="rp-section-head">
+                <div>
+                  <h2>Agency Executive Overview</h2>
+                  <p class="rp-muted">Select an active client above to run an unlimited SEO/AEO/GEO audit or review workspace health and approvals.</p>
+                </div>
+                <button type="button" class="rp-btn-primary rpa-jump-tab" data-tab="clients" style="height:36px;font-size:12.5px;">+ Manage Workspaces</button>
+              </div>
+              <div id="rpa-overview-summary" class="rp-grid-2">
+                <div class="rp-kpi-box">
+                  <div class="rp-kpi-lbl">Quick Client Launch</div>
+                  <p class="rp-muted" style="margin:6px 0 10px;">Choose a client in the top bar and click <strong>Run Audit</strong>, or open their latest saved dossier inside Audit Inspector.</p>
+                  <button type="button" class="rp-btn-sm rpa-jump-tab" data-tab="inspector">Open Audit Inspector &rarr;</button>
+                </div>
+                <div class="rp-kpi-box">
+                  <div class="rp-kpi-lbl">SaaS Approvals &amp; Schedules</div>
+                  <p class="rp-muted" style="margin:6px 0 10px;">Review pending Bank/Raast payment claims and manage automated weekly/bi-weekly cron schedules.</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="rp-btn-sm rpa-jump-tab" data-tab="saas">Billing &amp; Users &rarr;</button>
+                    <button type="button" class="rp-btn-sm rpa-jump-tab" data-tab="cron">Schedules &amp; APIs &rarr;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 1: Multi-Client Workspaces (Default Landing Tab) -->
+          <section id="rpa-tab-clients">
+            <div class="rp-section-card">
+              <div class="rp-section-head">
+                <div><h2>Client SEO Workspaces</h2><p class="rp-muted">Configure client domains, competitor URLs, local SEO cities, and automated schedules.</p></div>
+                <button type="button" id="rpa-ws-reset" class="rp-btn-sm">New Client Form</button>
+              </div>
+              <form id="rpa-ws-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+                <input type="hidden" id="rpa-ws-id">
+                <div class="rp-field"><label>Client Name *</label><input id="rpa-ws-name" type="text" required placeholder="e.g. Phlox Official"></div>
+                <div class="rp-field"><label>Website URL *</label><input id="rpa-ws-url" type="url" required placeholder="https://example.com"></div>
+                <div class="rp-field"><label>Target Keyword</label><input id="rpa-ws-kw" type="text" placeholder="e.g. skin clinic karachi"></div>
+                <div class="rp-field"><label>Target Country</label><input id="rpa-ws-country" type="text" value="PK" placeholder="PK, US, AE, UK"></div>
+                <div class="rp-field"><label>Target City (Local SEO)</label><input id="rpa-ws-city" type="text" placeholder="Karachi, Lahore, Dubai"></div>
+                <div class="rp-field"><label>Business Category</label><input id="rpa-ws-cat" type="text" placeholder="E-commerce, Pharma, Clinic"></div>
+                <div class="rp-field"><label>Brand Tone</label><input id="rpa-ws-tone" type="text" value="Authoritative & Helpful"></div>
+                <div class="rp-field"><label>Schedule</label><select id="rpa-ws-sched" class="rp-select"><option value="none">Manual Only</option><option value="weekly">Weekly Auto-Audit</option><option value="biweekly">Bi-Weekly Auto-Audit</option></select></div>
+                <div class="rp-field" style="grid-column:span 2;"><label>2&ndash;3 Competitor URLs (comma-separated)</label><input id="rpa-ws-comps" type="text" placeholder="https://comp1.com, https://comp2.com"></div>
+                <div class="rp-field" style="grid-column:span 2;"><label>GSC / GA4 Performance Notes</label><input id="rpa-ws-notes" type="text" placeholder="Top impressions &amp; CTR notes"></div>
+                <div style="display:flex;align-items:end;"><button type="submit" class="rp-btn-primary" style="width:100%;height:38px;">Save Client Workspace</button></div>
+              </form>
+            </div>
+
+            <div class="rp-section-card">
+              <div class="rp-section-head"><h2>All Client Workspaces</h2><button type="button" id="rpa-refresh-ws" class="rp-btn-sm">Refresh</button></div>
+              <div id="rpa-ws-table"><p class="rp-muted">Loading client workspaces...</p></div>
+            </div>
+          </section>
+
+          <!-- TAB 2: Executive Audit Inspector & Collapsible Issue Fixer -->
+          <section id="rpa-tab-inspector" hidden>
+            <div id="rpa-inspector-out">
+              <div class="rp-section-card">
+                <h2>Audit Inspector</h2>
+                <p class="rp-muted">Select a client workspace from the top bar and click <strong>Run Audit</strong>, or click <strong>Analyze Now</strong> / <strong>Last Audit</strong> on any row in Workspaces.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: Billing & SaaS Users -->
+          <section id="rpa-tab-saas" hidden>
+            <div class="rp-section-card">
+              <div class="rp-section-head"><div><h2>Pending &amp; Recent Payment Requests</h2><p class="rp-muted">Approve or reject Bank / Raast / QR upgrades.</p></div><button type="button" id="rpa-refresh-saas" class="rp-btn-sm">Refresh</button></div>
+              <div id="rpa-payments-table"></div>
+            </div>
+            <div class="rp-section-card">
+              <div class="rp-section-head"><div><h2>Registered SaaS Users &amp; Quotas</h2><p class="rp-muted">Update plans, reset monthly credits, or manage status.</p></div></div>
+              <div id="rpa-users-table"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: Schedules & API Connectors -->
+          <section id="rpa-tab-cron" hidden>
+            <div class="rp-section-card">
+              <div class="rp-section-head">
+                <div><h2>Recurring Scheduled Audits (Cron)</h2><p class="rp-muted">Endpoint: <code>/api/rankpulse.php?route=cron_run&amp;secret=YOUR_CRON_SECRET</code></p></div>
+                <button type="button" id="rpa-run-cron-now" class="rp-btn-primary" style="height:36px;font-size:12.5px;">Run Due Cron Jobs Now</button>
+              </div>
+              <div id="rpa-cron-table"></div>
+            </div>
+            <div class="rp-section-card">
+              <div class="rp-section-head"><h2>Server API Keys &amp; Connectors</h2></div>
+              <div id="rpa-connectors-grid" class="rp-grid-3"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schema Drawer / Modal (Keeps raw JSON-LD out of Summary Cards) -->
+  <div id="rpa-schema-modal" class="rp-modal" hidden>
+    <div class="rp-modal-dialog" style="max-width:740px;">
+      <div class="rp-modal-head">
+        <strong id="rpa-schema-title">LocalBusiness JSON-LD Schema</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="rpa-schema-copy" class="rp-btn-sm">Copy Schema</button>
+          <button type="button" id="rpa-schema-close" class="rp-btn-sm">&times; Close</button>
         </div>
-      </section>
-    </main>
+      </div>
+      <div class="rp-modal-body">
+        <p class="rp-muted" style="margin-bottom:8px;">Paste inside your site&rsquo;s <code>&lt;head&gt;</code> or footer template after verifying your NAP details.</p>
+        <pre id="rpa-schema-code" class="rp-code" style="max-height:55vh;"></pre>
+      </div>
+    </div>
   </div>
 
   <div id="rpa-print-dossier" class="rp-print-dossier" aria-hidden="true"></div>

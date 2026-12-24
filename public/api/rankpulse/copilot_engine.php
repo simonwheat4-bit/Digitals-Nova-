@@ -48,7 +48,12 @@ function rpIndexSitemapAndDetectCannibalization(string $dataDir, array $firstPag
         'topics' => rpExtractTopicTokens(($firstPage['title'] ?? '') . ' ' . ($firstPage['h1'] ?? '')),
     ]];
 
-    $extraCandidates = array_slice(array_values(array_filter($discoveredUrls, fn($u) => $u !== $baseUrl)), 0, max(0, $extraScanCap));
+    $extraCandidates = array_slice(array_values(array_filter($discoveredUrls, function ($u) use ($baseUrl) {
+        if ($u === $baseUrl) return false;
+        $low = strtolower((string)$u);
+        if (str_contains($low, '/search?') || str_contains($low, '?q=') || str_contains($low, 'sort_by=') || str_contains($low, 'filter.')) return false;
+        return true;
+    })), 0, max(0, $extraScanCap));
     foreach ($extraCandidates as $candUrl) {
         try {
             $fr = rpFetchUrl($candUrl, 900000, 6);

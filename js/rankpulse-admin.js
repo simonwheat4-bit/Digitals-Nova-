@@ -12,10 +12,24 @@
     connectors: {},
     activeReport: null,
     activeWorkspace: null,
+    activeTab: 'clients',
+    inspFilter: 'all',
+    inspQuery: '',
+    inspGroupByType: true,
+    expandedIssues: new Set(),
+    activeFixTab: {},
   };
 
   function esc(v) {
     return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function statusDotClass(val) {
+    const n = Number(val);
+    if (Number.isNaN(n)) return 'rp-dot-warn';
+    if (n >= 80) return 'rp-dot-pass';
+    if (n >= 50) return 'rp-dot-warn';
+    return 'rp-dot-fail';
   }
 
   async function req(route, method, body) {
@@ -46,18 +60,45 @@
   }
 
   function switchTab(tab) {
+    state.activeTab = tab;
     document.querySelectorAll('#rpa-tabs .rp-top-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-    ['clients', 'inspector', 'saas', 'cron'].forEach((t) => {
+    ['overview', 'clients', 'inspector', 'saas', 'cron'].forEach((t) => {
       const sec = document.getElementById(`rpa-tab-${t}`);
       if (sec) sec.hidden = t !== tab;
     });
+    const sb = document.getElementById('rpa-sidebar');
+    const bd = document.getElementById('rpa-sidebar-backdrop');
+    if (sb) sb.classList.remove('rp-mobile-open');
+    if (bd) bd.hidden = true;
+  }
+
+  function syncClientSwitcher() {
+    const sel = document.getElementById('rpa-client-switcher');
+    if (!sel) return;
+    const prevId = state.activeWorkspace?.id || sel.value || '';
+    if (!state.workspaces.length) {
+      sel.innerHTML = '<option value="">No client workspaces yet</option>';
+      return;
+    }
+    sel.innerHTML = state.workspaces.map((w) =>
+      `<option value="${esc(w.id)}">${esc(w.client_name)} (${esc((w.website_url || '').replace(/^https?:\/\//, '').replace(/\/$/, ''))})</option>`
+    ).join('');
+    const chosen = state.workspaces.find((w) => w.id === prevId) || state.workspaces[0];
+    if (chosen) {
+      sel.value = chosen.id;
+      state.activeWorkspace = chosen;
+      const nm = document.getElementById('rpa-sb-client-name');
+      const sc = document.getElementById('rpa-sb-score');
+      if (nm) nm.textContent = chosen.client_name;
+      if (sc) sc.textContent = chosen.last_score !== null && chosen.last_score !== undefined ? `${chosen.last_score}` : '—';
+    }
   }
 
   async function bootDashboard() {
     document.getElementById('rpa-login-screen').hidden = true;
     document.getElementById('rpa-dashboard-screen').hidden = false;
     const idEl = document.getElementById('rpa-admin-identity');
-    if (idEl && state.actor) idEl.textContent = `${state.actor.name} (${state.actor.role}) · Unlimited Scans & Full SaaS Control`;
+    if (idEl && state.actor) idEl.textContent = `${state.actor.name || 'Super Admin'} · Unlimited`;
     await Promise.all([loadStatsAndCron(), loadWorkspaces(), loadSaasTables()]);
   }
 
@@ -67,8 +108,12 @@
       const s = st.stats || {};
       document.getElementById('kpi-ws').textContent = String(s.workspacesTotal ?? 0);
       document.getElementById('kpi-audits').textContent = String(s.auditsTotal ?? 0);
-      document.getElementById('kpi-users').textContent = `${s.usersTotal ?? 0} (${s.paidUsers ?? 0} Paid)`;
+      document.getElementById('kpi-users').textContent = `${s.paidUsers ?? 0} / ${s.usersTotal ?? 0}`;
       document.getElementById('kpi-pay').textContent = String(s.pendingPayments ?? 0);
+      const nw = document.getElementById('nm-rpa-ws');
+      const np = document.getElementById('nm-rpa-pay');
+      if (nw) nw.textContent = String(s.workspacesTotal ?? '');
+      if (np) np.textContent = (s.pendingPayments || 0) > 0 ? String(s.pendingPayments) : '';
       state.connectors = st.connectors || {};
       state.cronJobs = cr.jobs || [];
       renderCronAndConnectors();
@@ -81,23 +126,26 @@
     try {
       const res = await req('workspace_list', 'GET');
       state.workspaces = res.workspaces || [];
+      syncClientSwitcher();
       if (!state.workspaces.length) {
         out.innerHTML = '<p class="rp-muted">No client workspaces created yet. Add your first client above.</p>';
         return;
       }
       out.innerHTML = `<div class="rp-table-wrap"><table class="rp-table">
-        <thead><tr><th>Client</th><th>Website &amp; Keyword</th><th>City / Country</th><th>Schedule</th><th>Last Score</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Client</th><th>Website &amp; Keyword</th><th>Location</th><th>Schedule</th><th>Score</th><th>Actions</th></tr></thead>
         <tbody>${state.workspaces.map((w) => `<tr>
-          <td><strong>${esc(w.client_name)}</strong><div class="rp-muted" style="font-size:11.5px;">${esc(w.business_category || '')}</div></td>
-          <td><code>${esc(w.website_url)}</code><div class="rp-muted" style="font-size:11.5px;">KW: ${esc(w.target_keyword || '—')} · Comps: ${(w.competitors || []).length}</div></td>
+          <td><strong>${esc(w.client_name)}</strong><div class="rp-muted" style="font-size:11.5px;">${esc(w.business_category || 'General')}</div></td>
+          <td><code>${esc(w.website_url)}</code><div class="rp-muted" style="font-size:11.5px;">KW: ${esc(w.target_keyword || '—')} &middot; ${(w.competitors || []).length} comps</div></td>
           <td>${esc(w.target_city || '—')}, ${esc(w.target_country || 'PK')}</td>
           <td>${esc(w.schedule_freq || 'none')}${w.next_run_at ? `<div class="rp-muted" style="font-size:11px;">Next: ${esc(w.next_run_at.slice(0, 10))}</div>` : ''}</td>
-          <td><strong>${w.last_score !== null && w.last_score !== undefined ? w.last_score + '/100' : '—'}</strong></td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="rp-btn-primary rpa-ws-run" data-id="${esc(w.id)}" style="height:30px;padding:0 10px;font-size:12px;">Analyze Now</button>
-            ${w.last_audit_id ? `<button type="button" class="rp-btn-sm rpa-ws-open" data-audit="${esc(w.last_audit_id)}" data-ws="${esc(w.id)}">Last Audit</button>` : ''}
-            <button type="button" class="rp-btn-sm rpa-ws-edit" data-id="${esc(w.id)}">Edit</button>
-            <button type="button" class="rp-btn-sm rpa-ws-del" data-id="${esc(w.id)}">Delete</button>
+          <td class="rp-num"><strong>${w.last_score !== null && w.last_score !== undefined ? w.last_score + '/100' : '—'}</strong></td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="rp-btn-primary rpa-ws-run" data-id="${esc(w.id)}" style="height:30px;padding:0 10px;font-size:12px;">Analyze Now</button>
+              ${w.last_audit_id ? `<button type="button" class="rp-btn-sm rpa-ws-open" data-audit="${esc(w.last_audit_id)}" data-ws="${esc(w.id)}">Last Audit</button>` : ''}
+              <button type="button" class="rp-btn-sm rpa-ws-edit" data-id="${esc(w.id)}">Edit</button>
+              <button type="button" class="rp-btn-sm rpa-ws-del" data-id="${esc(w.id)}">Delete</button>
+            </div>
           </td>
         </tr>`).join('')}</tbody>
       </table></div>`;
@@ -119,7 +167,7 @@
       pEl.innerHTML = state.payments.length
         ? `<div class="rp-table-wrap"><table class="rp-table"><thead><tr><th>User</th><th>Plan &amp; Amount</th><th>Reference &amp; Notes</th><th>Status</th><th>Decision</th></tr></thead><tbody>${state.payments.map((p) => `<tr>
           <td><strong>${esc(p.user_name || p.user_id)}</strong><br><small>${esc(p.user_email || '')}</small></td>
-          <td>${esc(p.plan.toUpperCase())} ($${p.amount_usd})</td>
+          <td class="rp-num">${esc(p.plan.toUpperCase())} ($${p.amount_usd})</td>
           <td><code>${esc(p.reference)}</code><div class="rp-muted" style="font-size:11.5px;">${esc(p.notes || '')}</div></td>
           <td><span class="rp-badge ${p.status === 'approved' ? 'rp-st-pass' : (p.status === 'rejected' ? 'rp-st-critical' : 'rp-st-review')}">${esc(p.status)}</span></td>
           <td>${p.status === 'pending' ? `<button type="button" class="rp-btn-primary rpa-pay-dec" data-id="${esc(p.id)}" data-dec="approve" style="height:28px;padding:0 10px;font-size:11.5px;">Approve</button> <button type="button" class="rp-btn-sm rpa-pay-dec" data-id="${esc(p.id)}" data-dec="reject">Reject</button>` : 'Reviewed'}</td>
@@ -133,9 +181,9 @@
         ? `<div class="rp-table-wrap"><table class="rp-table"><thead><tr><th>User</th><th>Plan</th><th>Credits Used / Cap</th><th>Status</th><th>Quick Admin Control</th></tr></thead><tbody>${state.users.map((u) => `<tr>
           <td><strong>${esc(u.name)}</strong><br><small>${esc(u.email)}</small></td>
           <td><select class="rp-select rpa-user-plan" data-id="${esc(u.id)}">${['free', 'starter', 'pro', 'agency'].map((pl) => `<option value="${pl}" ${u.plan === pl ? 'selected' : ''}>${pl.toUpperCase()}</option>`).join('')}</select></td>
-          <td>${u.credits_used} / ${u.credits_monthly}</td>
+          <td class="rp-num">${u.credits_used} / ${u.credits_monthly}</td>
           <td><select class="rp-select rpa-user-status" data-id="${esc(u.id)}">${['active', 'pending_manual', 'past_due', 'cancelled'].map((st) => `<option value="${st}" ${u.subscription_status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></td>
-          <td style="display:flex;gap:6px;"><button type="button" class="rp-btn-sm rpa-user-save" data-id="${esc(u.id)}">Save</button><button type="button" class="rp-btn-sm rpa-user-reset" data-id="${esc(u.id)}">Reset Credits</button></td>
+          <td><div style="display:flex;gap:6px;"><button type="button" class="rp-btn-sm rpa-user-save" data-id="${esc(u.id)}">Save</button><button type="button" class="rp-btn-sm rpa-user-reset" data-id="${esc(u.id)}">Reset Credits</button></div></td>
         </tr>`).join('')}</tbody></table></div>`
         : '<p class="rp-muted">No SaaS users registered yet.</p>';
     }
@@ -160,6 +208,168 @@
     }
   }
 
+  /* ---- Deduplication + Issue Grouping Helpers ---- */
+  function detectRepeatedTemplateNote(allItems) {
+    const draftCounts = new Map();
+    for (const it of allItems) {
+      const d = (it.contentFix?.readyDraft || '').trim();
+      if (d) draftCounts.set(d, (draftCounts.get(d) || 0) + 1);
+    }
+    let repeatedDraft = '';
+    for (const [d, count] of draftCounts.entries()) {
+      if (count >= 2) { repeatedDraft = d; break; }
+    }
+    return repeatedDraft;
+  }
+
+  function buildNormalizedIssues(pc) {
+    const raw = [];
+    (pc.highImpact || []).forEach((it) => raw.push({ ...it, impactKey: 'high', impactLabel: 'High Impact', badgeClass: 'rp-st-critical' }));
+    (pc.mediumImpact || []).forEach((it) => raw.push({ ...it, impactKey: 'medium', impactLabel: 'Medium Impact', badgeClass: 'rp-st-review' }));
+    (pc.growthTasks || []).forEach((it) => raw.push({ ...it, impactKey: 'growth', impactLabel: 'Growth', badgeClass: 'rp-st-pass' }));
+
+    const repeatedDraft = detectRepeatedTemplateNote(raw);
+    const filtered = raw.filter((it) => {
+      if (state.inspFilter !== 'all' && it.impactKey !== state.inspFilter) return false;
+      if (state.inspQuery) {
+        const q = state.inspQuery.toLowerCase();
+        const hay = `${it.title} ${it.ruleId} ${it.location} ${it.diagnosis}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!state.inspGroupByType) {
+      return {
+        repeatedDraft,
+        rows: filtered.map((it, idx) => ({
+          key: `${it.impactKey}_${it.ruleId || 'rule'}_${idx}`,
+          primary: it,
+          urls: [it.location].filter(Boolean),
+          diagnoses: [it.diagnosis].filter(Boolean),
+          count: 1,
+        })),
+      };
+    }
+
+    const groups = new Map();
+    filtered.forEach((it, idx) => {
+      const baseTitle = String(it.title || it.ruleId || idx).replace(/\s*\(\d+%\s*Overlap\)/i, '').trim();
+      const gKey = `${it.impactKey}::${it.ruleId || baseTitle}::${baseTitle}`;
+      if (!groups.has(gKey)) {
+        groups.set(gKey, {
+          key: gKey,
+          primary: { ...it, title: baseTitle },
+          urls: [],
+          diagnoses: [],
+          count: 0,
+        });
+      }
+      const g = groups.get(gKey);
+      g.count += 1;
+      if (it.location && !g.urls.includes(it.location)) g.urls.push(it.location);
+      if (it.diagnosis && !g.diagnoses.includes(it.diagnosis)) g.diagnoses.push(it.diagnosis);
+    });
+    return { repeatedDraft, rows: Array.from(groups.values()) };
+  }
+
+  function renderIssueInspectorHtml(pc) {
+    const { repeatedDraft, rows } = buildNormalizedIssues(pc);
+    const allCount = (pc.highImpact?.length || 0) + (pc.mediumImpact?.length || 0) + (pc.growthTasks?.length || 0);
+
+    const templateBanner = repeatedDraft ? `<div class="rp-template-banner">
+      <div class="rp-template-banner-body">
+        <strong>Site-wide Template Note:</strong> Multiple checks reuse this shared BLUF summary baseline &mdash; <span>${esc(repeatedDraft)}</span>
+      </div>
+      <button type="button" class="rp-btn-sm rpa-copy-text" data-copy="${esc(repeatedDraft)}">Copy Template</button>
+    </div>` : '';
+
+    const filterBar = `<div class="rp-filter-bar">
+      <div class="rp-filter-pills">
+        ${[
+          ['all', `All (${allCount})`],
+          ['high', `High Impact (${pc.highImpact?.length || 0})`],
+          ['medium', `Medium Impact (${pc.mediumImpact?.length || 0})`],
+          ['growth', `Growth (${pc.growthTasks?.length || 0})`],
+        ].map(([k, lbl]) => `<button type="button" class="rp-filter-pill rpa-filter-pill ${state.inspFilter === k ? 'active' : ''}" data-filter="${k}">${lbl}</button>`).join('')}
+      </div>
+      <div class="rp-filter-controls">
+        <input type="search" id="rpa-insp-search" class="rp-input-sm" value="${esc(state.inspQuery)}" placeholder="Filter issue, rule, or URL..." style="width:200px;">
+        <label class="rp-toggle-lbl"><input type="checkbox" id="rpa-insp-group" ${state.inspGroupByType ? 'checked' : ''}> Group by Issue Type</label>
+      </div>
+    </div>`;
+
+    const listHtml = rows.length ? `<div class="rp-acc-list">${rows.map((g) => {
+      const it = g.primary;
+      const isOpen = state.expandedIssues.has(g.key);
+      const tab = state.activeFixTab[g.key] || 'content';
+      const cf = it.contentFix || {};
+      const lf = it.linkingFix || {};
+      const tf = it.technicalFix || {};
+      const isTemplateDraft = repeatedDraft && (cf.readyDraft || '').trim() === repeatedDraft;
+      const contentCopy = [cf.heading, isTemplateDraft ? repeatedDraft : cf.readyDraft].filter(Boolean).join('\n\n');
+      const linkCopy = [lf.anchorText ? `Anchor: ${lf.anchorText}` : '', lf.targetUrl ? `Target: ${lf.targetUrl}` : '', lf.placementSentence].filter(Boolean).join('\n');
+      const techCopy = [tf.titleDraft ? `<title>${tf.titleDraft}</title>` : '', tf.metaDescriptionDraft ? `<meta name="description" content="${tf.metaDescriptionDraft}">` : '', tf.redirectRule301, tf.codeSnippet].filter(Boolean).join('\n\n');
+
+      return `<article class="rp-acc-row ${isOpen ? 'is-open' : ''}" data-issue-key="${esc(g.key)}">
+        <div class="rp-acc-summary">
+          <div class="rp-acc-summary-left rpa-acc-toggle" data-key="${esc(g.key)}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
+            <span class="rp-badge ${it.badgeClass}">${esc(it.impactLabel)}</span>
+            <span class="rp-acc-title">${esc(it.title)}</span>
+            ${g.count > 1 ? `<span class="rp-acc-count-pill">${g.count} URLs grouped</span>` : (g.urls[0] ? `<span class="rp-acc-count-pill">${esc(g.urls[0].replace(/^https?:\/\/[^/]+/, '').slice(0, 32) || '/')}</span>` : '')}
+          </div>
+          <div class="rp-acc-summary-right">
+            <button type="button" class="rp-btn-sm rpa-verify-rule" data-rule="${esc(it.ruleId || '')}">Verify</button>
+            <button type="button" class="rp-btn-sm rpa-acc-toggle" data-key="${esc(g.key)}">${isOpen ? 'Hide' : 'Fix'} &#9662;</button>
+          </div>
+        </div>
+        <div class="rp-acc-panel">
+          <p class="rp-acc-diag">${esc(g.diagnoses[0] || '')}</p>
+          ${g.urls.length ? `<div class="rp-url-chips">${g.urls.slice(0, 12).map((u) => `<span class="rp-url-chip" title="${esc(u)}">${esc(u)}</span>`).join('')}${g.urls.length > 12 ? `<span class="rp-acc-count-pill">+${g.urls.length - 12} more</span>` : ''}</div>` : ''}
+          <div class="rp-fix-ws">
+            <div class="rp-fix-ws-head">
+              <div class="rp-fix-ws-tabs">
+                <button type="button" class="rp-fix-ws-tab rpa-fix-tab ${tab === 'content' ? 'active' : ''}" data-key="${esc(g.key)}" data-ftab="content">Content</button>
+                <button type="button" class="rp-fix-ws-tab rpa-fix-tab ${tab === 'links' ? 'active' : ''}" data-key="${esc(g.key)}" data-ftab="links">Links</button>
+                <button type="button" class="rp-fix-ws-tab rpa-fix-tab ${tab === 'tech' ? 'active' : ''}" data-key="${esc(g.key)}" data-ftab="tech">Technical &amp; Schema</button>
+              </div>
+              <button type="button" class="rp-btn-sm rpa-copy-text" data-copy="${esc(tab === 'content' ? contentCopy : (tab === 'links' ? linkCopy : (techCopy || contentCopy)))}">Copy ${tab === 'content' ? 'Content' : (tab === 'links' ? 'Link' : 'Code')}</button>
+            </div>
+            <div class="rp-fix-ws-body">
+              <div class="rp-fix-ws-pane ${tab === 'content' ? 'active' : ''}">
+                <strong>${esc(cf.heading || 'Recommended Content Update')}</strong>
+                <p>${isTemplateDraft ? '<span class="rp-muted">Uses the Site-wide BLUF Template above — adapt with specifics for this URL.</span>' : esc(cf.readyDraft || 'No additional draft needed for this rule.')}</p>
+              </div>
+              <div class="rp-fix-ws-pane ${tab === 'links' ? 'active' : ''}">
+                <div><strong>Anchor:</strong> ${esc(lf.anchorText || '—')} &rarr; <code>${esc(lf.targetUrl || '—')}</code></div>
+                <p>${esc(lf.placementSentence || '')}</p>
+                ${lf.externalAuthoritySource ? `<div style="margin-top:6px;"><a href="${esc(lf.externalAuthoritySource)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--rp-accent);font-weight:600;">Official Reference &rarr;</a></div>` : ''}
+              </div>
+              <div class="rp-fix-ws-pane ${tab === 'tech' ? 'active' : ''}">
+                ${tf.titleDraft ? `<div><strong>Title Draft:</strong> <code>${esc(tf.titleDraft)}</code></div>` : ''}
+                ${tf.metaDescriptionDraft ? `<div style="margin-top:4px;"><strong>Meta Draft:</strong> <code>${esc(tf.metaDescriptionDraft)}</code></div>` : ''}
+                ${tf.redirectRule301 ? `<pre class="rp-code">${esc(tf.redirectRule301)}</pre>` : ''}
+                ${tf.codeSnippet ? `<pre class="rp-code">${esc(tf.codeSnippet)}</pre>` : (!tf.titleDraft && !tf.metaDescriptionDraft && !tf.redirectRule301 ? '<p class="rp-muted">No code snippet required for this check.</p>' : '')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>`;
+    }).join('')}</div>` : '<p class="rp-muted">No issues match your current filter.</p>';
+
+    return `<div class="rp-section-card" id="rpa-issue-inspector-card">
+      <div class="rp-section-head">
+        <div>
+          <h2>Issue Inspector &amp; Fix Workspace</h2>
+          <p class="rp-muted">Grouped by issue type and collapsed by default. Expand any row for Content, Links, and Technical/Schema copy-paste fixes.</p>
+        </div>
+      </div>
+      ${templateBanner}
+      ${filterBar}
+      ${listHtml}
+    </div>`;
+  }
+
   function renderInspector(report) {
     state.activeReport = report;
     const out = document.getElementById('rpa-inspector-out');
@@ -174,51 +384,122 @@
     const loc = cop.localSeo || {};
     const vDelta = report.verificationDelta;
 
-    const renderList = (arr, label, cls) => (arr || []).map((it) => `<div class="rp-fix-card">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <div><span class="rp-badge ${cls}">${esc(label)}</span> <strong style="font-size:15px;">${esc(it.title)}</strong><div class="rp-muted" style="font-size:12px;">Location: <code>${esc(it.location)}</code></div></div>
-        <button type="button" class="rp-btn-sm rpa-verify-rule" data-rule="${esc(it.ruleId)}">&#8635; Re-Analyze &amp; Verify</button>
-      </div>
-      <p class="rp-muted" style="margin-top:4px;font-size:12.5px;">${esc(it.diagnosis)}</p>
-      <div class="rp-fix-grid">
-        <div class="rp-fix-box"><h4>Content Fix</h4><strong>${esc(it.contentFix?.heading || '')}</strong><p>${esc(it.contentFix?.readyDraft || '')}</p></div>
-        <div class="rp-fix-box"><h4>Linking Fix</h4><div>Anchor: <strong>${esc(it.linkingFix?.anchorText || '')}</strong> &rarr; <code>${esc(it.linkingFix?.targetUrl || '')}</code></div><p>${esc(it.linkingFix?.placementSentence || '')}</p></div>
-        <div class="rp-fix-box"><h4>Technical / Meta / Schema / 301</h4>${it.technicalFix?.titleDraft ? `<div>Title: <code>${esc(it.technicalFix.titleDraft)}</code></div>` : ''}${it.technicalFix?.metaDescriptionDraft ? `<div>Meta: <code>${esc(it.technicalFix.metaDescriptionDraft)}</code></div>` : ''}${it.technicalFix?.redirectRule301 ? `<pre class="rp-code">${esc(it.technicalFix.redirectRule301)}</pre>` : ''}${it.technicalFix?.codeSnippet ? `<pre class="rp-code">${esc(it.technicalFix.codeSnippet)}</pre>` : ''}</div>
-      </div>
-    </div>`).join('');
+    const overallVal = sc.overall ?? p.overall ?? '—';
+    const seoVal = sc.seo ?? '—';
+    const aeoVal = sc.aeo ?? '—';
+    const geoVal = sc.geo ?? '—';
 
-    out.innerHTML = `<div class="rp-section-head">
-      <div><h2>${esc(p.url)} (${esc(p.platform)})</h2><p class="rp-muted">Audit ID: <code>${esc(report.auditId || '')}</code> &middot; Indexed Snapshots: ${ac.indexedCount || 1} &middot; Cannibalization Alerts: ${(ac.cannibalizationAlerts || []).length}</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        ${vDelta ? `<span class="rp-delta-pill">Before: ${vDelta.beforeScore}% &rarr; After: ${vDelta.afterScore}% (${vDelta.delta >= 0 ? '+' : ''}${vDelta.delta}%)</span>` : ''}
-        <button type="button" class="rp-btn-sm rpa-verify-rule" data-rule="">&#8635; Re-Analyze &amp; Verify</button>
-        <button type="button" id="rpa-export-pdf" class="rp-btn-primary" style="height:36px;font-size:12.5px;">White-Label PDF Report</button>
+    out.innerHTML = `
+      <!-- Executive Audit Summary Card -->
+      <div class="rp-exec-card">
+        <div class="rp-exec-top">
+          <div class="rp-exec-site">
+            <div>
+              <h2 class="rp-exec-url">${esc(p.url || '')}</h2>
+              <div class="rp-exec-meta">
+                <span class="rp-badge rp-st-unknown">${esc(p.platform || 'Web')}</span>
+                <span>Audit ID: <code>${esc(report.auditId || '')}</code></span>
+                <span>Snapshots: <strong class="rp-num">${ac.indexedCount || 1}</strong></span>
+                <span>Cannibalization: <strong class="rp-num">${(ac.cannibalizationAlerts || []).length}</strong></span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${vDelta ? `<span class="rp-delta-pill">Before ${vDelta.beforeScore}% &rarr; After ${vDelta.afterScore}% (${vDelta.delta >= 0 ? '+' : ''}${vDelta.delta}%)</span>` : ''}
+            <button type="button" class="rp-btn-sm rpa-verify-rule" data-rule="">&#8635; Re-Analyze</button>
+            <button type="button" id="rpa-export-pdf" class="rp-btn-primary" style="height:34px;padding:0 14px;font-size:12.5px;">Export PDF</button>
+          </div>
+        </div>
+
+        <!-- 4 Score Rings/Pills in One Row -->
+        <div class="rp-score-pills-row">
+          <div class="rp-score-pill"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(overallVal)}"></span><span class="rp-score-pill-lbl">Overall</span></div><span class="rp-score-pill-val">${esc(overallVal)}/100</span></div>
+          <div class="rp-score-pill"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(seoVal)}"></span><span class="rp-score-pill-lbl">SEO</span></div><span class="rp-score-pill-val">${esc(seoVal)}/100</span></div>
+          <div class="rp-score-pill"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(aeoVal)}"></span><span class="rp-score-pill-lbl">AEO</span></div><span class="rp-score-pill-val">${esc(aeoVal)}/100</span></div>
+          <div class="rp-score-pill"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(geoVal)}"></span><span class="rp-score-pill-lbl">GEO</span></div><span class="rp-score-pill-val">${esc(geoVal)}/100</span></div>
+        </div>
+
+        <!-- 4 Compact Gap Pills (1-line summary + Fix anchor + Schema Modal Trigger) -->
+        <div class="rp-gap-pills-grid">
+          <div class="rp-gap-pill">
+            <div class="rp-gap-head"><strong>Competitor Gap</strong><a href="#rpa-issue-inspector-card" class="rp-gap-fix-link rpa-gap-jump" data-filter="growth">Fix &rarr;</a></div>
+            <div class="rp-gap-line">${esc(gaps.contentGap?.summary || 'No competitor URLs supplied.')}</div>
+          </div>
+          <div class="rp-gap-pill">
+            <div class="rp-gap-head"><strong>Depth Gap</strong><a href="#rpa-issue-inspector-card" class="rp-gap-fix-link rpa-gap-jump" data-filter="medium">Fix &rarr;</a></div>
+            <div class="rp-gap-line">${esc(gaps.depthStructureGap?.summary || 'Compare H2/H3 structure vs top results.')}</div>
+          </div>
+          <div class="rp-gap-pill">
+            <div class="rp-gap-head"><strong>E-E-A-T Gap</strong><a href="#rpa-issue-inspector-card" class="rp-gap-fix-link rpa-gap-jump" data-filter="high">Fix &rarr;</a></div>
+            <div class="rp-gap-line">${esc(gaps.eeatTrustGap?.summary || 'Verify authorship, policies & citations.')}</div>
+          </div>
+          <div class="rp-gap-pill">
+            <div class="rp-gap-head"><strong>Local SEO (${esc(loc.targetCity || 'General')})</strong><button type="button" class="rp-gap-fix-link rpa-open-schema-modal">Schema &rarr;</button></div>
+            <div class="rp-gap-line">${esc(loc.napStatus || 'LocalBusiness schema & NAP check ready.')}</div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="rp-scores-4">
-      <div class="rp-score-tile"><div><div class="rp-kpi-lbl">Overall</div><div class="rp-score-num" style="color:var(--rp-accent);">${sc.overall ?? p.overall ?? '—'}/100</div></div></div>
-      <div class="rp-score-tile"><div><div class="rp-kpi-lbl">SEO Score</div><div class="rp-score-num">${sc.seo ?? '—'}/100</div></div></div>
-      <div class="rp-score-tile"><div><div class="rp-kpi-lbl">AEO Score</div><div class="rp-score-num">${sc.aeo ?? '—'}/100</div></div></div>
-      <div class="rp-score-tile"><div><div class="rp-kpi-lbl">GEO Score</div><div class="rp-score-num">${sc.geo ?? '—'}/100</div></div></div>
-    </div>
-    <div class="rp-grid-2" style="margin-bottom:16px;">
-      <div class="rp-fix-box"><h4>Competitor Content Gap</h4><p>${esc(gaps.contentGap?.summary || '')}</p></div>
-      <div class="rp-fix-box"><h4>Depth &amp; Structure Gap</h4><p>${esc(gaps.depthStructureGap?.summary || '')}</p></div>
-      <div class="rp-fix-box"><h4>E-E-A-T &amp; Trust Gap</h4><p>${esc(gaps.eeatTrustGap?.summary || '')}</p></div>
-      <div class="rp-fix-box"><h4>Local SEO (${esc(loc.targetCity || 'General')})</h4><p>${esc(loc.napStatus || '')}</p><pre class="rp-code">${esc(loc.jsonLdSnippet || '')}</pre></div>
-    </div>
-    <h3 style="margin:12px 0 8px;color:var(--rp-fail);">High Impact (Fix Now)</h3>
-    ${renderList(pc.highImpact, 'High Impact', 'rp-st-critical')}
-    <h3 style="margin:16px 0 8px;color:#B45309;">Medium Impact (Next Step)</h3>
-    ${renderList(pc.mediumImpact, 'Medium Impact', 'rp-st-review')}
-    <h3 style="margin:16px 0 8px;color:var(--rp-accent);">Growth Tasks (New Content &amp; AEO)</h3>
-    ${renderList(pc.growthTasks, 'Growth Task', 'rp-st-pass')}
-    <h3 style="margin:16px 0 8px;">Fresh Non-Duplicate Topics (Zero Cannibalization)</h3>
-    <div class="rp-grid-2">${topics.map((t) => `<div class="rp-fix-card"><span class="rp-badge rp-st-pass">${esc(t.intent)}</span><h4 style="margin:6px 0;">${esc(t.title)}</h4><div class="rp-muted" style="font-size:12px;">Keywords: ${esc((t.targetKeywords || []).join(', '))}</div><div class="rp-fix-box" style="margin-top:6px;">Image Prompt: ${esc(t.featuredImagePrompt || '')}</div></div>`).join('')}</div>`;
+
+      <!-- Collapsible Issue Inspector -->
+      <div id="rpa-inspector-list-wrap">${renderIssueInspectorHtml(pc)}</div>
+
+      <!-- Content Opportunities (Compact 3-Col Grid) -->
+      <div class="rp-section-card">
+        <div class="rp-section-head">
+          <div>
+            <h2>Content Opportunities &amp; Fresh Topics</h2>
+            <p class="rp-muted">Zero-cannibalization briefs verified against ${ac.indexedCount || 1} indexed URLs.</p>
+          </div>
+        </div>
+        <div class="rp-topics-grid">
+          ${topics.length ? topics.map((t, idx) => {
+            const brief = `Title: ${t.title}\nIntent: ${t.intent || 'Informational'}\nKeywords: ${(t.targetKeywords || []).join(', ')}\nOutline:\n${(t.outlineH2H3 || []).map((o) => `- ${o}`).join('\n')}\nImage Prompt: ${t.featuredImagePrompt || ''}`;
+            return `<article class="rp-topic-card">
+              <div>
+                <div class="rp-topic-top">
+                  <span class="rp-badge rp-st-pass">${esc(t.intent || 'Informational')}</span>
+                  <button type="button" class="rp-btn-sm rpa-copy-text" data-copy="${esc(brief)}" style="height:26px;font-size:11px;padding:0 9px;">Copy Brief</button>
+                </div>
+                <h3 class="rp-topic-title">${esc(t.title)}</h3>
+                <div class="rp-kw-chips">${(t.targetKeywords || []).slice(0, 4).map((kw) => `<span class="rp-kw-chip">${esc(kw)}</span>`).join('')}</div>
+              </div>
+              ${t.featuredImagePrompt ? `<div class="rp-prompt-box">
+                <div class="rp-line-clamp-2 rpa-prompt-txt" id="rpa-pr-${idx}">${esc(t.featuredImagePrompt)}</div>
+                <button type="button" class="rp-gap-fix-link rpa-expand-prompt" data-target="rpa-pr-${idx}" style="margin-top:4px;">Expand</button>
+              </div>` : ''}
+            </article>`;
+          }).join('') : '<p class="rp-muted">Run an audit to generate non-duplicate content briefs.</p>'}
+        </div>
+      </div>
+    `;
+  }
+
+  function refreshInspectorListOnly() {
+    const wrap = document.getElementById('rpa-inspector-list-wrap');
+    const pc = state.activeReport?.copilot?.priorityChecklist;
+    if (wrap && pc) wrap.innerHTML = renderIssueInspectorHtml(pc);
+  }
+
+  async function runWorkspaceAudit(w) {
+    if (!w) return;
+    state.activeWorkspace = w;
+    syncClientSwitcher();
+    showStatus(`Running unlimited Agency SEO/AEO/GEO + SERP X-Ray audit for ${w.client_name}...`);
+    switchTab('inspector');
+    try {
+      const rep = await req('copilot_audit', 'POST', {
+        url: w.website_url, keyword: w.target_keyword, country: w.target_country, city: w.target_city,
+        clientName: w.client_name, workspaceId: w.id, businessCategory: w.business_category,
+        brandTone: w.brand_tone, competitors: w.competitors || [], pages: 5,
+      });
+      showStatus(`Agency Audit complete (${rep.copilot?.scores?.overall ?? '—'}/100) for ${w.client_name}.`);
+      state.expandedIssues.clear();
+      renderInspector(rep);
+      await Promise.all([loadWorkspaces(), loadStatsAndCron()]);
+    } catch (err) { showStatus('Audit failed: ' + err.message); }
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    // Check existing SUPER_ADMIN session
     try {
       const me = await req('auth_me', 'GET');
       if (me.actor?.isSuperAdmin) {
@@ -249,9 +530,37 @@
       location.reload();
     });
     document.getElementById('rpa-theme-btn')?.addEventListener('click', () => document.body.classList.toggle('rp-dark'));
+    document.getElementById('rpa-mobile-sb-open')?.addEventListener('click', () => {
+      document.getElementById('rpa-sidebar')?.classList.add('rp-mobile-open');
+      const bd = document.getElementById('rpa-sidebar-backdrop');
+      if (bd) bd.hidden = false;
+    });
+    document.getElementById('rpa-sidebar-backdrop')?.addEventListener('click', () => {
+      document.getElementById('rpa-sidebar')?.classList.remove('rp-mobile-open');
+      document.getElementById('rpa-sidebar-backdrop').hidden = true;
+    });
+
     document.getElementById('rpa-tabs')?.addEventListener('click', (e) => {
       const b = e.target.closest('.rp-top-tab');
       if (b?.dataset.tab) switchTab(b.dataset.tab);
+    });
+
+    document.getElementById('rpa-client-switcher')?.addEventListener('change', (e) => {
+      const w = state.workspaces.find((x) => x.id === e.target.value);
+      if (w) {
+        state.activeWorkspace = w;
+        const nm = document.getElementById('rpa-sb-client-name');
+        const sc = document.getElementById('rpa-sb-score');
+        if (nm) nm.textContent = w.client_name;
+        if (sc) sc.textContent = w.last_score !== null && w.last_score !== undefined ? `${w.last_score}` : '—';
+      }
+    });
+
+    document.getElementById('rpa-top-run-audit')?.addEventListener('click', async () => {
+      const selId = document.getElementById('rpa-client-switcher')?.value;
+      const w = state.workspaces.find((x) => x.id === selId) || state.activeWorkspace || state.workspaces[0];
+      if (!w) { switchTab('clients'); return showStatus('Create or select a client workspace first.'); }
+      await runWorkspaceAudit(w);
     });
 
     document.getElementById('rpa-ws-reset')?.addEventListener('click', () => {
@@ -294,33 +603,99 @@
       } catch (err) { showStatus('Cron error: ' + err.message); }
     });
 
+    document.getElementById('rpa-schema-close')?.addEventListener('click', () => {
+      document.getElementById('rpa-schema-modal').hidden = true;
+    });
+    document.getElementById('rpa-schema-copy')?.addEventListener('click', async (e) => {
+      const code = document.getElementById('rpa-schema-code')?.textContent || '';
+      try { await navigator.clipboard.writeText(code); e.target.textContent = 'Copied!'; setTimeout(() => { e.target.textContent = 'Copy Schema'; }, 1200); } catch {}
+    });
+
+    document.body.addEventListener('input', (e) => {
+      if (e.target.id === 'rpa-insp-search') {
+        const pos = e.target.selectionStart || 0;
+        state.inspQuery = e.target.value || '';
+        refreshInspectorListOnly();
+        const fresh = document.getElementById('rpa-insp-search');
+        if (fresh) { fresh.focus(); try { fresh.setSelectionRange(pos, pos); } catch {} }
+      }
+    });
+    document.body.addEventListener('change', (e) => {
+      if (e.target.id === 'rpa-insp-group') {
+        state.inspGroupByType = e.target.checked;
+        refreshInspectorListOnly();
+      }
+    });
+
     document.body.addEventListener('click', async (e) => {
+      const jumpTab = e.target.closest('.rpa-jump-tab');
+      if (jumpTab?.dataset.tab) { switchTab(jumpTab.dataset.tab); return; }
+
+      const fPill = e.target.closest('.rpa-filter-pill');
+      if (fPill) { state.inspFilter = fPill.dataset.filter || 'all'; refreshInspectorListOnly(); return; }
+
+      const gapJump = e.target.closest('.rpa-gap-jump');
+      if (gapJump?.dataset.filter) {
+        state.inspFilter = gapJump.dataset.filter;
+        refreshInspectorListOnly();
+      }
+
+      if (e.target.closest('.rpa-open-schema-modal')) {
+        const loc = state.activeReport?.copilot?.localSeo || {};
+        document.getElementById('rpa-schema-title').textContent = `LocalBusiness Schema (${loc.targetCity || 'General'})`;
+        document.getElementById('rpa-schema-code').textContent = loc.jsonLdSnippet || 'No LocalBusiness schema snippet generated yet.';
+        document.getElementById('rpa-schema-modal').hidden = false;
+        return;
+      }
+
+      const accBtn = e.target.closest('.rpa-acc-toggle');
+      if (accBtn) {
+        const k = accBtn.dataset.key;
+        if (state.expandedIssues.has(k)) state.expandedIssues.delete(k);
+        else state.expandedIssues.add(k);
+        refreshInspectorListOnly();
+        return;
+      }
+
+      const fTab = e.target.closest('.rpa-fix-tab');
+      if (fTab) {
+        state.activeFixTab[fTab.dataset.key] = fTab.dataset.ftab;
+        refreshInspectorListOnly();
+        return;
+      }
+
+      const expPr = e.target.closest('.rpa-expand-prompt');
+      if (expPr) {
+        const target = document.getElementById(expPr.dataset.target);
+        if (target) {
+          const clamped = target.classList.toggle('rp-line-clamp-2');
+          expPr.textContent = clamped ? 'Expand' : 'Show less';
+        }
+        return;
+      }
+
+      const copyBtn = e.target.closest('.rpa-copy-text');
+      if (copyBtn) {
+        const old = copyBtn.textContent;
+        try { await navigator.clipboard.writeText(copyBtn.dataset.copy || ''); copyBtn.textContent = 'Copied!'; setTimeout(() => { copyBtn.textContent = old; }, 1200); } catch {}
+        return;
+      }
+
       const runBtn = e.target.closest('.rpa-ws-run');
       if (runBtn) {
         const w = state.workspaces.find((x) => x.id === runBtn.dataset.id);
-        if (!w) return;
-        state.activeWorkspace = w;
-        showStatus(`Running unlimited Agency SEO/AEO/GEO + SERP X-Ray audit for ${w.client_name}...`);
-        switchTab('inspector');
-        try {
-          const rep = await req('copilot_audit', 'POST', {
-            url: w.website_url, keyword: w.target_keyword, country: w.target_country, city: w.target_city,
-            clientName: w.client_name, workspaceId: w.id, businessCategory: w.business_category,
-            brandTone: w.brand_tone, competitors: w.competitors || [], pages: 5,
-          });
-          showStatus(`Agency Audit complete (${rep.copilot?.scores?.overall ?? '—'}/100) for ${w.client_name}.`);
-          renderInspector(rep);
-          await Promise.all([loadWorkspaces(), loadStatsAndCron()]);
-        } catch (err) { showStatus('Audit failed: ' + err.message); }
+        await runWorkspaceAudit(w);
         return;
       }
 
       const openBtn = e.target.closest('.rpa-ws-open');
       if (openBtn) {
         state.activeWorkspace = state.workspaces.find((x) => x.id === openBtn.dataset.ws) || null;
+        syncClientSwitcher();
         try {
           const res = await req(`history&id=${encodeURIComponent(openBtn.dataset.audit)}`, 'GET');
           switchTab('inspector');
+          state.expandedIssues.clear();
           renderInspector(res.report);
         } catch (err) { showStatus(err.message); }
         return;

@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://digitalsnova.com/assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script>
     if (new URLSearchParams(window.location.search).has('share')) {
       var m = document.getElementById('rp-robots-meta');
@@ -513,6 +513,23 @@
             <span>Want our Karachi team to implement all fixes?</span>
             <a href="/contact/#book-call" style="color:#4F46E5;font-weight:700;">Book a Strategy Call &rarr;</a>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schema Drawer / Modal (Keeps raw JSON-LD out of summary cards) -->
+    <div id="rp-schema-modal" class="rp-modal" hidden>
+      <div class="rp-modal-dialog" style="max-width:740px;">
+        <div class="rp-modal-head">
+          <strong id="rp-schema-title">LocalBusiness JSON-LD Schema</strong>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" id="rp-schema-copy" class="rp-btn-sm">Copy Schema</button>
+            <button type="button" id="rp-schema-close" class="rp-btn-sm">&times; Close</button>
+          </div>
+        </div>
+        <div class="rp-modal-body">
+          <p class="rp-muted" style="margin-bottom:8px;">Paste inside your site&rsquo;s <code>&lt;head&gt;</code> or footer template after verifying your NAP details.</p>
+          <pre id="rp-schema-code" class="rp-code" style="max-height:55vh;"></pre>
         </div>
       </div>
     </div>
