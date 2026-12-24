@@ -369,22 +369,23 @@ function rpApplyPlanRedactions(array $report, array $actor): array {
     }
 
     // Redact detailed copy-paste snippets & ready drafts for Free Preview while preserving 1 teaser sample + full scorecards
-    if (!empty($report['copilot']['priorityChecklist'])) {
+    if (!empty($report['copilot']['priorityChecklist']) && is_array($report['copilot']['priorityChecklist'])) {
         foreach (['highImpact', 'mediumImpact', 'growthTasks'] as $bucket) {
             if (!empty($report['copilot']['priorityChecklist'][$bucket]) && is_array($report['copilot']['priorityChecklist'][$bucket])) {
                 foreach ($report['copilot']['priorityChecklist'][$bucket] as $idx => &$item) {
+                    if (!is_array($item)) continue;
                     if ($bucket === 'highImpact' && $idx === 0) {
                         $item['isFreeSample'] = true;
                         continue; // Keep 1 teaser item unredacted so visitors experience pinpoint value
                     }
                     $item['paywallLocked'] = true;
-                    if (!empty($item['contentFix'])) {
+                    if (!empty($item['contentFix']) && is_array($item['contentFix'])) {
                         $item['contentFix']['readyDraft'] = '[Upgrade to Starter or Pro to unlock full copy-paste H2/H3 & 40-word BLUF draft]';
                     }
-                    if (!empty($item['linkingFix'])) {
+                    if (!empty($item['linkingFix']) && is_array($item['linkingFix'])) {
                         $item['linkingFix']['placementSentence'] = '[Upgrade to unlock exact internal link anchor & placement sentence]';
                     }
-                    if (!empty($item['technicalFix'])) {
+                    if (!empty($item['technicalFix']) && is_array($item['technicalFix'])) {
                         $item['technicalFix']['codeSnippet'] = '<!-- Upgrade to Starter or Pro to unlock copy-paste JSON-LD, meta & 301 code -->';
                     }
                 }
@@ -392,8 +393,9 @@ function rpApplyPlanRedactions(array $report, array $actor): array {
             }
         }
     }
-    if (!empty($report['copilot']['freshTopics'])) {
+    if (!empty($report['copilot']['freshTopics']) && is_array($report['copilot']['freshTopics'])) {
         foreach ($report['copilot']['freshTopics'] as $tIdx => &$topic) {
+            if (!is_array($topic)) $topic = ['title' => (string)$topic, 'intent' => 'Informational', 'targetKeywords' => []];
             if ($tIdx > 0) {
                 $topic['paywallLocked'] = true;
                 $topic['outlineH2H3'] = ['[Upgrade to unlock full outline & featured image prompt]'];

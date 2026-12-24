@@ -1006,7 +1006,8 @@ ErrorDocument 404 /404.html
   RewriteRule ^sitemap$ /sitemap/ [R=301,L]
 
   # Dedicated Super Admin SaaS Control Panel & API Routes
-  RewriteRule ^admin/rankpulse/?$ admin/rankpulse/index.html [L,QSA]
+  RewriteRule ^admin/rankpulse(?:/index\.html)?/?$ admin/rankpulse/index.html [L,QSA]
+  RewriteCond %{REQUEST_URI} !^/admin/rankpulse(?:/|$)
   RewriteRule ^admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]
   RewriteRule ^portal/super-admin(/.*)?$ portal/index.html?view=super-admin [L,QSA]

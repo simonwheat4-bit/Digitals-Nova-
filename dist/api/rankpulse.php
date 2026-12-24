@@ -577,5 +577,5 @@ try {
 } catch (InvalidArgumentException $ex) {
     rpJsonErr($ex->getMessage(), 400);
 } catch (Throwable $ex) {
-    rpJsonErr($ex->getMessage(), 400);
+    rpJsonErr($ex->getMessage() . ' [' . basename($ex->getFile()) . ':' . $ex->getLine() . ']', 400);
 }

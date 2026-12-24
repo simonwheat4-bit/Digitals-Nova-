@@ -479,7 +479,7 @@ function rpRunGoogleRulebookCopilot(
         ],
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-    if (empty($gapBundle['gaps']['aeoGeoGap']['hasBlufIntro']) || !empty($missingTopics)) {
+    if (empty($compGap['gaps']['aeoGeoGap']['hasBlufIntro']) || !empty($missingTopics)) {
         $growthTasks[] = [
             'ruleId' => 'AEO-GEO-GAP',
             'title' => 'Add 40-Word BLUF Intro & Competitor Topic Sections + FAQPage Schema',
@@ -549,8 +549,32 @@ function rpRunGoogleRulebookCopilot(
         if ($rawLlm) {
             $parsed = json_decode($rawLlm, true);
             if (is_array($parsed) && !empty($parsed['freshTopics']) && is_array($parsed['freshTopics'])) {
-                $aiActive = true;
-                $freshTopics = array_slice($parsed['freshTopics'], 0, 4);
+                $normTopics = [];
+                foreach (array_slice($parsed['freshTopics'], 0, 4) as $ft) {
+                    if (is_string($ft) && trim($ft) !== '') {
+                        $normTopics[] = [
+                            'title' => trim($ft),
+                            'intent' => 'Informational',
+                            'targetKeywords' => [$focusKw],
+                            'outlineH2H3' => ['H2: Direct 40-Word Summary', 'H2: Core Criteria', 'H2: Verification Steps'],
+                            'featuredImagePrompt' => 'Minimalist editorial SEO diagram for ' . trim($ft),
+                            'cannibalizationCheck' => 'Clear — Distinct from ' . intval($antiCannib['indexedCount'] ?? 0) . ' indexed site URLs',
+                        ];
+                    } elseif (is_array($ft) && !empty($ft['title'])) {
+                        $normTopics[] = [
+                            'title' => (string)$ft['title'],
+                            'intent' => (string)($ft['intent'] ?? 'Informational'),
+                            'targetKeywords' => is_array($ft['targetKeywords'] ?? null) ? $ft['targetKeywords'] : [$focusKw],
+                            'outlineH2H3' => is_array($ft['outlineH2H3'] ?? null) ? $ft['outlineH2H3'] : ['H2: Direct 40-Word Summary', 'H2: Core Steps'],
+                            'featuredImagePrompt' => (string)($ft['featuredImagePrompt'] ?? 'Clean editorial graphic'),
+                            'cannibalizationCheck' => (string)($ft['cannibalizationCheck'] ?? ('Clear — Distinct from ' . intval($antiCannib['indexedCount'] ?? 0) . ' indexed site URLs')),
+                        ];
+                    }
+                }
+                if (!empty($normTopics)) {
+                    $aiActive = true;
+                    $freshTopics = $normTopics;
+                }
             }
         }
     }
