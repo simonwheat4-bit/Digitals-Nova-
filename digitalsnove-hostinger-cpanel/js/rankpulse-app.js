@@ -72,9 +72,13 @@
   }
 
   async function apiReq(route, method, body, signal) {
-    const hdrs = { 'Content-Type': 'application/json', 'X-RankPulse-Session': getSessionId() };
+    const hdrs = {
+      'Content-Type': 'application/json',
+      'X-RankPulse-Session': getSessionId(),
+      'X-RankPulse-Scope': 'public',
+    };
     try {
-      const tok = localStorage.getItem('rpUserToken') || localStorage.getItem('dnNovaToken') || '';
+      const tok = localStorage.getItem('rpUserToken') || '';
       if (tok) hdrs['Authorization'] = `Bearer ${tok}`;
     } catch {}
     const res = await fetch(rpUrl(route), {
@@ -91,6 +95,14 @@
     return data;
   }
 
+  function sanitizeUiError(msg) {
+    const s = String(msg || '').trim();
+    if (!s || /post request required/i.test(s) || /\bhttp\s*405\b/i.test(s)) {
+      return 'Unable to load this audit view cleanly. Click Retry to refresh.';
+    }
+    return s;
+  }
+
   function activePage() {
     if (!state.report || !Array.isArray(state.report.pages) || !state.report.pages.length) return null;
     return state.report.pages[state.pageIndex] || state.report.pages[0];
@@ -99,7 +111,7 @@
   function setStatus(msg, pct) {
     const sEl = document.getElementById('rp-status');
     const bar = document.getElementById('rp-progress-fill');
-    if (sEl) sEl.textContent = msg;
+    if (sEl) sEl.textContent = sanitizeUiError(msg);
     if (bar && typeof pct === 'number') bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   }
 
@@ -214,9 +226,12 @@
       <td><button type="button" class="rp-btn-sm rp-open-fixer" data-rule="${esc(rc.ruleId)}">How to Fix</button></td>
     </tr>`).join('');
 
-    const psiMob = state.psiMobile?.available ? `${state.psiMobile.lighthouseScores?.performance ?? '—'}% Perf` : 'Not Tested';
+    const psiMob = state.psiMobile?.available ? `${state.psiMobile.lighthouseScores?.performance ?? '—'}% Perf (LCP ${state.psiMobile.labMetrics?.lcp ?? 'n/a'})` : 'Not Tested (Run PSI)';
     const psiDsk = state.psiDesktop?.available ? `${state.psiDesktop.lighthouseScores?.performance ?? '—'}% Perf` : 'Not Tested';
-    const respTxt = state.responsiveData?.chromiumEnabled ? `${(state.responsiveData.results || []).length} viewports tested` : 'Not Tested (Worker Disconnected)';
+    const respTxt = state.responsiveData?.chromiumEnabled
+      ? `${(state.responsiveData.results || []).length} viewports passed`
+      : ((p.checks || []).find((x) => x.ruleId === 'ONPAGE-VIEWPORT')?.state === 'pass' ? 'Viewport Meta Ready · Worker Offline' : 'Needs Viewport / Worker Check');
+    const techNames = (p.technologies || []).slice(0, 3).map((t) => t.name).filter(Boolean).join(', ') || p.platform;
     const sw = r.sitewideSummary || {};
     const pipBadges = r.pipelineStages ? Object.values(r.pipelineStages).map((st) =>
       `<span class="rp-badge ${st.status === 'completed' ? 'rp-st-pass' : (st.status === 'not_tested' ? 'rp-st-review' : 'rp-st-unknown')}" title="${esc(st.detail)}">${esc(st.label)}: ${esc(st.status.replace('_', ' '))}</span>`
@@ -258,31 +273,50 @@
 
       ${pipBadges ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">${pipBadges}</div>` : ''}
 
-      <!-- 4 Score Rings/Pills in One Row -->
+      <!-- 4 Clickable Score Cards in One Row -->
       <div class="rp-score-pills-row">
-        <div class="rp-score-pill" style="cursor:pointer;" data-jump-mod="pinpoint"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(oScore)}"></span><span class="rp-score-pill-lbl">Overall</span></div><span class="rp-score-pill-val">${typeof oScore === 'number' ? oScore : '—'}/100</span></div>
-        <div class="rp-score-pill" style="cursor:pointer;" data-jump-mod="technical"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(seoScore)}"></span><span class="rp-score-pill-lbl">SEO</span></div><span class="rp-score-pill-val">${typeof seoScore === 'number' ? seoScore : '—'}/100</span></div>
-        <div class="rp-score-pill" style="cursor:pointer;" data-jump-mod="aeo"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(aeoScore)}"></span><span class="rp-score-pill-lbl">AEO</span></div><span class="rp-score-pill-val">${typeof aeoScore === 'number' ? aeoScore : '—'}/100</span></div>
-        <div class="rp-score-pill" style="cursor:pointer;" data-jump-mod="geo"><div class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(geoScore)}"></span><span class="rp-score-pill-lbl">GEO</span></div><span class="rp-score-pill-val">${typeof geoScore === 'number' ? geoScore : '—'}/100</span></div>
+        <button type="button" class="rp-score-pill rp-score-to-pinpoint" data-filter="all"><span class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(oScore)}"></span><span class="rp-score-pill-lbl">Overall (All)</span></span><span class="rp-score-pill-val">${typeof oScore === 'number' ? oScore : '—'}/100</span></button>
+        <button type="button" class="rp-score-pill rp-score-to-pinpoint" data-filter="seo"><span class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(seoScore)}"></span><span class="rp-score-pill-lbl">SEO</span></span><span class="rp-score-pill-val">${typeof seoScore === 'number' ? seoScore : '—'}/100</span></button>
+        <button type="button" class="rp-score-pill rp-score-to-pinpoint" data-filter="aeo"><span class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(aeoScore)}"></span><span class="rp-score-pill-lbl">AEO</span></span><span class="rp-score-pill-val">${typeof aeoScore === 'number' ? aeoScore : '—'}/100</span></button>
+        <button type="button" class="rp-score-pill rp-score-to-pinpoint" data-filter="geo"><span class="rp-score-pill-left"><span class="rp-status-dot ${statusDotClass(geoScore)}"></span><span class="rp-score-pill-lbl">GEO</span></span><span class="rp-score-pill-val">${typeof geoScore === 'number' ? geoScore : '—'}/100</span></button>
       </div>
 
-      <!-- 4 Compact Gap Pills -->
+      <!-- 4 Clickable Compact Gap Cards -->
       <div class="rp-gap-pills-grid">
-        <div class="rp-gap-pill">
-          <div class="rp-gap-head"><strong>Competitor Gap</strong><button type="button" class="rp-gap-fix-link rp-gap-to-pinpoint" data-filter="growth">Fix &rarr;</button></div>
+        <button type="button" class="rp-gap-pill rp-gap-to-pinpoint" data-filter="growth">
+          <div class="rp-gap-head"><strong>Competitor Gap</strong><span class="rp-gap-fix-link">Fix &rarr;</span></div>
           <div class="rp-gap-line">${esc(gaps.contentGap?.summary || 'Add competitor URLs in Advanced Options.')}</div>
-        </div>
-        <div class="rp-gap-pill">
-          <div class="rp-gap-head"><strong>Depth Gap</strong><button type="button" class="rp-gap-fix-link rp-gap-to-pinpoint" data-filter="medium">Fix &rarr;</button></div>
+        </button>
+        <button type="button" class="rp-gap-pill rp-gap-to-pinpoint" data-filter="medium">
+          <div class="rp-gap-head"><strong>Depth Gap</strong><span class="rp-gap-fix-link">Fix &rarr;</span></div>
           <div class="rp-gap-line">${esc(gaps.depthStructureGap?.summary || 'Compare H2/H3 structure & depth.')}</div>
-        </div>
-        <div class="rp-gap-pill">
-          <div class="rp-gap-head"><strong>E-E-A-T Gap</strong><button type="button" class="rp-gap-fix-link rp-gap-to-pinpoint" data-filter="high">Fix &rarr;</button></div>
+        </button>
+        <button type="button" class="rp-gap-pill rp-gap-to-pinpoint" data-filter="high">
+          <div class="rp-gap-head"><strong>E-E-A-T Gap</strong><span class="rp-gap-fix-link">Fix &rarr;</span></div>
           <div class="rp-gap-line">${esc(gaps.eeatTrustGap?.summary || 'Verify authorship, policies & citations.')}</div>
-        </div>
-        <div class="rp-gap-pill">
-          <div class="rp-gap-head"><strong>Local SEO (${esc(loc.targetCity || 'General')})</strong><button type="button" class="rp-gap-fix-link rp-open-schema-modal">Schema &rarr;</button></div>
+        </button>
+        <button type="button" class="rp-gap-pill rp-open-schema-modal">
+          <div class="rp-gap-head"><strong>Local SEO (${esc(loc.targetCity || 'General')})</strong><span class="rp-gap-fix-link">Schema &rarr;</span></div>
           <div class="rp-gap-line">${esc(loc.napStatus || 'LocalBusiness schema & NAP check ready.')}</div>
+        </button>
+      </div>
+
+      <!-- Executive Snapshot Row (Tech Stack, CWV / Speed, Responsive / Viewport) -->
+      <div class="rp-exec-snapshot">
+        <div class="rp-snap-tile" style="cursor:pointer;" data-jump-mod="technology">
+          <span class="rp-snap-lbl">Platform &amp; Tech Stack</span>
+          <strong class="rp-snap-val">${esc(p.platform || 'Custom Web')}</strong>
+          <span class="rp-snap-sub">${esc(techNames)} &middot; HTTP ${p.statusCode} (${p.fetchMs}ms)</span>
+        </div>
+        <div class="rp-snap-tile" style="cursor:pointer;" data-jump-mod="performance">
+          <span class="rp-snap-lbl">Page Speed / CWV</span>
+          <strong class="rp-snap-val">${esc(psiMob)}</strong>
+          <span class="rp-snap-sub">Desktop: ${esc(psiDsk)} &middot; Click for Lab/CrUX</span>
+        </div>
+        <div class="rp-snap-tile" style="cursor:pointer;" data-jump-mod="responsive">
+          <span class="rp-snap-lbl">Responsive / Viewport</span>
+          <strong class="rp-snap-val">${esc(respTxt)}</strong>
+          <span class="rp-snap-sub">Multi-viewport inspection</span>
         </div>
       </div>
     </div>
@@ -903,6 +937,29 @@
     return '';
   }
 
+  function matchesIssueFilter(it, f) {
+    if (!f || f === 'all') return true;
+    if (f === 'high' || f === 'medium' || f === 'growth') return it.impactKey === f;
+    const hay = `${it.ruleId || ''} ${it.category || ''} ${it.title || ''}`.toUpperCase();
+    if (f === 'seo') return /ONPAGE|TECHNICAL|SCHEMA|LINKS|HTTP|CANONICAL|SITEMAP|CANNIB|SEO/.test(hay) && !/AEO|GEO/.test(it.category?.toUpperCase() || '');
+    if (f === 'aeo') return /AEO|FAQ|BLUF|ANSWER/.test(hay);
+    if (f === 'geo') return /GEO|EEAT|E-E-A-T|AUTHOR|TRUST|SCHEMA/.test(hay);
+    return true;
+  }
+
+  function buildHowToSteps(it, p) {
+    if (Array.isArray(it.howToFixSteps) && it.howToFixSteps.length) return it.howToFixSteps;
+    const matchedCheck = (p?.checks || []).find((c) => c.ruleId && c.ruleId === it.ruleId);
+    const steps = [];
+    if (matchedCheck?.fix) steps.push(matchedCheck.fix);
+    if (matchedCheck?.cmsFixes?.cmsSpecific) steps.push(matchedCheck.cmsFixes.cmsSpecific);
+    if (it.contentFix?.heading) steps.push(`Update section: ${it.contentFix.heading}`);
+    if (it.linkingFix?.anchorText && it.linkingFix?.targetUrl) steps.push(`Add internal link "${it.linkingFix.anchorText}" pointing to ${it.linkingFix.targetUrl}`);
+    if (it.technicalFix?.titleDraft) steps.push(`Apply updated <title>: ${it.technicalFix.titleDraft}`);
+    if (it.technicalFix?.codeSnippet && !it.paywallLocked) steps.push('Paste the generated code snippet in the Technical & Schema tab below.');
+    return steps.length ? steps : ['Inspect the target element listed in Exact URL / Location and apply the recommended patch below.'];
+  }
+
   function buildNormalizedPinpoint(pc) {
     const raw = [];
     (pc.highImpact || []).forEach((it) => raw.push({ ...it, impactKey: 'high', impactLabel: 'High Impact', badgeClass: 'rp-st-critical' }));
@@ -911,7 +968,7 @@
 
     const repeatedDraft = detectRepeatedTemplateNote(raw);
     const filtered = raw.filter((it) => {
-      if (state.inspFilter !== 'all' && it.impactKey !== state.inspFilter) return false;
+      if (!matchesIssueFilter(it, state.inspFilter)) return false;
       if (state.inspQuery) {
         const q = state.inspQuery.toLowerCase();
         if (!`${it.title} ${it.ruleId} ${it.location} ${it.diagnosis}`.toLowerCase().includes(q)) return false;
@@ -956,6 +1013,7 @@
     const ent = state.report?.entitlements || {};
     const { repeatedDraft, rows } = buildNormalizedPinpoint(pc);
     const allCount = (pc.highImpact?.length || 0) + (pc.mediumImpact?.length || 0) + (pc.growthTasks?.length || 0);
+    const allExpanded = rows.length > 0 && rows.every((g) => state.expandedIssues.has(g.key));
 
     const templateBanner = repeatedDraft ? `<div class="rp-template-banner">
       <div class="rp-template-banner-body">
@@ -971,11 +1029,15 @@
           ['high', `High Impact (${pc.highImpact?.length || 0})`],
           ['medium', `Medium Impact (${pc.mediumImpact?.length || 0})`],
           ['growth', `Growth (${pc.growthTasks?.length || 0})`],
+          ['seo', 'SEO'],
+          ['aeo', 'AEO'],
+          ['geo', 'GEO'],
         ].map(([k, lbl]) => `<button type="button" class="rp-filter-pill rp-insp-filter-pill ${state.inspFilter === k ? 'active' : ''}" data-filter="${k}">${lbl}</button>`).join('')}
       </div>
       <div class="rp-filter-controls">
-        <input type="search" id="rp-insp-search" class="rp-input-sm" value="${esc(state.inspQuery)}" placeholder="Filter issue, rule, or URL..." style="width:200px;">
+        <input type="search" id="rp-insp-search" class="rp-input-sm" value="${esc(state.inspQuery)}" placeholder="Filter issue, rule, or URL..." style="width:185px;">
         <label class="rp-toggle-lbl"><input type="checkbox" id="rp-insp-group" ${state.inspGroupByType ? 'checked' : ''}> Group by Issue Type</label>
+        <button type="button" id="rp-expand-all-btn" class="rp-btn-sm">${allExpanded ? 'Collapse All' : 'Expand All'}</button>
       </div>
     </div>`;
 
@@ -987,10 +1049,12 @@
       const cf = it.contentFix || {};
       const lf = it.linkingFix || {};
       const tf = it.technicalFix || {};
+      const steps = buildHowToSteps(it, p);
       const isTemplateDraft = repeatedDraft && (cf.readyDraft || '').trim() === repeatedDraft;
       const contentCopy = [cf.heading, isTemplateDraft ? repeatedDraft : cf.readyDraft].filter(Boolean).join('\n\n');
       const linkCopy = [lf.anchorText ? `Anchor: ${lf.anchorText}` : '', lf.targetUrl ? `Target: ${lf.targetUrl}` : '', lf.placementSentence].filter(Boolean).join('\n');
       const techCopy = [tf.titleDraft ? `<title>${tf.titleDraft}</title>` : '', tf.metaDescriptionDraft ? `<meta name="description" content="${tf.metaDescriptionDraft}">` : '', tf.redirectRule301, tf.codeSnippet].filter(Boolean).join('\n\n');
+      const fullFixCopy = `Issue: ${it.title}\nLocation: ${g.urls[0] || it.location || ''}\nSummary: ${g.diagnoses[0] || ''}\nHow to Fix:\n${steps.map((s, idx) => `${idx + 1}. ${s}`).join('\n')}${!locked && techCopy ? '\n\nCode:\n' + techCopy : ''}`;
 
       return `<article class="rp-acc-row ${isOpen ? 'is-open' : ''}">
         <div class="rp-acc-summary">
@@ -1001,13 +1065,24 @@
             ${g.count > 1 ? `<span class="rp-acc-count-pill">${g.count} URLs grouped</span>` : (g.urls[0] ? `<span class="rp-acc-count-pill">${esc(g.urls[0].replace(/^https?:\/\/[^/]+/, '').slice(0, 30) || '/')}</span>` : '')}
           </div>
           <div class="rp-acc-summary-right">
+            ${!locked ? `<button type="button" class="rp-btn-sm rp-copy-text" data-copy="${esc(fullFixCopy)}">Copy</button>` : ''}
             <button type="button" class="rp-btn-sm rp-verify-rule-btn" data-rule="${esc(it.ruleId || '')}">Verify</button>
             <button type="button" class="rp-btn-sm rp-acc-toggle" data-key="${esc(g.key)}">${isOpen ? 'Hide' : 'Fix'} &#9662;</button>
           </div>
         </div>
         <div class="rp-acc-panel">
-          <p class="rp-acc-diag">${esc(g.diagnoses[0] || '')}</p>
-          ${g.urls.length ? `<div class="rp-url-chips">${g.urls.slice(0, 10).map((u) => `<span class="rp-url-chip" title="${esc(u)}">${esc(u)}</span>`).join('')}${g.urls.length > 10 ? `<span class="rp-acc-count-pill">+${g.urls.length - 10} more</span>` : ''}</div>` : ''}
+          <div class="rp-issue-meta-box">
+            <div class="rp-issue-meta-row"><strong>Exact URL / Location:</strong> <code>${esc(g.urls[0] || it.location || p.url)}</code></div>
+            ${g.urls.length > 1 ? `<div class="rp-url-chips" style="margin:0;">${g.urls.slice(0, 10).map((u) => `<span class="rp-url-chip" title="${esc(u)}">${esc(u)}</span>`).join('')}${g.urls.length > 10 ? `<span class="rp-acc-count-pill">+${g.urls.length - 10} more</span>` : ''}</div>` : ''}
+            <div class="rp-issue-meta-row"><strong>Issue Summary:</strong> ${esc(g.diagnoses[0] || 'Issue detected during automated audit.')}</div>
+            <div class="rp-issue-meta-row">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong>How-to-Fix Steps:</strong>
+                ${!locked ? `<button type="button" class="rp-btn-sm rp-copy-text" data-copy="${esc(fullFixCopy)}" style="height:26px;font-size:11px;padding:0 9px;">Copy Steps &amp; Fix</button>` : ''}
+              </div>
+              <ol class="rp-howto-list">${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+            </div>
+          </div>
           ${locked ? `<div class="rp-locked-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <span style="font-size:13px;font-weight:700;color:var(--rp-accent);">&#128274; Copy-paste Title/Meta, Internal Link Anchor &amp; JSON-LD fix locked on Free Preview</span>
@@ -1042,7 +1117,7 @@
           </div>`}
         </div>
       </article>`;
-    }).join('')}</div>` : '<p class="rp-muted">No issues match your current filter.</p>';
+    }).join('')}</div>` : '<p class="rp-muted">No issues match your current filter. <button type="button" class="rp-gap-fix-link rp-insp-filter-pill" data-filter="all">Show All Issues</button></p>';
 
     return `<div class="rp-section-card">
       <div class="rp-section-head">
@@ -1210,18 +1285,36 @@
   function updateSaasAccountBar() {
     const a = state.actor;
     if (!a) return;
+    const isSuper = Boolean(a.authenticated === true && a.isSuperAdmin === true && String(a.role || '').toUpperCase() === 'SUPER_ADMIN');
     const pb = document.getElementById('rp-plan-badge');
     const cb = document.getElementById('rp-credits-badge');
     const ul = document.getElementById('rp-user-label');
     const ab = document.getElementById('rp-open-auth-btn');
     const lb = document.getElementById('rp-logout-btn');
-    const adm = document.getElementById('rp-admin-jump');
-    if (pb) pb.textContent = a.planConfig?.name || a.plan || 'Free Preview';
-    if (cb) cb.textContent = a.isSuperAdmin ? 'Credits: Unlimited' : `Credits: ${a.creditsRemaining ?? 0} / ${a.creditsMonthly ?? 2}`;
-    if (ul) ul.textContent = a.authenticated ? `${a.name} (${a.email})` : 'Free Preview Mode · Sign in for workspaces & upgrades';
+    const admSlot = document.getElementById('rp-admin-slot');
+
+    const rawPlanName = a.planConfig?.name || a.plan || 'Free Preview';
+    const safePlanLabel = isSuper ? rawPlanName : rawPlanName.replace(/Agency\s*Super\s*Admin.*/i, 'Free Preview');
+    if (pb) pb.textContent = safePlanLabel;
+    if (cb) cb.textContent = isSuper ? 'Credits: Unlimited' : `Credits: ${a.creditsRemaining ?? 0} / ${a.creditsMonthly ?? 2}`;
+
+    if (ul) {
+      if (isSuper) {
+        ul.textContent = `${a.name} (${a.email})`;
+      } else if (a.authenticated) {
+        const cleanName = /ubaid|platform owner/i.test(String(a.name || '')) ? 'Signed In Member' : a.name;
+        ul.textContent = `${cleanName} (${a.email})`;
+      } else {
+        ul.textContent = 'Free Preview Mode · Sign in for workspaces & upgrades';
+      }
+    }
     if (ab) ab.hidden = Boolean(a.authenticated);
     if (lb) lb.hidden = !Boolean(a.authenticated);
-    if (adm) adm.hidden = !Boolean(a.isSuperAdmin);
+    if (admSlot) {
+      admSlot.innerHTML = isSuper
+        ? '<a id="rp-admin-jump" href="/admin/rankpulse/" class="rp-btn-sm" style="text-decoration:none;background:#4F46E5;color:#FFF;border-color:#818CF8;">Agency Admin &rarr;</a>'
+        : '';
+    }
   }
 
   async function refreshAuthActor() {
@@ -1526,6 +1619,12 @@
       const jump = e.target.closest('[data-jump-mod]');
       if (jump) return switchModule(jump.dataset.jumpMod, true);
 
+      const scoreToPin = e.target.closest('.rp-score-to-pinpoint');
+      if (scoreToPin) {
+        state.inspFilter = scoreToPin.dataset.filter || 'all';
+        return switchModule('pinpoint', true);
+      }
+
       const gapToPin = e.target.closest('.rp-gap-to-pinpoint');
       if (gapToPin) {
         state.inspFilter = gapToPin.dataset.filter || 'all';
@@ -1536,6 +1635,18 @@
       if (fPill) {
         state.inspFilter = fPill.dataset.filter || 'all';
         return renderActiveModule();
+      }
+
+      if (e.target.closest('#rp-expand-all-btn')) {
+        const pc = state.report?.copilot?.priorityChecklist;
+        if (pc) {
+          const { rows } = buildNormalizedPinpoint(pc);
+          const allOpen = rows.length > 0 && rows.every((g) => state.expandedIssues.has(g.key));
+          if (allOpen) state.expandedIssues.clear();
+          else rows.forEach((g) => state.expandedIssues.add(g.key));
+          renderActiveModule();
+        }
+        return;
       }
 
       const accBtn = e.target.closest('.rp-acc-toggle');

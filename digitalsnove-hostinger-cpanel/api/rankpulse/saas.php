@@ -154,41 +154,54 @@ function rpSetUserCookie(string $token, int $ttl = 604800): void {
 
 function rpResolveActor(string $dataDir): array {
     $bearer = rpExtractBearer();
-    $adminTok = function_exists('dnExtractNovaAuthToken') ? dnExtractNovaAuthToken() : '';
-    if (!$adminTok && $bearer !== '') $adminTok = $bearer;
-    if ($adminTok !== '' && function_exists('dnVerifyNovaAuthToken')) {
-        $adm = @dnVerifyNovaAuthToken($adminTok, $dataDir);
-        if (is_array($adm) && in_array(strtoupper((string)($adm['role'] ?? '')), ['SUPER_ADMIN', 'SUPERADMIN'], true)) {
-            return [
-                'authenticated' => true,
-                'role' => 'SUPER_ADMIN',
-                'isSuperAdmin' => true,
-                'userId' => (string)($adm['uid'] ?? 'u_ubaid'),
-                'email' => (string)($adm['username'] ?? 'ubaid'),
-                'name' => (string)($adm['name'] ?? 'Super Admin'),
-                'plan' => 'agency',
-                'planConfig' => [
-                    'id' => 'super_admin',
-                    'name' => 'Agency Super Admin (Unlimited)',
-                    'priceUsd' => 0,
-                    'monthlyCredits' => -1,
-                    'maxPagesPerScan' => 25,
-                    'maxCompetitors' => 3,
-                    'maxWorkspaces' => 9999,
-                    'features' => [
-                        'copyPasteFixes' => true, 'jsonLdDownload' => true, 'pdfExport' => true,
-                        'serpXray' => true, 'scheduledScans' => true, 'whiteLabel' => true,
+    $scope = strtolower(trim((string)($_SERVER['HTTP_X_RANKPULSE_SCOPE'] ?? '')));
+    $userTok = '';
+    if ($bearer !== '' && rpVerifyUserToken($bearer, $dataDir)) {
+        $userTok = $bearer;
+    } elseif (!empty($_COOKIE['rp_user_token']) && rpVerifyUserToken((string)$_COOKIE['rp_user_token'], $dataDir)) {
+        $userTok = (string)$_COOKIE['rp_user_token'];
+    }
+
+    // If caller explicitly uses public SaaS scope with a valid USER token, never shadow with SUPER_ADMIN cookie
+    if ($userTok === '' || $scope !== 'public') {
+        $adminTok = function_exists('dnExtractNovaAuthToken') ? dnExtractNovaAuthToken() : '';
+        if (!$adminTok && $bearer !== '') $adminTok = $bearer;
+        if ($adminTok !== '' && function_exists('dnVerifyNovaAuthToken')) {
+            $adm = @dnVerifyNovaAuthToken($adminTok, $dataDir);
+            if (is_array($adm) && in_array(strtoupper((string)($adm['role'] ?? '')), ['SUPER_ADMIN', 'SUPERADMIN'], true)) {
+                return [
+                    'authenticated' => true,
+                    'role' => 'SUPER_ADMIN',
+                    'isSuperAdmin' => true,
+                    'userId' => (string)($adm['uid'] ?? 'u_ubaid'),
+                    'email' => (string)($adm['username'] ?? 'ubaid'),
+                    'name' => (string)($adm['name'] ?? 'Super Admin'),
+                    'plan' => 'agency',
+                    'planConfig' => [
+                        'id' => 'super_admin',
+                        'name' => 'Agency Super Admin (Unlimited)',
+                        'priceUsd' => 0,
+                        'monthlyCredits' => -1,
+                        'maxPagesPerScan' => 25,
+                        'maxCompetitors' => 3,
+                        'maxWorkspaces' => 9999,
+                        'features' => [
+                            'copyPasteFixes' => true, 'jsonLdDownload' => true, 'pdfExport' => true,
+                            'serpXray' => true, 'scheduledScans' => true, 'whiteLabel' => true,
+                        ],
                     ],
-                ],
-                'creditsRemaining' => -1,
-                'creditsUsed' => 0,
-                'creditsMonthly' => -1,
-                'subscriptionStatus' => 'active',
-            ];
+                    'creditsRemaining' => -1,
+                    'creditsUsed' => 0,
+                    'creditsMonthly' => -1,
+                    'subscriptionStatus' => 'active',
+                ];
+            }
         }
     }
 
-    $userTok = $bearer !== '' ? $bearer : (string)($_COOKIE['rp_user_token'] ?? '');
+    if ($userTok === '') {
+        $userTok = $bearer !== '' ? $bearer : (string)($_COOKIE['rp_user_token'] ?? '');
+    }
     if ($userTok !== '') {
         $claims = rpVerifyUserToken($userTok, $dataDir);
         if ($claims) {

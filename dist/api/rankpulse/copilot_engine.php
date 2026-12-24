@@ -417,8 +417,13 @@ function rpRunGoogleRulebookCopilot(
         $item = [
             'ruleId' => $rid,
             'title' => (string)($c['name'] ?? $rid),
+            'category' => (string)($c['category'] ?? 'Technical SEO'),
             'location' => $url . (!empty($c['details']['selectors']) ? ' -> ' . $c['details']['selectors'] : ''),
             'diagnosis' => (string)($c['evidence'] ?? ''),
+            'howToFixSteps' => array_values(array_filter([
+                (string)($c['fix'] ?? ''),
+                !empty($c['cmsFixes']['cmsSpecific']) ? (string)$c['cmsFixes']['cmsSpecific'] : '',
+            ])),
             'contentFix' => [
                 'heading' => ($rid === 'ONPAGE-H1') ? "H1: {$focusKw}" . ($city ? " in {$city}" : '') : "H2: Key Facts About {$focusKw}",
                 'readyDraft' => "Direct 40-Word BLUF Summary: Explain what {$focusKw} delivers, exact turnaround or deliverables, and verified local eligibility" . ($city ? " for customers in {$city}" : '') . " without marketing filler.",
