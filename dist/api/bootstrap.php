@@ -278,7 +278,7 @@ function dnGetCanonicalPricingDefaults() {
         'monthlyFee' => 7999,
         'yearlyFee' => 79990,
         'threeYearFee' => 229000,
-        'trialDays' => 3,
+        'trialDays' => 14,
         'currency' => 'Rs.',
         'retailMonthly' => 4999,
         'retailYearly' => 49990,
@@ -340,7 +340,8 @@ function dnResolveSectorPlanPricing($vertical, $planType, $plans) {
     $threeYear = intval($plans[$secKey . 'ThreeYear'] ?? 139000);
 
     if ($pUpper === 'TRIAL_14_DAYS' || $pUpper === 'TRIAL') {
-        return ['planType' => 'TRIAL_14_DAYS', 'fee' => 0, 'days' => intval($plans['trialDays'] ?? 14), 'planName' => $secLabel . ' (14-Day Trial)'];
+        $trialD = max(14, intval($plans['trialDays'] ?? 14));
+        return ['planType' => 'TRIAL_14_DAYS', 'fee' => 0, 'days' => $trialD, 'planName' => $secLabel . ' (14-Day Trial)'];
     }
     if ($pUpper === 'TRIAL_3_DAYS') {
         return ['planType' => 'TRIAL_3_DAYS', 'fee' => 0, 'days' => 3, 'planName' => $secLabel . ' (3-Day Trial)'];
@@ -552,7 +553,7 @@ function dnNormalizeTenantState(&$t, $effectivePlans) {
         $t['cycleDays'] = $resolved['days'];
         $dirty = true;
     }
-    if ($curPlanType !== 'TRIAL_3_DAYS' && (!isset($t['monthlyFee']) || !is_numeric($t['monthlyFee']) || floatval($t['monthlyFee']) <= 0)) {
+    if (!in_array($curPlanType, ['TRIAL_3_DAYS', 'TRIAL_14_DAYS'], true) && (!isset($t['monthlyFee']) || !is_numeric($t['monthlyFee']) || floatval($t['monthlyFee']) <= 0)) {
         $t['monthlyFee'] = $resolved['fee'];
         $dirty = true;
     } elseif (!isset($t['monthlyFee']) || !is_numeric($t['monthlyFee'])) {
@@ -595,10 +596,14 @@ function dnNormalizeTenantState(&$t, $effectivePlans) {
     $totalDays = intval($t['cycleDays'] ?? 30);
     if ($totalDays <= 0) $totalDays = 30;
 
-    $isTrial = ($curPlanType === 'TRIAL_3_DAYS' || stripos($curPlanType, 'TRIAL') !== false || stripos($t['planName'] ?? '', 'Trial') !== false);
-    if ($isTrial && $totalDays > 7) {
+    $isTrial = ($curPlanType === 'TRIAL_3_DAYS' || $curPlanType === 'TRIAL_14_DAYS' || stripos($curPlanType, 'TRIAL') !== false || stripos($t['planName'] ?? '', 'Trial') !== false);
+    if ($isTrial && $curPlanType === 'TRIAL_3_DAYS' && $totalDays > 7) {
         $totalDays = 3;
         $t['cycleDays'] = 3;
+        $dirty = true;
+    } elseif ($isTrial && $totalDays > 30) {
+        $totalDays = 14;
+        $t['cycleDays'] = 14;
         $dirty = true;
     }
 
