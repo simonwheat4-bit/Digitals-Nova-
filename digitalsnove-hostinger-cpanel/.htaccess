@@ -19,7 +19,6 @@ ErrorDocument 404 /404.html
   RewriteRule ^services.html$ /services/ [R=301,L]
   RewriteRule ^service-digital-marketing(?:/index.html|.html)?/?$ /services/paid-ads/ [R=301,L]
   RewriteRule ^pricing(?:/index.html|.html)?/?$ /services/web-development/ [R=301,L]
-  RewriteRule ^services/seo/technical-seo(?:/index.html|.html)?/?$ /services/seo/ [R=301,L]
   RewriteRule ^services/seo/ecommerce-seo(?:/index.html|.html)?/?$ /services/seo/ [R=301,L]
   RewriteRule ^services/seo/local-seo(?:/index.html|.html)?/?$ /services/seo/ [R=301,L]
   RewriteRule ^services/seo/aeo-geo(?:/index.html|.html)?/?$ /services/seo/ [R=301,L]
@@ -135,7 +134,7 @@ ErrorDocument 404 /404.html
 
   # Enforce trailing slash on subfolder directories
   RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^((?:services|products|tools|case-studies|about|contact|blog|privacy-policy|terms|sitemap)(?:/.*)?[^/])$ /$1/ [R=301,L]
+  RewriteRule ^((?:services|products|tools|industries|support|changelog|case-studies|about|contact|blog|privacy-policy|terms|sitemap)(?:/.*)?[^/])$ /$1/ [R=301,L]
 
   # Redirect /index.html and /dir/index.html to / and /dir/
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,9} /.*index.html HTTP/ [NC]
@@ -149,7 +148,8 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME}.html -f
   RewriteRule ^(.*)$ $1.html [L]
 
-  # Block internal backend artifacts, SQLite DBs, vault keys & worker scripts from public HTTP access
+  # Block internal backend artifacts, .env secrets, SQLite DBs, vault keys & worker scripts from public HTTP access
+  RewriteRule (^|/).env - [F,L]
   RewriteRule ^(server|worker|rankpulse-backend|.digitalsnova_data)/ - [F,L]
   RewriteRule .(sqlite|sqlite3|db|key|log|bak)$ - [F,L]
 </IfModule>

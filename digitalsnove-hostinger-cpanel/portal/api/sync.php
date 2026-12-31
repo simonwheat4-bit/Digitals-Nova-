@@ -371,25 +371,40 @@ if ($action === 'clear_notifications' || $action === 'clear_feed') {
     exit();
 }
 
-if ($action === 'owner_email_queue' || $action === 'retry_owner_emails') {
-    $authTok = dnExtractNovaAuthToken();
-    $adm = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
-    if (!is_array($adm) || !in_array(strtoupper((string)($adm['role'] ?? '')), ['SUPER_ADMIN', 'SUPERADMIN'], true)) {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'error' => 'Super Admin authentication required.']);
-        exit();
-    }
+if ($action === 'owner_email_queue' || $action === 'retry_owner_emails' || $action === 'get_leads') {
+    dnRequireSuperAdminAuth($dataDir);
     if ($action === 'retry_owner_emails') {
         $res = dnRetryOwnerEmailQueue($dataDir, 15);
         echo json_encode(['success' => true] + $res);
+        exit();
+    }
+    if ($action === 'get_leads') {
+        $leads = dnReadUnifiedJson($leadsFile, 'leads.json', []);
+        $q = dnReadJsonFile($dataDir . '/owner_email_queue.json', []);
+        $safeList = array_map(function($item) {
+            unset($item['htmlBody']);
+            return $item;
+        }, array_slice(is_array($q) ? $q : [], 0, 120));
+        echo json_encode([
+            'success' => true,
+            'leads' => array_slice(is_array($leads) ? $leads : [], 0, 150),
+            'queue' => $safeList,
+            'smtpConfigured' => function_exists('dnIsSmtpConfigured') ? dnIsSmtpConfigured() : false,
+            'ownerEmail' => dnGetBrandContactConfig()['ownerNotificationEmail'],
+        ]);
         exit();
     }
     $q = dnReadJsonFile($dataDir . '/owner_email_queue.json', []);
     $safeList = array_map(function($item) {
         unset($item['htmlBody']);
         return $item;
-    }, array_slice(is_array($q) ? $q : [], 0, 100));
-    echo json_encode(['success' => true, 'queue' => $safeList]);
+    }, array_slice(is_array($q) ? $q : [], 0, 120));
+    echo json_encode([
+        'success' => true,
+        'queue' => $safeList,
+        'smtpConfigured' => function_exists('dnIsSmtpConfigured') ? dnIsSmtpConfigured() : false,
+        'ownerEmail' => dnGetBrandContactConfig()['ownerNotificationEmail'],
+    ]);
     exit();
 }
 
@@ -429,6 +444,10 @@ if ($action === 'submit_lead') {
     $addons = trim(strip_tags((string)($body['addons'] ?? '')));
     $sourcePage = trim((string)($body['sourcePage'] ?? ''));
     $timeline = trim(strip_tags((string)($body['timeline'] ?? '')));
+    $preferredDate = trim(strip_tags((string)($body['preferredDate'] ?? '')));
+    $preferredWindow = trim(strip_tags((string)($body['preferredWindow'] ?? '')));
+    $timezone = trim(strip_tags((string)($body['timezone'] ?? '')));
+    $website = trim(strip_tags((string)($body['website'] ?? '')));
     $message = trim(strip_tags((string)($body['message'] ?? ($body['notes'] ?? ''))));
     $source = trim((string)($body['source'] ?? 'CONTACT_FORM'));
 
@@ -465,6 +484,8 @@ if ($action === 'submit_lead') {
         . '<strong>Services:</strong> ' . htmlspecialchars(!empty($servicesList) ? implode(', ', $servicesList) : 'General Inquiry') . '<br>'
         . ($budget ? '<strong>Budget:</strong> ' . htmlspecialchars($budget) . '<br>' : '')
         . ($timeline ? '<strong>Timeline:</strong> ' . htmlspecialchars($timeline) . '<br>' : '')
+        . ($preferredDate ? '<strong>Preferred Slot:</strong> ' . htmlspecialchars($preferredDate . ($preferredWindow ? " ({$preferredWindow})" : '') . ($timezone ? " [{$timezone}]" : '')) . '<br>' : '')
+        . ($website ? '<strong>Website:</strong> ' . htmlspecialchars($website) . '<br>' : '')
         . ($sourcePage ? '<strong>Source Page:</strong> ' . htmlspecialchars($sourcePage) . '<br>' : '')
         . '<strong>Notes / Message:</strong><br>' . nl2br(htmlspecialchars($message ?: '(None)')) . '</p>'
         . '</div></div>';
@@ -491,6 +512,10 @@ if ($action === 'submit_lead') {
         'estimatedBudget' => $estimatedBudget,
         'addons' => $addons,
         'timeline' => $timeline,
+        'preferredDate' => $preferredDate,
+        'preferredWindow' => $preferredWindow,
+        'timezone' => $timezone,
+        'website' => $website,
         'message' => $message,
         'dedupSig' => $dedupSig,
         'emailDeliveryStatus' => $mailResult['status'],
@@ -590,7 +615,7 @@ if ($action === 'register_tenant' || $action === 'register') {
         }
     }
 
-    $planType = !empty($tenant['planType']) ? $tenant['planType'] : 'TRIAL_3_DAYS';
+    $planType = !empty($tenant['planType']) ? $tenant['planType'] : 'TRIAL_14_DAYS';
     $activationKeyInput = strtoupper(trim((string)($tenant['activationKey'] ?? '')));
     $businessType = !empty($tenant['businessType']) ? $tenant['businessType'] : (!empty($tenant['business_type']) ? $tenant['business_type'] : 'Retail Mart / General Store');
     $rawSec = $tenant['vertical'] ?? ($tenant['sector'] ?? ($tenant['storeType'] ?? ''));
@@ -1290,7 +1315,7 @@ if ($action === 'login') {
                 dnNormalizeTenantState($staffTenant, $effectivePlans);
                 if (!empty($staffTenant['manualBlocked']) || strtoupper((string)($staffTenant['status'] ?? '')) === 'BLOCKED' || strtoupper((string)($staffTenant['status'] ?? '')) === 'LOCKED' || (($staffTenant['subscription']['state'] ?? '') === 'LOCKED')) {
                     http_response_code(403);
-                    echo json_encode(['success' => false, 'error' => 'Parent store subscription or 3-Day Free Trial has expired. Please contact your Clinic / Store Administrator.']);
+                    echo json_encode(['success' => false, 'error' => 'Parent store subscription or Free Trial has expired. Please contact your Clinic / Store Administrator.']);
                     exit();
                 }
             }
@@ -2012,12 +2037,12 @@ if ($action === 'update_tenant') {
             'adminName' => (string)($updates['adminName'] ?? $cleanStoreName),
             'vertical' => (string)($updates['vertical'] ?? ($updates['sector'] ?? 'CLINIC_HMS')),
             'sector' => (string)($updates['sector'] ?? ($updates['vertical'] ?? 'CLINIC_HMS')),
-            'planType' => (string)($updates['planType'] ?? 'TRIAL_3_DAYS'),
-            'planName' => (string)($updates['planName'] ?? '3-Day Free Trial'),
-            'cycleDays' => intval($updates['cycleDays'] ?? 3),
+            'planType' => (string)($updates['planType'] ?? 'TRIAL_14_DAYS'),
+            'planName' => (string)($updates['planName'] ?? '14-Day Free Trial'),
+            'cycleDays' => intval($updates['cycleDays'] ?? 14),
             'billingCycleDay' => 1,
             'monthlyFee' => 4999,
-            'subscriptionExpiry' => date('c', strtotime('+3 days')),
+            'subscriptionExpiry' => date('c', strtotime('+14 days')),
             'manualBlocked' => false,
             'isDeleted' => false,
             'createdAt' => date('c'),
@@ -2498,10 +2523,40 @@ if ($action === 'poll_scans') {
 }
 
 // ==============================================================================
-// 11. OFFLINE QUEUE SYNCHRONIZATION (Applies directly into Tenant Workspace!)
+// 11. OFFLINE QUEUE SYNCHRONIZATION (Authenticated + Tenant-Isolated!)
 // ==============================================================================
+function dnRequireWorkspaceActor($dataDir, $reqSub) {
+    $authTok = dnExtractNovaAuthToken();
+    $actor = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    if (!is_array($actor)) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'error' => 'Authenticated session required for workspace operation.']);
+        exit();
+    }
+    $actorRole = strtoupper((string)($actor['role'] ?? ''));
+    $isSuper = in_array($actorRole, ['SUPER_ADMIN', 'SUPERADMIN'], true);
+    $actorSub = strtolower(trim((string)($actor['subdomain'] ?? '')));
+    $targetSub = strtolower(trim((string)$reqSub));
+    if (!$isSuper && $actorSub !== $targetSub) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Cross-tenant workspace operation denied.']);
+        exit();
+    }
+    return $actor;
+}
+
 if ($action === 'sync_offline_sales') {
     $sales = isset($body['sales']) && is_array($body['sales']) ? $body['sales'] : [];
+    $authTok = dnExtractNovaAuthToken();
+    $actor = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    if (!is_array($actor)) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'error' => 'Authenticated session required to sync offline sales.']);
+        exit();
+    }
+    $actorRole = strtoupper((string)($actor['role'] ?? ''));
+    $isSuper = in_array($actorRole, ['SUPER_ADMIN', 'SUPERADMIN'], true);
+    $actorSub = strtolower(trim((string)($actor['subdomain'] ?? '')));
     $tenants = dnGetUnifiedTenants($dataDir);
     $payments = dnReadUnifiedJson($paymentsFile, 'payments.json', []);
     $existingPayIds = [];
@@ -2520,7 +2575,12 @@ if ($action === 'sync_offline_sales') {
             $idx = dnFindTenantMatch($tenants, $sale['tenantId'], '');
             if ($idx !== -1) $sub = dnSanitizeSubdomain($tenants[$idx]['subdomain'] ?? '');
         }
-        if ($sub === '') $sub = 'default';
+        if ($sub === '') $sub = $actorSub ?: 'default';
+        if (!$isSuper && $actorSub !== strtolower(trim($sub))) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Cross-tenant offline sales sync denied.']);
+            exit();
+        }
 
         if (!isset($workspacesCache[$sub])) {
             $workspacesCache[$sub] = dnLoadWorkspace($dataDir, $sub);
@@ -2612,6 +2672,16 @@ if ($action === 'sync_offline_sales') {
 
 if ($action === 'sync_offline_inventory') {
     $ops = isset($body['operations']) && is_array($body['operations']) ? $body['operations'] : (isset($body['items']) && is_array($body['items']) ? $body['items'] : []);
+    $authTok = dnExtractNovaAuthToken();
+    $actor = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    if (!is_array($actor)) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'error' => 'Authenticated session required to sync offline inventory.']);
+        exit();
+    }
+    $actorRole = strtoupper((string)($actor['role'] ?? ''));
+    $isSuper = in_array($actorRole, ['SUPER_ADMIN', 'SUPERADMIN'], true);
+    $actorSub = strtolower(trim((string)($actor['subdomain'] ?? '')));
     $invSyncFile = $dataDir . '/inventory_sync.json';
     $existingOps = dnReadUnifiedJson($invSyncFile, 'inventory_sync.json', []);
     $seen = [];
@@ -2629,7 +2699,12 @@ if ($action === 'sync_offline_inventory') {
         $seen[$opId] = true;
 
         $sub = dnSanitizeSubdomain($op['subdomain'] ?? '');
-        if ($sub === '') $sub = 'default';
+        if ($sub === '') $sub = $actorSub ?: 'default';
+        if (!$isSuper && $actorSub !== strtolower(trim($sub))) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Cross-tenant offline inventory sync denied.']);
+            exit();
+        }
         if (!isset($workspacesCache[$sub])) {
             $workspacesCache[$sub] = dnLoadWorkspace($dataDir, $sub);
         }
@@ -2712,6 +2787,19 @@ if (in_array($action, $wsActions, true)) {
         echo json_encode(['success' => false, 'error' => 'Missing store subdomain for workspace operation.']);
         exit();
     }
+    $wsActor = dnRequireWorkspaceActor($dataDir, $sub);
+    $wsActorRole = strtoupper((string)($wsActor['role'] ?? 'STAFF'));
+    $wsIsAdmin = in_array($wsActorRole, ['SUPER_ADMIN', 'SUPERADMIN', 'ADMIN', 'CLINIC_ADMIN', 'STORE_ADMIN', 'OWNER'], true);
+    $adminOnlyWsActions = [
+        'delete_sale', 'delete_patient', 'clear_all_patients', 'purge_inactive_patients',
+        'delete_treatment', 'delete_stock', 'bulk_delete_catalog_treatments',
+        'delete_audit_log', 'clear_audit_logs', 'save_branch', 'delete_branch'
+    ];
+    if (in_array($action, $adminOnlyWsActions, true) && !$wsIsAdmin) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Store or Clinic Admin privileges required for destructive workspace actions.']);
+        exit();
+    }
     $tenant = $ctx['tenant'];
     if ($tenant) {
         $effectivePlans = dnGetEffectivePricingPlans($dataDir);
@@ -2720,7 +2808,7 @@ if (in_array($action, $wsActions, true)) {
         $isSubLocked = (($tenant['subscription']['state'] ?? '') === 'LOCKED') || strtoupper((string)($tenant['status'] ?? '')) === 'LOCKED';
         if ($isManualBlocked || $isSubLocked) {
             http_response_code(403);
-            $msg = $isManualBlocked ? 'Store account suspended by platform administrator.' : 'Subscription or 3-Day Free Trial has expired. Please renew your plan to continue transactions.';
+            $msg = $isManualBlocked ? 'Store account suspended by platform administrator.' : 'Subscription or Free Trial has expired. Please renew your plan to continue transactions.';
             echo json_encode(['success' => false, 'error' => $msg, 'locked' => true, 'tenant' => $tenant]);
             exit();
         }
@@ -2743,10 +2831,35 @@ if (in_array($action, $wsActions, true)) {
             }
         }
 
+        $verticalCode = strtoupper((string)($tenant['vertical'] ?? ($tenant['sector'] ?? 'RETAIL_MART')));
+        $strictStockSector = in_array($verticalCode, ['PHARMACY', 'RETAIL_MART'], true) && empty($tenant['allowNegativeStock']);
+        $todayYmd = date('Y-m-d');
+
         $subTotal = 0;
         $normItems = [];
         foreach ($items as $it) {
             $qty = max(1, floatval($it['qty'] ?? ($it['quantity'] ?? 1)));
+            $isSession = strtoupper((string)($it['type'] ?? '')) === 'SESSION';
+            if (!$isSession && isset($ws['inventory']) && is_array($ws['inventory'])) {
+                foreach ($ws['inventory'] as $invCheck) {
+                    $matched = (!empty($it['id']) && ($invCheck['id'] ?? '') === $it['id']) ||
+                               (!empty($it['barcode']) && ($invCheck['barcode'] ?? '') === $it['barcode']);
+                    if (!$matched) continue;
+                    $expDate = trim((string)($invCheck['expiryDate'] ?? ($invCheck['expiry'] ?? '')));
+                    if ($expDate !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $expDate) && $expDate < $todayYmd) {
+                        http_response_code(400);
+                        echo json_encode(['success' => false, 'error' => 'Blocked expired batch: ' . ($invCheck['name'] ?? ($it['name'] ?? 'Item')) . " (Expired: {$expDate})."]);
+                        exit();
+                    }
+                    $enforceThisItem = $strictStockSector || !empty($invCheck['trackStock']);
+                    if ($enforceThisItem && isset($invCheck['quantity']) && floatval($invCheck['quantity']) < $qty) {
+                        http_response_code(400);
+                        echo json_encode(['success' => false, 'error' => 'Insufficient stock for ' . ($invCheck['name'] ?? ($it['name'] ?? 'Item')) . ' (Available: ' . floatval($invCheck['quantity']) . ", Requested: {$qty})."]);
+                        exit();
+                    }
+                    break;
+                }
+            }
             $unitPrice = floatval($it['unitPrice'] ?? ($it['price'] ?? 0));
             $lineTotal = round($qty * $unitPrice, 2);
             $subTotal += $lineTotal;
@@ -4153,13 +4266,13 @@ function dnDeduplicateTreatmentsArray($treatments) {
 
     if ($action === 'refund_sale') {
         $saleId = trim((string)($body['id'] ?? ($_GET['id'] ?? '')));
-        $role = strtoupper(trim((string)($body['role'] ?? 'STAFF')));
+        $role = $wsActorRole;
         $pin = trim((string)($body['adminPin'] ?? ''));
-        $actor = $body['actorName'] ?? 'User';
-        $actorId = $body['actorId'] ?? ($body['staffId'] ?? 'u_staff');
+        $actor = $wsActor['name'] ?? ($body['actorName'] ?? 'User');
+        $actorId = $wsActor['uid'] ?? ($body['actorId'] ?? ($body['staffId'] ?? 'u_staff'));
         $expectedPin = trim((string)($tenant['adminPin'] ?? '1234'));
 
-        $authorized = in_array($role, ['CLINIC_ADMIN', 'STORE_ADMIN', 'SUPER_ADMIN'], true) || ($pin !== '' && hash_equals($expectedPin, $pin));
+        $authorized = $wsIsAdmin || ($pin !== '' && hash_equals($expectedPin, $pin));
         if (!$authorized) {
             array_unshift($ws['auditLogs'], [
                 'id' => 'aud_' . time() . '_' . rand(10, 99),

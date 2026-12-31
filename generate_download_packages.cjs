@@ -32,7 +32,7 @@ const sectors = [
     title: 'DigitalsNova Retail Mart & General Store',
     shortName: 'Retail Mart POS',
     fileName: 'DigitalsNova-Retail-POS',
-    desc: 'High-speed Barcode Scanner Checkout, Hold Bill F4, 1-Click Z-Report Closing.'
+    desc: 'High-speed Barcode Scanner Checkout, Hold Bill F6, 1-Click Z-Report Closing.'
   }
 ];
 

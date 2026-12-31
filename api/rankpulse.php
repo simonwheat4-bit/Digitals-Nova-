@@ -194,6 +194,10 @@ if ($route === 'cron_run') {
     rpJsonOut(rpRunDueScheduledAudits($dataDir, $superActor));
 }
 
+if ($route === 'tasks_list') {
+    rpJsonOut(['ok' => true, 'dismissed' => rpListDismissedByOwner($dataDir, $ownerHash)]);
+}
+
 if ($route === 'history') {
     $id = trim((string)($_GET['id'] ?? ''));
     if ($id !== '') {
@@ -329,23 +333,58 @@ try {
         $rep = rpRunFullCopilotAudit($dataDir, $actor, $body);
         $auditId = (string)($body['previousAuditId'] ?? ($rep['auditId'] ?? ''));
         $targetRuleId = trim((string)($body['ruleId'] ?? ''));
+        $prevAudit = ($auditId !== '') ? rpGetAuditById($dataDir, $auditId, $ownerHash, $isSuperAdmin) : null;
+        $prevChecks = [];
+        $beforeOverall = intval($body['beforeScore'] ?? ($prevAudit['summary']['overall'] ?? ($prevAudit['report']['pages'][0]['overall'] ?? 0)));
+        if (!empty($prevAudit['report']['pages'][0]['checks'])) {
+            foreach ($prevAudit['report']['pages'][0]['checks'] as $pck) {
+                if (!empty($pck['ruleId'])) {
+                    $prevChecks[$pck['ruleId']] = $pck;
+                }
+            }
+        }
+        $afterChecks = $rep['pages'][0]['checks'] ?? [];
+        $fixedDiff = [];
+        $stillOpenDiff = [];
+        $regressedDiff = [];
         $resolved = false;
-        if ($targetRuleId !== '' && !empty($rep['pages'][0]['checks'])) {
-            foreach ($rep['pages'][0]['checks'] as $ck) {
-                if (($ck['ruleId'] ?? '') === $targetRuleId && ($ck['state'] ?? '') === 'pass') {
-                    $resolved = true;
-                    if ($auditId !== '') {
-                        rpUpsertTask($dataDir, $auditId, $ownerHash, $targetRuleId, $rep['pages'][0]['url'], $ck['name'] ?? $targetRuleId, $ck['severity'] ?? 'medium', 'fixed');
-                        $pdo = rpOpenDb($dataDir);
-                        if ($pdo) {
-                            $pdo->prepare('UPDATE rp_tasks SET verified_fixed = 1, verified_at = ? WHERE audit_id = ? AND rule_id = ?')
-                                ->execute([date('c'), $auditId, $targetRuleId]);
-                        }
+        foreach ($afterChecks as $ck) {
+            $rid = (string)($ck['ruleId'] ?? '');
+            $afterState = (string)($ck['state'] ?? 'unknown');
+            $beforeState = (string)($prevChecks[$rid]['state'] ?? '');
+            $wasFail = in_array($beforeState, ['critical', 'review'], true);
+            $nowPass = in_array($afterState, ['pass', 'na'], true);
+            if ($wasFail && $nowPass) {
+                $fixedDiff[] = ['ruleId' => $rid, 'name' => $ck['name'] ?? $rid, 'beforeState' => $beforeState, 'afterState' => $afterState];
+            } elseif ($beforeState === 'pass' && in_array($afterState, ['critical', 'review'], true)) {
+                $regressedDiff[] = ['ruleId' => $rid, 'name' => $ck['name'] ?? $rid, 'beforeState' => $beforeState, 'afterState' => $afterState];
+            } elseif (in_array($afterState, ['critical', 'review'], true)) {
+                $stillOpenDiff[] = ['ruleId' => $rid, 'name' => $ck['name'] ?? $rid, 'state' => $afterState];
+            }
+            if ($targetRuleId !== '' && $rid === $targetRuleId && $nowPass) {
+                $resolved = true;
+                if ($auditId !== '') {
+                    rpUpsertTask($dataDir, $auditId, $ownerHash, $targetRuleId, $rep['pages'][0]['url'], $ck['name'] ?? $targetRuleId, $ck['severity'] ?? 'medium', 'fixed');
+                    $pdo = rpOpenDb($dataDir);
+                    if ($pdo) {
+                        $pdo->prepare('UPDATE rp_tasks SET verified_fixed = 1, verified_at = ? WHERE audit_id = ? AND rule_id = ?')
+                            ->execute([date('c'), $auditId, $targetRuleId]);
                     }
                 }
             }
         }
+        $afterOverall = intval($rep['copilot']['scores']['overall'] ?? ($rep['pages'][0]['overall'] ?? 0));
         $rep['verifiedRule'] = ['ruleId' => $targetRuleId, 'resolved' => $resolved];
+        $rep['verificationDiff'] = [
+            'previousAuditId' => $auditId,
+            'beforeOverall' => $beforeOverall,
+            'afterOverall' => $afterOverall,
+            'scoreDelta' => $afterOverall - $beforeOverall,
+            'fixed' => $fixedDiff,
+            'stillOpen' => $stillOpenDiff,
+            'regressed' => $regressedDiff,
+            'verifiedAt' => date('c'),
+        ];
         rpJsonOut($rep);
     }
 
@@ -555,15 +594,16 @@ try {
         rpJsonOut(['ok' => true, 'comparison' => $rows, 'errors' => $errs]);
     }
 
-    if ($route === 'task_toggle') {
-        $aid = trim((string)($body['auditId'] ?? ''));
+    if ($route === 'task_toggle' || $route === 'dismiss_issue') {
+        $aid = trim((string)($body['auditId'] ?? 'default_ws'));
         $rid = trim((string)($body['ruleId'] ?? ''));
         $purl = trim((string)($body['pageUrl'] ?? ''));
         $title = trim((string)($body['title'] ?? $rid));
         $pri = trim((string)($body['priority'] ?? 'medium'));
-        $st = trim((string)($body['status'] ?? 'fixed'));
-        if ($aid === '' || $rid === '') rpJsonErr('auditId and ruleId required.');
-        rpJsonOut(['ok' => true, 'task' => rpUpsertTask($dataDir, $aid, $ownerHash, $rid, $purl, $title, $pri, $st)]);
+        $defaultSt = ($route === 'dismiss_issue') ? 'ignored' : 'fixed';
+        $st = trim((string)($body['status'] ?? $defaultSt));
+        if ($rid === '') rpJsonErr('ruleId is required.');
+        rpJsonOut(['ok' => true, 'task' => rpUpsertTask($dataDir, $aid ?: 'default_ws', $ownerHash, $rid, $purl, $title, $pri, $st)]);
     }
 
     if ($route === 'share_create') {

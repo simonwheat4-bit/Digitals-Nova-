@@ -12,6 +12,8 @@
     activeModule: 'overview',
     beginnerMode: true,
     fixedTasks: {},
+    dismissedTasks: {},
+    showDismissed: false,
     fixerDecisions: {},
     selectedFixRuleId: '',
     fixerText: '',
@@ -116,8 +118,8 @@
   }
 
   function statusLabel(st) {
-    if (st === 'pass') return ['Passed', 'rp-st-pass', '&#10003;'];
-    if (st === 'critical') return ['Critical', 'rp-st-critical', '!'];
+    if (st === 'pass') return ['Pass', 'rp-st-pass', '&#10003;'];
+    if (st === 'critical') return ['Fail', 'rp-st-critical', '!'];
     if (st === 'review') return ['Warning', 'rp-st-review', '&#9888;'];
     if (st === 'manual') return ['Human Review', 'rp-st-manual', 'i'];
     if (st === 'na') return ['N/A', 'rp-st-na', '&mdash;'];
@@ -168,11 +170,13 @@
           <div class="rp-finding-actions">
             <button type="button" class="rp-btn-sm rp-toggle-det" data-det="det-${esc(c.ruleId)}-${idx}">Show Details</button>
             ${isActionable ? `<button type="button" class="rp-btn-sm rp-open-fixer" data-rule="${esc(c.ruleId)}" style="border-color:var(--rp-accent);color:var(--rp-accent);">How to Fix</button>
-              <button type="button" class="rp-btn-sm rp-mark-fixed" data-rule="${esc(c.ruleId)}" data-title="${esc(c.name)}" data-pri="${esc(c.severity || 'medium')}">${isFixed ? '&#10003; Task Marked Fixed' : 'Mark Fixed'}</button>` : ''}
+              <button type="button" class="rp-btn-sm rp-mark-fixed" data-rule="${esc(c.ruleId)}" data-title="${esc(c.name)}" data-pri="${esc(c.severity || 'medium')}">${isFixed ? '&#10003; Task Marked Fixed' : 'Mark Fixed'}</button>
+              <button type="button" class="rp-btn-sm rp-dismiss-issue" data-rule="${esc(c.ruleId)}" data-title="${esc(c.name)}" data-pri="${esc(c.severity || 'medium')}">${state.dismissedTasks[taskKey] ? 'Restore Issue' : 'Dismiss (False Positive)'}</button>` : ''}
           </div>
           <div id="det-${esc(c.ruleId)}-${idx}" class="rp-drawer">
-            <p><strong>What this checks:</strong> ${esc(det.whatIsWrong || c.description)}</p>
-            <p style="margin-top:4px;"><strong>Guidance:</strong> ${esc(c.fix)}</p>
+            <p><strong>What it means:</strong> ${esc(det.whatIsWrong || c.description || c.evidence)}</p>
+            <p style="margin-top:4px;"><strong>Why it matters:</strong> ${esc(c.impact || c.whyItMatters || (isActionable ? 'Resolving this improves crawlability, search eligibility, or user clarity.' : 'Confirmed healthy configuration for search engines and users.'))}</p>
+            <p style="margin-top:4px;"><strong>How to fix:</strong> ${esc(c.fix)}</p>
             ${cf.cmsSpecific && isActionable ? `<p style="margin-top:4px;"><strong>Platform Steps:</strong> ${esc(cf.cmsSpecific)}</p>` : ''}
             ${cf.codeSnippet && isActionable ? `<pre class="rp-code">${esc(cf.codeSnippet)}</pre>` : ''}
             <div class="rp-adv-only">
@@ -968,6 +972,8 @@
 
     const repeatedDraft = detectRepeatedTemplateNote(raw);
     const filtered = raw.filter((it) => {
+      const dk = `${it.ruleId}|${it.location || activePage()?.url || ''}`;
+      if (!state.showDismissed && (state.dismissedTasks[dk] || state.dismissedTasks[`${it.ruleId}|*`])) return false;
       if (!matchesIssueFilter(it, state.inspFilter)) return false;
       if (state.inspQuery) {
         const q = state.inspQuery.toLowerCase();
@@ -1022,6 +1028,15 @@
       <button type="button" class="rp-btn-sm rp-copy-text" data-copy="${esc(repeatedDraft)}">Copy Template</button>
     </div>` : '';
 
+    const diff = state.report?.verificationDiff;
+    const diffBanner = diff ? `<div class="rp-banner-info" style="margin-bottom:12px;">
+      <strong>Re-Audit Verification Diff:</strong>
+      Score ${diff.beforeOverall}% &rarr; ${diff.afterOverall}% (${diff.scoreDelta >= 0 ? '+' : ''}${diff.scoreDelta}%) &bull;
+      <span style="color:#16A34A;font-weight:700;">Fixed: ${(diff.fixed || []).length}</span> &bull;
+      <span style="color:#CA8A04;font-weight:700;">Still Open: ${(diff.stillOpen || []).length}</span> &bull;
+      <span style="color:#DC2626;font-weight:700;">Regressed: ${(diff.regressed || []).length}</span>
+    </div>` : '';
+
     const filterBar = `<div class="rp-filter-bar">
       <div class="rp-filter-pills">
         ${[
@@ -1037,9 +1052,10 @@
       <div class="rp-filter-controls">
         <input type="search" id="rp-insp-search" class="rp-input-sm" value="${esc(state.inspQuery)}" placeholder="Filter issue, rule, or URL..." style="width:185px;">
         <label class="rp-toggle-lbl"><input type="checkbox" id="rp-insp-group" ${state.inspGroupByType ? 'checked' : ''}> Group by Issue Type</label>
+        <label class="rp-toggle-lbl"><input type="checkbox" id="rp-insp-show-dismissed" ${state.showDismissed ? 'checked' : ''}> Show Dismissed</label>
         <button type="button" id="rp-expand-all-btn" class="rp-btn-sm">${allExpanded ? 'Collapse All' : 'Expand All'}</button>
       </div>
-    </div>`;
+    </div>${diffBanner}`;
 
     const listHtml = rows.length ? `<div class="rp-acc-list">${rows.map((g) => {
       const it = g.primary;
@@ -1067,6 +1083,7 @@
           <div class="rp-acc-summary-right">
             ${!locked ? `<button type="button" class="rp-btn-sm rp-copy-text" data-copy="${esc(fullFixCopy)}">Copy</button>` : ''}
             <button type="button" class="rp-btn-sm rp-verify-rule-btn" data-rule="${esc(it.ruleId || '')}">Verify</button>
+            <button type="button" class="rp-btn-sm rp-dismiss-issue" data-rule="${esc(it.ruleId || '')}" data-title="${esc(it.title || '')}" data-pri="${esc(it.impactKey || 'medium')}">${state.dismissedTasks[`${it.ruleId}|${g.urls[0] || p.url}`] ? 'Restore' : 'Dismiss'}</button>
             <button type="button" class="rp-btn-sm rp-acc-toggle" data-key="${esc(g.key)}">${isOpen ? 'Hide' : 'Fix'} &#9662;</button>
           </div>
         </div>
@@ -1557,7 +1574,7 @@
       }
       if (st) st.textContent = 'Unlocking executive PDF dossier...';
       try {
-        await fetch('/api/sync.php?action=submit_lead', {
+        const res = await fetch('/api/sync.php?action=submit_lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1566,11 +1583,19 @@
             phone: phone || 'Not Provided',
             service: 'RankPulse AI Full PDF Dossier',
             website: siteUrl,
+            sourcePage: window.location.pathname,
             notes: `Unlocked full PDF audit export for ${siteUrl}`,
             source: 'rankpulse_pdf_gate'
           })
         });
-      } catch (_) {}
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false) {
+          if (st) st.textContent = data.error || 'Unable to verify your email submission right now.';
+          return;
+        }
+      } catch (_) {
+        if (st) st.textContent = 'Connection warning — generating local PDF preview.';
+      }
       try { sessionStorage.setItem('rp_pdf_unlocked', email); } catch (_) {}
       const btn = document.getElementById('rp-print-btn');
       if (btn) btn.textContent = 'PDF Unlocked ✓';
@@ -1603,6 +1628,9 @@
     document.getElementById('rp-module-viewport')?.addEventListener('change', (e) => {
       if (e.target.id === 'rp-insp-group') {
         state.inspGroupByType = e.target.checked;
+        renderActiveModule();
+      } else if (e.target.id === 'rp-insp-show-dismissed') {
+        state.showDismissed = e.target.checked;
         renderActiveModule();
       }
     });
@@ -1710,6 +1738,20 @@
           if (next === 'fixed') state.fixedTasks[k] = true; else delete state.fixedTasks[k];
           renderActiveModule();
         } catch (err) { setStatus(`Task update error: ${err.message}`, 0); }
+        return;
+      }
+
+      const disBtn = e.target.closest('.rp-dismiss-issue');
+      if (disBtn && activePage()) {
+        const rid = disBtn.dataset.rule;
+        const pUrl = activePage().url;
+        const k = `${rid}|${pUrl}`;
+        const next = state.dismissedTasks[k] ? 'open' : 'ignored';
+        try {
+          await apiReq('dismiss_issue', 'POST', { auditId: state.report?.auditId || 'default_ws', ruleId: rid, pageUrl: pUrl, title: disBtn.dataset.title || rid, priority: disBtn.dataset.pri || 'medium', status: next });
+          if (next === 'ignored') state.dismissedTasks[k] = true; else delete state.dismissedTasks[k];
+          renderActiveModule();
+        } catch (err) { setStatus(`Dismiss issue error: ${err.message}`, 0); }
         return;
       }
 
@@ -1929,9 +1971,16 @@
     await refreshAuthActor();
     wireSaasUiControls();
     try {
-      const [rulesRes, connRes] = await Promise.all([apiReq('rules', 'GET'), apiReq('connectors', 'GET')]);
+      const [rulesRes, connRes, tasksRes] = await Promise.all([
+        apiReq('rules', 'GET'),
+        apiReq('connectors', 'GET'),
+        apiReq('tasks_list', 'GET').catch(() => ({ dismissed: [] }))
+      ]);
       state.rulesCatalog = rulesRes.rules || [];
       state.connectors = connRes.connectors || {};
+      (tasksRes.dismissed || []).forEach((dt) => {
+        if (dt.rule_id) state.dismissedTasks[`${dt.rule_id}|${dt.page_url || '*'}`] = true;
+      });
     } catch {}
 
     const shareTok = new URLSearchParams(location.search).get('share');

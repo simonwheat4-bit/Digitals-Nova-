@@ -210,3 +210,51 @@ def test_unified_job_orchestration_concurrency_and_cancel(monkeypatch, tmp_path)
     c_job = create_audit_job(st_res.json().get('ownerHash') or orch.load_knowledge_engine() and __import__('backend.storage', fromlist=['resolve_owner_hash']).resolve_owner_hash('session_cancel_01'), 'https://example.com/', '', 1, [], orch.default_pipeline_stages())
     c_res = client.post('/api/rankpulse/job_cancel', json={'jobId': c_job['jobId']}, headers={'X-RankPulse-Session': 'session_cancel_01'})
     assert c_res.status_code == 200 and c_res.json()['status'] == 'cancelled'
+
+
+def test_html_fixture_noindex_canonical_and_alt_checks(monkeypatch):
+    monkeypatch.setenv('RANKPULSE_SKIP_DNS_LOOKUP', '1')
+    bad_html = '''
+    <html>
+      <head>
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="canonical" href="https://other-domain.example.net/duplicate">
+        <link rel="alternate" hreflang="en-ae" href="https://fixture.example.com/ae/">
+      </head>
+      <body>
+        <main>
+          <h1>First Heading</h1>
+          <h1>Duplicate H1 Heading</h1>
+          <img src="hero.jpg">
+        </main>
+      </body>
+    </html>
+    '''
+    res = analyze(bad_html, 'https://fixture.example.com/landing', google_allowed=True)
+    by_id = {c['ruleId']: c for c in res['checks']}
+    assert by_id['ONPAGE-TITLE']['state'] in ('critical', 'review')
+    assert by_id['ONPAGE-META-DESC']['state'] in ('critical', 'review')
+    assert res['headingsSummary']['h1'] == 2
+    assert res['imagesSummary']['missingAlt'] >= 1
+    assert 'noindex' in str(res.get('metaRobots') or '').lower() or any('noindex' in str(c.get('evidence', '')).lower() for c in res['checks'])
+
+
+def test_html_fixture_robots_blocked_and_psi_unavailable(monkeypatch):
+    monkeypatch.setenv('RANKPULSE_SKIP_DNS_LOOKUP', '1')
+    html = '<html lang="en"><head><title>Blocked Page</title><meta name="description" content="Clean desc"></head><body><main><h1>Blocked Page</h1></main></body></html>'
+    res = analyze(html, 'https://blocked.example.com/', google_allowed=False, robots_info={'googlebotAllowed': False, 'robotsStatus': 200, 'sitemapValidXml': False})
+    by_id = {c['ruleId']: c for c in res['checks']}
+    assert any(c['state'] in ('critical', 'review') and 'robot' in (c['ruleId'] + c['name']).lower() for c in res['checks'])
+    assert res['scores']['Performance & CWV'] is None or res['sectionMeta']['Performance & CWV']['status'] != 'Tested'
+
+    from backend import integrations
+    monkeypatch.setattr(integrations, 'validate', lambda u: None)
+    monkeypatch.delenv('PSI_API_KEY', raising=False)
+    monkeypatch.delenv('GOOGLE_PAGESPEED_API_KEY', raising=False)
+    class MockResp:
+        status_code = 429
+        def json(self): return {'error': {'message': 'Quota exceeded'}}
+    monkeypatch.setattr(integrations.httpx, 'get', lambda *a, **kw: MockResp())
+    psi = integrations.fetch_pagespeed_insights('https://blocked.example.com/', strategy='mobile')
+    assert psi['available'] is False
+

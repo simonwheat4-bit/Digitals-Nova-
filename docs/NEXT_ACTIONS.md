@@ -1,17 +1,46 @@
-# DigitalsNova 2.0 — Implementation Checklist & Next Actions
+# DigitalsNova Owner Action Checklist & Production Credentials Guide
 
-| Priority | Phase / Scope | Item | Status | Target Files / Routes |
-|---|---|---|---|---|
-| **P0** | Contacts & Routing | Central brand contact config (`digitalsnovaofficial@gmail.com`, `03492116670`, `+923492116670`) in PHP & JS; replace all stale public email/phone/wa.me | `done` | `js/brand-config.js`, `api/bootstrap.php`, 25+ templates/scripts |
-| **P0** | Email Delivery & Queue | Upgrade `dnSendGmailSmtp()` + add `dnNotifyOwnerSafely()` queue/retry, dedup, rate-limit, Reply-To; wire `api/sync.php`, `api/nova-ai.php`, `api/nova-saas.php`, `api/rankpulse/saas.php` | `done` | `api/bootstrap.php`, `api/sync.php`, `api/nova-ai.php`, `api/nova-saas.php`, `api/rankpulse/saas.php` |
-| **P0** | Routing & Safety | `/services/` hub, standalone `/nova-ai/` landing, `/nova-saas.php?action=health`, remove unsupported claims (`248%`, `99.8%`, `Zero Expiry Loss`, `< 15 Min`) | `done` | `.htaccess`, `restore-and-sync.cjs`, `services/index.html`, `nova-ai/index.html`, `build_all_sector_pages.cjs` |
-| **P1** | UI/UX & Navigation | Accessible nav/dropdowns, fix NOVA launcher overlap, clean social links, H1 commercial intent on SEO/Paid Ads, working call-request & support hours | `done` | `index.html`, `services/**`, `contact/`, `about/`, `css/`, `js/main.js` |
-| **P1** | SERP Research & SEO | Keyword map CSV (`SEO_KEYWORD_MAP.csv`), Route/Redirect CSV (`ROUTE_AND_REDIRECT_MAP.csv`), Content Briefs (`CONTENT_PLAN.md`), full readable `/blog/` articles | `done` | `docs/`, `blog/*/index.html`, `sitemap.xml` |
-| **P1** | RankPulse V5 | Honest `"Audited / Discovered"` vs Google Indexation labels, split bundled rules, Scoring Methodology & Docs/Pricing pages, consistent free/paid messaging | `done` | `api/rankpulse/*.php`, `tools/rankpulse-ai/**`, `docs/RANKPULSE_RULE_CATALOG.md` |
-| **P1** | POS/HMS & NOVA AI | 14-day trial alignment & future-user onboarding, remove synthetic tenant PII, honest desktop download/support docs, NOVA AI guardrails & onboarding verification | `done` | `build_all_sector_pages.cjs`, `products/**`, `api/sync.php`, `api/nova-saas.php`, `docs/PRODUCT_CAPABILITY_MATRIX.md` |
-| **P2** | QA, Docs & Release | Full automated QA (`TEST_AND_QA_REPORT.md`), Design System doc, Release & Rollback doc, live Hostinger smoke verification | `done` | `docs/*.md`, `scratch/*`, `.github/workflows/deploy-ftp.yml` |
+This document lists ONLY actions requiring the Platform Owner's external credentials or third-party account dashboards. Do not commit real credentials to Git.
 
-## External Dependencies Requiring Owner Verification
-1. **WhatsApp Business Activation**: Confirm `03492116670` is registered and active on WhatsApp Business before enabling `https://wa.me/923492116670` links across CTAs.
-2. **Real Social Profile URLs**: Confirm official DigitalsNova LinkedIn, Facebook, and Instagram URLs (currently generic homepages are removed or need verified slugs).
-3. **Hostinger `.env` Optional Keys**: `PSI_API_KEY`, `SERPER_API_KEY`, `RANKPULSE_PY_BACKEND_URL` (Chromium Playwright worker), Google Search Console / GA4 property credentials, and merchant gateway keys (`STRIPE_*` / PayFast).
+---
+
+## 1. Hostinger Authenticated Gmail SMTP (CRITICAL)
+The hardcoded literal Gmail App Password fallback was removed from `api/bootstrap.php` and TLS certificate verification (`verify_peer => true`) is enabled for security compliance.
+
+**To ensure owner email alerts (`digitalsnovaofficial@gmail.com`) deliver in production:**
+1. Open Hostinger File Manager (or SSH) and create a `.env` file **one folder above `public_html`** (or inside your protected `DIGITALSNOVA_DATA_DIR`), e.g. `/home/<user>/.env`.
+2. Add these variables with your valid Gmail App Password:
+   ```ini
+   DIGITALSNOVA_SMTP_HOST=ssl://smtp.gmail.com
+   DIGITALSNOVA_SMTP_PORT=465
+   DIGITALSNOVA_SMTP_USER=digitalsnovaofficial@gmail.com
+   DIGITALSNOVA_SMTP_PASS=<your-16-char-gmail-app-password>
+   ```
+3. Log into **Enterprise Super Admin -> Support & Notifications -> Leads & Email Delivery** to confirm the badge shows `SMTP Configured (.env)` and click **Retry Failed Emails** if any leads queued before `.env` was saved.
+
+---
+
+## 2. RankPulse AI External JS Rendering Worker & Live APIs
+Shared PHP hosting on Hostinger cannot natively execute headless Chromium. Deploy the isolated worker for live Core Web Vitals & multi-viewport screenshots:
+- **Option A (Full Python FastAPI + Playwright Worker)**: Deploy `rankpulse-backend/Dockerfile` to Render, Fly.io, Railway, or a Hostinger KVM VPS. Then set in server `.env`:
+  ```ini
+  RANKPULSE_PY_BACKEND_URL=https://your-worker.example.com
+  RANKPULSE_PROXY_SECRET=<shared-random-secret>
+  ```
+- **Google PageSpeed Insights & Live SERP APIs** (optional, in server `.env`):
+  ```ini
+  PSI_API_KEY=<google-cloud-psi-api-key>
+  SERPER_API_KEY=<serper-dev-api-key>
+  ```
+
+---
+
+## 3. Google Search Console & GA4 Verification
+1. Verify `https://digitalsnova.com/` in **Google Search Console** (DNS TXT record).
+2. Submit `https://digitalsnova.com/sitemap.xml` inside Search Console -> Sitemaps.
+3. Add your GA4 Measurement ID (`G-...`) cleanly when ready to enable live acquisition funnel telemetry (`submit_lead`, `rankpulse_pdf_gate`, `pos_trial_register`).
+
+---
+
+## 4. Real Payment Gateway Activation (Keep Disabled Until Ready)
+`livePaymentsEnabled` remains `false` across all billing endpoints (`api/sync.php`, `api/nova-saas.php`, `api/rankpulse/saas.php`) so customers cannot trigger unintended live charges. When ready to switch from manual bank/invoice verification to automated card billing, set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, or `LEMONSQUEEZY_WEBHOOK_SECRET` in server `.env` and enable via Super Admin Billing Settings.

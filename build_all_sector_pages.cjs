@@ -1590,8 +1590,8 @@ function generateSectorPageHtml(data) {
         <p class="sector-desc">${data.heroDesc}</p>
 
         <div class="hero-actions">
-          <button class="btn-saas-primary" onclick="openTrialModal('${data.industryName}', 'TRIAL_3_DAYS')">
-            Start 3-Day Free Trial &rarr;
+          <button class="btn-saas-primary" onclick="openTrialModal('${data.industryName}', 'TRIAL_14_DAYS')">
+            Start 14-Day Free Trial &rarr;
           </button>
           <button class="btn-apk-install" id="btnInstallPwa" onclick="openDownloadAppModal()">
             💻 Download for Windows PC
@@ -1643,8 +1643,8 @@ function generateSectorPageHtml(data) {
           <span style="color: #EEF2FF; font-weight: 700; display:none;" id="heroPrice3Yr">3-Year: PKR ${data.threeYearPriceNum}</span>
         </div>
 
-        <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 13px; padding: 12px;" onclick="openTrialModal('${data.industryName}', 'TRIAL_3_DAYS')">
-          Try ${data.shortLabel} Free For 3 Days &rarr;
+        <button class="btn-saas-primary" style="width: 100%; justify-content: center; font-size: 13px; padding: 12px;" onclick="openTrialModal('${data.industryName}', 'TRIAL_14_DAYS')">
+          Try ${data.shortLabel} Free For 14 Days &rarr;
         </button>
       </div>
     </div>
@@ -1760,7 +1760,7 @@ function generateSectorPageHtml(data) {
     <div class="section-heading-center" style="margin-bottom: 24px;">
       <span class="eyebrow">TRANSPARENT COMMERCIAL LICENSING</span>
       <h2>${data.pricingHeading}</h2>
-      <p>Zero hidden per-invoice fees. Every license includes 3-day free access, offline failover, WhatsApp slips, and automatic backups.</p>
+      <p>Zero hidden per-invoice fees. Every license includes 14-day free access, offline failover, WhatsApp slips, and automatic backups.</p>
     </div>
 
     <div class="pricing-billing-toggle-wrapper">
@@ -1791,7 +1791,7 @@ function generateSectorPageHtml(data) {
               <span id="cardPriceMonthly" style="color: #fff; font-size: 36px; font-weight: 900; font-family: monospace;">${data.monthlyPriceNum}</span>
               <span style="color: #94a3b8; font-size: 13px;">/ month</span>
             </div>
-            <div style="font-size: 11px; color: #4F46E5; font-weight: 700; margin-top: 4px;">Includes 3-Day Free Full Trial</div>
+            <div style="font-size: 11px; color: #4F46E5; font-weight: 700; margin-top: 4px;">Includes 14-Day Free Full Trial</div>
           </div>
 
           <ul style="list-style: none; padding: 0; margin: 20px 0; font-size: 13px; color: #E2E8F0;">
@@ -2107,14 +2107,14 @@ function generateSectorPageHtml(data) {
     </div>
   </div>
 
-  <!-- MODAL 2: 3-DAY FREE TRIAL ONBOARDING MODAL -->
+  <!-- MODAL 2: 14-DAY FREE TRIAL ONBOARDING MODAL -->
   <div class="saas-modal-backdrop" id="trialModal">
     <div class="saas-modal-window">
       <button type="button" class="modal-close-btn" onclick="closeTrialModal()" aria-label="Close trial modal" title="Close">&times;</button>
 
       <div id="modalFormView">
         <span id="modalPlanBadge" class="billing-discount-badge" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #E2E8F0; margin-bottom: 8px; display: inline-block;">
-          3-DAY FULL ENTERPRISE TRIAL ACTIVATION
+          14-DAY FULL ENTERPRISE TRIAL ACTIVATION
         </span>
         <h3 style="font-size: 22px; font-weight: 900; color: #fff; margin: 8px 0 6px;">Launch Your ${data.industryName} Portal</h3>
         <p style="font-size: 13px; color: #94a3b8; margin-bottom: 20px;">
@@ -2346,7 +2346,7 @@ function generateSectorPageHtml(data) {
       const modal = document.getElementById('trialModal');
       if (modal) {
         modal.classList.add('open');
-        modal.dataset.selectedBilling = currentPricingCycle || 'TRIAL_3_DAYS';
+        modal.dataset.selectedBilling = currentPricingCycle || 'TRIAL_14_DAYS';
         document.getElementById('modalFormView').style.display = 'block';
         document.getElementById('modalSuccessView').style.display = 'none';
         const obErr = document.getElementById('obErrorMsg');
@@ -2361,9 +2361,9 @@ function generateSectorPageHtml(data) {
             ? '1-YEAR ANNUAL PRO ACTIVATION (2 MONTHS FREE)'
             : currentPricingCycle === '3_YEARS'
             ? '3-YEAR ENTERPRISE LICENSE ACTIVATION'
-            : currentPricingCycle === 'TRIAL_3_DAYS'
-            ? '3-DAY FULL ENTERPRISE TRIAL ACTIVATION'
-            : 'STANDARD MONTHLY PLAN + 3-DAY FREE TRIAL';
+            : currentPricingCycle === 'TRIAL_14_DAYS'
+            ? '14-DAY FULL ENTERPRISE TRIAL ACTIVATION'
+            : 'STANDARD MONTHLY PLAN + 14-DAY FREE TRIAL';
         }
       }
     }
@@ -2446,12 +2446,12 @@ function generateSectorPageHtml(data) {
         : 'Retail Mart POS';
 
       const activeCycle = (currentPricingCycle || 'MONTHLY').toUpperCase();
-      const cycleDays = activeCycle === 'TRIAL_3_DAYS' ? 3 : activeCycle === 'YEARLY' ? 365 : activeCycle === '3_YEARS' ? 1095 : 30;
-      const feeNum = activeCycle === 'TRIAL_3_DAYS' ? 0
+      const cycleDays = activeCycle === 'TRIAL_14_DAYS' ? 14 : activeCycle === 'YEARLY' ? 365 : activeCycle === '3_YEARS' ? 1095 : 30;
+      const feeNum = activeCycle === 'TRIAL_14_DAYS' ? 0
         : activeCycle === 'YEARLY' ? Number(liveSectorPricing[secKey + 'Yearly'] || 49990)
         : activeCycle === '3_YEARS' ? Number(liveSectorPricing[secKey + 'ThreeYear'] || 139000)
         : Number(liveSectorPricing[secKey + 'Monthly'] || 4999);
-      const planName = secTitle + (activeCycle === 'YEARLY' ? ' (Annual)' : activeCycle === '3_YEARS' ? ' (3-Year Enterprise)' : activeCycle === 'TRIAL_3_DAYS' ? ' (3-Day Trial)' : ' (Monthly)');
+      const planName = secTitle + (activeCycle === 'YEARLY' ? ' (Annual)' : activeCycle === '3_YEARS' ? ' (3-Year Enterprise)' : activeCycle === 'TRIAL_14_DAYS' ? ' (14-Day Trial)' : ' (Monthly)');
       const expiryIso = new Date(Date.now() + cycleDays * 86400000).toISOString();
       const adminRole = sectorCode === 'CLINIC_HMS' ? 'CLINIC_ADMIN' : 'STORE_ADMIN';
 

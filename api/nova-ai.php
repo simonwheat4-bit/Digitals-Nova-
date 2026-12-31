@@ -2420,7 +2420,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
         ];
     }
 
-    $posText = "DigitalsNova Cloud POS & HMS (3-Day Free Trial): Clinics HMS Rs. {$plans['clinicMonthly']}/mo, Restaurants POS Rs. {$plans['restaurantMonthly']}/mo, Pharmacy POS Rs. {$plans['pharmacyMonthly']}/mo, Retail Mart POS Rs. {$plans['retailMonthly']}/mo.";
+    $posText = "DigitalsNova Cloud POS & HMS (14-Day Free Trial): Clinics HMS Rs. {$plans['clinicMonthly']}/mo, Restaurants POS Rs. {$plans['restaurantMonthly']}/mo, Pharmacy POS Rs. {$plans['pharmacyMonthly']}/mo, Retail Mart POS Rs. {$plans['retailMonthly']}/mo.";
     $docs[] = [
         'id' => 'doc_saas_pos_pricing',
         'scope' => 'public',
@@ -2433,7 +2433,7 @@ function novaRebuildKnowledge($dataDir, $novaDir, $reason = 'manual') {
         'updatedAt' => date('c')
     ];
 
-    $diffText = "Why DigitalsNova (Verified Standards from /about): 100% client ownership — domains, hosting, Git codebases, Google Ads, Meta Business Manager & GA4 properties stay under your own credentials and billing (zero vendor lock-in). Verified desktop & 375px mobile Core Web Vitals, clean semantic HTML, white-hat SEO compliance (no doorway pages or spam backlink schemes), transparent written deliverables per package, <24h engineering discovery response, and 4 Cloud POS/HMS SaaS suites with a 3-day free trial.";
+    $diffText = "Why DigitalsNova (Verified Standards from /about): 100% client ownership — domains, hosting, Git codebases, Google Ads, Meta Business Manager & GA4 properties stay under your own credentials and billing (zero vendor lock-in). Verified desktop & 375px mobile Core Web Vitals, clean semantic HTML, white-hat SEO compliance (no doorway pages or spam backlink schemes), transparent written deliverables per package, <24h engineering discovery response, and 4 Cloud POS/HMS SaaS suites with a 14-day free trial.";
     $docs[] = [
         'id' => 'doc_verified_differentiators',
         'scope' => 'public',
@@ -3360,14 +3360,14 @@ function novaBuildActionCards($msg, $reply, $docs, $lang, $sess, $memory, $isPur
     $askedPricing = preg_match('/price|pricing|cost|package|starter|sasta|qeemat|keemat|rate|budget|quote|estimate/i', $low);
     $leadReady = preg_match('/quote|quotation|proposal|start|banwani|chahiye|lani|leni|krwani|karwani|contact|whatsapp|book|demo/i', $low);
     if (preg_match('/pos|clinic software|pharmacy pos|restaurant pos|retail pos|trial/i', $low)) {
-        $acts[] = ['label' => $isRom ? 'POS Suites Compare Karein' : 'Compare POS Suites', 'href' => '/cloud-pos-saas', 'type' => 'route'];
-        $acts[] = ['label' => $isRom ? '3-Day Free Trial Shuru Karein' : 'Start 3-Day Free Trial', 'href' => '/portal/', 'type' => 'cta'];
+        $acts[] = ['label' => $isRom ? 'POS Suites Compare Karein' : 'Compare POS Suites', 'href' => '/products/', 'type' => 'route'];
+        $acts[] = ['label' => $isRom ? '14-Day Free Trial Shuru Karein' : 'Start 14-Day Free Trial', 'href' => '/portal/', 'type' => 'cta'];
     }
     if ($askedPricing) {
-        $acts[] = ['label' => $isRom ? 'Verified Pricing Dekhein' : 'View All Pricing', 'href' => '/pricing', 'type' => 'pricing'];
+        $acts[] = ['label' => $isRom ? 'Verified Pricing Dekhein' : 'View All Pricing', 'href' => '/services/', 'type' => 'pricing'];
     }
     if (preg_match('/website|web|shopify|ecommerce/i', $low) && ($askedPricing || $leadReady)) {
-        $acts[] = ['label' => $isRom ? 'Cost Calculator Open Karein' : 'Project Cost Calculator', 'href' => '/service-web-development#calculator', 'type' => 'calculator'];
+        $acts[] = ['label' => $isRom ? 'Cost Calculator Open Karein' : 'Project Cost Calculator', 'href' => '/services/web-development/#calculator', 'type' => 'calculator'];
     }
     return array_slice($acts, 0, 3);
 }

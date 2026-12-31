@@ -28,11 +28,6 @@
   status = 301
 
 [[redirects]]
-  from = "/services/seo/technical-seo"
-  to = "/services/seo/"
-  status = 301
-
-[[redirects]]
   from = "/services/seo/ecommerce-seo"
   to = "/services/seo/"
   status = 301

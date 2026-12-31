@@ -21,6 +21,19 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // =========================================================================
+  // 0.1 Accessibility: Inject Skip-to-Content link & main landmark target
+  // =========================================================================
+  if (document.body && !document.querySelector('.skip-to-content')) {
+    const mainTarget = document.querySelector('main') || document.querySelector('section.page-hero, section.hero-section, section');
+    if (mainTarget && !mainTarget.id) mainTarget.id = 'main-content';
+    const skip = document.createElement('a');
+    skip.href = '#' + ((mainTarget && mainTarget.id) ? mainTarget.id : 'main-content');
+    skip.className = 'skip-to-content';
+    skip.textContent = 'Skip to main content';
+    document.body.insertBefore(skip, document.body.firstChild);
+  }
+
+  // =========================================================================
   // 1. Header Scroll Blur & Sticky Effect
   // =========================================================================
   const siteHeader = document.querySelector('.site-header');
@@ -401,6 +414,9 @@ document.addEventListener('DOMContentLoaded', function () {
       const emailEl = document.getElementById('email');
       const phoneEl = document.getElementById('phone');
       const serviceEl = document.getElementById('service-select');
+      const dateEl = document.getElementById('preferred-date');
+      const windowEl = document.getElementById('preferred-window');
+      const tzEl = document.getElementById('timezone');
       const msgEl = document.getElementById('message');
 
       const origBtnHtml = submitBtn ? submitBtn.innerHTML : 'Send Message &rarr;';
@@ -414,10 +430,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const payload = {
         source: 'CONTACT_FORM',
+        sourcePage: window.location.pathname,
         name: nameEl ? nameEl.value.trim() : '',
         email: emailEl ? emailEl.value.trim() : '',
         phone: phoneEl ? phoneEl.value.trim() : '',
         service: serviceEl ? serviceEl.value : '',
+        preferredDate: dateEl ? dateEl.value : '',
+        preferredWindow: windowEl ? windowEl.value : '',
+        timezone: tzEl ? tzEl.value : '',
         message: msgEl ? msgEl.value.trim() : ''
       };
 
