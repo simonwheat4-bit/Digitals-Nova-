@@ -303,6 +303,9 @@ function dnResolveSectorPlanPricing($vertical, $planType, $plans) {
     $yearly = intval($plans[$secKey . 'Yearly'] ?? ($monthly * 10));
     $threeYear = intval($plans[$secKey . 'ThreeYear'] ?? 139000);
 
+    if ($pUpper === 'TRIAL_14_DAYS') {
+        return ['planType' => 'TRIAL_14_DAYS', 'fee' => 0, 'days' => 14, 'planName' => $secLabel . ' (14-Day Trial)'];
+    }
     if ($pUpper === 'TRIAL_3_DAYS' || $pUpper === 'TRIAL') {
         return ['planType' => 'TRIAL_3_DAYS', 'fee' => 0, 'days' => intval($plans['trialDays'] ?? 3), 'planName' => $secLabel . ' (3-Day Trial)'];
     }
@@ -317,11 +320,11 @@ function dnResolveSectorPlanPricing($vertical, $planType, $plans) {
 
 function dnGetDefaultPlatformBrand() {
     return [
-        'name' => 'Digital Snove Portal',
+        'name' => 'DigitalsNova Portal',
         'logoUrl' => '',
         'tagline' => 'Enterprise Multi-Tenant Cloud POS & SaaS Platform',
-        'address' => 'Digital Snove SaaS Headquarters',
-        'phone' => '03131094557',
+        'address' => 'DigitalsNova Karachi HQ',
+        'phone' => '+92 349 2116670',
         'updatedAt' => ''
     ];
 }
