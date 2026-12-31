@@ -899,7 +899,7 @@
       <div class="rp-print-block"><h1>RankPulse AI &mdash; Complete SEO, AEO &amp; GEO Dossier</h1><p><strong>URL:</strong> ${esc(p.url)} &middot; <strong>CMS:</strong> ${esc(p.platform)} &middot; <strong>Overall:</strong> ${cSc.overall ?? p.overall ?? 'Partial'}/100 &middot; <strong>SEO:</strong> ${cSc.seo ?? '—'}/100 &middot; <strong>AEO:</strong> ${cSc.aeo ?? '—'}/100 &middot; <strong>GEO:</strong> ${cSc.geo ?? '—'}/100</p>${vDelta}<p><small>${esc(p.note || '')}</small></p></div>
       <div class="rp-print-block"><h2>High-Impact Pinpoint Fixes &amp; Copy-Paste Guidance</h2><ul>${hiFixes || actionable.map((c) => `<li><strong>[${esc(c.severity)}] ${esc(c.name)}</strong>: ${esc(c.evidence)} &rarr; <em>Fix:</em> ${esc(c.fix)}</li>`).join('')}</ul></div>
       <div class="rp-print-block"><h2>Competitor &amp; Content Gap Summary</h2><p><strong>Content Gap:</strong> ${esc(gapSum.contentGap?.summary || 'N/A')}</p><p><strong>Depth &amp; Structure:</strong> ${esc(gapSum.depthStructureGap?.summary || 'N/A')}</p><p><strong>E-E-A-T:</strong> ${esc(gapSum.eeatTrustGap?.summary || 'N/A')}</p><p><strong>AEO / GEO:</strong> ${esc(gapSum.aeoGeoGap?.summary || 'N/A')}</p></div>
-      <div class="rp-print-block"><h2>Audited Website Pages (${(r.pages || []).length})</h2><ul>${pagesRows}</ul><p>Indexed Sitemap Snapshots: ${r.antiCannibalization?.indexedCount || 1} &middot; Cannibalization Alerts: ${(r.antiCannibalization?.cannibalizationAlerts || []).length}</p></div>
+      <div class="rp-print-block"><h2>Audited Website Pages (${(r.pages || []).length})</h2><ul>${pagesRows}</ul><p>Discovered / Audited Sitemap Snapshots: ${r.antiCannibalization?.discoveredCount || r.antiCannibalization?.indexedCount || 1} &middot; Cannibalization Alerts: ${(r.antiCannibalization?.cannibalizationAlerts || []).length}</p></div>
       <div class="rp-print-block"><h2>Responsive Browser &amp; Core Web Vitals</h2><p><strong>Responsive Rendering:</strong> ${esc(respTxt)}</p><p><strong>Performance / CWV:</strong> ${esc(psiTxt)}</p></div>
       <div class="rp-print-block"><h2>Technology &amp; Public DNS</h2><p>Public IP: ${esc(dns.publicIp || 'n/a')} &middot; Nameservers: ${esc((dns.nameservers || []).join(', '))} &middot; SPF: ${esc(dns.spfRecord || 'Missing')} &middot; DMARC: ${esc(dns.dmarcRecord || 'Missing')}</p></div>
     `;
@@ -1138,7 +1138,7 @@
     const snaps = ac.snapshots || [];
 
     return `<div class="rp-section-card">
-      <div class="rp-section-head"><div><h2>Anti-Cannibalization &amp; Sitemap Inventory</h2><p class="rp-muted">Indexed <strong>${ac.indexedCount || 1}</strong> URLs (${ac.discoveredUrlsCount || 0} discovered) so fresh topics never cannibalize existing pages.</p></div></div>
+      <div class="rp-section-head"><div><h2>Anti-Cannibalization &amp; Sitemap Inventory</h2><p class="rp-muted">Audited <strong>${ac.discoveredCount || ac.indexedCount || 1}</strong> URLs (${ac.discoveredUrlsCount || 0} discovered; live Google indexation requires GSC verification) so fresh topics avoid cannibalization.</p></div></div>
       ${alerts.length ? `<div class="rp-acc-list">${alerts.map((a) => `<div class="rp-fix-card" style="border-left:4px solid var(--rp-fail);">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
           <strong>${a.overlapPct}% Topic Overlap</strong>
@@ -1146,12 +1146,12 @@
         </div>
         <div class="rp-url-chips" style="margin-top:6px;"><span class="rp-url-chip">${esc(a.urlA)}</span><span class="rp-url-chip">${esc(a.urlB)}</span></div>
         <p class="rp-muted" style="margin:4px 0 0;">${esc(a.fixRecommendation)}</p>
-      </div>`).join('')}</div>` : '<div class="rp-banner-info" style="background:var(--rp-pass-bg);border-color:#86EFAC;color:#166534;">No high-overlap cannibalization detected across indexed URLs.</div>'}
-      ${snaps.length ? `<div class="rp-table-wrap" style="margin-top:12px;"><table class="rp-table"><thead><tr><th>Indexed URL</th><th>Title / H1</th><th>Words</th></tr></thead><tbody>${snaps.slice(0, 10).map((s) => `<tr><td><code>${esc(s.url)}</code></td><td>${esc(s.title || s.h1 || '—')}</td><td class="rp-num">${s.wordCount || 0}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      </div>`).join('')}</div>` : '<div class="rp-banner-info" style="background:var(--rp-pass-bg);border-color:#86EFAC;color:#166534;">No high-overlap cannibalization detected across audited/discovered URLs.</div>'}
+      ${snaps.length ? `<div class="rp-table-wrap" style="margin-top:12px;"><table class="rp-table"><thead><tr><th>Audited URL</th><th>Title / H1</th><th>Words</th></tr></thead><tbody>${snaps.slice(0, 10).map((s) => `<tr><td><code>${esc(s.url)}</code></td><td>${esc(s.title || s.h1 || '—')}</td><td class="rp-num">${s.wordCount || 0}</td></tr>`).join('')}</tbody></table></div>` : ''}
     </div>
 
     <div class="rp-section-card">
-      <div class="rp-section-head"><div><h2>Content Opportunities &amp; Fresh Topics</h2><p class="rp-muted">Verified against ${ac.indexedCount || 1} indexed pages for zero cannibalization.</p></div></div>
+      <div class="rp-section-head"><div><h2>Content Opportunities &amp; Fresh Topics</h2><p class="rp-muted">Checked against ${ac.discoveredCount || ac.indexedCount || 1} discovered/audited pages (connect GSC for full index verification).</p></div></div>
       <div class="rp-topics-grid">${topics.map((t, idx) => {
         const brief = `Title: ${t.title}\nIntent: ${t.intent || 'Informational'}\nKeywords: ${(t.targetKeywords || []).join(', ')}\nOutline:\n${(t.outlineH2H3 || []).map((o) => `- ${o}`).join('\n')}\nImage Prompt: ${t.featuredImagePrompt || ''}`;
         return `<article class="rp-topic-card">
