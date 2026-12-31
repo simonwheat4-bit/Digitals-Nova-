@@ -248,7 +248,7 @@ export default function EnterpriseSuperAdmin({
         fetch('/api/nova-saas.php?action=sa_purchases_list', { headers: hdrs, credentials: 'include' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch('/api/nova-saas.php?action=sa_customers_list', { headers: hdrs, credentials: 'include' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch('/api/nova-ai.php?action=admin_dashboard', { headers: hdrs, credentials: 'include' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        fetch('/api/sync.php?action=get_all', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        fetch('/api/sync.php?action=get_all', { headers: hdrs, credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
       ]);
 
       if (syncRes) {
@@ -285,7 +285,11 @@ export default function EnterpriseSuperAdmin({
       })
       .catch(() => {});
 
-    fetch('/api/sync.php?action=get_payment_settings&admin=1')
+    const tok = localStorage.getItem('dn_nova_auth_token') || '';
+    fetch('/api/sync.php?action=get_payment_settings', {
+      credentials: 'include',
+      headers: tok ? { Authorization: `Bearer ${tok}` } : {}
+    })
       .then((r) => r.json())
       .then((d) => {
         if (d?.success && d.settings) setPaymentSettings(d.settings);
@@ -370,10 +374,12 @@ export default function EnterpriseSuperAdmin({
   const handleSaveGlobalPricing = async (e) => {
     e.preventDefault();
     try {
+      const tok = localStorage.getItem('dn_nova_auth_token') || '';
       localStorage.setItem('digitalsnova_global_pricing', JSON.stringify(globalPricing));
       await fetch('/api/sync.php?action=save_pricing_plans', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
         body: JSON.stringify({ plans: globalPricing })
       }).catch(() => {});
       setPricingNotice('POS & HMS 4-sector pricing saved and synced cleanly.');
@@ -387,10 +393,12 @@ export default function EnterpriseSuperAdmin({
     e.preventDefault();
     setSavingPayment(true);
     try {
+      const tok = localStorage.getItem('dn_nova_auth_token') || '';
       const r = await fetch('/api/sync.php?action=save_payment_settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ settings: paymentSettings, role: 'SUPER_ADMIN' })
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
+        body: JSON.stringify({ settings: paymentSettings })
       });
       const d = await r.json();
       localStorage.setItem('digitalsnova_payment_settings', JSON.stringify(paymentSettings));

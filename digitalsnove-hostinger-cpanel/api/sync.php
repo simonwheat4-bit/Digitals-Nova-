@@ -238,6 +238,17 @@ if ($action === '' && isset($body['action'])) {
 // ==============================================================================
 // 1. PRICING PLANS
 // ==============================================================================
+function dnRequireSuperAdminAuth($dataDir) {
+    $authTok = dnExtractNovaAuthToken();
+    $adm = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    if (!is_array($adm) || !in_array(strtoupper((string)($adm['role'] ?? '')), ['SUPER_ADMIN', 'SUPERADMIN'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Authenticated Super Admin session required.']);
+        exit();
+    }
+    return $adm;
+}
+
 if ($action === 'get_pricing_plans') {
     $plans = dnGetEffectivePricingPlans($dataDir);
     echo json_encode(['success' => true, 'plans' => $plans]);
@@ -245,6 +256,7 @@ if ($action === 'get_pricing_plans') {
 }
 
 if ($action === 'save_pricing_plans') {
+    dnRequireSuperAdminAuth($dataDir);
     $pricingFile = $dataDir . '/pricing_plans.json';
     $plans = isset($body['plans']) && is_array($body['plans']) ? $body['plans'] : $body;
     if (!empty($plans) && is_array($plans)) {
@@ -265,10 +277,9 @@ if ($action === 'save_pricing_plans') {
 // ==============================================================================
 if ($action === 'get_payment_settings') {
     $settings = dnGetPaymentGatewaySettings($dataDir);
-    $isAdmin = (isset($_GET['admin']) && $_GET['admin'] === '1') ||
-               (isset($_SERVER['HTTP_AUTHORIZATION']) && stripos($_SERVER['HTTP_AUTHORIZATION'], 'super_admin') !== false) ||
-               (isset($body['role']) && $body['role'] === 'SUPER_ADMIN') ||
-               (isset($_GET['role']) && $_GET['role'] === 'SUPER_ADMIN');
+    $authTok = dnExtractNovaAuthToken();
+    $adm = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    $isAdmin = is_array($adm) && in_array(strtoupper((string)($adm['role'] ?? '')), ['SUPER_ADMIN', 'SUPERADMIN'], true);
 
     if (!$isAdmin) {
         // Public / Client checkout view: strip out private keys
@@ -284,6 +295,7 @@ if ($action === 'get_payment_settings') {
 }
 
 if ($action === 'save_payment_settings') {
+    dnRequireSuperAdminAuth($dataDir);
     $inputSettings = $body['settings'] ?? $body;
     $saved = dnSavePaymentGatewaySettings($dataDir, $inputSettings);
     echo json_encode(['success' => true, 'message' => 'Payment & Gateway settings updated successfully.', 'settings' => $saved]);
@@ -347,6 +359,7 @@ if ($action === 'newsletter' || $action === 'send_broadcast') {
 // 3. NOTIFICATIONS & CONTACT / QUOTE LEADS
 // ==============================================================================
 if ($action === 'clear_notifications' || $action === 'clear_feed') {
+    dnRequireSuperAdminAuth($dataDir);
     dnWriteJsonFile($notifsFile, []);
     syncToSecondaryDataDirs('notifications.json', []);
     @file_put_contents($dataDir . '/.notifs_seeded.flag', date('c'));
@@ -592,7 +605,16 @@ if ($action === 'register_tenant' || $action === 'register') {
     $planName = !empty($tenant['planName']) ? $tenant['planName'] : $resolvedPlan['planName'];
     $monthlyFee = isset($tenant['monthlyFee']) && is_numeric($tenant['monthlyFee']) ? floatval($tenant['monthlyFee']) : (isset($tenant['monthly_fee']) && is_numeric($tenant['monthly_fee']) ? floatval($tenant['monthly_fee']) : $defaultFee);
     $adminUser = trim((string)($tenant['adminUsername'] ?? ($tenant['adminUser']['username'] ?? ('admin.' . $subdomain))));
-    $adminPass = (string)($tenant['adminPassword'] ?? ($tenant['adminUser']['password'] ?? '123456'));
+    $adminPass = (string)($tenant['adminPassword'] ?? ($tenant['adminUser']['password'] ?? ''));
+    if ($explicitId === '' && strlen(trim($adminPass)) < 6) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Password must be at least 6 characters.']);
+        exit();
+    }
+    $storedPassHash = ($adminPass !== '' && !preg_match('/^\$(2y|2a|argon2)/', $adminPass))
+        ? password_hash($adminPass, PASSWORD_DEFAULT)
+        : $adminPass;
+    $initialPin = !empty($tenant['adminPin']) ? trim((string)$tenant['adminPin']) : sprintf('%04d', random_int(1000, 9999));
 
     $createdAt = !empty($tenant['createdAt']) ? $tenant['createdAt'] : date('c');
     $expiryTs = strtotime("+{$cycleDays} days");
@@ -627,8 +649,9 @@ if ($action === 'register_tenant' || $action === 'register') {
         'lastPaymentDate' => $createdAt,
         'adminName' => $ownerName,
         'adminUsername' => $adminUser,
-        'adminPassword' => $adminPass,
-        'adminPin' => '1234',
+        'adminPassword' => $storedPassHash,
+        'adminPin' => $initialPin,
+        'pinNeedsSetup' => empty($tenant['adminPin']),
         'status' => 'ACTIVE',
         'manualBlocked' => false,
         'enabledModules' => [
@@ -652,7 +675,7 @@ if ($action === 'register_tenant' || $action === 'register') {
         'adminUser' => [
             'name' => $ownerName,
             'username' => $adminUser,
-            'password' => $adminPass,
+            'password' => $storedPassHash,
             'email' => $ownerEmail,
             'phone' => $ownerPhone,
             'role' => $vertical === 'CLINIC_HMS' ? 'CLINIC_ADMIN' : 'STORE_ADMIN'
@@ -765,7 +788,7 @@ if ($action === 'register_tenant' || $action === 'register') {
             . '<div style="background: #020617; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin: 24px 0;">'
             . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Store:</strong> ' . htmlspecialchars($storeName) . '</p>'
             . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Login Username:</strong> <code>' . htmlspecialchars($adminUser) . '</code></p>'
-            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Password:</strong> <code>' . htmlspecialchars($adminPass) . '</code></p></div>'
+            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Password:</strong> Use the password you set during registration.</p></div>'
             . '<div style="text-align: center; margin: 30px 0;"><a href="https://digitalsnova.com/portal/?store=' . urlencode($subdomain) . '" style="background: linear-gradient(135deg, #00e5ff, #0077b6); color: #020617; font-weight: 900; font-size: 15px; padding: 14px 32px; text-decoration: none; border-radius: 10px; display: inline-block;">Launch Cloud POS Portal &rarr;</a></div>'
             . '</div></div></body></html>';
         dnSendGmailSmtp($ownerEmail, $clientSubject, $clientHtml);
@@ -796,11 +819,14 @@ if ($action === 'register_tenant' || $action === 'register') {
     $novaToken = dnIssueNovaAuthToken($regTokenUser, $dataDir);
     dnSetNovaAuthCookie($novaToken);
 
+    $safeTenant = $record;
+    unset($safeTenant['adminPassword'], $safeTenant['adminPin']);
+    if (isset($safeTenant['adminUser']) && is_array($safeTenant['adminUser'])) unset($safeTenant['adminUser']['password']);
     echo json_encode([
         'success' => true,
-        'message' => 'Tenant registered, synced, and emails dispatched!',
-        'tenant' => $record,
-        'user' => $record['adminUser'],
+        'message' => 'Tenant registered, synced, and owner notification queued.',
+        'tenant' => $safeTenant,
+        'user' => $safeTenant['adminUser'] ?? $regTokenUser,
         'novaToken' => $novaToken,
         'notification' => $notif
     ]);
@@ -808,6 +834,7 @@ if ($action === 'register_tenant' || $action === 'register') {
 }
 
 if ($action === 'delete_tenant' || $action === 'delete') {
+    dnRequireSuperAdminAuth($dataDir);
     $tenantId = trim((string)($body['id'] ?? ($body['tenantId'] ?? ($_GET['id'] ?? ''))));
     $subdomain = strtolower(trim((string)($body['subdomain'] ?? ($_GET['subdomain'] ?? ''))));
     $phone = preg_replace('/[^0-9]/', '', (string)($body['phone'] ?? ''));
@@ -894,10 +921,17 @@ if ($action === 'delete_tenant' || $action === 'delete') {
 // 5. GET_ALL & ISOLATED TENANT WORKSPACE BOOTSTRAP
 // ==============================================================================
 if ($action === 'get_all' || $action === 'tenants') {
+    $authTok = dnExtractNovaAuthToken();
+    $actor = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    $actorRole = is_array($actor) ? strtoupper((string)($actor['role'] ?? '')) : '';
+    $isSuper = in_array($actorRole, ['SUPER_ADMIN', 'SUPERADMIN'], true);
+    $actorSub = is_array($actor) ? strtolower(trim((string)($actor['subdomain'] ?? ''))) : '';
+    $actorTid = is_array($actor) ? trim((string)($actor['tenantId'] ?? '')) : '';
+
     $tenants = dnGetUnifiedTenants($dataDir);
-    $notifications = getUnifiedNotifications($dataDir);
+    $notifications = $isSuper ? getUnifiedNotifications($dataDir) : [];
     $effectivePlans = dnGetEffectivePricingPlans($dataDir);
-    $deletedTenants = dnReadUnifiedJson($deletedTenantsFile, 'deleted_tenants.json', []);
+    $deletedTenants = $isSuper ? dnReadUnifiedJson($deletedTenantsFile, 'deleted_tenants.json', []) : [];
 
     $tenantsDirty = false;
     foreach ($tenants as &$tItem) {
@@ -911,24 +945,59 @@ if ($action === 'get_all' || $action === 'tenants') {
         syncToSecondaryDataDirs('tenants.json', $tenants);
     }
 
-    $staff = dnReadUnifiedJson($staffFile, 'staff.json', []);
-    $deletedStaff = dnReadUnifiedJson($deletedStaffFile, 'deleted_staff.json', []);
+    $stripTenantSecrets = function($t) {
+        unset($t['adminPassword'], $t['adminPin']);
+        if (isset($t['adminUser']) && is_array($t['adminUser'])) unset($t['adminUser']['password']);
+        return $t;
+    };
+    $stripStaffSecrets = function($s) {
+        unset($s['password'], $s['pin']);
+        return $s;
+    };
+
+    $visibleTenants = [];
+    if ($isSuper) {
+        $visibleTenants = array_map($stripTenantSecrets, $tenants);
+    } elseif ($actor !== null) {
+        foreach ($tenants as $t) {
+            $tSub = strtolower(trim((string)($t['subdomain'] ?? '')));
+            if (($actorTid !== '' && ($t['id'] ?? '') === $actorTid) || ($actorSub !== '' && $tSub === $actorSub)) {
+                $visibleTenants[] = $stripTenantSecrets($t);
+            }
+        }
+    }
+
+    $staff = [];
+    if ($isSuper) {
+        $staff = array_map($stripStaffSecrets, dnReadUnifiedJson($staffFile, 'staff.json', []));
+    } elseif ($actor !== null && ($actorSub !== '' || $actorTid !== '')) {
+        foreach (dnReadUnifiedJson($staffFile, 'staff.json', []) as $s) {
+            if (($actorSub !== '' && strtolower((string)($s['subdomain'] ?? '')) === $actorSub) || ($actorTid !== '' && ($s['tenantId'] ?? '') === $actorTid)) {
+                $staff[] = $stripStaffSecrets($s);
+            }
+        }
+    }
+
+    $deletedStaff = $isSuper ? dnReadUnifiedJson($deletedStaffFile, 'deleted_staff.json', []) : [];
     $platformBrand = array_merge(dnGetDefaultPlatformBrand(), dnReadUnifiedJson($platformBrandFile, 'platform_brand.json', []));
     $remoteConfig = array_merge(dnGetDefaultRemoteConfig(), dnReadUnifiedJson($remoteConfigFile, 'remote_config.json', []));
-    $licenseKeys = dnReadUnifiedJson($licenseKeysFile, 'license_keys.json', []);
-    $deletedLicenseKeys = dnReadUnifiedJson($deletedLicenseKeysFile, 'deleted_license_keys.json', []);
-    $passwordResets = dnReadUnifiedJson($passwordResetsFile, 'password_resets.json', []);
-    $cronLogs = dnReadUnifiedJson($cronLogsFile, 'cron_logs.json', []);
+    $licenseKeys = $isSuper ? dnReadUnifiedJson($licenseKeysFile, 'license_keys.json', []) : [];
+    $deletedLicenseKeys = $isSuper ? dnReadUnifiedJson($deletedLicenseKeysFile, 'deleted_license_keys.json', []) : [];
+    $passwordResets = $isSuper ? dnReadUnifiedJson($passwordResetsFile, 'password_resets.json', []) : [];
+    $cronLogs = $isSuper ? dnReadUnifiedJson($cronLogsFile, 'cron_logs.json', []) : [];
 
     $ctx = dnResolveWorkspaceContext($body, $tenants);
     $workspace = null;
     if ($ctx['subdomain'] !== '' && $ctx['subdomain'] !== 'hq' && $ctx['subdomain'] !== 'store') {
-        $workspace = dnLoadWorkspace($dataDir, $ctx['subdomain']);
+        $reqSubLow = strtolower(trim((string)$ctx['subdomain']));
+        if ($isSuper || ($actor !== null && $actorSub === $reqSubLow)) {
+            $workspace = dnLoadWorkspace($dataDir, $ctx['subdomain']);
+        }
     }
 
     echo json_encode([
         'success' => true,
-        'tenants' => $tenants,
+        'tenants' => $visibleTenants,
         'notifications' => $notifications,
         'staff' => $staff,
         'deleted_staff' => $deletedStaff,
@@ -942,17 +1011,34 @@ if ($action === 'get_all' || $action === 'tenants') {
         'cron_logs' => $cronLogs,
         'workspace' => $workspace,
         'count' => count($tenants),
+        'authenticatedScope' => $isSuper ? 'SUPER_ADMIN' : ($actor !== null ? 'TENANT' : 'PUBLIC'),
         'serverTime' => date('c')
     ]);
     exit();
 }
 
 if ($action === 'get_workspace') {
+    $authTok = dnExtractNovaAuthToken();
+    $actor = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    if (!is_array($actor)) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'error' => 'Authenticated session required to access workspace data.']);
+        exit();
+    }
     $tenants = dnGetUnifiedTenants($dataDir);
     $ctx = dnResolveWorkspaceContext($body, $tenants);
     if ($ctx['subdomain'] === '') {
         http_response_code(400);
         echo json_encode(['success' => false, 'error' => 'Missing store subdomain']);
+        exit();
+    }
+    $actorRole = strtoupper((string)($actor['role'] ?? ''));
+    $isSuper = in_array($actorRole, ['SUPER_ADMIN', 'SUPERADMIN'], true);
+    $actorSub = strtolower(trim((string)($actor['subdomain'] ?? '')));
+    $reqSub = strtolower(trim((string)$ctx['subdomain']));
+    if (!$isSuper && $actorSub !== $reqSub) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Cross-tenant workspace access denied.']);
         exit();
     }
     echo json_encode([
@@ -1057,12 +1143,14 @@ if ($action === 'login') {
         }
 
         dnNormalizeTenantState($matchedTenant, $effectivePlans);
-        $expectedPass = trim((string)($matchedTenant['adminPassword'] ?? ($matchedTenant['adminUser']['password'] ?? '123')));
+        $expectedPass = trim((string)($matchedTenant['adminPassword'] ?? ($matchedTenant['adminUser']['password'] ?? '')));
         $cleanPass = trim($password);
-        $passMatches = hash_equals($expectedPass, $password) || hash_equals($expectedPass, $cleanPass);
-        if (!$passMatches && ($expectedPass === '123' || $expectedPass === '123456')) {
-            if ($cleanPass === '123' || $cleanPass === '123456') {
-                $passMatches = true;
+        $passMatches = false;
+        if ($expectedPass !== '') {
+            if (preg_match('/^\$(2y|2a|argon2)/', $expectedPass)) {
+                $passMatches = password_verify($password, $expectedPass) || password_verify($cleanPass, $expectedPass);
+            } else {
+                $passMatches = hash_equals($expectedPass, $password) || hash_equals($expectedPass, $cleanPass);
             }
         }
         if (!$passMatches) {
@@ -1094,11 +1182,14 @@ if ($action === 'login') {
         ];
         $novaToken = dnIssueNovaAuthToken($adminUser, $dataDir);
         dnSetNovaAuthCookie($novaToken);
+        $safeLoginTenant = $matchedTenant;
+        unset($safeLoginTenant['adminPassword'], $safeLoginTenant['adminPin']);
+        if (isset($safeLoginTenant['adminUser']) && is_array($safeLoginTenant['adminUser'])) unset($safeLoginTenant['adminUser']['password']);
         echo json_encode([
             'success' => true,
             'novaToken' => $novaToken,
             'user' => $adminUser,
-            'tenant' => $matchedTenant
+            'tenant' => $safeLoginTenant
         ]);
         exit();
     }
@@ -1837,6 +1928,7 @@ if ($action === 'get_platform_brand') {
 }
 
 if ($action === 'save_platform_brand') {
+    dnRequireSuperAdminAuth($dataDir);
     $existing = array_merge(dnGetDefaultPlatformBrand(), dnReadUnifiedJson($platformBrandFile, 'platform_brand.json', []));
     $payload = isset($body['platformBrand']) && is_array($body['platformBrand']) ? $body['platformBrand'] : $body;
     $updated = [
@@ -1860,6 +1952,7 @@ if ($action === 'get_remote_config') {
 }
 
 if ($action === 'save_remote_config') {
+    dnRequireSuperAdminAuth($dataDir);
     $existing = array_merge(dnGetDefaultRemoteConfig(), dnReadUnifiedJson($remoteConfigFile, 'remote_config.json', []));
     $payload = isset($body['remoteConfig']) && is_array($body['remoteConfig']) ? $body['remoteConfig'] : $body;
     $updated = [
@@ -2126,6 +2219,7 @@ if ($action === 'run_midnight_cron') {
 // 9. LICENSE KEYS & CARD CHECKOUT
 // ==============================================================================
 if ($action === 'generate_license_key') {
+    dnRequireSuperAdminAuth($dataDir);
     $tenants = dnGetUnifiedTenants($dataDir);
     $effectivePlans = dnGetEffectivePricingPlans($dataDir);
     $tenantId = trim((string)($body['tenantId'] ?? ''));
@@ -2163,6 +2257,7 @@ if ($action === 'generate_license_key') {
 }
 
 if ($action === 'toggle_license_key') {
+    dnRequireSuperAdminAuth($dataDir);
     $keyId = trim((string)($body['id'] ?? ($_GET['id'] ?? '')));
     $keys = dnReadUnifiedJson($licenseKeysFile, 'license_keys.json', []);
     $tenants = dnGetUnifiedTenants($dataDir);
@@ -2211,6 +2306,7 @@ if ($action === 'toggle_license_key') {
 }
 
 if ($action === 'delete_license_key') {
+    dnRequireSuperAdminAuth($dataDir);
     $keyId = trim((string)($body['id'] ?? ($_GET['id'] ?? '')));
     $keys = dnReadUnifiedJson($licenseKeysFile, 'license_keys.json', []);
     $remaining = array_values(array_filter($keys, function($k) use ($keyId) {
