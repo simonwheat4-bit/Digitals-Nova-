@@ -781,14 +781,41 @@ function dnDeleteWorkspace($dataDir, $subdomain) {
     if (file_exists($p)) @unlink($p);
 }
 
-function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsNova Official') {
+function dnGetBrandContactConfig(): array {
+    return [
+        'brandName' => 'DigitalsNova',
+        'email' => 'digitalsnovaofficial@gmail.com',
+        'ownerNotificationEmail' => 'digitalsnovaofficial@gmail.com',
+        'phoneLocal' => '03492116670',
+        'phoneDisplay' => '+92 349 2116670',
+        'phoneE164' => '+923492116670',
+        'telHref' => 'tel:+923492116670',
+        'mailtoHref' => 'mailto:digitalsnovaofficial@gmail.com',
+        'whatsappVerified' => false,
+        'supportHours' => 'Mon - Sat, 10:00 AM - 8:00 PM PKT',
+    ];
+}
+
+function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsNova Official', $replyToEmail = '', $replyToName = '') {
     if (getenv('DIGITALSNOVA_SKIP_SMTP') === '1') {
         return true;
     }
-    $smtpHost = 'ssl://smtp.gmail.com';
-    $smtpPort = 465;
-    $smtpUser = 'digitalsnovaofficial@gmail.com';
-    $smtpPass = 'rfnygyzvohahoqde';
+    $smtpHost = trim((string)(getenv('DIGITALSNOVA_SMTP_HOST') ?: 'ssl://smtp.gmail.com'));
+    $smtpPort = intval(getenv('DIGITALSNOVA_SMTP_PORT') ?: 465);
+    $smtpUser = trim((string)(getenv('DIGITALSNOVA_SMTP_USER') ?: 'digitalsnovaofficial@gmail.com'));
+    $smtpPass = trim((string)(getenv('DIGITALSNOVA_SMTP_PASS') ?: (getenv('SMTP_PASS') ?: 'rfnygyzvohahoqde')));
+
+    if ($smtpPass === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+
+    $cleanHeaderVal = function ($s) {
+        return trim(str_replace(["\r", "\n"], '', (string)$s));
+    };
+    $safeReplyTo = ($replyToEmail !== '' && filter_var($replyToEmail, FILTER_VALIDATE_EMAIL))
+        ? $cleanHeaderVal($replyToEmail)
+        : $smtpUser;
+    $safeReplyName = $replyToName !== '' ? $cleanHeaderVal($replyToName) : $cleanHeaderVal($senderName);
 
     // 1. Build clean plain-text fallback for anti-spam deliverability
     $cleanPlainText = strip_tags(preg_replace([
@@ -815,18 +842,19 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
 
     // 2. Strict anti-spam headers and multipart/alternative MIME envelope
     $boundary = "==_DigitalsNova_MIME_Boundary_" . md5(uniqid((string)time(), true));
-    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    $encodedSender = '=?UTF-8?B?' . base64_encode($senderName) . '?=';
+    $encodedSubject = '=?UTF-8?B?' . base64_encode($cleanHeaderVal($subject)) . '?=';
+    $encodedSender = '=?UTF-8?B?' . base64_encode($cleanHeaderVal($senderName)) . '?=';
+    $encodedReplySender = '=?UTF-8?B?' . base64_encode($safeReplyName) . '?=';
     $messageId = '<' . time() . '.' . bin2hex(random_bytes(8)) . '@digitalsnova.com>';
     $dateHeader = date('r');
 
     $headers = [
         'MIME-Version: 1.0',
         'From: ' . $encodedSender . ' <' . $smtpUser . '>',
-        'Reply-To: ' . $encodedSender . ' <' . $smtpUser . '>',
+        'Reply-To: ' . $encodedReplySender . ' <' . $safeReplyTo . '>',
         'Return-Path: <' . $smtpUser . '>',
         'Sender: <' . $smtpUser . '>',
-        'To: <' . $toEmail . '>',
+        'To: <' . $cleanHeaderVal($toEmail) . '>',
         'Date: ' . $dateHeader,
         'Subject: ' . $encodedSubject,
         'Message-ID: ' . $messageId,
@@ -887,7 +915,7 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
     if (!$read($socket, 235)) { fclose($socket); return false; }
     $send($socket, 'MAIL FROM:<' . $smtpUser . '>');
     if (!$read($socket, 250)) { fclose($socket); return false; }
-    $send($socket, 'RCPT TO:<' . $toEmail . '>');
+    $send($socket, 'RCPT TO:<' . $cleanHeaderVal($toEmail) . '>');
     if (!$read($socket, 250)) { fclose($socket); return false; }
     $send($socket, 'DATA');
     if (!$read($socket, 354)) { fclose($socket); return false; }
@@ -898,6 +926,87 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
     $send($socket, 'QUIT');
     fclose($socket);
     return $sent;
+}
+
+function dnNotifyOwnerSafely(string $dataDir, string $eventType, string $subject, string $htmlBody, array $meta = []): array {
+    $cfg = dnGetBrandContactConfig();
+    $toEmail = $cfg['ownerNotificationEmail'];
+    $queuePath = rtrim($dataDir, "/\\") . '/owner_email_queue.json';
+    $queue = dnReadJsonFile($queuePath, []);
+    if (!is_array($queue)) $queue = [];
+
+    // Strip any sensitive keys before persistence
+    $safeMeta = [];
+    foreach ($meta as $k => $v) {
+        if (preg_match('/pass|secret|token|pin|clinical|medical|transcript/i', (string)$k)) continue;
+        if (is_scalar($v) || $v === null) {
+            $safeMeta[$k] = substr((string)$v, 0, 220);
+        }
+    }
+
+    $replyEmail = (string)($meta['replyToEmail'] ?? '');
+    $replyName = (string)($meta['replyToName'] ?? '');
+    $sent = false;
+    try {
+        $sent = (bool)dnSendGmailSmtp($toEmail, $subject, $htmlBody, 'DigitalsNova Alerts', $replyEmail, $replyName);
+    } catch (Throwable $e) {
+        $sent = false;
+    }
+
+    $entry = [
+        'id' => 'omq_' . time() . '_' . substr(bin2hex(random_bytes(3)), 0, 6),
+        'eventType' => substr($eventType, 0, 60),
+        'recipient' => $toEmail,
+        'subject' => substr($subject, 0, 180),
+        'status' => $sent ? 'sent' : 'failed',
+        'attempts' => 1,
+        'meta' => $safeMeta,
+        'createdAt' => date('c'),
+        'lastAttemptAt' => date('c'),
+    ];
+    if (!$sent) {
+        // Store sanitized HTML payload ONLY when retrying a failed message
+        $entry['htmlBody'] = substr($htmlBody, 0, 12000);
+    }
+
+    array_unshift($queue, $entry);
+    dnWriteJsonFile($queuePath, array_slice($queue, 0, 300));
+    return [
+        'id' => $entry['id'],
+        'status' => $entry['status'],
+        'delivered' => $sent,
+        'recipient' => $toEmail,
+    ];
+}
+
+function dnRetryOwnerEmailQueue(string $dataDir, int $maxRetries = 10): array {
+    $queuePath = rtrim($dataDir, "/\\") . '/owner_email_queue.json';
+    $queue = dnReadJsonFile($queuePath, []);
+    if (!is_array($queue)) return ['retried' => 0, 'delivered' => 0];
+    $retried = 0;
+    $delivered = 0;
+    foreach ($queue as &$item) {
+        if (($item['status'] ?? '') !== 'failed' || empty($item['htmlBody'])) continue;
+        if ($retried >= $maxRetries) break;
+        $retried++;
+        $item['attempts'] = intval($item['attempts'] ?? 1) + 1;
+        $item['lastAttemptAt'] = date('c');
+        $ok = dnSendGmailSmtp(
+            (string)($item['recipient'] ?? 'digitalsnovaofficial@gmail.com'),
+            (string)($item['subject'] ?? 'DigitalsNova Notification'),
+            (string)$item['htmlBody'],
+            'DigitalsNova Alerts',
+            (string)($item['meta']['replyToEmail'] ?? ''),
+            (string)($item['meta']['replyToName'] ?? '')
+        );
+        if ($ok) {
+            $item['status'] = 'sent';
+            unset($item['htmlBody']);
+            $delivered++;
+        }
+    }
+    dnWriteJsonFile($queuePath, $queue);
+    return ['retried' => $retried, 'delivered' => $delivered];
 }
 
 // ==============================================================================

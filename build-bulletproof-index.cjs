@@ -185,8 +185,8 @@ ${cssContent}
           <div class="trust-badge-item">
             <div class="badge-icon-circle">&#9201;</div>
             <div>
-              <h5>24/7 Support</h5>
-              <p>Always Here For You</p>
+              <h5>Responsive Desk</h5>
+              <p>Mon&ndash;Sat Strategy &amp; Dev</p>
             </div>
           </div>
           <div class="trust-badge-item">
@@ -692,18 +692,18 @@ ${cssContent}
 
           <!-- Direct Contact Row matching screenshot -->
           <div class="cta-contact-row">
-            <a href="mailto:info@digitalsnove.com" class="cta-contact-item">
+            <a href="mailto:digitalsnovaofficial@gmail.com" class="cta-contact-item">
               <div class="contact-icon-box">&#9993;</div>
               <div>
                 <span style="font-size: 10px; color: #94a3b8; display: block;">Email</span>
-                <strong style="color: #fff;">info@digitalsnove.com</strong>
+                <strong style="color: #fff;">digitalsnovaofficial@gmail.com</strong>
               </div>
             </a>
-            <a href="tel:+923019643900" class="cta-contact-item">
+            <a href="tel:+923492116670" class="cta-contact-item">
               <div class="contact-icon-box">&#9742;</div>
               <div>
                 <span style="font-size: 10px; color: #94a3b8; display: block;">Phone</span>
-                <strong style="color: #fff;">+92 301 964 3900</strong>
+                <strong style="color: #fff;">+92 349 2116670</strong>
               </div>
             </a>
             <div class="cta-contact-item">
@@ -790,7 +790,7 @@ ${cssContent}
             <div class="trigger-icon">+</div>
           </button>
           <div class="accordion-content">
-            Yes! We work with clients globally across the US, UK, Middle East, Europe, and Asia, offering 24/7 support and flexible communication schedules.
+            Yes! We work with clients globally across the US, UK, Middle East, Europe, and Asia, aligning strategy and engineering calls to your time zone.
           </div>
         </div>
 
@@ -833,12 +833,10 @@ ${cssContent}
             <span style="font-size: 8px;">Think Digital. Go Global.</span>
           </div>
         </a>
-        <div class="social-links">
-          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">&#9670; Facebook</a>
-          <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">&#9670; X</a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">&#9670; LinkedIn</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">&#9670; Instagram</a>
-          <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">&#9670; YouTube</a>
+        <div class="social-links" style="padding-left:0;border-left:none;">
+          <a href="mailto:digitalsnovaofficial@gmail.com" aria-label="Email DigitalsNova">&#9993; Email Desk</a>
+          <a href="tel:+923492116670" aria-label="Call DigitalsNova">&#9742; +92 349 2116670</a>
+          <a href="/contact/" aria-label="Book a Strategy Call">&#9670; Book a Call</a>
         </div>
       </div>
 

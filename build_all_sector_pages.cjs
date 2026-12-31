@@ -199,7 +199,7 @@ const sectorsData = {
     fileName: 'products/restaurant-pos/index.html',
     canonicalSlug: 'products/restaurant-pos/',
     sectorKey: 'RESTAURANT',
-    store: 'naveedresturent',
+    store: 'demo-restaurant',
     batName: 'DigitalsNova-Restaurant-POS-Windows-Setup.bat',
     industryName: 'Restaurants, Cafes & Food Outlets',
     shortLabel: 'Restaurants & Cafes POS',
@@ -401,7 +401,7 @@ const sectorsData = {
     pageTitle: 'Pharmacy & Medical Store POS Software | DigitalsNova',
     metaDesc: 'Cloud Pharmacy & Chemist POS software with 90-day batch expiry alerts, generic molecule search, strip/tablet billing, barcode checkout & supplier POs.',
     heroEyebrow: '💊 HIGH-VELOCITY PHARMACY & CHEMIST POS SUITE',
-    heroH1: 'Pharmacy POS Built for Fast Barcode Dispensing & Zero Expiry Loss',
+    heroH1: 'Pharmacy POS Built for Fast Barcode Dispensing & 90-Day Expiry Tracking',
     heroDesc: 'Purpose-built for retail medical stores, hospital pharmacies, and chemist chains. Scan medicine barcodes in under 2 seconds, dispense whole boxes, blister strips, or loose tablets accurately, catch near-expiry batches 90 days early, and reconcile distributor credit ledgers effortlessly.',
     monthlyPriceNum: '5,999',
     annualPriceNum: '59,990',
@@ -587,7 +587,7 @@ const sectorsData = {
     fileName: 'products/cloud-pos/index.html',
     canonicalSlug: 'products/cloud-pos/',
     sectorKey: 'RETAIL_MART',
-    store: 'huzaifacondomstore',
+    store: 'demo-retail',
     batName: 'DigitalsNova-Retail-POS-Windows-Setup.bat',
     industryName: 'Retail Mart / General Store',
     shortLabel: 'Retail Mart & Superstore',
@@ -737,7 +737,7 @@ const sectorsData = {
         'Everything in Monthly Plan (2 Months FREE)',
         'Free Excel Product & Barcode Catalog Import',
         'Custom Store Logo & Thermal Receipt Setup',
-        'Priority WhatsApp & Remote Support (9AM–11PM)',
+        'Priority Phone & Email Support (9AM–11PM PKT)',
         'Automated Nightly Cloud Backups'
       ],
       threeYear: [
@@ -800,13 +800,13 @@ function generateSectorPageHtml(data) {
           caption: 'DigitalsNova Official Emblem'
         },
         image: 'https://digitalsnova.com/assets/logo.png',
-        email: 'info@digitalsnove.com',
-        telephone: '+92-301-964-3900',
+        email: 'digitalsnovaofficial@gmail.com',
+        telephone: '+923492116670',
         contactPoint: [
           {
             '@type': 'ContactPoint',
-            telephone: '+92-301-964-3900',
-            email: 'info@digitalsnove.com',
+            telephone: '+923492116670',
+            email: 'digitalsnovaofficial@gmail.com',
             contactType: 'sales',
             availableLanguage: ['English', 'Urdu'],
             areaServed: ['PK', 'AE', 'GB', 'US']
@@ -1893,11 +1893,11 @@ function generateSectorPageHtml(data) {
           Need help migrating your old system or setting up printers? Talk directly to our implementation team.
         </p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
-          <a href="https://wa.me/923019643900?text=${encodeURIComponent('Hello DigitalsNova Team, I want a live demo for ' + data.shortLabel)}" target="_blank" rel="noopener" class="btn-saas-primary" style="justify-content: center; text-decoration: none; background: #4F46E5; color: #FFFFFF !important;">
-            &#128172; WhatsApp Onboarding (+92 301 9643900)
+          <a href="tel:+923492116670" class="btn-saas-primary" style="justify-content: center; text-decoration: none; background: #4F46E5; color: #FFFFFF !important;">
+            &#9742; Call Sales &amp; Onboarding (+92 349 2116670)
           </a>
-          <a href="/contact" class="btn-saas-secondary" style="justify-content: center; text-decoration: none;">
-            &#9993; Contact Engineering Desk
+          <a href="mailto:digitalsnovaofficial@gmail.com" class="btn-saas-secondary" style="justify-content: center; text-decoration: none;">
+            &#9993; Email Engineering Desk
           </a>
         </div>
       </div>
@@ -1986,10 +1986,9 @@ function generateSectorPageHtml(data) {
           Full-stack technical SEO, Shopify engineering, paid growth, AI automation, RankPulse AI, and multi-tenant Cloud POS suites led from Karachi, Pakistan.
         </p>
         <div class="social-links" style="padding-left:0;border-left:none;">
-          <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">&#9670; LinkedIn</a>
-          <a href="https://wa.me/923019643900" target="_blank" rel="noopener" aria-label="WhatsApp">&#9670; WhatsApp</a>
-          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">&#9670; Facebook</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">&#9670; Instagram</a>
+          <a href="mailto:digitalsnovaofficial@gmail.com" aria-label="Email DigitalsNova">&#9993; Email Desk</a>
+          <a href="tel:+923492116670" aria-label="Call DigitalsNova">&#9742; +92 349 2116670</a>
+          <a href="/contact/" aria-label="Book a Strategy Call">&#9670; Book a Call</a>
         </div>
       </div>
 

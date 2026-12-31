@@ -584,7 +584,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data || !data.success) {
-          throw new Error((data && data.error) || 'Failed to send request to server. Please email info@digitalsnove.com or message us directly.');
+          throw new Error((data && data.error) || 'Failed to send request to server. Please email digitalsnovaofficial@gmail.com or call +92 349 2116670.');
         }
         if (typeof window.dsTrackPricingEvent === 'function') {
           window.dsTrackPricingEvent('generate_lead', {
@@ -609,7 +609,7 @@ document.addEventListener('DOMContentLoaded', function () {
           alertBox.style.border = '1px solid #FCA5A5';
           alertBox.style.color = '#991B1B';
           alertBox.style.display = 'flex';
-          alertBox.innerHTML = '&#9888; ' + ((err && err.message) || 'Backend unavailable or network error. Your inquiry was NOT submitted — please email info@digitalsnove.com.');
+          alertBox.innerHTML = '&#9888; ' + ((err && err.message) || 'Backend unavailable or network error. Your inquiry was NOT submitted — please email digitalsnovaofficial@gmail.com.');
         }
       } finally {
         if (submitBtn) {

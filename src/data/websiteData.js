@@ -1,9 +1,9 @@
 export const COMPANY_INFO = {
-  name: "DigitalSnove",
+  name: "DigitalsNova",
   tagline: "Think Digital. Go Global.",
-  email: "info@digitalsnove.com",
-  phone: "+92 301 964 3900",
-  location: "Worldwide Services",
+  email: "digitalsnovaofficial@gmail.com",
+  phone: "+92 349 2116670",
+  location: "Karachi HQ · Serving Clients Globally",
   stats: [
     { label: "Global Clients", value: 500, suffix: "+", icon: "Globe" },
     { label: "Projects Completed", value: 1200, suffix: "+", icon: "Briefcase" },
@@ -11,11 +11,9 @@ export const COMPANY_INFO = {
     { label: "Expert Team Members", value: 50, suffix: "+", icon: "Users" }
   ],
   socials: [
-    { name: "Facebook", url: "https://facebook.com/digitalsnove", icon: "Facebook" },
-    { name: "Twitter/X", url: "https://twitter.com/digitalsnove", icon: "Twitter" },
-    { name: "LinkedIn", url: "https://linkedin.com/company/digitalsnove", icon: "Linkedin" },
-    { name: "Instagram", url: "https://instagram.com/digitalsnove", icon: "Instagram" },
-    { name: "YouTube", url: "https://youtube.com/@digitalsnove", icon: "Youtube" }
+    { name: "Email", url: "mailto:digitalsnovaofficial@gmail.com", icon: "Mail" },
+    { name: "Phone", url: "tel:+923492116670", icon: "Phone" },
+    { name: "Contact", url: "/contact/", icon: "Calendar" }
   ]
 };
 
@@ -322,7 +320,7 @@ export const FAQS = [
   },
   {
     question: "How can I get started?",
-    answer: "Getting started is simple! Click the 'Get a Free Quote' or 'Start a Project' button, submit your project details via our inquiry form, or email us at info@digitalsnove.com. Our strategy team will review your requirements and schedule a 30-minute discovery consultation within 24 business hours."
+    answer: "Getting started is simple! Click the 'Get a Free Quote' or 'Start a Project' button, submit your project details via our inquiry form, or email us at digitalsnovaofficial@gmail.com. Our strategy team will review your requirements and schedule a 30-minute discovery consultation within 24 business hours."
   }
 ];
 
