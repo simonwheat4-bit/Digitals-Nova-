@@ -1070,3 +1070,17 @@ h4.nova-md-h { font-size: 13px; }
   background: #4F46E5;
   color: #FFFFFF;
 }
+
+@media (max-width: 640px) {
+  .nova-launcher-root {
+    right: 12px;
+    bottom: 12px;
+  }
+  .nova-launcher-btn .nova-robot-stage {
+    width: 60px !important;
+    height: 65px !important;
+  }
+  .nova-hover-bubble {
+    display: none;
+  }
+}

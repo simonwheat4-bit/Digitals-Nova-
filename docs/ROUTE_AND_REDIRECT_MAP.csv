@@ -1,0 +1,22 @@
+Legacy / Retired Route,Action,Target URL,Status Code,Notes
+/services,Converted to Live Hub,/services/,200,Dedicated 6-pillar agency overview page
+/nova-ai,Converted to Live Product Page,/nova-ai/,200,Standalone NOVA AI for Business SaaS product page (separate from /nova-ai/studio/)
+/nova-ai-for-business,Single-Hop 301,/nova-ai/,301,Merged duplicate product alias into /nova-ai/
+/ai-sales-assistant,Single-Hop 301,/nova-ai/,301,Consolidated into /nova-ai/
+/ai-chatbot,Single-Hop 301,/nova-ai/,301,Consolidated into /nova-ai/
+/services/ai-automation/nova-ai,Single-Hop 301,/nova-ai/,301,Product sub-slug routed to standalone product page
+/service-ai-automation,Single-Hop 301,/services/ai-automation/,301,Legacy custom automation page -> agency automation pillar
+/service-seo,Single-Hop 301,/services/seo/,301,Legacy SEO page -> SEO pillar
+/service-digital-marketing,Single-Hop 301,/services/paid-ads/,301,Legacy DM page -> Paid Ads pillar
+/pricing,Single-Hop 301,/services/web-development/,301,Legacy agency pricing -> Web Development pillar
+/tools,Single-Hop 301,/tools/rankpulse-ai/,301,Tools root -> active flagship tool RankPulse AI
+/tools/seo-auditor,Single-Hop 301,/tools/rankpulse-ai/,301,Legacy tool slug -> RankPulse AI (preserves query string)
+/cloud-pos-saas,Single-Hop 301,/products/,301,Legacy POS hub -> /products/
+/pos,Single-Hop 301,/products/,301,Short POS path -> /products/
+/clinics,Single-Hop 301,/products/clinic-management/,301,Short vertical path -> Clinic HMS
+/restaurants,Single-Hop 301,/products/restaurant-pos/,301,Short vertical path -> Restaurant POS
+/pharmacy,Single-Hop 301,/products/pharmacy-pos/,301,Short vertical path -> Pharmacy POS
+/retail,Single-Hop 301,/products/cloud-pos/,301,Short vertical path -> Retail Cloud POS
+/portfolio,Single-Hop 301,/case-studies/,301,Legacy portfolio -> Case Studies
+/quote,Single-Hop 301,/contact/,301,Legacy quote form -> Contact & Book a Call
+/terms-conditions,Single-Hop 301,/terms/,301,Legacy terms slug -> /terms/

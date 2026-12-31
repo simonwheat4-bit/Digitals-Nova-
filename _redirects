@@ -3,9 +3,9 @@
 /nova-ai/studio/*   /nova-ai/studio/index.html 200
 
 # Consolidated Single-Hop 301 Redirects
-/services  /services/seo/  301!
-/services/  /services/seo/  301!
-/services.html  /services/seo/  301!
+# Standalone Service Overview Hub (/services/) & NOVA AI Product (/nova-ai/)
+/services.html  /services/  301!
+/nova-ai.html  /nova-ai/  301!
 /service-digital-marketing  /services/paid-ads/  301!
 /service-digital-marketing/  /services/paid-ads/  301!
 /service-digital-marketing.html  /services/paid-ads/  301!
@@ -111,24 +111,21 @@
 /services/ai-automation/workflow-automation  /services/ai-automation/  301!
 /services/ai-automation/workflow-automation/  /services/ai-automation/  301!
 /services/ai-automation/workflow-automation.html  /services/ai-automation/  301!
-/services/ai-automation/nova-ai  /services/ai-automation/  301!
-/services/ai-automation/nova-ai/  /services/ai-automation/  301!
-/services/ai-automation/nova-ai.html  /services/ai-automation/  301!
+/services/ai-automation/nova-ai  /nova-ai/  301!
+/services/ai-automation/nova-ai/  /nova-ai/  301!
+/services/ai-automation/nova-ai.html  /nova-ai/  301!
 /service-ai-automation  /services/ai-automation/  301!
 /service-ai-automation/  /services/ai-automation/  301!
 /service-ai-automation.html  /services/ai-automation/  301!
-/nova-ai  /services/ai-automation/  301!
-/nova-ai/  /services/ai-automation/  301!
-/nova-ai.html  /services/ai-automation/  301!
-/nova-ai-for-business  /services/ai-automation/  301!
-/nova-ai-for-business/  /services/ai-automation/  301!
-/nova-ai-for-business.html  /services/ai-automation/  301!
-/ai-sales-assistant  /services/ai-automation/  301!
-/ai-sales-assistant/  /services/ai-automation/  301!
-/ai-sales-assistant.html  /services/ai-automation/  301!
-/ai-chatbot  /services/ai-automation/  301!
-/ai-chatbot/  /services/ai-automation/  301!
-/ai-chatbot.html  /services/ai-automation/  301!
+/nova-ai-for-business  /nova-ai/  301!
+/nova-ai-for-business/  /nova-ai/  301!
+/nova-ai-for-business.html  /nova-ai/  301!
+/ai-sales-assistant  /nova-ai/  301!
+/ai-sales-assistant/  /nova-ai/  301!
+/ai-sales-assistant.html  /nova-ai/  301!
+/ai-chatbot  /nova-ai/  301!
+/ai-chatbot/  /nova-ai/  301!
+/ai-chatbot.html  /nova-ai/  301!
 /ai-tools  /services/ai-automation/  301!
 /ai-tools/  /services/ai-automation/  301!
 /ai-tools.html  /services/ai-automation/  301!
