@@ -1628,6 +1628,13 @@ if ($action === 'save_staff') {
     if ($tSub === '') {
         $tSub = 'store';
     }
+    $staffActor = dnRequireWorkspaceActor($dataDir, $tSub);
+    $staffActorRole = strtoupper((string)($staffActor['role'] ?? 'STAFF'));
+    if (!in_array($staffActorRole, ['SUPER_ADMIN', 'SUPERADMIN', 'ADMIN', 'CLINIC_ADMIN', 'STORE_ADMIN', 'OWNER'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Store or Clinic Admin privileges required to create or update staff.']);
+        exit();
+    }
 
     $suffix = '.' . $tSub;
     $cleanUser = $rawUser;
@@ -1716,8 +1723,22 @@ if ($action === 'save_staff') {
 
 if ($action === 'toggle_staff') {
     $staffId = trim((string)($body['id'] ?? ''));
-    $active = isset($body['active']) ? (bool)$body['active'] : true;
     $allStaff = dnReadUnifiedJson($staffFile, 'staff.json', []);
+    $targetSub = dnSanitizeSubdomain($body['subdomain'] ?? '');
+    foreach ($allStaff as $st) {
+        if (($st['id'] ?? '') === $staffId || strtolower((string)($st['username'] ?? '')) === strtolower($staffId)) {
+            if ($targetSub === '') $targetSub = dnSanitizeSubdomain($st['subdomain'] ?? '');
+            break;
+        }
+    }
+    $staffActor = dnRequireWorkspaceActor($dataDir, $targetSub ?: 'store');
+    $staffActorRole = strtoupper((string)($staffActor['role'] ?? 'STAFF'));
+    if (!in_array($staffActorRole, ['SUPER_ADMIN', 'SUPERADMIN', 'ADMIN', 'CLINIC_ADMIN', 'STORE_ADMIN', 'OWNER'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Store or Clinic Admin privileges required.']);
+        exit();
+    }
+    $active = isset($body['active']) ? (bool)$body['active'] : true;
     $updated = null;
     foreach ($allStaff as &$s) {
         if (($s['id'] ?? '') === $staffId || strtolower((string)($s['username'] ?? '')) === strtolower($staffId)) {
@@ -1738,6 +1759,20 @@ if ($action === 'update_staff_branch') {
     $bId = trim((string)($body['branchId'] ?? 'ALL'));
     $bName = trim((string)($body['branchName'] ?? 'All Branches'));
     $allStaff = dnReadUnifiedJson($staffFile, 'staff.json', []);
+    $targetSub = dnSanitizeSubdomain($body['subdomain'] ?? '');
+    foreach ($allStaff as $st) {
+        if (($st['id'] ?? '') === $staffId) {
+            if ($targetSub === '') $targetSub = dnSanitizeSubdomain($st['subdomain'] ?? '');
+            break;
+        }
+    }
+    $staffActor = dnRequireWorkspaceActor($dataDir, $targetSub ?: 'store');
+    $staffActorRole = strtoupper((string)($staffActor['role'] ?? 'STAFF'));
+    if (!in_array($staffActorRole, ['SUPER_ADMIN', 'SUPERADMIN', 'ADMIN', 'CLINIC_ADMIN', 'STORE_ADMIN', 'OWNER'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Store or Clinic Admin privileges required.']);
+        exit();
+    }
     $found = false;
     foreach ($allStaff as &$st) {
         if (($st['id'] ?? '') === $staffId) {
@@ -1759,6 +1794,20 @@ if ($action === 'update_staff_branch') {
 if ($action === 'delete_staff') {
     $staffId = trim((string)($body['id'] ?? ''));
     $allStaff = dnReadUnifiedJson($staffFile, 'staff.json', []);
+    $targetSub = dnSanitizeSubdomain($body['subdomain'] ?? '');
+    foreach ($allStaff as $st) {
+        if (($st['id'] ?? '') === $staffId) {
+            if ($targetSub === '') $targetSub = dnSanitizeSubdomain($st['subdomain'] ?? '');
+            break;
+        }
+    }
+    $staffActor = dnRequireWorkspaceActor($dataDir, $targetSub ?: 'store');
+    $staffActorRole = strtoupper((string)($staffActor['role'] ?? 'STAFF'));
+    if (!in_array($staffActorRole, ['SUPER_ADMIN', 'SUPERADMIN', 'ADMIN', 'CLINIC_ADMIN', 'STORE_ADMIN', 'OWNER'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Store or Clinic Admin privileges required to delete staff.']);
+        exit();
+    }
     $remaining = array_values(array_filter($allStaff, function($s) use ($staffId) {
         return ($s['id'] ?? '') !== $staffId;
     }));
