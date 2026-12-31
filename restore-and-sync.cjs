@@ -51,6 +51,9 @@ if (fs.existsSync(path.join(__dirname, 'generate_download_packages.cjs'))) {
 if (fs.existsSync(path.join(__dirname, 'build_all_sector_pages.cjs'))) {
   try { require('./build_all_sector_pages.cjs'); } catch(e) { console.warn(e); }
 }
+if (fs.existsSync(path.join(__dirname, 'scripts', 'generate_phase2_pages.cjs'))) {
+  try { require('./scripts/generate_phase2_pages.cjs'); } catch(e) { console.warn(e); }
+}
 
 function copyFolderRecursiveSync(source, target) {
   if (!fs.existsSync(target)) {
@@ -91,7 +94,7 @@ targetDirectories.forEach(destDir => {
   // Remove legacy retired directories and root HTML files from destDir
   const retiredDirs = [
     'tools/seo-auditor', 'pos', 'assets/assets', 'assets/portal', 'portal/assets/assets', 'portal/assets/portal',
-    'services/seo/technical-seo', 'services/seo/ecommerce-seo', 'services/seo/local-seo', 'services/seo/aeo-geo',
+    'services/seo/ecommerce-seo', 'services/seo/local-seo', 'services/seo/aeo-geo',
     'services/web-development/wordpress-cms', 'services/web-development/web-apps-portals', 'services/web-development/core-web-vitals',
     'services/ecommerce/shopify', 'services/ecommerce/woocommerce-cro',
     'services/ai-automation/workflow-automation', 'services/ai-automation/nova-ai',
@@ -131,7 +134,7 @@ targetDirectories.forEach(destDir => {
       });
     }
   });
-  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations', 'tools', 'services', 'products', 'case-studies', 'about', 'contact', 'blog', 'privacy-policy', 'terms', 'sitemap', 'admin'].forEach(folder => {
+  ['css', 'js', 'assets', 'portal', 'api', 'downloads', 'nova', 'nova-ai', 'integrations', 'tools', 'services', 'products', 'industries', 'support', 'changelog', 'case-studies', 'about', 'contact', 'blog', 'privacy-policy', 'terms', 'sitemap', 'admin'].forEach(folder => {
     if (fs.existsSync(folder)) {
       copyFolderRecursiveSync(folder, path.join(destDir, folder));
     }
@@ -164,9 +167,6 @@ const redirectRules = `# NOVA Studio & SaaS App Routes (Before /nova-ai 301!)
 /pricing  /services/web-development/  301!
 /pricing/  /services/web-development/  301!
 /pricing.html  /services/web-development/  301!
-/services/seo/technical-seo  /services/seo/  301!
-/services/seo/technical-seo/  /services/seo/  301!
-/services/seo/technical-seo.html  /services/seo/  301!
 /services/seo/ecommerce-seo  /services/seo/  301!
 /services/seo/ecommerce-seo/  /services/seo/  301!
 /services/seo/ecommerce-seo.html  /services/seo/  301!
@@ -456,11 +456,6 @@ const tomlContent = `[build]
 [[redirects]]
   from = "/pricing"
   to = "/services/web-development/"
-  status = 301
-
-[[redirects]]
-  from = "/services/seo/technical-seo"
-  to = "/services/seo/"
   status = 301
 
 [[redirects]]
@@ -909,7 +904,6 @@ ErrorDocument 404 /404.html
   RewriteRule ^services\.html$ /services/ [R=301,L]
   RewriteRule ^service-digital-marketing(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
   RewriteRule ^pricing(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
-  RewriteRule ^services/seo/technical-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
   RewriteRule ^services/seo/ecommerce-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
   RewriteRule ^services/seo/local-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
   RewriteRule ^services/seo/aeo-geo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
@@ -1025,7 +1019,7 @@ ErrorDocument 404 /404.html
 
   # Enforce trailing slash on subfolder directories
   RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^((?:services|products|tools|case-studies|about|contact|blog|privacy-policy|terms|sitemap)(?:/.*)?[^/])$ /$1/ [R=301,L]
+  RewriteRule ^((?:services|products|tools|industries|support|changelog|case-studies|about|contact|blog|privacy-policy|terms|sitemap)(?:/.*)?[^/])$ /$1/ [R=301,L]
 
   # Redirect /index.html and /dir/index.html to / and /dir/
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /.*index\.html\ HTTP/ [NC]
@@ -1039,7 +1033,8 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME}\.html -f
   RewriteRule ^(.*)$ $1.html [L]
 
-  # Block internal backend artifacts, SQLite DBs, vault keys & worker scripts from public HTTP access
+  # Block internal backend artifacts, .env secrets, SQLite DBs, vault keys & worker scripts from public HTTP access
+  RewriteRule (^|/)\.env - [F,L]
   RewriteRule ^(server|worker|rankpulse-backend|\.digitalsnova_data)/ - [F,L]
   RewriteRule \.(sqlite|sqlite3|db|key|log|bak)$ - [F,L]
 </IfModule>

@@ -321,12 +321,20 @@ function rpGetAuditById(string $dataDir, string $auditId, string $ownerHash, boo
 function rpUpsertTask(string $dataDir, string $auditId, string $ownerHash, string $ruleId, string $pageUrl, string $title, string $priority, string $status): array {
     $pdo = rpOpenDb($dataDir);
     if (!$pdo) throw new RuntimeException('Database unavailable');
-    $stClean = in_array($status, ['open', 'fixed', 'ignored'], true) ? $status : 'open';
+    $stClean = in_array($status, ['open', 'fixed', 'ignored', 'false_positive', 'dismissed'], true) ? $status : 'open';
     $taskId = 'tsk_' . substr(hash('sha256', $auditId . '|' . $ruleId . '|' . $pageUrl), 0, 14);
     $now = date('c');
     $pdo->prepare('INSERT OR REPLACE INTO rp_tasks(id, audit_id, owner_hash, rule_id, page_url, title, priority, status, updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
         ->execute([$taskId, $auditId, $ownerHash, $ruleId, $pageUrl, $title, $priority, $stClean, $now]);
     return ['id' => $taskId, 'auditId' => $auditId, 'ruleId' => $ruleId, 'pageUrl' => $pageUrl, 'title' => $title, 'priority' => $priority, 'status' => $stClean, 'updatedAt' => $now];
+}
+
+function rpListDismissedByOwner(string $dataDir, string $ownerHash): array {
+    $pdo = rpOpenDb($dataDir);
+    if (!$pdo || $ownerHash === '') return [];
+    $stmt = $pdo->prepare('SELECT rule_id, page_url, status, updated_at FROM rp_tasks WHERE owner_hash = ? AND status IN ("ignored", "false_positive", "dismissed") ORDER BY updated_at DESC LIMIT 250');
+    $stmt->execute([$ownerHash]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 }
 
 function rpListTasks(string $dataDir, string $auditId, string $ownerHash, bool $isAdmin = false): array {

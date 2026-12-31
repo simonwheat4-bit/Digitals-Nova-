@@ -8,7 +8,7 @@ echo ===========================================================================
 echo.
 set "DN_URL=https://digitalsnova.com/portal/index.html?sector=RETAIL_MART&desktop=1&mode=register"
 set "DN_LINK_NAME=Retail Mart POS - DigitalsNova POS.lnk"
-set "DN_DESC=High-speed Barcode Scanner Checkout, Hold Bill F4, 1-Click Z-Report Closing."
+set "DN_DESC=High-speed Barcode Scanner Checkout, Hold Bill F6, 1-Click Z-Report Closing."
 set "DN_PROFILE=%LOCALAPPDATA%\DigitalsNova\DigitalsNova-Retail-POS"
 if not exist "%DN_PROFILE%" mkdir "%DN_PROFILE%" >nul 2>&1
 set "DN_BROWSER="

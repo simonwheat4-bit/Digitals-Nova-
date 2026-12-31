@@ -3,6 +3,42 @@
 // DigitalsNova Cloud SaaS — Shared Bootstrap, Storage, Security & Mailer Core
 // ==============================================================================
 
+function dnLoadDotEnvOnce($extraDir = '') {
+    static $loadedFiles = [];
+    $candidates = [
+        dirname(__DIR__) . '/.env',
+        dirname(__DIR__, 2) . '/.env',
+        dirname(__DIR__, 3) . '/.env',
+    ];
+    $customEnv = getenv('DIGITALSNOVA_ENV_FILE');
+    if ($customEnv && trim($customEnv) !== '') {
+        array_unshift($candidates, trim($customEnv));
+    }
+    if ($extraDir !== '') {
+        array_unshift($candidates, rtrim($extraDir, "/\\") . '/.env');
+    }
+    foreach ($candidates as $envFile) {
+        if (!$envFile || isset($loadedFiles[$envFile])) continue;
+        $loadedFiles[$envFile] = true;
+        if (!@is_file($envFile) || !@is_readable($envFile)) continue;
+        $lines = @file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (!is_array($lines)) continue;
+        foreach ($lines as $line) {
+            $trim = trim((string)$line);
+            if ($trim === '' || $trim[0] === '#' || strpos($trim, '=') === false) continue;
+            $parts = explode('=', $trim, 2);
+            $k = trim($parts[0]);
+            $v = trim($parts[1], " \t\n\r\0\x0B\"'");
+            if ($k !== '' && preg_match('/^[A-Z0-9_]+$/', $k) && getenv($k) === false) {
+                @putenv("{$k}={$v}");
+                $_ENV[$k] = $v;
+            }
+        }
+    }
+}
+
+dnLoadDotEnvOnce();
+
 function dnSendApiHeaders($allowMethods = 'GET, POST, PUT, PATCH, DELETE, OPTIONS') {
     if (php_sapi_name() === 'cli' || headers_sent()) {
         return;
@@ -295,7 +331,7 @@ function dnNormalizeSectorCode($raw) {
 
 function dnResolveSectorPlanPricing($vertical, $planType, $plans) {
     $v = dnNormalizeSectorCode($vertical);
-    $pUpper = strtoupper(trim((string)($planType ?: 'TRIAL_3_DAYS')));
+    $pUpper = strtoupper(trim((string)($planType ?: 'TRIAL_14_DAYS')));
     $secKey = ($v === 'RESTAURANT') ? 'restaurant' : (($v === 'PHARMACY') ? 'pharmacy' : (($v === 'CLINIC_HMS') ? 'clinic' : 'retail'));
     $secLabel = ($v === 'RESTAURANT') ? 'Restaurant & Cafe POS' : (($v === 'PHARMACY') ? 'Pharmacy & Medical POS' : (($v === 'CLINIC_HMS') ? 'Clinic & HMS Portal' : 'Retail Mart POS'));
 
@@ -303,11 +339,11 @@ function dnResolveSectorPlanPricing($vertical, $planType, $plans) {
     $yearly = intval($plans[$secKey . 'Yearly'] ?? ($monthly * 10));
     $threeYear = intval($plans[$secKey . 'ThreeYear'] ?? 139000);
 
-    if ($pUpper === 'TRIAL_14_DAYS') {
-        return ['planType' => 'TRIAL_14_DAYS', 'fee' => 0, 'days' => 14, 'planName' => $secLabel . ' (14-Day Trial)'];
+    if ($pUpper === 'TRIAL_14_DAYS' || $pUpper === 'TRIAL') {
+        return ['planType' => 'TRIAL_14_DAYS', 'fee' => 0, 'days' => intval($plans['trialDays'] ?? 14), 'planName' => $secLabel . ' (14-Day Trial)'];
     }
-    if ($pUpper === 'TRIAL_3_DAYS' || $pUpper === 'TRIAL') {
-        return ['planType' => 'TRIAL_3_DAYS', 'fee' => 0, 'days' => intval($plans['trialDays'] ?? 3), 'planName' => $secLabel . ' (3-Day Trial)'];
+    if ($pUpper === 'TRIAL_3_DAYS') {
+        return ['planType' => 'TRIAL_3_DAYS', 'fee' => 0, 'days' => 3, 'planName' => $secLabel . ' (3-Day Trial)'];
     }
     if ($pUpper === 'YEARLY' || $pUpper === '1_YEAR' || $pUpper === 'ONE_YEAR' || $pUpper === 'ANNUAL') {
         return ['planType' => 'YEARLY', 'fee' => $yearly, 'days' => 365, 'planName' => $secLabel . ' (Annual)'];
@@ -611,7 +647,7 @@ function dnNormalizeTenantState(&$t, $effectivePlans) {
             $graceRem = 0;
             $daysRem = 0;
             $cycleDay = max($cycleDay, $totalDays + 1);
-            $bannerMsg = '3-Day Free Trial expired on ' . date('d M Y, h:i A', $expTs) . '. Please subscribe to a plan to continue access.';
+            $bannerMsg = 'Free Trial expired on ' . date('d M Y, h:i A', $expTs) . '. Please subscribe to a plan to continue access.';
         } else {
             $subState = 'ACTIVE';
             $t['manualBlocked'] = false;
@@ -799,16 +835,49 @@ function dnGetBrandContactConfig(): array {
     ];
 }
 
-function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsNova Official', $replyToEmail = '', $replyToName = '') {
-    if (getenv('DIGITALSNOVA_SKIP_SMTP') === '1') {
-        return true;
+function dnGetSmtpCredentials(): array {
+    dnLoadDotEnvOnce();
+    if (function_exists('dnResolveDataDir')) {
+        $dDir = @dnResolveDataDir();
+        if (is_string($dDir) && $dDir !== '') {
+            dnLoadDotEnvOnce($dDir);
+        }
     }
     $smtpHost = trim((string)(getenv('DIGITALSNOVA_SMTP_HOST') ?: 'ssl://smtp.gmail.com'));
     $smtpPort = intval(getenv('DIGITALSNOVA_SMTP_PORT') ?: 465);
     $smtpUser = trim((string)(getenv('DIGITALSNOVA_SMTP_USER') ?: 'digitalsnovaofficial@gmail.com'));
-    $smtpPass = trim((string)(getenv('DIGITALSNOVA_SMTP_PASS') ?: (getenv('SMTP_PASS') ?: 'rfnygyzvohahoqde')));
+    $smtpPass = trim((string)(getenv('DIGITALSNOVA_SMTP_PASS') ?: (getenv('SMTP_PASS') ?: '')));
+    return [
+        'host' => $smtpHost,
+        'port' => $smtpPort,
+        'user' => $smtpUser,
+        'pass' => $smtpPass,
+        'configured' => ($smtpHost !== '' && $smtpPort > 0 && $smtpUser !== '' && $smtpPass !== ''),
+    ];
+}
 
-    if ($smtpPass === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+function dnIsSmtpConfigured(): bool {
+    $cfg = dnGetSmtpCredentials();
+    return !empty($cfg['configured']);
+}
+
+function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsNova Official', $replyToEmail = '', $replyToName = '') {
+    $GLOBALS['dn_last_smtp_error'] = '';
+    if (getenv('DIGITALSNOVA_SKIP_SMTP') === '1') {
+        return true;
+    }
+    $smtp = dnGetSmtpCredentials();
+    $smtpHost = $smtp['host'];
+    $smtpPort = $smtp['port'];
+    $smtpUser = $smtp['user'];
+    $smtpPass = $smtp['pass'];
+
+    if ($smtpPass === '') {
+        $GLOBALS['dn_last_smtp_error'] = 'SMTP_PASS_NOT_CONFIGURED';
+        return false;
+    }
+    if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        $GLOBALS['dn_last_smtp_error'] = 'INVALID_RECIPIENT_EMAIL';
         return false;
     }
 
@@ -882,15 +951,20 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
 
     $context = stream_context_create([
         'ssl' => [
-            'verify_peer' => false,
-            'verify_peer_name' => false,
-            'allow_self_signed' => true
+            'verify_peer' => true,
+            'verify_peer_name' => true,
+            'allow_self_signed' => false
         ]
     ]);
 
     $socket = @stream_socket_client($smtpHost . ':' . $smtpPort, $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $context);
     if (!$socket) {
-        return @mail($toEmail, $subject, $multipartPayload, implode("\r\n", $headers));
+        $GLOBALS['dn_last_smtp_error'] = 'SMTP_SOCKET_FAILED_' . intval($errno);
+        $fallbackOk = @mail($toEmail, $subject, $multipartPayload, implode("\r\n", $headers));
+        if ($fallbackOk) {
+            $GLOBALS['dn_last_smtp_error'] = '';
+        }
+        return $fallbackOk;
     }
 
     stream_set_timeout($socket, 12);
@@ -907,25 +981,28 @@ function dnSendGmailSmtp($toEmail, $subject, $htmlBody, $senderName = 'DigitalsN
         fputs($sock, $cmd . "\r\n");
     };
 
-    if (!$read($socket, 220)) { fclose($socket); return false; }
+    if (!$read($socket, 220)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_GREETING_FAILED'; return false; }
     $send($socket, 'EHLO ' . ($_SERVER['SERVER_NAME'] ?? 'digitalsnova.com'));
-    if (!$read($socket, 250)) { fclose($socket); return false; }
+    if (!$read($socket, 250)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_EHLO_FAILED'; return false; }
     $send($socket, 'AUTH LOGIN');
-    if (!$read($socket, 334)) { fclose($socket); return false; }
+    if (!$read($socket, 334)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_AUTH_INIT_FAILED'; return false; }
     $send($socket, base64_encode($smtpUser));
-    if (!$read($socket, 334)) { fclose($socket); return false; }
+    if (!$read($socket, 334)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_AUTH_USER_REJECTED'; return false; }
     $send($socket, base64_encode($smtpPass));
-    if (!$read($socket, 235)) { fclose($socket); return false; }
+    if (!$read($socket, 235)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_AUTH_CREDENTIALS_REJECTED'; return false; }
     $send($socket, 'MAIL FROM:<' . $smtpUser . '>');
-    if (!$read($socket, 250)) { fclose($socket); return false; }
+    if (!$read($socket, 250)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_MAIL_FROM_FAILED'; return false; }
     $send($socket, 'RCPT TO:<' . $cleanHeaderVal($toEmail) . '>');
-    if (!$read($socket, 250)) { fclose($socket); return false; }
+    if (!$read($socket, 250)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_RCPT_TO_FAILED'; return false; }
     $send($socket, 'DATA');
-    if (!$read($socket, 354)) { fclose($socket); return false; }
+    if (!$read($socket, 354)) { fclose($socket); $GLOBALS['dn_last_smtp_error'] = 'SMTP_DATA_INIT_FAILED'; return false; }
 
     $payload = implode("\r\n", $headers) . "\r\n\r\n" . $multipartPayload . "\r\n.";
     $send($socket, $payload);
     $sent = $read($socket, 250);
+    if (!$sent) {
+        $GLOBALS['dn_last_smtp_error'] = 'SMTP_DATA_REJECTED';
+    }
     $send($socket, 'QUIT');
     fclose($socket);
     return $sent;
@@ -950,10 +1027,15 @@ function dnNotifyOwnerSafely(string $dataDir, string $eventType, string $subject
     $replyEmail = (string)($meta['replyToEmail'] ?? '');
     $replyName = (string)($meta['replyToName'] ?? '');
     $sent = false;
+    $lastErr = '';
     try {
         $sent = (bool)dnSendGmailSmtp($toEmail, $subject, $htmlBody, 'DigitalsNova Alerts', $replyEmail, $replyName);
+        if (!$sent) {
+            $lastErr = (string)($GLOBALS['dn_last_smtp_error'] ?? 'SMTP_DELIVERY_FAILED');
+        }
     } catch (Throwable $e) {
         $sent = false;
+        $lastErr = 'SMTP_EXCEPTION';
     }
 
     $entry = [
@@ -962,6 +1044,7 @@ function dnNotifyOwnerSafely(string $dataDir, string $eventType, string $subject
         'recipient' => $toEmail,
         'subject' => substr($subject, 0, 180),
         'status' => $sent ? 'sent' : 'failed',
+        'lastError' => $sent ? '' : $lastErr,
         'attempts' => 1,
         'meta' => $safeMeta,
         'createdAt' => date('c'),
@@ -978,6 +1061,7 @@ function dnNotifyOwnerSafely(string $dataDir, string $eventType, string $subject
         'id' => $entry['id'],
         'status' => $entry['status'],
         'delivered' => $sent,
+        'lastError' => $entry['lastError'],
         'recipient' => $toEmail,
     ];
 }
@@ -1004,12 +1088,15 @@ function dnRetryOwnerEmailQueue(string $dataDir, int $maxRetries = 10): array {
         );
         if ($ok) {
             $item['status'] = 'sent';
+            $item['lastError'] = '';
             unset($item['htmlBody']);
             $delivered++;
+        } else {
+            $item['lastError'] = (string)($GLOBALS['dn_last_smtp_error'] ?? 'SMTP_RETRY_FAILED');
         }
     }
     dnWriteJsonFile($queuePath, $queue);
-    return ['retried' => $retried, 'delivered' => $delivered];
+    return ['retried' => $retried, 'delivered' => $delivered, 'smtpConfigured' => dnIsSmtpConfigured()];
 }
 
 // ==============================================================================

@@ -8,7 +8,9 @@ import {
   AlertTriangle,
   MessageSquare,
   RefreshCw,
-  Check
+  Check,
+  Mail,
+  Send
 } from 'lucide-react';
 import { PageHeader, FilterBar, StatusBadge, StateNotice } from '../components/DesignSystem.jsx';
 
@@ -34,6 +36,14 @@ export default function NotificationCenterView({
   const [resetInputs, setResetInputs] = useState({});
   const [supportTickets, setSupportTickets] = useState([]);
   const [loadingTickets, setLoadingTickets] = useState(false);
+  const [activeTab, setActiveTab] = useState('ALERTS');
+  const [leads, setLeads] = useState([]);
+  const [emailQueue, setEmailQueue] = useState([]);
+  const [smtpConfigured, setSmtpConfigured] = useState(null);
+  const [ownerEmail, setOwnerEmail] = useState('digitalsnovaofficial@gmail.com');
+  const [loadingLeads, setLoadingLeads] = useState(false);
+  const [retryingEmails, setRetryingEmails] = useState(false);
+  const [retryFeedback, setRetryFeedback] = useState('');
 
   const loadTickets = async () => {
     setLoadingTickets(true);
@@ -49,8 +59,55 @@ export default function NotificationCenterView({
     setLoadingTickets(false);
   };
 
+  const loadLeadsAndEmailQueue = async () => {
+    setLoadingLeads(true);
+    try {
+      const tok = localStorage.getItem('dn_nova_auth_token') || '';
+      const r = await fetch('/api/sync.php?action=get_leads', {
+        headers: tok ? { Authorization: `Bearer ${tok}` } : {},
+        credentials: 'include'
+      });
+      const d = await r.json();
+      if (d?.success) {
+        setLeads(Array.isArray(d.leads) ? d.leads : []);
+        setEmailQueue(Array.isArray(d.queue) ? d.queue : []);
+        if (typeof d.smtpConfigured === 'boolean') setSmtpConfigured(d.smtpConfigured);
+        if (d.ownerEmail) setOwnerEmail(d.ownerEmail);
+      }
+    } catch {}
+    setLoadingLeads(false);
+  };
+
+  const handleRetryFailedEmails = async () => {
+    setRetryingEmails(true);
+    setRetryFeedback('');
+    try {
+      const tok = localStorage.getItem('dn_nova_auth_token') || '';
+      const r = await fetch('/api/sync.php?action=retry_owner_emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { Authorization: `Bearer ${tok}` } : {})
+        },
+        credentials: 'include',
+        body: JSON.stringify({})
+      });
+      const d = await r.json();
+      if (d?.success) {
+        setRetryFeedback(`Retried ${d.retried || 0} message(s), delivered ${d.delivered || 0}.`);
+        await loadLeadsAndEmailQueue();
+      } else {
+        setRetryFeedback(d?.error || 'Retry failed.');
+      }
+    } catch {
+      setRetryFeedback('Network error retrying email queue.');
+    }
+    setRetryingEmails(false);
+  };
+
   useEffect(() => {
     loadTickets();
+    loadLeadsAndEmailQueue();
   }, []);
 
   const markLocalRead = (id) => {
@@ -159,10 +216,11 @@ export default function NotificationCenterView({
               onClick={() => {
                 if (onRefreshSaas) onRefreshSaas();
                 loadTickets();
+                loadLeadsAndEmailQueue();
               }}
               className="px-3 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingTickets ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${(loadingTickets || loadingLeads) ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
             <button
@@ -182,6 +240,141 @@ export default function NotificationCenterView({
         }
       />
 
+      {/* Sub-navigation Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('ALERTS')}
+          className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${
+            activeTab === 'ALERTS'
+              ? 'bg-[#5145E5] text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+          }`}
+        >
+          <Bell className="w-3.5 h-3.5" />
+          <span>Platform Alerts ({consolidatedItems.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('LEADS_EMAIL')}
+          className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${
+            activeTab === 'LEADS_EMAIL'
+              ? 'bg-[#5145E5] text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+          }`}
+        >
+          <Mail className="w-3.5 h-3.5" />
+          <span>Leads & Email Delivery ({leads.length})</span>
+        </button>
+      </div>
+
+      {activeTab === 'LEADS_EMAIL' ? (
+        <div className="space-y-4">
+          <div className="dn-ent-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-bold text-slate-900 dark:text-white">Owner Notification Inbox: {ownerEmail}</span>
+                <StatusBadge tone={smtpConfigured ? 'emerald' : 'amber'}>
+                  {smtpConfigured === null ? 'Checking SMTP...' : smtpConfigured ? 'SMTP Configured (.env)' : 'Missing DIGITALSNOVA_SMTP_PASS'}
+                </StatusBadge>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Sent: {emailQueue.filter((q) => q.status === 'sent').length} • Failed / Queued for Retry: {emailQueue.filter((q) => q.status === 'failed').length}
+              </p>
+              {retryFeedback && <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">{retryFeedback}</p>}
+            </div>
+            <button
+              type="button"
+              disabled={retryingEmails}
+              onClick={handleRetryFailedEmails}
+              className="px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{retryingEmails ? 'Retrying...' : 'Retry Failed Emails'}</span>
+            </button>
+          </div>
+
+          <div className="dn-ent-card p-4 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Captured Website & Tool Leads ({leads.length})</h3>
+            {leads.length === 0 ? (
+              <StateNotice kind="empty" title="No leads recorded yet" description="Contact forms, RankPulse PDF unlocks, booking requests and inquiry submissions appear here." />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th className="py-2 pr-3 font-semibold">Date</th>
+                      <th className="py-2 pr-3 font-semibold">Contact</th>
+                      <th className="py-2 pr-3 font-semibold">Source</th>
+                      <th className="py-2 pr-3 font-semibold">Interest / Notes</th>
+                      <th className="py-2 font-semibold">Email Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {leads.slice(0, 60).map((ld) => (
+                      <tr key={ld.id}>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">{String(ld.createdAt || '').slice(0, 16).replace('T', ' ')}</td>
+                        <td className="py-2.5 pr-3">
+                          <div className="font-semibold text-slate-900 dark:text-white">{ld.name || 'Visitor'}</div>
+                          <div className="text-[11px] text-slate-500">{ld.email}{ld.phone ? ` • ${ld.phone}` : ''}</div>
+                        </td>
+                        <td className="py-2.5 pr-3"><StatusBadge tone="indigo">{ld.source || 'WEB'}</StatusBadge></td>
+                        <td className="py-2.5 pr-3 max-w-xs truncate text-slate-600 dark:text-slate-300">
+                          {Array.isArray(ld.services) && ld.services.length ? ld.services.join(', ') : (ld.package || 'Inquiry')}
+                          {ld.preferredDate ? ` • Slot: ${ld.preferredDate} ${ld.preferredWindow || ''} ${ld.timezone || ''}` : ''}
+                          {ld.message ? ` — ${ld.message}` : ''}
+                        </td>
+                        <td className="py-2.5">
+                          <StatusBadge tone={ld.emailDeliveryStatus === 'sent' ? 'emerald' : 'rose'}>
+                            {ld.emailDeliveryStatus || 'queued'}
+                          </StatusBadge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="dn-ent-card p-4 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Owner SMTP Delivery Log ({emailQueue.length})</h3>
+            {emailQueue.length === 0 ? (
+              <StateNotice kind="empty" title="No email delivery logs yet" description="Every owner notification attempt is logged here with status and retry count." />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th className="py-2 pr-3 font-semibold">Time</th>
+                      <th className="py-2 pr-3 font-semibold">Event</th>
+                      <th className="py-2 pr-3 font-semibold">Subject</th>
+                      <th className="py-2 pr-3 font-semibold">Attempts</th>
+                      <th className="py-2 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {emailQueue.slice(0, 60).map((q) => (
+                      <tr key={q.id}>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">{String(q.lastAttemptAt || q.createdAt || '').slice(0, 16).replace('T', ' ')}</td>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-700 dark:text-slate-300">{q.eventType}</td>
+                        <td className="py-2.5 pr-3 max-w-sm truncate text-slate-900 dark:text-white">{q.subject}</td>
+                        <td className="py-2.5 pr-3 font-mono">{q.attempts || 1}</td>
+                        <td className="py-2.5">
+                          <StatusBadge tone={q.status === 'sent' ? 'emerald' : 'rose'}>
+                            {q.status === 'sent' ? 'sent' : `failed${q.lastError ? ` (${q.lastError})` : ''}`}
+                          </StatusBadge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
       <FilterBar
         search={search}
         onSearchChange={setSearch}
@@ -302,6 +495,8 @@ export default function NotificationCenterView({
           })
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

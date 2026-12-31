@@ -1836,6 +1836,25 @@ if ($action === 'widget_lead_submit') {
     if ($lead['email'] === '' && $lead['phone'] === '') novaSaasJsonErr('Please enter an email address or phone number.');
     $store->insert('leads', $lead);
     novaSaasDispatchLeadWebhook($store, $asst['organization_id'], $asst['id'], $lead);
+    if (function_exists('dnNotifyOwnerSafely')) {
+        $asstName = (string)($asst['name'] ?? 'NOVA Assistant');
+        $lHtml = '<div style="font-family:Arial,sans-serif;padding:18px;background:#0f172a;color:#f8fafc;">'
+            . '<div style="max-width:560px;margin:0 auto;background:#1e293b;border:1px solid #4f46e5;border-radius:12px;padding:20px;">'
+            . '<h2 style="margin-top:0;color:#818cf8;">New NOVA AI SaaS Widget Lead</h2>'
+            . '<p><strong>Assistant:</strong> ' . htmlspecialchars($asstName) . '<br>'
+            . '<strong>Name:</strong> ' . htmlspecialchars($lead['name'] ?: 'Visitor') . '<br>'
+            . '<strong>Email:</strong> ' . htmlspecialchars($lead['email'] ?: 'N/A') . '<br>'
+            . '<strong>Phone:</strong> ' . htmlspecialchars($lead['phone'] ?: 'N/A') . '<br>'
+            . '<strong>Company:</strong> ' . htmlspecialchars($lead['company'] ?: 'N/A') . '<br>'
+            . '<strong>Intent:</strong> ' . htmlspecialchars($lead['intent_summary']) . '<br>'
+            . '<strong>Source URL:</strong> ' . htmlspecialchars($lead['source_url'] ?: 'N/A') . '</p></div></div>';
+        dnNotifyOwnerSafely($dataDir, 'NOVA_SAAS_WIDGET_LEAD', "New NOVA Widget Lead ({$asstName})", $lHtml, [
+            'leadId' => $lead['id'],
+            'assistantId' => $asst['id'],
+            'replyToEmail' => $lead['email'] ?? '',
+            'replyToName' => $lead['name'] ?? '',
+        ]);
+    }
     echo json_encode(['ok' => true, 'lead' => $lead]);
     exit;
 }
