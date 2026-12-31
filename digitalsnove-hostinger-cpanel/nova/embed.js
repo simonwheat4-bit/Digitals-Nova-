@@ -255,7 +255,7 @@
         const isLeft = theme.position === 'left';
         const btnW = resolveRobotSize(theme);
         const btnH = Math.round(btnW * 1.08);
-        const mobW = Math.min(btnW, 74);
+        const mobW = Math.min(btnW, 60);
         const mobH = Math.round(mobW * 1.08);
         const animEnabled = theme.animationEnabled !== false;
         const showGreetingBubble = theme.showLauncherGreeting === true;

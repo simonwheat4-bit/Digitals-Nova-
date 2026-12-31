@@ -155,9 +155,9 @@ const redirectRules = `# NOVA Studio & SaaS App Routes (Before /nova-ai 301!)
 /nova-ai/studio/*   /nova-ai/studio/index.html 200
 
 # Consolidated Single-Hop 301 Redirects
-/services  /services/seo/  301!
-/services/  /services/seo/  301!
-/services.html  /services/seo/  301!
+# Standalone Service Overview Hub (/services/) & NOVA AI Product (/nova-ai/)
+/services.html  /services/  301!
+/nova-ai.html  /nova-ai/  301!
 /service-digital-marketing  /services/paid-ads/  301!
 /service-digital-marketing/  /services/paid-ads/  301!
 /service-digital-marketing.html  /services/paid-ads/  301!
@@ -263,24 +263,21 @@ const redirectRules = `# NOVA Studio & SaaS App Routes (Before /nova-ai 301!)
 /services/ai-automation/workflow-automation  /services/ai-automation/  301!
 /services/ai-automation/workflow-automation/  /services/ai-automation/  301!
 /services/ai-automation/workflow-automation.html  /services/ai-automation/  301!
-/services/ai-automation/nova-ai  /services/ai-automation/  301!
-/services/ai-automation/nova-ai/  /services/ai-automation/  301!
-/services/ai-automation/nova-ai.html  /services/ai-automation/  301!
+/services/ai-automation/nova-ai  /nova-ai/  301!
+/services/ai-automation/nova-ai/  /nova-ai/  301!
+/services/ai-automation/nova-ai.html  /nova-ai/  301!
 /service-ai-automation  /services/ai-automation/  301!
 /service-ai-automation/  /services/ai-automation/  301!
 /service-ai-automation.html  /services/ai-automation/  301!
-/nova-ai  /services/ai-automation/  301!
-/nova-ai/  /services/ai-automation/  301!
-/nova-ai.html  /services/ai-automation/  301!
-/nova-ai-for-business  /services/ai-automation/  301!
-/nova-ai-for-business/  /services/ai-automation/  301!
-/nova-ai-for-business.html  /services/ai-automation/  301!
-/ai-sales-assistant  /services/ai-automation/  301!
-/ai-sales-assistant/  /services/ai-automation/  301!
-/ai-sales-assistant.html  /services/ai-automation/  301!
-/ai-chatbot  /services/ai-automation/  301!
-/ai-chatbot/  /services/ai-automation/  301!
-/ai-chatbot.html  /services/ai-automation/  301!
+/nova-ai-for-business  /nova-ai/  301!
+/nova-ai-for-business/  /nova-ai/  301!
+/nova-ai-for-business.html  /nova-ai/  301!
+/ai-sales-assistant  /nova-ai/  301!
+/ai-sales-assistant/  /nova-ai/  301!
+/ai-sales-assistant.html  /nova-ai/  301!
+/ai-chatbot  /nova-ai/  301!
+/ai-chatbot/  /nova-ai/  301!
+/ai-chatbot.html  /nova-ai/  301!
 /ai-tools  /services/ai-automation/  301!
 /ai-tools/  /services/ai-automation/  301!
 /ai-tools.html  /services/ai-automation/  301!
@@ -908,7 +905,8 @@ ErrorDocument 404 /404.html
   RewriteRule ^tools/?$ /tools/rankpulse-ai/ [R=301,L]
   RewriteRule ^tools/index\.html$ /tools/rankpulse-ai/ [R=301,L]
   RewriteRule ^tools/seo-auditor(?:/index\.html|/?)$ /tools/rankpulse-ai/ [R=301,L,QSA]
-  RewriteRule ^services(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
+  RewriteRule ^services$ /services/ [R=301,L]
+  RewriteRule ^services\.html$ /services/ [R=301,L]
   RewriteRule ^service-digital-marketing(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
   RewriteRule ^pricing(?:/index\.html|\.html)?/?$ /services/web-development/ [R=301,L]
   RewriteRule ^services/seo/technical-seo(?:/index\.html|\.html)?/?$ /services/seo/ [R=301,L]
@@ -944,12 +942,13 @@ ErrorDocument 404 /404.html
   RewriteRule ^service-mobile-commerce(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
   RewriteRule ^service-global-commerce(?:/index\.html|\.html)?/?$ /services/ecommerce/ [R=301,L]
   RewriteRule ^services/ai-automation/workflow-automation(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
-  RewriteRule ^services/ai-automation/nova-ai(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^services/ai-automation/nova-ai(?:/index\.html|\.html)?/?$ /nova-ai/ [R=301,L]
   RewriteRule ^service-ai-automation(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
-  RewriteRule ^nova-ai(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
-  RewriteRule ^nova-ai-for-business(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
-  RewriteRule ^ai-sales-assistant(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
-  RewriteRule ^ai-chatbot(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
+  RewriteRule ^nova-ai$ /nova-ai/ [R=301,L]
+  RewriteRule ^nova-ai\.html$ /nova-ai/ [R=301,L]
+  RewriteRule ^nova-ai-for-business(?:/index\.html|\.html)?/?$ /nova-ai/ [R=301,L]
+  RewriteRule ^ai-sales-assistant(?:/index\.html|\.html)?/?$ /nova-ai/ [R=301,L]
+  RewriteRule ^ai-chatbot(?:/index\.html|\.html)?/?$ /nova-ai/ [R=301,L]
   RewriteRule ^ai-tools(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
   RewriteRule ^service-ai-chatbots(?:/index\.html|\.html)?/?$ /services/ai-automation/ [R=301,L]
   RewriteRule ^services/paid-ads/google-ads(?:/index\.html|\.html)?/?$ /services/paid-ads/ [R=301,L]
