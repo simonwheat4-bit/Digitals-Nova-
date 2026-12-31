@@ -537,7 +537,7 @@
         <div class="rp-section-head">
           <div>
             <h2>Content Opportunities &amp; Fresh Topics</h2>
-            <p class="rp-muted">Zero-cannibalization briefs verified against ${ac.indexedCount || 1} indexed URLs.</p>
+            <p class="rp-muted">Low-overlap briefs checked against ${ac.discoveredCount || ac.indexedCount || 1} discovered/audited URLs (connect GSC for live index count).</p>
           </div>
         </div>
         <div class="rp-topics-grid">

@@ -429,8 +429,18 @@ function rpAnalyzeHtml(string $html, string $url, int $status, array $headers, a
         $c = trim((string)$hl->getAttribute('hreflang'));
         if ($c !== '' && strtolower($c) !== 'x-default' && !preg_match('/^[a-z]{2}(-[a-z]{2})?$/i', $c)) $invalidHl[] = $c;
     }
+    $multiLangSignals = 0;
+    foreach ($internalList as $iu) {
+        if (preg_match('#/(ar|ur|fr|es|de|zh|hi)/|\?lang=#i', (string)$iu)) { $multiLangSignals++; break; }
+    }
     $langOk = (bool)preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,4})?$/i', $htmlLang);
-    $emit('INTL-LANG-HREFLANG', ($langOk && empty($invalidHl)) ? 'pass' : 'review', '<html lang="' . ($htmlLang ?: 'Missing') . '"> · hreflang=' . $hreflangs->length . ' · invalid=' . json_encode($invalidHl), 'html[lang], link[hreflang]');
+    $hlPassed = $langOk && empty($invalidHl) && ($multiLangSignals === 0 || $hreflangs->length > 0);
+    $hlSummary = $hreflangs->length > 0
+        ? '<html lang="' . ($htmlLang ?: 'Missing') . '"> · hreflang tags=' . $hreflangs->length . ' · invalid=' . json_encode($invalidHl)
+        : ($multiLangSignals > 0
+            ? '<html lang="' . ($htmlLang ?: 'Missing') . '"> · Multi-language routes detected without rel="alternate" hreflang tags'
+            : 'Single-language site (<html lang="' . ($htmlLang ?: 'Missing') . '">); hreflang not required unless serving localized alternates');
+    $emit('INTL-LANG-HREFLANG', $hlPassed ? 'pass' : 'review', $hlSummary, 'html[lang], link[hreflang]');
 
     $imgs = $xp->query('//img');
     $missingAlt = 0; $decoEmptyAlt = 0; $missingDims = 0; $srcsetCount = 0; $modernImgs = 0;
@@ -441,7 +451,14 @@ function rpAnalyzeHtml(string $html, string $url, int $status, array $headers, a
         if ($im->hasAttribute('srcset')) $srcsetCount++;
         if (preg_match('/\.(webp|avif)(\?|$)/i', (string)$im->getAttribute('src'))) $modernImgs++;
     }
-    $emit('IMG-ALT-CLS-RESPONSIVE', $imgs->length === 0 ? 'na' : (($missingAlt === 0 && $missingDims <= max(1, intval($imgs->length / 3))) ? 'pass' : 'review'), "Images={$imgs->length} · missing alt={$missingAlt} (empty alt={$decoEmptyAlt}) · missing width/height={$missingDims} · srcset={$srcsetCount} · webp/avif={$modernImgs}", 'img[alt], img[width][height]');
+    $imgFindings = [];
+    if ($missingAlt > 0) $imgFindings[] = "[Alt Text] {$missingAlt} image(s) missing alt attribute";
+    if ($missingDims > 0) $imgFindings[] = "[CLS Sizing] {$missingDims} image(s) missing width/height attributes";
+    if ($imgs->length > 0 && $srcsetCount === 0) $imgFindings[] = "[Responsive Images] 0 images expose srcset";
+    $imgEvidence = empty($imgFindings)
+        ? "Images={$imgs->length} · All non-decorative images include alt attributes · width/height verified · webp/avif={$modernImgs}"
+        : "Images={$imgs->length} · " . implode(' | ', $imgFindings) . " · webp/avif={$modernImgs}";
+    $emit('IMG-ALT-CLS-RESPONSIVE', $imgs->length === 0 ? 'na' : (($missingAlt === 0 && $missingDims <= max(1, intval($imgs->length / 3))) ? 'pass' : 'review'), $imgEvidence, 'img[alt], img[width][height]');
 
     $vids = $xp->query('//video|//iframe[contains(@src,"youtube") or contains(@src,"youtu.be") or contains(@src,"vimeo")]')->length;
     $emit('VIDEO-DISCOVERABILITY', $vids === 0 ? 'na' : ($hasVideoObj ? 'pass' : 'review'), $vids > 0 ? "{$vids} video embed(s); VideoObject schema=" . ($hasVideoObj ? 'true' : 'false') : 'No embedded videos detected on page', 'video, iframe, VideoObject');
@@ -458,7 +475,14 @@ function rpAnalyzeHtml(string $html, string $url, int $status, array $headers, a
         'spf' => !empty($publicDns['spfRecord']),
         'dmarc' => !empty($publicDns['dmarcRecord']),
     ];
-    $emit('SEC-HEADERS-DNS', ($secHits['hsts'] && $secHits['nosniff'] && ($secHits['spf'] || $secHits['dmarc'])) ? 'pass' : 'review', json_encode($secHits), 'HTTP Security Headers & DNS TXT');
+    $secSplit = [];
+    $secSplit[] = 'HSTS=' . ($secHits['hsts'] ? 'PASS' : 'MISSING');
+    $secSplit[] = 'X-Content-Type-Options=' . ($secHits['nosniff'] ? 'PASS' : 'MISSING');
+    $secSplit[] = 'Frame-Protection=' . ($secHits['frameProtection'] ? 'PASS' : 'MISSING');
+    $secSplit[] = 'Referrer-Policy=' . ($secHits['referrerPolicy'] ? 'PASS' : 'MISSING');
+    $secSplit[] = 'DNS SPF=' . ($secHits['spf'] ? 'PASS' : 'MISSING');
+    $secSplit[] = 'DNS DMARC=' . ($secHits['dmarc'] ? 'PASS' : 'MISSING');
+    $emit('SEC-HEADERS-DNS', ($secHits['hsts'] && $secHits['nosniff'] && ($secHits['spf'] || $secHits['dmarc'])) ? 'pass' : 'review', implode(' | ', $secSplit), 'HTTP Security Headers & DNS TXT');
 
     $summary = rpComputeWeightedSummary($checks);
     $priOrder = ['critical' => 0, 'high' => 1, 'medium' => 2, 'low' => 3, 'info' => 4];
