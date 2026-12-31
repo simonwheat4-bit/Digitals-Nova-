@@ -35,10 +35,11 @@ Shared PHP hosting on Hostinger cannot natively execute headless Chromium. Deplo
 
 ---
 
-## 3. Google Search Console & GA4 Verification
-1. Verify `https://digitalsnova.com/` in **Google Search Console** (DNS TXT record).
-2. Submit `https://digitalsnova.com/sitemap.xml` inside Search Console -> Sitemaps.
-3. Add your GA4 Measurement ID (`G-...`) cleanly when ready to enable live acquisition funnel telemetry (`submit_lead`, `rankpulse_pdf_gate`, `pos_trial_register`).
+## 3. Google Search Console, GA4 & Hostinger CDN Cache Purge
+1. **Purge Hostinger CDN Cache Once**: In Hostinger hPanel -> **Cache Manager**, click **Purge All** so edge-cached copies of `/sitemap.xml` and the promoted `/services/seo/technical-seo/` page immediately serve the updated `main` origin without waiting for TTL expiry.
+2. Verify `https://digitalsnova.com/` in **Google Search Console** (DNS TXT record).
+3. Submit `https://digitalsnova.com/sitemap.xml` inside Search Console -> Sitemaps.
+4. Add your GA4 Measurement ID (`G-...`) cleanly when ready to enable live acquisition funnel telemetry (`submit_lead`, `rankpulse_pdf_gate`, `pos_trial_register`).
 
 ---
 
