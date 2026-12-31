@@ -93,8 +93,8 @@ export default function Home({ navigate }) {
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-white">24/7 Support</h4>
-                    <p className="text-[10px] text-slate-400">Always Here for You</p>
+                    <h4 className="text-xs font-bold text-white">Responsive Desk</h4>
+                    <p className="text-[10px] text-slate-400">Mon–Sat Strategy &amp; Support</p>
                   </div>
                 </div>
 

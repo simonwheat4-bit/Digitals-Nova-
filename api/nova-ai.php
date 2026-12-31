@@ -2753,6 +2753,14 @@ if ($action === 'lead') {
     $uStats['quotationsSubmitted'] = intval($uStats['quotationsSubmitted'] ?? 0) + 1;
     novaWriteJson($uFile, $uStats);
     novaLogAudit($novaDir, 'LEAD_SUBMITTED', 'info', $sess, $lead['sourcePage'], 'NOVA quotation ' . $lead['id'] . ' (' . $lead['service'] . ')');
+    $leadBody = '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;">'
+        . '<h2 style="color:#818cf8;margin-top:0;">New NOVA AI Lead Inquiry</h2>'
+        . '<p><strong>Lead ID:</strong> ' . htmlspecialchars($lead['id']) . '<br>'
+        . '<strong>Service:</strong> ' . htmlspecialchars((string)($lead['service'] ?? 'General')) . '<br>'
+        . '<strong>Source Page:</strong> ' . htmlspecialchars((string)($lead['sourcePage'] ?? '/')) . '<br>'
+        . '<strong>Score:</strong> ' . intval($lead['qualificationScore'] ?? 0) . '</p>'
+        . '<p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Review in Super Admin &rarr;</a></p></div>';
+    dnNotifyOwnerSafely($dataDir, 'NOVA_WIDGET_LEAD', 'New NOVA AI Lead (' . ($lead['service'] ?? 'Inquiry') . ')', $leadBody, ['leadId' => $lead['id']]);
     echo json_encode(['success' => true, 'leadId' => $lead['id'], 'qualificationScore' => $lead['qualificationScore']]);
     exit();
 }
@@ -2800,10 +2808,17 @@ if ($action === 'escalate') {
     }
     novaWriteJson($novaDir . '/nova_conversations.json', $all);
     novaLogAudit($novaDir, 'SUPPORT_ESCALATION', 'warning', $sess, $body['currentPage'] ?? '/', 'Escalated ' . $cid . ': ' . $reason);
+    $escBody = '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;">'
+        . '<h2 style="color:#fbbf24;margin-top:0;">NOVA AI Human Handoff Request</h2>'
+        . '<p><strong>Conversation ID:</strong> ' . htmlspecialchars($cid) . '<br>'
+        . '<strong>Page:</strong> ' . htmlspecialchars((string)($body['currentPage'] ?? '/')) . '</p>'
+        . '<p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Open Super Admin Console &rarr;</a></p></div>';
+    dnNotifyOwnerSafely($dataDir, 'NOVA_ESCALATION', 'NOVA AI Support Escalation (' . $cid . ')', $escBody, ['conversationId' => $cid]);
     echo json_encode([
         'success' => true,
-        'message' => 'Support escalation recorded. Direct team WhatsApp: +92-301-964-3900 / info@digitalsnove.com.',
-        'whatsappUrl' => 'https://wa.me/923019643900?text=' . urlencode('Hello DigitalsNova Support, escalating NOVA AI thread ' . $cid . ': ' . $reason)
+        'message' => 'Support escalation recorded. Direct team phone: +92 349 2116670 / digitalsnovaofficial@gmail.com.',
+        'phoneUrl' => 'tel:+923492116670',
+        'emailUrl' => 'mailto:digitalsnovaofficial@gmail.com'
     ]);
     exit();
 }

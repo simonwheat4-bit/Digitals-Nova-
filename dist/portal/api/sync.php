@@ -358,6 +358,28 @@ if ($action === 'clear_notifications' || $action === 'clear_feed') {
     exit();
 }
 
+if ($action === 'owner_email_queue' || $action === 'retry_owner_emails') {
+    $authTok = dnExtractNovaAuthToken();
+    $adm = $authTok ? @dnVerifyNovaAuthToken($authTok, $dataDir) : null;
+    if (!is_array($adm) || !in_array(strtoupper((string)($adm['role'] ?? '')), ['SUPER_ADMIN', 'SUPERADMIN'], true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Super Admin authentication required.']);
+        exit();
+    }
+    if ($action === 'retry_owner_emails') {
+        $res = dnRetryOwnerEmailQueue($dataDir, 15);
+        echo json_encode(['success' => true] + $res);
+        exit();
+    }
+    $q = dnReadJsonFile($dataDir . '/owner_email_queue.json', []);
+    $safeList = array_map(function($item) {
+        unset($item['htmlBody']);
+        return $item;
+    }, array_slice(is_array($q) ? $q : [], 0, 100));
+    echo json_encode(['success' => true, 'queue' => $safeList]);
+    exit();
+}
+
 if ($action === 'submit_lead') {
     $honeypot = trim((string)($body['website_hp'] ?? ($body['hp'] ?? '')));
     if ($honeypot !== '') {
@@ -366,20 +388,35 @@ if ($action === 'submit_lead') {
         exit();
     }
 
-    $name = trim((string)($body['name'] ?? ($body['fullName'] ?? '')));
-    $email = trim((string)($body['email'] ?? ''));
-    $phone = trim((string)($body['phone'] ?? ''));
-    $company = trim((string)($body['company'] ?? ''));
+    // Per-IP sliding-window rate limit (max 8 submissions per 10 minutes)
+    $ipHash = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    $rlFile = $dataDir . '/lead_ratelimit.json';
+    $rlMap = dnReadJsonFile($rlFile, []);
+    $nowTs = time();
+    $ipTimes = array_values(array_filter(is_array($rlMap[$ipHash] ?? null) ? $rlMap[$ipHash] : [], fn($t) => ($nowTs - intval($t)) < 600));
+    if (count($ipTimes) >= 8) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'error' => 'Too many inquiries submitted briefly. Please wait a few minutes and try again.']);
+        exit();
+    }
+    $ipTimes[] = $nowTs;
+    $rlMap[$ipHash] = $ipTimes;
+    dnWriteJsonFile($rlFile, array_slice($rlMap, -200, 200, true));
+
+    $name = trim(strip_tags((string)($body['name'] ?? ($body['fullName'] ?? ''))));
+    $email = strtolower(trim((string)($body['email'] ?? '')));
+    $phone = trim(strip_tags((string)($body['phone'] ?? '')));
+    $company = trim(strip_tags((string)($body['company'] ?? '')));
     $service = $body['service'] ?? '';
     $servicesList = isset($body['services']) && is_array($body['services']) ? $body['services'] : (!empty($service) ? [$service] : []);
-    $budget = trim((string)($body['budget'] ?? ''));
-    $estimatedBudget = trim((string)($body['estimatedBudget'] ?? $budget));
-    $packageName = trim((string)($body['package'] ?? ($body['selectedPackage'] ?? '')));
-    $billingModel = trim((string)($body['billingModel'] ?? ''));
-    $addons = trim((string)($body['addons'] ?? ''));
+    $budget = trim(strip_tags((string)($body['budget'] ?? '')));
+    $estimatedBudget = trim(strip_tags((string)($body['estimatedBudget'] ?? $budget)));
+    $packageName = trim(strip_tags((string)($body['package'] ?? ($body['selectedPackage'] ?? ''))));
+    $billingModel = trim(strip_tags((string)($body['billingModel'] ?? '')));
+    $addons = trim(strip_tags((string)($body['addons'] ?? '')));
     $sourcePage = trim((string)($body['sourcePage'] ?? ''));
-    $timeline = trim((string)($body['timeline'] ?? ''));
-    $message = trim((string)($body['message'] ?? ($body['notes'] ?? '')));
+    $timeline = trim(strip_tags((string)($body['timeline'] ?? '')));
+    $message = trim(strip_tags((string)($body['message'] ?? ($body['notes'] ?? ''))));
     $source = trim((string)($body['source'] ?? 'CONTACT_FORM'));
 
     if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -388,7 +425,44 @@ if ($action === 'submit_lead') {
         exit();
     }
 
+    $leads = dnReadJsonFile($leadsFile, []);
+    $dedupSig = hash('sha256', $email . '|' . $source . '|' . $message);
+    foreach (array_slice($leads, 0, 25) as $recent) {
+        if (($recent['dedupSig'] ?? '') === $dedupSig && isset($recent['createdAt']) && ($nowTs - strtotime((string)$recent['createdAt'])) < 120) {
+            echo json_encode([
+                'success' => true,
+                'deduplicated' => true,
+                'leadId' => $recent['id'],
+                'emailDelivered' => ($recent['emailDeliveryStatus'] ?? '') === 'sent',
+                'message' => 'Your inquiry has already been received (Ref: ' . $recent['id'] . ').'
+            ]);
+            exit();
+        }
+    }
+
     $leadId = 'lead_' . time() . '_' . rand(100, 999);
+    $leadHtml = '<div style="font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px;">'
+        . '<div style="max-width: 600px; margin: 0 auto; background: #1e293b; border: 1px solid #4f46e5; border-radius: 14px; padding: 24px;">'
+        . '<h2 style="color: #818cf8; margin-top: 0;">' . htmlspecialchars($source === 'QUOTE_FORM' ? 'New Quote Request' : 'New Contact Inquiry') . '</h2>'
+        . '<p><strong>Ref ID:</strong> ' . htmlspecialchars($leadId) . '<br>'
+        . '<strong>Name:</strong> ' . htmlspecialchars($name) . '<br>'
+        . '<strong>Email:</strong> ' . htmlspecialchars($email) . '<br>'
+        . '<strong>Phone:</strong> ' . htmlspecialchars($phone ?: 'N/A') . '<br>'
+        . '<strong>Company:</strong> ' . htmlspecialchars($company ?: 'N/A') . '<br>'
+        . '<strong>Services:</strong> ' . htmlspecialchars(!empty($servicesList) ? implode(', ', $servicesList) : 'General Inquiry') . '<br>'
+        . ($budget ? '<strong>Budget:</strong> ' . htmlspecialchars($budget) . '<br>' : '')
+        . ($timeline ? '<strong>Timeline:</strong> ' . htmlspecialchars($timeline) . '<br>' : '')
+        . ($sourcePage ? '<strong>Source Page:</strong> ' . htmlspecialchars($sourcePage) . '<br>' : '')
+        . '<strong>Notes / Message:</strong><br>' . nl2br(htmlspecialchars($message ?: '(None)')) . '</p>'
+        . '</div></div>';
+
+    $mailResult = dnNotifyOwnerSafely($dataDir, 'WEBSITE_LEAD_' . $source, "New Website Lead ({$source}): {$name}", $leadHtml, [
+        'leadId' => $leadId,
+        'source' => $source,
+        'replyToEmail' => $email,
+        'replyToName' => $name,
+    ]);
+
     $lead = [
         'id' => $leadId,
         'source' => $source,
@@ -405,10 +479,12 @@ if ($action === 'submit_lead') {
         'addons' => $addons,
         'timeline' => $timeline,
         'message' => $message,
+        'dedupSig' => $dedupSig,
+        'emailDeliveryStatus' => $mailResult['status'],
+        'emailQueueId' => $mailResult['id'],
         'createdAt' => date('c')
     ];
 
-    $leads = dnReadJsonFile($leadsFile, []);
     array_unshift($leads, $lead);
     dnWriteJsonFile($leadsFile, array_slice($leads, 0, 500));
 
@@ -431,26 +507,14 @@ if ($action === 'submit_lead') {
     dnWriteJsonFile($notifsFile, array_slice($notifications, 0, 100));
     syncToSecondaryDataDirs('notifications.json', array_slice($notifications, 0, 100));
 
-    $leadHtml = '<div style="font-family: Arial, sans-serif; background: #030712; color: #f8fafc; padding: 24px;">'
-        . '<div style="max-width: 600px; margin: 0 auto; background: #0b132b; border: 1px solid #00e5ff; border-radius: 14px; padding: 24px;">'
-        . '<h2 style="color: #00e5ff; margin-top: 0;">' . htmlspecialchars($source === 'QUOTE_FORM' ? 'New Quote Request' : 'New Contact Inquiry') . '</h2>'
-        . '<p><strong>Name:</strong> ' . htmlspecialchars($name) . '<br>'
-        . '<strong>Email:</strong> ' . htmlspecialchars($email) . '<br>'
-        . '<strong>Phone:</strong> ' . htmlspecialchars($phone ?: 'N/A') . '<br>'
-        . '<strong>Company:</strong> ' . htmlspecialchars($company ?: 'N/A') . '<br>'
-        . '<strong>Services:</strong> ' . htmlspecialchars($svcStr) . '<br>'
-        . ($budget ? '<strong>Budget:</strong> ' . htmlspecialchars($budget) . '<br>' : '')
-        . ($timeline ? '<strong>Timeline:</strong> ' . htmlspecialchars($timeline) . '<br>' : '')
-        . '<strong>Notes / Message:</strong><br>' . nl2br(htmlspecialchars($message ?: '(None)')) . '</p>'
-        . '</div></div>';
-    dnSendGmailSmtp('digitalsnovaofficial@gmail.com', "New Website Lead ({$source}): {$name}", $leadHtml);
-
     echo json_encode([
         'success' => true,
         'leadId' => $leadId,
+        'emailQueueId' => $mailResult['id'],
+        'emailDelivered' => !empty($mailResult['delivered']),
         'message' => $source === 'QUOTE_FORM'
-            ? 'Quote inquiry received! Our senior strategy team will review your requirements and contact you shortly.'
-            : 'Thank you! Your message has been sent successfully. We will contact you within 24 hours.'
+            ? "Quote inquiry saved (Ref: {$leadId}). Our team will review your requirements and respond during support hours."
+            : "Thank you! Your inquiry has been received (Ref: {$leadId}). Our team will respond within 1 business day."
     ]);
     exit();
 }
@@ -707,14 +771,17 @@ if ($action === 'register_tenant' || $action === 'register') {
         dnSendGmailSmtp($ownerEmail, $clientSubject, $clientHtml);
     }
 
-    $adminHtml = '<div style="font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; border: 2px solid #f59e0b; border-radius: 14px;">'
-        . '<h2 style="color: #f59e0b; margin-top: 0;">New Client Registration</h2>'
+    $adminHtml = '<div style="font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; border: 1px solid #4f46e5; border-radius: 14px;">'
+        . '<h2 style="color: #818cf8; margin-top: 0;">New POS/HMS Workspace Provisioned</h2>'
         . '<p><strong>Store:</strong> ' . htmlspecialchars($storeName) . ' (' . htmlspecialchars($subdomain) . ')<br>'
-        . '<strong>Owner:</strong> ' . htmlspecialchars($ownerName) . '<br>'
-        . '<strong>Phone:</strong> ' . htmlspecialchars($ownerPhone) . '<br>'
-        . '<strong>Email:</strong> ' . htmlspecialchars($ownerEmail) . '<br>'
-        . '<strong>Plan:</strong> ' . htmlspecialchars($planName) . '</p></div>';
-    dnSendGmailSmtp('digitalsnovaofficial@gmail.com', "New Store Provisioned: {$storeName} [{$planName}]", $adminHtml);
+        . '<strong>Vertical:</strong> ' . htmlspecialchars($vertical) . '<br>'
+        . '<strong>Plan:</strong> ' . htmlspecialchars($planName) . '</p>'
+        . '<p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Open Super Admin Portal &rarr;</a></p></div>';
+    dnNotifyOwnerSafely($dataDir, 'POS_TENANT_REGISTER', "New Workspace Provisioned: {$storeName} [{$planName}]", $adminHtml, [
+        'tenantId' => $record['id'],
+        'subdomain' => $subdomain,
+        'vertical' => $vertical,
+    ]);
 
     $regTokenUser = [
         'id' => 'u_' . $subdomain . '_admin',

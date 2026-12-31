@@ -1084,7 +1084,7 @@ export function rebuildNovaKnowledgeIndex(reason = 'manual') {
     `2. Restaurants & Cafes POS (/restaurants): Rs. ${posPricing.restaurantMonthly || 6999}/month, Rs. ${posPricing.restaurantYearly || 69990}/year, Rs. ${posPricing.restaurantThreeYear || 199000}/3-years.`,
     `3. Pharmacy & Medical POS (/pharmacy): Rs. ${posPricing.pharmacyMonthly || 5999}/month, Rs. ${posPricing.pharmacyYearly || 59990}/year, Rs. ${posPricing.pharmacyThreeYear || 169000}/3-years.`,
     `4. Retail Mart & Superstore POS (/retail): Rs. ${posPricing.retailMonthly || 4999}/month, Rs. ${posPricing.retailYearly || 49990}/year, Rs. ${posPricing.retailThreeYear || 139000}/3-years.`,
-    'Platform Access: /portal/ | Contact Email: info@digitalsnove.com | Phone/WhatsApp: +92-301-964-3900.'
+    'Platform Access: /portal/ | Contact Email: digitalsnovaofficial@gmail.com | Phone: +92 349 2116670 (03492116670).'
   ].join('\n');
   docs.push({
     id: 'doc_saas_pos_pricing',
@@ -3964,8 +3964,9 @@ export function registerNovaRoutes(app) {
     logAuditEvent('SUPPORT_ESCALATION', 'warning', session, req.socket?.remoteAddress, req.body?.currentPage, `Escalated conv ${conversationId}: ${redactSensitiveText(reason || '')}`);
     res.json({
       success: true,
-      message: 'Escalation logged for DigitalsNova Support Specialists (+92-301-964-3900 / info@digitalsnove.com).',
-      whatsappUrl: 'https://wa.me/923019643900?text=' + encodeURIComponent(`Hello DigitalSnove Support, escalating NOVA AI conversation ${conversationId || ''}. ${reason || ''}`)
+      message: 'Escalation logged for DigitalsNova Support Specialists (+92 349 2116670 / digitalsnovaofficial@gmail.com).',
+      phoneUrl: 'tel:+923492116670',
+      emailUrl: 'mailto:digitalsnovaofficial@gmail.com'
     });
   });
 

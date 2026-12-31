@@ -12,7 +12,7 @@ const sectors = [
   },
   {
     key: 'RESTAURANT',
-    store: 'naveedresturent',
+    store: 'demo-restaurant',
     title: 'DigitalsNova Restaurant & Cafe POS',
     shortName: 'Restaurant POS',
     fileName: 'DigitalsNova-Restaurant-POS',
@@ -28,7 +28,7 @@ const sectors = [
   },
   {
     key: 'RETAIL_MART',
-    store: 'huzaifacondomstore',
+    store: 'demo-retail',
     title: 'DigitalsNova Retail Mart & General Store',
     shortName: 'Retail Mart POS',
     fileName: 'DigitalsNova-Retail-POS',

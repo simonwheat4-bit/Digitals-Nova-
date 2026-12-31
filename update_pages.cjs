@@ -36,11 +36,10 @@ const newFooterHtml = `  <!-- FOOTER -->
         <p style="font-size: 12px; color: #94a3b8; margin: 12px 0 16px; line-height: 1.6; max-width: 320px;">
           Premier digital agency &amp; SaaS provider empowering healthcare clinics, pharmacies, and high-growth businesses.
         </p>
-        <div class="social-links" style="padding-left: 0; border-left: none;">
-          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">&#9670; Facebook</a>
-          <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">&#9670; X</a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">&#9670; LinkedIn</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">&#9670; Instagram</a>
+        <div class="social-links" style="padding-left:0;border-left:none;">
+          <a href="mailto:digitalsnovaofficial@gmail.com" aria-label="Email DigitalsNova">&#9993; Email Desk</a>
+          <a href="tel:+923492116670" aria-label="Call DigitalsNova">&#9742; +92 349 2116670</a>
+          <a href="/contact/" aria-label="Book a Strategy Call">&#9670; Book a Call</a>
         </div>
       </div>
 

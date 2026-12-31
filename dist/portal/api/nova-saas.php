@@ -22,7 +22,7 @@ require_once __DIR__ . '/nova-saas-crawler.php';
 require_once __DIR__ . '/nova-saas-installer.php';
 
 $action = trim((string)($_GET['action'] ?? ($_POST['action'] ?? 'ping')));
-$publicWidgetActions = ['widget_config', 'widget_chat', 'widget_verify_install', 'widget_lead_submit', 'billing_plans', 'website_analyze_preview', 'billing_webhook', 'account_invite_preview', 'account_invite_accept'];
+$publicWidgetActions = ['ping', 'health', 'widget_config', 'widget_chat', 'widget_verify_install', 'widget_lead_submit', 'billing_plans', 'website_analyze_preview', 'billing_webhook', 'account_invite_preview', 'account_invite_accept'];
 
 if (in_array($action, $publicWidgetActions, true)) {
     // Public embeddable widget endpoints support cross-origin customer domains while visitor identity stays scoped by HMAC token
@@ -253,7 +253,7 @@ function novaSaasDispatchLeadWebhook($store, $orgId, $assistantId, $lead) {
 // =====================================================================
 // 1. PUBLIC UTILITIES & PRICING CATALOG
 // =====================================================================
-if ($action === 'ping') {
+if ($action === 'ping' || $action === 'health') {
     $ss = $store->loadSaasSettings();
     echo json_encode([
         'ok' => true,
@@ -374,6 +374,10 @@ if ($action === 'register') {
         'New SaaS Registration & 14-Day Trial',
         "{$company} ({$email}) registered on the 14-day Free Trial sandbox.",
         $orgId, '', 'customers', 'info', ['email' => $email, 'company' => $company]
+    );
+    dnNotifyOwnerSafely($dataDir, 'NOVA_SAAS_REGISTER', "New NOVA SaaS Trial: {$company}",
+        '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;"><h2 style="color:#818cf8;margin-top:0;">New NOVA SaaS Registration</h2><p><strong>Organization:</strong> ' . htmlspecialchars($company) . '<br><strong>Org ID:</strong> ' . htmlspecialchars($orgId) . '</p><p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Inspect in Super Admin &rarr;</a></p></div>',
+        ['orgId' => $orgId]
     );
     $tok = novaSaasIssueUserToken($userRow, $dataDir);
     echo json_encode([
@@ -1502,6 +1506,10 @@ if ($action === 'billing_manual_submit') {
         "{$auth['org']['name']} submitted {$method} ref #{$ref} for {$plan['name']} (\${$usd}). Pending admin verification.",
         $auth['org']['id'], '', 'manual-payments', 'warning', ['claimId' => $claim['id'], 'reference' => $ref]
     );
+    dnNotifyOwnerSafely($dataDir, 'NOVA_SAAS_MANUAL_PAYMENT', "NOVA SaaS Payment Claim ({$plan['name']})",
+        '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;"><h2 style="color:#fbbf24;margin-top:0;">NOVA SaaS Manual Payment Proof</h2><p><strong>Organization:</strong> ' . htmlspecialchars($auth['org']['name']) . '<br><strong>Plan:</strong> ' . htmlspecialchars($plan['name']) . '<br><strong>Claim ID:</strong> ' . htmlspecialchars($claim['id']) . '</p><p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Verify in Super Admin &rarr;</a></p></div>',
+        ['claimId' => $claim['id'], 'orgId' => $auth['org']['id']]
+    );
     echo json_encode(['ok' => true, 'claim' => $claim, 'message' => 'Payment proof submitted for manual Super Admin verification. Plan activates once verified.']);
     exit;
 }
@@ -1520,6 +1528,10 @@ if ($action === 'support_ticket_create') {
     ];
     $store->insert('support_tickets', $tkt);
     $store->pushAdminNotification('support_ticket', 'New Support Ticket', "{$auth['org']['name']}: {$tkt['subject']}", $auth['org']['id'], '', 'support', 'warning');
+    dnNotifyOwnerSafely($dataDir, 'NOVA_SAAS_SUPPORT_TICKET', "NOVA SaaS Support Ticket ({$tkt['priority']})",
+        '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;"><h2 style="color:#818cf8;margin-top:0;">New NOVA SaaS Support Ticket</h2><p><strong>Organization:</strong> ' . htmlspecialchars($auth['org']['name']) . '<br><strong>Ticket ID:</strong> ' . htmlspecialchars($tkt['id']) . '<br><strong>Priority:</strong> ' . htmlspecialchars($tkt['priority']) . '</p><p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Reply in Super Admin &rarr;</a></p></div>',
+        ['ticketId' => $tkt['id'], 'orgId' => $auth['org']['id']]
+    );
     echo json_encode(['ok' => true, 'ticket' => $tkt]);
     exit;
 }

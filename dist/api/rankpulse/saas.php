@@ -314,6 +314,12 @@ function rpRegisterSaasUser(string $dataDir, string $name, string $email, string
     $user = ['id' => $id, 'email' => $emailClean, 'name' => $nameClean, 'role' => 'USER', 'plan' => 'free'];
     $token = rpIssueUserToken($user, $dataDir);
     rpSetUserCookie($token);
+    if (function_exists('dnNotifyOwnerSafely')) {
+        dnNotifyOwnerSafely($dataDir, 'RANKPULSE_REGISTER', 'New RankPulse AI SaaS User Signup',
+            '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;"><h2 style="color:#818cf8;margin-top:0;">New RankPulse SaaS User</h2><p><strong>User ID:</strong> ' . htmlspecialchars($id) . '<br><strong>Plan:</strong> Free Preview</p><p><a href="https://digitalsnova.com/admin/rankpulse/" style="color:#a5b4fc;">Open RankPulse Admin &rarr;</a></p></div>',
+            ['userId' => $id]
+        );
+    }
     return ['token' => $token, 'user' => $user];
 }
 
@@ -593,6 +599,13 @@ function rpCreateCheckoutOrManualRequest(string $dataDir, array $actor, string $
         ->execute([$reqId, $actor['userId'], $planId, 'bank_transfer', $plan['priceUsd'], substr($reference, 0, 120), substr($notes, 0, 400), 'pending', $now]);
     $pdo->prepare('UPDATE rp_users SET subscription_status = ?, updated_at = ? WHERE id = ? AND plan = "free"')
         ->execute(['pending_manual', $now, $actor['userId']]);
+
+    if (function_exists('dnNotifyOwnerSafely')) {
+        dnNotifyOwnerSafely($dataDir, 'RANKPULSE_PAYMENT_CLAIM', "RankPulse Upgrade Claim ({$plan['name']})",
+            '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;"><h2 style="color:#fbbf24;margin-top:0;">RankPulse Manual Payment Claim</h2><p><strong>Request ID:</strong> ' . htmlspecialchars($reqId) . '<br><strong>Plan:</strong> ' . htmlspecialchars($plan['name']) . ' ($' . intval($plan['priceUsd']) . ')</p><p><a href="https://digitalsnova.com/admin/rankpulse/" style="color:#a5b4fc;">Review in RankPulse Admin &rarr;</a></p></div>',
+            ['requestId' => $reqId, 'plan' => $planId]
+        );
+    }
 
     return [
         'mode' => 'manual_pending',
