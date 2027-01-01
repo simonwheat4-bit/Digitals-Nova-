@@ -154,15 +154,18 @@ export default function PortalAuthModal({
     setError('');
     setLoading(true);
     try {
-      const r = await fetch('/api/sync.php?action=forgot_password', {
+      const r = await fetch('/api/sync.php?action=send_recovery_otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: otpIdent.trim() })
       });
       const d = await r.json();
       if (!r.ok || d?.success === false) {
-        if (onRequestPasswordReset) await onRequestPasswordReset({ username: otpIdent.trim() });
-        setOtpInfo('If your account matches, a recovery request or 6-digit code was sent.');
+        if (d?.noEmail) {
+          setOtpInfo(d.error || 'Admin password reset request created.');
+        } else {
+          setError(d?.error || 'Could not find matching account for recovery.');
+        }
       } else {
         setOtpInfo(d?.message || '6-digit verification code sent.');
         setOtpStep('VERIFY');

@@ -514,6 +514,39 @@ if ($action === 'account_invite_accept') {
     exit;
 }
 
+if ($action === 'verify_email') {
+    $rawTok = trim((string)($_GET['token'] ?? ($_GET['verify_email'] ?? ($body['token'] ?? ''))));
+    if (!function_exists('dnVerifyEmailToken')) novaSaasJsonErr('Verification service unavailable.', 500);
+    $res = dnVerifyEmailToken($dataDir, $rawTok);
+    if (empty($res['ok'])) novaSaasJsonErr($res['error'] ?? 'Verification token invalid or expired.', 400);
+    $recId = (string)($res['recordId'] ?? '');
+    if ($recId !== '') {
+        $store->updateWhere('ai_users', ['id' => $recId], ['email_verified' => 1]);
+    }
+    echo json_encode(['ok' => true, 'email' => $res['email'] ?? '', 'message' => 'Email verified successfully.']);
+    exit;
+}
+
+if ($action === 'resend_verification') {
+    $auth = novaSaasRequireAuth($dataDir, $store, $body);
+    $u = $auth['user'];
+    $vTok = function_exists('dnCreateEmailVerificationToken') ? dnCreateEmailVerificationToken($dataDir, 'nova_saas', (string)$u['id'], (string)$u['email'], (string)$u['name']) : '';
+    if ($vTok !== '' && function_exists('dnSendTransactionalEmail') && function_exists('dnBuildTransactionalEmailHtml')) {
+        $verifyUrl = 'https://digitalsnova.com/nova-ai/studio/?verify_email=' . urlencode($vTok);
+        $html = dnBuildTransactionalEmailHtml(
+            'Verify Your NOVA AI Studio Email',
+            'Hello ' . $u['name'] . ',',
+            ['Confirm your email address below to verify your NOVA AI Studio account.'],
+            ['Email' => $u['email']],
+            ['label' => 'Verify Email Address', 'url' => $verifyUrl]
+        );
+        $deliv = dnSendTransactionalEmail($dataDir, 'NOVA_VERIFY', (string)$u['email'], 'Verify your NOVA AI Studio email', $html, ['userId' => $u['id']]);
+        echo json_encode(['ok' => true, 'delivery' => $deliv]);
+        exit;
+    }
+    novaSaasJsonErr('Unable to queue verification email.', 500);
+}
+
 if ($action === 'me') {
     $auth = novaSaasRequireAuth($dataDir, $store, $body);
     $sub = $store->findOne('subscriptions', ['organization_id' => $auth['org']['id']]);

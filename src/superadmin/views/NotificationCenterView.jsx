@@ -45,6 +45,7 @@ export default function NotificationCenterView({
   const [ownerEmail, setOwnerEmail] = useState('digitalsnovaofficial@gmail.com');
   const [loadingLeads, setLoadingLeads] = useState(false);
   const [retryingEmails, setRetryingEmails] = useState(false);
+  const [testingEmail, setTestingEmail] = useState(false);
   const [retryFeedback, setRetryFeedback] = useState('');
 
   const loadTickets = async () => {
@@ -86,6 +87,29 @@ export default function NotificationCenterView({
       }
     } catch {}
     setLoadingLeads(false);
+  };
+
+  const handleSendTestEmail = async () => {
+    setTestingEmail(true);
+    setRetryFeedback('');
+    try {
+      const tok = localStorage.getItem('dn_nova_auth_token') || '';
+      const r = await fetch('/api/sync.php?action=test_email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(tok ? { Authorization: `Bearer ${tok}` } : {})
+        },
+        credentials: 'include',
+        body: JSON.stringify({ to: ownerEmail || 'digitalsnovaofficial@gmail.com' })
+      });
+      const d = await r.json();
+      setRetryFeedback(d?.message || (d?.success ? 'Test email delivered.' : 'Test email failed.'));
+      await loadLeadsAndEmailQueue();
+    } catch {
+      setRetryFeedback('Network error running SMTP test.');
+    }
+    setTestingEmail(false);
   };
 
   const handleRetryFailedEmails = async () => {
@@ -294,16 +318,36 @@ export default function NotificationCenterView({
               </p>
               {retryFeedback && <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">{retryFeedback}</p>}
             </div>
-            <button
-              type="button"
-              disabled={retryingEmails}
-              onClick={handleRetryFailedEmails}
-              className="px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{retryingEmails ? 'Retrying...' : 'Retry Failed Emails'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={testingEmail}
+                onClick={handleSendTestEmail}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>{testingEmail ? 'Sending Test...' : 'Send Test Email'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={retryingEmails}
+                onClick={handleRetryFailedEmails}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{retryingEmails ? 'Retrying...' : 'Retry Failed Emails'}</span>
+              </button>
+            </div>
           </div>
+
+          {!smtpConfigured && smtpConfigured !== null && (
+            <div className="dn-ent-card p-4 border-l-4 border-l-amber-500 text-xs space-y-1.5">
+              <div className="font-bold text-slate-900 dark:text-white">Gmail SMTP Credentials Needed in Hostinger `.env`</div>
+              <p className="text-slate-600 dark:text-slate-300">
+                Set a freshly generated 16-character Google App Password (after revoking any older App Password) in your protected server `.env` outside `public_html` (`DIGITALSNOVA_SMTP_HOST=ssl://smtp.gmail.com`, `DIGITALSNOVA_SMTP_PORT=465`, `DIGITALSNOVA_SMTP_USER=digitalsnovaofficial@gmail.com`, `DIGITALSNOVA_SMTP_PASS=...`), then click <strong>Send Test Email</strong> and <strong>Retry Failed Emails</strong>.
+              </p>
+            </div>
+          )}
 
           <div className="dn-ent-card p-4 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Captured Website & Tool Leads ({leads.length})</h3>

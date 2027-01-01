@@ -306,19 +306,30 @@ if ($action === 'save_payment_settings') {
 // 2. TEST EMAIL & BROADCAST
 // ==============================================================================
 if ($action === 'test_email' || $action === 'send_test_email') {
-    $testTo = !empty($_GET['to']) ? $_GET['to'] : (!empty($body['to']) ? $body['to'] : 'digitalsnovaofficial@gmail.com');
-    $testSubject = 'Welcome to DigitalsNova - Your Cloud POS Portal is Ready! [SMTP TEST]';
-    $testBody = '<div style="font-family: Arial, sans-serif; background: #030712; color: #fff; padding: 20px; border-radius: 12px; border: 1px solid #00e5ff;">'
-        . '<h2 style="color: #00e5ff;">DigitalsNova Gmail SMTP Test Successful</h2>'
-        . '<p>Gmail SMTP (smtp.gmail.com:465 SSL) is actively working and connected!</p>'
-        . '<p>Recipient: ' . htmlspecialchars($testTo) . '<br>Server time: ' . date('c') . '</p>'
-        . '</div>';
-    $ok = dnSendGmailSmtp($testTo, $testSubject, $testBody);
+    dnRequireSuperAdminAuth($dataDir);
+    $testTo = trim((string)(!empty($_GET['to']) ? $_GET['to'] : (!empty($body['to']) ? $body['to'] : 'digitalsnovaofficial@gmail.com')));
+    $testSubject = 'DigitalsNova SMTP Verification Test';
+    $testBody = dnBuildTransactionalEmailHtml(
+        'Gmail SMTP Delivery Verified',
+        'Assalam-o-Alaikum,',
+        [
+            'This test confirms authenticated Gmail SMTP delivery for DigitalsNova customer welcome emails, email verification links, password recovery codes, and owner notifications.'
+        ],
+        [
+            'Recipient' => $testTo,
+            'Sender' => dnGetSmtpCredentials()['fromEmail'],
+            'SMTP Host' => dnGetSmtpCredentials()['host'] . ':' . dnGetSmtpCredentials()['port'],
+            'Server Time' => date('c'),
+        ]
+    );
+    $delivery = dnSendTransactionalEmail($dataDir, 'SMTP_TEST', $testTo, $testSubject, $testBody, ['triggeredBy' => 'super_admin']);
     echo json_encode([
-        'success' => $ok,
-        'message' => $ok ? "Test email successfully sent to {$testTo} via Gmail SMTP (465 SSL)!" : 'Failed to send email via SMTP',
+        'success' => !empty($delivery['delivered']),
+        'message' => !empty($delivery['delivered']) ? "Test email delivered to {$testTo} via Gmail SMTP." : ('Email queued as failed: ' . ($delivery['lastError'] ?: 'SMTP_ERROR')),
         'recipient' => $testTo,
-        'smtpHost' => 'smtp.gmail.com:465'
+        'lastError' => $delivery['lastError'] ?? '',
+        'smtpHost' => dnGetSmtpCredentials()['host'] . ':' . dnGetSmtpCredentials()['port'],
+        'smtpConfigured' => dnIsSmtpConfigured()
     ]);
     exit();
 }
@@ -490,22 +501,27 @@ if ($action === 'submit_lead') {
     }
 
     $leadId = 'lead_' . time() . '_' . rand(100, 999);
-    $leadHtml = '<div style="font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px;">'
-        . '<div style="max-width: 600px; margin: 0 auto; background: #1e293b; border: 1px solid #4f46e5; border-radius: 14px; padding: 24px;">'
-        . '<h2 style="color: #818cf8; margin-top: 0;">' . htmlspecialchars($source === 'QUOTE_FORM' ? 'New Quote Request' : 'New Contact Inquiry') . '</h2>'
-        . '<p><strong>Ref ID:</strong> ' . htmlspecialchars($leadId) . '<br>'
-        . '<strong>Name:</strong> ' . htmlspecialchars($name) . '<br>'
-        . '<strong>Email:</strong> ' . htmlspecialchars($email) . '<br>'
-        . '<strong>Phone:</strong> ' . htmlspecialchars($phone ?: 'N/A') . '<br>'
-        . '<strong>Company:</strong> ' . htmlspecialchars($company ?: 'N/A') . '<br>'
-        . '<strong>Services:</strong> ' . htmlspecialchars(!empty($servicesList) ? implode(', ', $servicesList) : 'General Inquiry') . '<br>'
-        . ($budget ? '<strong>Budget:</strong> ' . htmlspecialchars($budget) . '<br>' : '')
-        . ($timeline ? '<strong>Timeline:</strong> ' . htmlspecialchars($timeline) . '<br>' : '')
-        . ($preferredDate ? '<strong>Preferred Slot:</strong> ' . htmlspecialchars($preferredDate . ($preferredWindow ? " ({$preferredWindow})" : '') . ($timezone ? " [{$timezone}]" : '')) . '<br>' : '')
-        . ($website ? '<strong>Website:</strong> ' . htmlspecialchars($website) . '<br>' : '')
-        . ($sourcePage ? '<strong>Source Page:</strong> ' . htmlspecialchars($sourcePage) . '<br>' : '')
-        . '<strong>Notes / Message:</strong><br>' . nl2br(htmlspecialchars($message ?: '(None)')) . '</p>'
-        . '</div></div>';
+    $leadHtml = dnBuildTransactionalEmailHtml(
+        $source === 'QUOTE_FORM' ? 'New Quote Request Received' : 'New Website Contact Inquiry',
+        'New Inbound Inquiry (' . $leadId . ')',
+        [
+            'A visitor submitted an inquiry on digitalsnova.com.',
+            $message !== '' ? ('Message: ' . $message) : 'No additional notes entered.'
+        ],
+        array_filter([
+            'Reference ID' => $leadId,
+            'Name' => $name,
+            'Email' => $email,
+            'Phone' => $phone ?: 'N/A',
+            'Company' => $company ?: 'N/A',
+            'Services' => !empty($servicesList) ? implode(', ', $servicesList) : 'General Inquiry',
+            'Budget' => $budget ?: null,
+            'Timeline' => $timeline ?: null,
+            'Preferred Slot' => $preferredDate ? ($preferredDate . ($preferredWindow ? " ({$preferredWindow})" : '') . ($timezone ? " [{$timezone}]" : '')) : null,
+            'Website' => $website ?: null,
+            'Source Page' => $sourcePage ?: null,
+        ])
+    );
 
     $mailResult = dnNotifyOwnerSafely($dataDir, 'WEBSITE_LEAD_' . $source, "New Website Lead ({$source}): {$name}", $leadHtml, [
         'leadId' => $leadId,
@@ -513,6 +529,21 @@ if ($action === 'submit_lead') {
         'replyToEmail' => $email,
         'replyToName' => $name,
     ]);
+
+    $visitorAckHtml = dnBuildTransactionalEmailHtml(
+        'We Received Your Inquiry',
+        'Hello ' . $name . ',',
+        [
+            'Thank you for contacting DigitalsNova. Our team has received your inquiry (Reference: ' . $leadId . ') and will respond within 1 business day.',
+            'You can also reply directly to this email or reach us on WhatsApp at +92 349 2116670.'
+        ],
+        [
+            'Reference ID' => $leadId,
+            'Topic' => !empty($servicesList) ? implode(', ', $servicesList) : 'General Consultation',
+        ],
+        ['label' => 'Visit DigitalsNova', 'url' => 'https://digitalsnova.com/']
+    );
+    dnSendTransactionalEmail($dataDir, 'WEBSITE_INQUIRY_RECEIPT', $email, 'We received your DigitalsNova inquiry (' . $leadId . ')', $visitorAckHtml, ['leadId' => $leadId, 'source' => $source]);
 
     $lead = [
         'id' => $leadId,
@@ -2361,18 +2392,20 @@ if ($action === 'run_midnight_cron') {
     dnWriteJsonFile($tenantsFile, $tenants);
     syncToSecondaryDataDirs('tenants.json', $tenants);
 
+    $retrySummary = function_exists('dnRetryOwnerEmailQueue') ? dnRetryOwnerEmailQueue($dataDir, 25) : ['retried' => 0, 'delivered' => 0];
+
     $cronLogs = dnReadUnifiedJson($cronLogsFile, 'cron_logs.json', []);
     $entry = [
         'id' => 'cron_' . time(),
         'timestamp' => date('c'),
-        'summary' => 'Advanced ' . count($tenants) . " tenant billing cycles (+1 Day). Grace: {$graceCount} • Locked: {$lockedCount}."
+        'summary' => 'Advanced ' . count($tenants) . " tenant billing cycles (+1 Day). Grace: {$graceCount} • Locked: {$lockedCount}. Retried emails: " . ($retrySummary['retried'] ?? 0) . ' (delivered: ' . ($retrySummary['delivered'] ?? 0) . ').'
     ];
     array_unshift($cronLogs, $entry);
     $cronLogs = array_slice($cronLogs, 0, 50);
     dnWriteJsonFile($cronLogsFile, $cronLogs);
     syncToSecondaryDataDirs('cron_logs.json', $cronLogs);
 
-    echo json_encode(['success' => true, 'log' => $entry, 'tenants' => $tenants]);
+    echo json_encode(['success' => true, 'log' => $entry, 'emailRetry' => $retrySummary, 'tenants' => $tenants]);
     exit();
 }
 
