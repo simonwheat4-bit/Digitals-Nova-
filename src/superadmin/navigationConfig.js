@@ -413,6 +413,15 @@ export const SUPERADMIN_GROUPS = [
         keywords: ['webhooks', 'cron', 'jobs', 'midnight']
       },
       {
+        id: 'platform-backups',
+        label: 'Backups & Cleanup',
+        path: '/super-admin/platform/backups',
+        workspace: 'platform',
+        icon: 'ShieldCheck',
+        description: 'Create server snapshots and safely remove verified QA/test accounts.',
+        keywords: ['backup', 'snapshot', 'cleanup', 'qa accounts', 'inventory']
+      },
+      {
         id: 'platform-settings',
         label: 'System Settings',
         path: '/super-admin/platform/settings',

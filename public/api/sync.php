@@ -374,10 +374,17 @@ if ($action === 'clear_notifications' || $action === 'clear_feed') {
 if ($action === 'owner_email_queue' || $action === 'retry_owner_emails' || $action === 'get_leads') {
     dnRequireSuperAdminAuth($dataDir);
     if ($action === 'retry_owner_emails') {
-        $res = dnRetryOwnerEmailQueue($dataDir, 15);
+        $res = dnRetryOwnerEmailQueue($dataDir, 20);
         echo json_encode(['success' => true] + $res);
         exit();
     }
+    $smtpCfg = function_exists('dnGetSmtpCredentials') ? dnGetSmtpCredentials() : ['configured' => false, 'host' => '', 'port' => 0, 'fromEmail' => '', 'provider' => 'unknown'];
+    $txQ = dnReadJsonFile($dataDir . '/transactional_email_queue.json', []);
+    $safeTx = array_map(function($item) {
+        unset($item['htmlBody'], $item['dedupSig']);
+        return $item;
+    }, array_slice(is_array($txQ) ? $txQ : [], 0, 150));
+
     if ($action === 'get_leads') {
         $leads = dnReadUnifiedJson($leadsFile, 'leads.json', []);
         $q = dnReadJsonFile($dataDir . '/owner_email_queue.json', []);
@@ -389,7 +396,12 @@ if ($action === 'owner_email_queue' || $action === 'retry_owner_emails' || $acti
             'success' => true,
             'leads' => array_slice(is_array($leads) ? $leads : [], 0, 150),
             'queue' => $safeList,
-            'smtpConfigured' => function_exists('dnIsSmtpConfigured') ? dnIsSmtpConfigured() : false,
+            'transactionalQueue' => $safeTx,
+            'smtpConfigured' => !empty($smtpCfg['configured']),
+            'smtpProvider' => $smtpCfg['provider'] ?? 'unknown',
+            'smtpFrom' => $smtpCfg['fromEmail'] ?? '',
+            'smtpHost' => $smtpCfg['host'] ?? '',
+            'smtpPort' => intval($smtpCfg['port'] ?? 0),
             'ownerEmail' => dnGetBrandContactConfig()['ownerNotificationEmail'],
         ]);
         exit();
@@ -402,7 +414,12 @@ if ($action === 'owner_email_queue' || $action === 'retry_owner_emails' || $acti
     echo json_encode([
         'success' => true,
         'queue' => $safeList,
-        'smtpConfigured' => function_exists('dnIsSmtpConfigured') ? dnIsSmtpConfigured() : false,
+        'transactionalQueue' => $safeTx,
+        'smtpConfigured' => !empty($smtpCfg['configured']),
+        'smtpProvider' => $smtpCfg['provider'] ?? 'unknown',
+        'smtpFrom' => $smtpCfg['fromEmail'] ?? '',
+        'smtpHost' => $smtpCfg['host'] ?? '',
+        'smtpPort' => intval($smtpCfg['port'] ?? 0),
         'ownerEmail' => dnGetBrandContactConfig()['ownerNotificationEmail'],
     ]);
     exit();
@@ -799,36 +816,66 @@ if ($action === 'register_tenant' || $action === 'register') {
     dnWriteJsonFile($notifsFile, $notifications);
     syncToSecondaryDataDirs('notifications.json', $notifications);
 
+    $emailDelivery = null;
     if ($ownerEmail !== '' && filter_var($ownerEmail, FILTER_VALIDATE_EMAIL)) {
-        $clientSubject = 'Welcome to DigitalsNova - Your Cloud POS Portal is Ready!';
-        $clientHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
-            . '<body style="font-family: Arial, sans-serif; background-color: #030712; color: #f8fafc; padding: 24px; margin: 0;">'
-            . '<div style="max-width: 600px; margin: 0 auto; background: #0b132b; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden;">'
-            . '<div style="background: linear-gradient(135deg, #0f172a, #1e3a8a); padding: 28px 24px; text-align: center; border-bottom: 2px solid #00e5ff;">'
-            . '<h1 style="color: #00e5ff; font-size: 24px; margin: 0 0 6px 0; font-weight: 900;">DigitalsNova Cloud POS</h1>'
-            . '<p style="color: #94a3b8; font-size: 13px; margin: 0;">High-Performance Multi-Tenant Retail & Clinical SaaS</p></div>'
-            . '<div style="padding: 28px 24px;">'
-            . '<h2 style="color: #ffffff; font-size: 18px; margin-top: 0;">Assalam-o-Alaikum, ' . htmlspecialchars($ownerName) . '!</h2>'
-            . '<p style="color: #cbd5e1; font-size: 14px; line-height: 1.6;">Your dedicated cloud business portal for <strong>' . htmlspecialchars($storeName) . '</strong> is active on <strong>' . htmlspecialchars($planName) . '</strong>.</p>'
-            . '<div style="background: #020617; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin: 24px 0;">'
-            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Store:</strong> ' . htmlspecialchars($storeName) . '</p>'
-            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Login Username:</strong> <code>' . htmlspecialchars($adminUser) . '</code></p>'
-            . '<p style="margin: 6px 0; font-size: 13px; color: #e2e8f0;"><strong>Password:</strong> Use the password you set during registration.</p></div>'
-            . '<div style="text-align: center; margin: 30px 0;"><a href="https://digitalsnova.com/portal/?store=' . urlencode($subdomain) . '" style="background: linear-gradient(135deg, #00e5ff, #0077b6); color: #020617; font-weight: 900; font-size: 15px; padding: 14px 32px; text-decoration: none; border-radius: 10px; display: inline-block;">Launch Cloud POS Portal &rarr;</a></div>'
-            . '</div></div></body></html>';
-        dnSendGmailSmtp($ownerEmail, $clientSubject, $clientHtml);
+        $vToken = dnCreateEmailVerificationToken($dataDir, 'pos_tenant', (string)$record['id'], $ownerEmail, $ownerName);
+        $verifyUrl = 'https://digitalsnova.com/portal/?store=' . urlencode($subdomain) . '&verify_email=' . urlencode($vToken);
+        $portalUrl = 'https://digitalsnova.com/portal/?store=' . urlencode($subdomain);
+        $clientSubject = 'Welcome to DigitalsNova - Confirm your email and open your portal';
+        $clientHtml = dnBuildTransactionalEmailHtml(
+            'Your Cloud Workspace is Ready',
+            'Assalam-o-Alaikum, ' . $ownerName . '!',
+            [
+                'Your DigitalsNova Cloud workspace for ' . $storeName . ' has been created on the ' . $planName . ' plan.',
+                'Please verify your email address below to activate account recovery and billing alerts, then launch your portal anytime.'
+            ],
+            [
+                'Business Name' => $storeName,
+                'Store ID / Subdomain' => $subdomain,
+                'Suite Vertical' => $vertical,
+                'Login Username' => $adminUser,
+                'Plan' => $planName,
+            ],
+            [
+                'label' => 'Verify Email & Open Portal',
+                'url' => $verifyUrl,
+                'secondaryUrl' => $portalUrl,
+                'secondaryLabel' => $portalUrl,
+            ]
+        );
+        $emailDelivery = dnSendTransactionalEmail($dataDir, 'POS_WELCOME', $ownerEmail, $clientSubject, $clientHtml, [
+            'tenantId' => $record['id'],
+            'subdomain' => $subdomain,
+            'vertical' => $vertical,
+        ]);
     }
 
-    $adminHtml = '<div style="font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; border: 1px solid #4f46e5; border-radius: 14px;">'
-        . '<h2 style="color: #818cf8; margin-top: 0;">New POS/HMS Workspace Provisioned</h2>'
-        . '<p><strong>Store:</strong> ' . htmlspecialchars($storeName) . ' (' . htmlspecialchars($subdomain) . ')<br>'
-        . '<strong>Vertical:</strong> ' . htmlspecialchars($vertical) . '<br>'
-        . '<strong>Plan:</strong> ' . htmlspecialchars($planName) . '</p>'
-        . '<p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Open Super Admin Portal &rarr;</a></p></div>';
-    dnNotifyOwnerSafely($dataDir, 'POS_TENANT_REGISTER', "New Workspace Provisioned: {$storeName} [{$planName}]", $adminHtml, [
+    $adminHtml = dnBuildTransactionalEmailHtml(
+        'New POS/HMS Workspace Provisioned',
+        'New Customer Registration Alert',
+        [
+            'A new business workspace was provisioned on DigitalsNova Cloud POS & HMS.'
+        ],
+        [
+            'Business Name' => $storeName . ' (' . $subdomain . ')',
+            'Owner Name' => $ownerName,
+            'Owner Email' => $ownerEmail ?: 'Not provided',
+            'Owner Phone' => $ownerPhone ?: 'Not provided',
+            'Suite Vertical' => $vertical,
+            'Selected Plan' => $planName,
+            'Customer Email Status' => $emailDelivery['status'] ?? 'not_applicable',
+        ],
+        [
+            'label' => 'Inspect in Super Admin',
+            'url' => 'https://digitalsnova.com/super-admin',
+        ]
+    );
+    $ownerNotify = dnNotifyOwnerSafely($dataDir, 'POS_TENANT_REGISTER', "New Workspace Provisioned: {$storeName} [{$planName}]", $adminHtml, [
         'tenantId' => $record['id'],
         'subdomain' => $subdomain,
         'vertical' => $vertical,
+        'replyToEmail' => $ownerEmail,
+        'replyToName' => $ownerName,
     ]);
 
     $regTokenUser = [
@@ -849,11 +896,13 @@ if ($action === 'register_tenant' || $action === 'register') {
     if (isset($safeTenant['adminUser']) && is_array($safeTenant['adminUser'])) unset($safeTenant['adminUser']['password']);
     echo json_encode([
         'success' => true,
-        'message' => 'Tenant registered, synced, and owner notification queued.',
+        'message' => 'Tenant registered, synced, and notifications processed.',
         'tenant' => $safeTenant,
         'user' => $safeTenant['adminUser'] ?? $regTokenUser,
         'novaToken' => $novaToken,
-        'notification' => $notif
+        'notification' => $notif,
+        'emailDelivery' => $emailDelivery,
+        'ownerNotification' => $ownerNotify
     ]);
     exit();
 }
@@ -1480,13 +1529,23 @@ if ($action === 'send_recovery_otp') {
     ];
     dnWriteJsonFile($otpTokensFile, $tokens);
 
-    $mailHtml = '<div style="font-family: Arial, sans-serif; background: #030712; color: #f8fafc; padding: 24px;">'
-        . '<div style="max-width: 520px; margin: 0 auto; background: #0b132b; border: 1px solid #00e5ff; border-radius: 14px; padding: 24px;">'
-        . '<h2 style="color: #00e5ff; margin-top: 0;">DigitalsNova Password Reset Code</h2>'
-        . '<p>Use this 6-digit verification code to reset the password for <strong>' . htmlspecialchars($targetName) . '</strong>:</p>'
-        . '<div style="background: #020617; border: 2px solid #f59e0b; border-radius: 10px; padding: 16px; text-align: center; font-family: monospace; font-size: 28px; font-weight: 900; letter-spacing: 6px; color: #f59e0b;">' . $otp . '</div>'
-        . '<p style="font-size: 12px; color: #94a3b8; margin-top: 16px;">This code expires in 10 minutes. Do not share this code with anyone.</p></div></div>';
-    dnSendGmailSmtp($targetEmail, 'DigitalsNova Password Recovery Code: ' . $otp, $mailHtml);
+    $mailHtml = dnBuildTransactionalEmailHtml(
+        'Password Recovery Verification Code',
+        'Reset your DigitalsNova password',
+        [
+            'Use the 6-digit verification code below to reset the password for ' . $targetName . '. This code expires in 10 minutes.',
+            'If you did not request a password reset, you can safely ignore this email.'
+        ],
+        [
+            'Account' => $targetName,
+            'Verification Code' => $otp,
+            'Expires In' => '10 minutes',
+        ]
+    );
+    dnSendTransactionalEmail($dataDir, 'POS_PASSWORD_OTP', $targetEmail, 'DigitalsNova Password Recovery Code: ' . $otp, $mailHtml, [
+        'targetId' => $targetId,
+        'targetType' => $targetType,
+    ]);
 
     $parts = explode('@', $targetEmail);
     $uPart = $parts[0] ?? 'user';
@@ -1692,12 +1751,14 @@ if ($action === 'save_staff') {
         $filteredStaff[] = $s;
     }
 
+    $staffEmail = strtolower(trim((string)($staffItem['email'] ?? '')));
     $newStaff = [
         'id' => $incomingId !== '' ? $incomingId : ('staff_' . time()),
         'tenantId' => $tId,
         'subdomain' => $tSub,
         'name' => trim((string)($staffItem['name'] ?? 'POS Cashier')),
         'username' => $cleanUser,
+        'email' => $staffEmail,
         'password' => (string)($staffItem['password'] ?? '123'),
         'role' => 'STAFF',
         'branchId' => !empty($staffItem['branchId']) ? (string)$staffItem['branchId'] : null,
@@ -1717,7 +1778,33 @@ if ($action === 'save_staff') {
     dnWriteJsonFile($deletedStaffFile, $deletedStaff);
     syncToSecondaryDataDirs('deleted_staff.json', $deletedStaff);
 
-    echo json_encode(['success' => true, 'staff' => $newStaff]);
+    if ($incomingId === '' && $staffEmail !== '' && filter_var($staffEmail, FILTER_VALIDATE_EMAIL)) {
+        $inviteHtml = dnBuildTransactionalEmailHtml(
+            'You Were Added as Staff on DigitalsNova',
+            'Hello ' . $newStaff['name'] . ',',
+            [
+                'An administrator added your staff account for workspace "' . $tSub . '".',
+                'Sign in using your scoped staff username below and the temporary password shared by your business admin.'
+            ],
+            [
+                'Staff Username' => $cleanUser,
+                'Workspace' => $tSub,
+                'Assigned Branch' => $newStaff['branchName'] ?: 'All Branches',
+            ],
+            [
+                'label' => 'Open Staff Portal',
+                'url' => 'https://digitalsnova.com/portal/?store=' . urlencode($tSub),
+            ]
+        );
+        dnSendTransactionalEmail($dataDir, 'POS_STAFF_INVITE', $staffEmail, 'Your DigitalsNova Staff Account (' . $cleanUser . ')', $inviteHtml, [
+            'subdomain' => $tSub,
+            'staffId' => $newStaff['id'],
+        ]);
+    }
+
+    $safeStaff = $newStaff;
+    unset($safeStaff['password'], $safeStaff['pin']);
+    echo json_encode(['success' => true, 'staff' => $safeStaff]);
     exit();
 }
 
@@ -4736,6 +4823,179 @@ if (in_array($action, $wsActions, true)) {
         echo json_encode(['success' => true, 'deletedId' => $bId, 'branches' => $ws['branches']]);
         exit();
     }
+}
+
+// ==============================================================================
+// 11. EMAIL VERIFICATION, BACKUP SNAPSHOTS & QA ACCOUNT CLEANUP (PHASE 3)
+// ==============================================================================
+if ($action === 'verify_email') {
+    $tok = trim((string)($body['token'] ?? ($_GET['token'] ?? ($_GET['verify_email'] ?? ''))));
+    $res = dnVerifyEmailToken($dataDir, $tok);
+    if (empty($res['ok'])) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => $res['error'] ?? 'Verification failed.']);
+        exit();
+    }
+    $scope = $res['scope'] ?? '';
+    $recId = $res['recordId'] ?? '';
+    $verifiedAt = date('c');
+    if ($scope === 'pos_tenant' && $recId !== '') {
+        $tenants = dnGetUnifiedTenants($dataDir);
+        foreach ($tenants as &$t) {
+            if (($t['id'] ?? '') === $recId || strtolower((string)($t['email'] ?? '')) === strtolower((string)$res['email'])) {
+                $t['emailVerified'] = true;
+                $t['emailVerifiedAt'] = $verifiedAt;
+            }
+        }
+        unset($t);
+        dnWriteJsonFile($tenantsFile, $tenants);
+        syncToSecondaryDataDirs('tenants.json', $tenants);
+    } elseif ($scope === 'nova_saas' && $recId !== '' && file_exists(__DIR__ . '/nova-saas-db.php')) {
+        require_once __DIR__ . '/nova-saas-db.php';
+        $nsStore = new NovaSaasStore($dataDir);
+        $nsStore->updateWhere('ai_users', ['id' => $recId], ['email_verified' => 1]);
+    }
+    echo json_encode([
+        'success' => true,
+        'scope' => $scope,
+        'email' => $res['email'],
+        'verifiedAt' => $verifiedAt,
+        'message' => 'Your email address has been verified.'
+    ]);
+    exit();
+}
+
+if ($action === 'resend_verification') {
+    $identifier = strtolower(trim((string)($body['email'] ?? ($body['identifier'] ?? ($body['subdomain'] ?? '')))));
+    $tenants = dnGetUnifiedTenants($dataDir);
+    $targetTenant = null;
+    foreach ($tenants as $t) {
+        if (strtolower((string)($t['email'] ?? '')) === $identifier || strtolower((string)($t['subdomain'] ?? '')) === $identifier) {
+            $targetTenant = $t;
+            break;
+        }
+    }
+    if (!$targetTenant || empty($targetTenant['email']) || !filter_var($targetTenant['email'], FILTER_VALIDATE_EMAIL)) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'error' => 'Matching workspace with a valid email was not found.']);
+        exit();
+    }
+    $sub = (string)($targetTenant['subdomain'] ?? 'store');
+    $vTok = dnCreateEmailVerificationToken($dataDir, 'pos_tenant', (string)$targetTenant['id'], (string)$targetTenant['email'], (string)($targetTenant['adminName'] ?? $targetTenant['name']));
+    $verifyUrl = 'https://digitalsnova.com/portal/?store=' . urlencode($sub) . '&verify_email=' . urlencode($vTok);
+    $html = dnBuildTransactionalEmailHtml(
+        'Verify Your DigitalsNova Email Address',
+        'Hello ' . ($targetTenant['adminName'] ?? $targetTenant['name']) . ',',
+        ['Click the button below to verify your email address for ' . ($targetTenant['name'] ?? $sub) . '.'],
+        ['Workspace' => $targetTenant['name'] ?? $sub, 'Email' => $targetTenant['email']],
+        ['label' => 'Verify Email Address', 'url' => $verifyUrl]
+    );
+    $deliv = dnSendTransactionalEmail($dataDir, 'POS_EMAIL_VERIFY', (string)$targetTenant['email'], 'Verify your DigitalsNova email address', $html, ['tenantId' => $targetTenant['id'], 'subdomain' => $sub]);
+    echo json_encode(['success' => true, 'delivery' => $deliv]);
+    exit();
+}
+
+if ($action === 'backup_inventory' || $action === 'create_backup') {
+    dnRequireSuperAdminAuth($dataDir);
+    $tenants = dnGetUnifiedTenants($dataDir);
+    $staff = dnReadUnifiedJson($staffFile, 'staff.json', []);
+    $backupDir = rtrim($dataDir, "/\\") . '/backups';
+    if (!is_dir($backupDir)) @mkdir($backupDir, 0755, true);
+
+    if ($action === 'create_backup' || ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $snapName = 'dn_backup_' . date('Ymd_His') . '.json';
+        $snapPayload = [
+            'createdAt' => date('c'),
+            'tenantsCount' => count($tenants),
+            'staffCount' => count($staff),
+            'tenants' => array_map(function($t) {
+                unset($t['adminPassword'], $t['adminPin']);
+                if (isset($t['adminUser']) && is_array($t['adminUser'])) unset($t['adminUser']['password']);
+                return $t;
+            }, $tenants),
+        ];
+        dnWriteJsonFile($backupDir . '/' . $snapName, $snapPayload);
+    }
+
+    $backups = [];
+    if (is_dir($backupDir)) {
+        foreach (glob($backupDir . '/*.json') ?: [] as $bf) {
+            $backups[] = ['file' => basename($bf), 'sizeBytes' => @filesize($bf) ?: 0, 'modifiedAt' => date('c', @filemtime($bf) ?: time())];
+        }
+        usort($backups, fn($a, $b) => strcmp($b['modifiedAt'], $a['modifiedAt']));
+    }
+
+    $inventory = array_map(function($t) {
+        $sub = strtolower((string)($t['subdomain'] ?? ''));
+        $email = strtolower((string)($t['email'] ?? ''));
+        $name = (string)($t['name'] ?? '');
+        $isQaCandidate = (bool)preg_match('/^(qap|qa_|novaqa|test_|smoke_|dummy|verify)/i', $sub)
+            || (bool)preg_match('/(qap2|novaqa|qa\.test|example\.com|mailinator)/i', $email)
+            || (bool)preg_match('/\b(QA Test|Smoke Test|Verify POS)\b/i', $name);
+        return [
+            'id' => $t['id'] ?? '',
+            'subdomain' => $sub,
+            'name' => $name,
+            'email' => $t['email'] ?? '',
+            'vertical' => $t['vertical'] ?? 'RETAIL_MART',
+            'planType' => $t['planType'] ?? 'TRIAL_3_DAYS',
+            'status' => $t['status'] ?? 'ACTIVE',
+            'createdAt' => $t['createdAt'] ?? '',
+            'classification' => $isQaCandidate ? 'QA_TEST_CANDIDATE' : 'CUSTOMER_OR_STANDARD',
+        ];
+    }, $tenants);
+
+    echo json_encode([
+        'success' => true,
+        'inventory' => $inventory,
+        'backups' => array_slice($backups, 0, 20),
+        'totalTenants' => count($tenants),
+        'qaCandidatesCount' => count(array_filter($inventory, fn($r) => $r['classification'] === 'QA_TEST_CANDIDATE')),
+    ]);
+    exit();
+}
+
+if ($action === 'cleanup_test_accounts') {
+    dnRequireSuperAdminAuth($dataDir);
+    $ids = is_array($body['ids'] ?? null) ? $body['ids'] : [];
+    $ids = array_values(array_filter(array_map('strval', $ids)));
+    if (empty($ids)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Select one or more verified test account IDs to clean up.']);
+        exit();
+    }
+    $tenants = dnGetUnifiedTenants($dataDir);
+    $backupDir = rtrim($dataDir, "/\\") . '/backups';
+    if (!is_dir($backupDir)) @mkdir($backupDir, 0755, true);
+    $snapPath = $backupDir . '/pre_cleanup_' . date('Ymd_His') . '.json';
+    dnWriteJsonFile($snapPath, ['createdAt' => date('c'), 'reason' => 'pre_cleanup_backup', 'tenants' => $tenants]);
+
+    $kept = [];
+    $removed = [];
+    $removedSubs = [];
+    foreach ($tenants as $t) {
+        $tid = (string)($t['id'] ?? '');
+        $sub = strtolower((string)($t['subdomain'] ?? ''));
+        if (in_array($tid, $ids, true) || ($sub !== '' && in_array($sub, $ids, true))) {
+            $removed[] = ['id' => $tid, 'subdomain' => $sub, 'name' => $t['name'] ?? ''];
+            if ($sub !== '') {
+                $removedSubs[] = $sub;
+                dnDeleteWorkspace($dataDir, $sub);
+            }
+        } else {
+            $kept[] = $t;
+        }
+    }
+    dnWriteJsonFile($tenantsFile, $kept);
+    syncToSecondaryDataDirs('tenants.json', $kept);
+    echo json_encode([
+        'success' => true,
+        'backupFile' => basename($snapPath),
+        'removedCount' => count($removed),
+        'removed' => $removed,
+        'remainingCount' => count($kept),
+    ]);
+    exit();
 }
 
 // Default status ping
