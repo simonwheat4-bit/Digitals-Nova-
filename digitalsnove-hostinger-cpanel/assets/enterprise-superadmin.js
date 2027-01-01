@@ -1,12 +1,12 @@
-const $a = () => {
+const Oa = () => {
   if (typeof window < "u" && window.__DN_REACT_RUNTIME?.JSX)
     return window.__DN_REACT_RUNTIME.JSX;
   throw new Error("DigitalsNova Portal JSX runtime is not initialized yet.");
-}, Ie = /* @__PURE__ */ Symbol.for("react.fragment"), e = (...a) => $a().jsx(...a), t = (...a) => $a().jsxs(...a), at = () => {
+}, Ie = /* @__PURE__ */ Symbol.for("react.fragment"), e = (...a) => Oa().jsx(...a), t = (...a) => Oa().jsxs(...a), at = () => {
   if (typeof window < "u" && window.__DN_REACT_RUNTIME?.React)
     return window.__DN_REACT_RUNTIME.React;
   throw new Error("DigitalsNova Portal React runtime is not initialized yet.");
-}, Oa = new Proxy(
+}, za = new Proxy(
   {},
   {
     get(a, n) {
@@ -18,7 +18,7 @@ const $a = () => {
 typeof window < "u" && window.__DN_REACT_RUNTIME?.JSX?.Fragment && window.__DN_REACT_RUNTIME.JSX.Fragment;
 typeof window < "u" && window.__DN_REACT_RUNTIME?.React?.StrictMode && window.__DN_REACT_RUNTIME.React.StrictMode;
 typeof window < "u" && window.__DN_REACT_RUNTIME?.React?.Suspense && window.__DN_REACT_RUNTIME.React.Suspense;
-const si = (...a) => at().createContext(...a), da = (...a) => at().createElement(...a), za = (...a) => at().forwardRef(...a), ii = (...a) => at().useContext(...a), Se = (...a) => at().useEffect(...a), Ne = (...a) => at().useMemo(...a), nt = (...a) => at().useRef(...a), r = (...a) => at().useState(...a);
+const si = (...a) => at().createContext(...a), da = (...a) => at().createElement(...a), Ba = (...a) => at().forwardRef(...a), ii = (...a) => at().useContext(...a), Se = (...a) => at().useEffect(...a), Ne = (...a) => at().useMemo(...a), nt = (...a) => at().useRef(...a), r = (...a) => at().useState(...a);
 const ri = (a) => a?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 function li(a, n, s = []) {
   if (n == null)
@@ -61,11 +61,11 @@ function la(a) {
   return a != null;
 }
 function ci(a, n = {}) {
-  const s = n.attributeNames ?? {}, l = (f) => s[f] ?? f, c = a.size ?? a.width ?? it.width, i = a.size ?? a.height ?? it.height, m = a.aliases?.filter((f) => typeof f == "string" && f.trim() !== "").map((f) => `lucide-${f}`) ?? [], b = [...a.name ? [`lucide-${a.name}`] : [], ...m], o = n.className?.split(" ").filter(Boolean) ?? [], A = n.includeDefaultClasses === !1 ? ca(...o) : ca("lucide", ...b, ...o), y = n.absoluteStrokeWidth ? Number(n.strokeWidth ?? it["stroke-width"]) * Number(a.size ?? a.width ?? it.width) / Number(n.size ?? n.width ?? it.width) : n.strokeWidth ?? it["stroke-width"];
+  const s = n.attributeNames ?? {}, l = (x) => s[x] ?? x, d = a.size ?? a.width ?? it.width, i = a.size ?? a.height ?? it.height, c = a.aliases?.filter((x) => typeof x == "string" && x.trim() !== "").map((x) => `lucide-${x}`) ?? [], g = [...a.name ? [`lucide-${a.name}`] : [], ...c], o = n.className?.split(" ").filter(Boolean) ?? [], P = n.includeDefaultClasses === !1 ? ca(...o) : ca("lucide", ...g, ...o), v = n.absoluteStrokeWidth ? Number(n.strokeWidth ?? it["stroke-width"]) * Number(a.size ?? a.width ?? it.width) / Number(n.size ?? n.width ?? it.width) : n.strokeWidth ?? it["stroke-width"];
   return [
     "svg",
     {
-      ...Object.entries(it).reduce((f, [N, x]) => (f[l(N)] = x, f), {}),
+      ...Object.entries(it).reduce((x, [k, N]) => (x[l(k)] = N, x), {}),
       ..."color" in n && n.color && {
         [l("stroke")]: n.color
       },
@@ -79,19 +79,19 @@ function ci(a, n = {}) {
       ..."height" in n && la(n.height) && {
         [l("height")]: n.height
       },
-      [l("stroke-width")]: y,
-      ...A && {
-        [l("class")]: A
+      [l("stroke-width")]: v,
+      ...P && {
+        [l("class")]: P
       },
-      [l("viewBox")]: `0 0 ${c} ${i}`,
+      [l("viewBox")]: `0 0 ${d} ${i}`,
       ...n.hasA11yProp === !1 ? {
         [l("aria-hidden")]: "true"
       } : {},
       ..."attributes" in n && n.attributes
     },
-    a.node.map((f) => {
-      const [N, x, I] = f, p = n.nonScalingStroke ? { [l("vector-effect")]: "non-scaling-stroke", ...x } : x;
-      return I ? [N, p, I] : [N, p];
+    a.node.map((x) => {
+      const [k, N, M] = x, p = n.nonScalingStroke ? { [l("vector-effect")]: "non-scaling-stroke", ...N } : N;
+      return M ? [k, p, M] : [k, p];
     })
   ];
 }
@@ -113,68 +113,68 @@ const ui = (a) => {
     if (n.startsWith("aria-") || n === "role" || n === "title")
       return !0;
   return !1;
-}, pi = si({}), hi = () => ii(pi), bi = za(
+}, pi = si({}), hi = () => ii(pi), bi = Ba(
   ({
     color: a,
     size: n,
     width: s,
     height: l,
-    strokeWidth: c,
+    strokeWidth: d,
     absoluteStrokeWidth: i,
-    nonScalingStroke: m,
-    className: b = "",
+    nonScalingStroke: c,
+    className: g = "",
     children: o,
-    iconNode: A = [],
-    icon: y = {
-      node: A,
+    iconNode: P = [],
+    icon: v = {
+      node: P,
       aliases: [],
       size: 24
     },
-    ...M
-  }, f) => {
+    ...T
+  }, x) => {
     const {
-      size: N = 24,
-      strokeWidth: x = 2,
-      absoluteStrokeWidth: I = !1,
+      size: k = 24,
+      strokeWidth: N = 2,
+      absoluteStrokeWidth: M = !1,
       nonScalingStroke: p = !1,
-      color: C = "currentColor",
-      className: g = ""
-    } = hi() ?? {}, F = !!o || ui(M), [k, H, D = []] = mi(y, {
-      color: a ?? C,
-      width: s ?? n ?? N,
-      height: l ?? n ?? N,
-      strokeWidth: c ?? x,
-      absoluteStrokeWidth: i ?? I,
-      nonScalingStroke: m ?? p,
-      className: ca(g, b),
+      color: A = "currentColor",
+      className: y = ""
+    } = hi() ?? {}, F = !!o || ui(T), [w, H, E = []] = mi(v, {
+      color: a ?? A,
+      width: s ?? n ?? k,
+      height: l ?? n ?? k,
+      strokeWidth: d ?? N,
+      absoluteStrokeWidth: i ?? M,
+      nonScalingStroke: c ?? p,
+      className: ca(y, g),
       hasA11yProp: F,
-      attributes: M
+      attributes: T
     });
     return da(
-      k,
+      w,
       {
-        ref: f,
+        ref: x,
         ...H
       },
       [
-        ...D.map(([Q, u]) => da(Q, u)),
+        ...E.map(([Y, m]) => da(Y, m)),
         ...Array.isArray(o) ? o : [o]
       ]
     );
   }
 );
 function W(a, n = [], s = []) {
-  const l = typeof a == "string" ? li(a, n, s) : a, c = za(
-    ({ className: i, ...m }, b) => da(bi, {
-      ref: b,
+  const l = typeof a == "string" ? li(a, n, s) : a, d = Ba(
+    ({ className: i, ...c }, g) => da(bi, {
+      ref: g,
       icon: l,
       className: i,
-      ...m
+      ...c
     })
   );
-  return l.name && (c.displayName = di(l.name)), c;
+  return l.name && (d.displayName = di(l.name)), d;
 }
-const Ba = {
+const Fa = {
   name: "activity",
   size: 24,
   node: [
@@ -187,9 +187,9 @@ const Ba = {
     ]
   ]
 };
-Ba.node;
-const gi = W(Ba);
-const Fa = {
+Fa.node;
+const gi = W(Fa);
+const Ua = {
   name: "arrow-left-right",
   size: 24,
   node: [
@@ -199,9 +199,9 @@ const Fa = {
     ["path", { d: "M20 17H4", key: "h6l3hr" }]
   ]
 };
-Fa.node;
-const Ua = W(Fa);
-const Wa = {
+Ua.node;
+const Wa = W(Ua);
+const ja = {
   name: "arrow-left",
   size: 24,
   node: [
@@ -209,9 +209,9 @@ const Wa = {
     ["path", { d: "M19 12H5", key: "x3x0zl" }]
   ]
 };
-Wa.node;
-const yi = W(Wa);
-const ja = {
+ja.node;
+const yi = W(ja);
+const qa = {
   name: "arrow-right",
   size: 24,
   node: [
@@ -219,9 +219,9 @@ const ja = {
     ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
   ]
 };
-ja.node;
-const oa = W(ja);
-const qa = {
+qa.node;
+const oa = W(qa);
+const Ha = {
   name: "barcode",
   size: 24,
   node: [
@@ -232,9 +232,9 @@ const qa = {
     ["path", { d: "M21 5v14", key: "nzette" }]
   ]
 };
-qa.node;
-const Ha = W(qa);
-const Va = {
+Ha.node;
+const Va = W(Ha);
+const Ga = {
   name: "bell",
   size: 24,
   node: [
@@ -248,9 +248,9 @@ const Va = {
     ]
   ]
 };
-Va.node;
-const Mt = W(Va);
-const Ga = {
+Ga.node;
+const Mt = W(Ga);
+const Ka = {
   name: "bell-ring",
   size: 24,
   node: [
@@ -266,9 +266,9 @@ const Ga = {
     ["path", { d: "M4 2C2.8 3.7 2 5.7 2 8", key: "tap9e0" }]
   ]
 };
-Ga.node;
-const va = W(Ga);
-const Ka = {
+Ka.node;
+const xa = W(Ka);
+const Ya = {
   name: "book-open",
   size: 24,
   node: [
@@ -282,9 +282,9 @@ const Ka = {
     ]
   ]
 };
-Ka.node;
-const ma = W(Ka);
-const Ya = {
+Ya.node;
+const ma = W(Ya);
+const Qa = {
   name: "bot",
   size: 24,
   node: [
@@ -296,9 +296,9 @@ const Ya = {
     ["path", { d: "M9 13v2", key: "rq6x2g" }]
   ]
 };
-Ya.node;
-const Vt = W(Ya);
-const Qa = {
+Qa.node;
+const Vt = W(Qa);
+const Ja = {
   name: "boxes",
   size: 24,
   node: [
@@ -334,9 +334,9 @@ const Qa = {
     ["path", { d: "M12 13.5V8", key: "1io7kd" }]
   ]
 };
-Qa.node;
-const xa = W(Qa);
-const Ja = {
+Ja.node;
+const Na = W(Ja);
+const Xa = {
   name: "building-complex",
   size: 24,
   node: [
@@ -354,9 +354,9 @@ const Ja = {
   ],
   aliases: ["building-2"]
 };
-Ja.node;
-const Gt = W(Ja);
-const Xa = {
+Xa.node;
+const Gt = W(Xa);
+const Za = {
   name: "calendar",
   size: 24,
   node: [
@@ -366,9 +366,9 @@ const Xa = {
     ["path", { d: "M3 9h18", key: "1pudct" }]
   ]
 };
-Xa.node;
-const Za = W(Xa);
-const en = {
+Za.node;
+const en = W(Za);
+const tn = {
   name: "chart-column",
   size: 24,
   node: [
@@ -379,9 +379,9 @@ const en = {
   ],
   aliases: ["bar-chart-3"]
 };
-en.node;
-const Ye = W(en);
-const tn = {
+tn.node;
+const Ye = W(tn);
+const an = {
   name: "chart-pie",
   size: 24,
   node: [
@@ -396,16 +396,16 @@ const tn = {
   ],
   aliases: ["pie-chart"]
 };
-tn.node;
-const fi = W(tn);
-const an = {
+an.node;
+const fi = W(an);
+const nn = {
   name: "check",
   size: 24,
   node: [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]
 };
-an.node;
-const rt = W(an);
-const nn = {
+nn.node;
+const rt = W(nn);
+const sn = {
   name: "check-check",
   size: 24,
   node: [
@@ -413,9 +413,9 @@ const nn = {
     ["path", { d: "m22 10-7.5 7.5L13 16", key: "ke71qq" }]
   ]
 };
-nn.node;
-const vi = W(nn);
-const sn = {
+sn.node;
+const vi = W(sn);
+const rn = {
   name: "chef-hat",
   size: 24,
   node: [
@@ -429,30 +429,30 @@ const sn = {
     ["path", { d: "M6 17h12", key: "1jwigz" }]
   ]
 };
-sn.node;
-const rn = W(sn);
-const ln = {
+rn.node;
+const ln = W(rn);
+const on = {
   name: "chevron-down",
   size: 24,
   node: [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]]
 };
-ln.node;
-const _t = W(ln);
-const on = {
+on.node;
+const _t = W(on);
+const dn = {
   name: "chevron-left",
   size: 24,
   node: [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]]
 };
-on.node;
-const dn = W(on);
-const cn = {
+dn.node;
+const cn = W(dn);
+const mn = {
   name: "chevron-right",
   size: 24,
   node: [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]]
 };
-cn.node;
-const Tt = W(cn);
-const mn = {
+mn.node;
+const Tt = W(mn);
+const un = {
   name: "circle-alert",
   size: 24,
   node: [
@@ -462,9 +462,9 @@ const mn = {
   ],
   aliases: ["alert-circle"]
 };
-mn.node;
-const Na = W(mn);
-const un = {
+un.node;
+const ka = W(un);
+const pn = {
   name: "circle-check",
   size: 24,
   node: [
@@ -473,9 +473,9 @@ const un = {
   ],
   aliases: ["check-circle-2"]
 };
-un.node;
-const Ue = W(un);
-const pn = {
+pn.node;
+const Ue = W(pn);
+const hn = {
   name: "circle-pause",
   size: 24,
   node: [
@@ -485,9 +485,9 @@ const pn = {
   ],
   aliases: ["pause-circle"]
 };
-pn.node;
-const ka = W(pn);
-const hn = {
+hn.node;
+const wa = W(hn);
+const bn = {
   name: "circle-question-mark",
   size: 24,
   node: [
@@ -497,9 +497,9 @@ const hn = {
   ],
   aliases: ["help-circle", "circle-help"]
 };
-hn.node;
-const xi = W(hn);
-const bn = {
+bn.node;
+const xi = W(bn);
+const gn = {
   name: "circle-x",
   size: 24,
   node: [
@@ -509,9 +509,9 @@ const bn = {
   ],
   aliases: ["x-circle"]
 };
-bn.node;
-const Ni = W(bn);
-const gn = {
+gn.node;
+const Ni = W(gn);
+const yn = {
   name: "clipboard-list",
   size: 24,
   node: [
@@ -529,9 +529,9 @@ const gn = {
     ["path", { d: "M8 16h.01", key: "18s6g9" }]
   ]
 };
-gn.node;
-const ft = W(gn);
-const yn = {
+yn.node;
+const ft = W(yn);
+const fn = {
   name: "clock",
   size: 24,
   node: [
@@ -539,9 +539,9 @@ const yn = {
     ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }]
   ]
 };
-yn.node;
-const wa = W(yn);
-const fn = {
+fn.node;
+const Sa = W(fn);
+const vn = {
   name: "code-xml",
   size: 24,
   node: [
@@ -551,9 +551,9 @@ const fn = {
   ],
   aliases: ["code-2"]
 };
-fn.node;
-const ki = W(fn);
-const vn = {
+vn.node;
+const ki = W(vn);
+const xn = {
   name: "copy",
   size: 24,
   node: [
@@ -561,9 +561,9 @@ const vn = {
     ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
   ]
 };
-vn.node;
-const Ge = W(vn);
-const xn = {
+xn.node;
+const Ge = W(xn);
+const Nn = {
   name: "cpu",
   size: 24,
   node: [
@@ -583,9 +583,9 @@ const xn = {
     ["rect", { x: "8", y: "8", width: "8", height: "8", rx: "1", key: "z9xiuo" }]
   ]
 };
-xn.node;
-const Nn = W(xn);
-const kn = {
+Nn.node;
+const kn = W(Nn);
+const wn = {
   name: "credit-card",
   size: 24,
   node: [
@@ -594,9 +594,9 @@ const kn = {
     ["path", { d: "M6 14h2", key: "mk7k0u" }]
   ]
 };
-kn.node;
-const Ot = W(kn);
-const wn = {
+wn.node;
+const Ot = W(wn);
+const Sn = {
   name: "crown",
   size: 24,
   node: [
@@ -610,9 +610,9 @@ const wn = {
     ["path", { d: "M5 21h14", key: "11awu3" }]
   ]
 };
-wn.node;
-const Kt = W(wn);
-const Sn = {
+Sn.node;
+const Kt = W(Sn);
+const Cn = {
   name: "dollar-sign",
   size: 24,
   node: [
@@ -620,9 +620,9 @@ const Sn = {
     ["path", { d: "M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", key: "1b0p4s" }]
   ]
 };
-Sn.node;
-const wi = W(Sn);
-const Cn = {
+Cn.node;
+const wi = W(Cn);
+const An = {
   name: "download",
   size: 24,
   node: [
@@ -631,9 +631,9 @@ const Cn = {
     ["path", { d: "m7 10 5 5 5-5", key: "brsn70" }]
   ]
 };
-Cn.node;
-const Qe = W(Cn);
-const An = {
+An.node;
+const Qe = W(An);
+const Pn = {
   name: "external-link",
   size: 24,
   node: [
@@ -642,9 +642,9 @@ const An = {
     ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
   ]
 };
-An.node;
-const Yt = W(An);
-const Pn = {
+Pn.node;
+const Yt = W(Pn);
+const _n = {
   name: "eye-off",
   size: 24,
   node: [
@@ -666,9 +666,9 @@ const Pn = {
     ["path", { d: "m2 2 20 20", key: "1ooewy" }]
   ]
 };
-Pn.node;
-const Si = W(Pn);
-const _n = {
+_n.node;
+const Si = W(_n);
+const In = {
   name: "eye",
   size: 24,
   node: [
@@ -682,9 +682,9 @@ const _n = {
     ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
   ]
 };
-_n.node;
-const Sa = W(_n);
-const In = {
+In.node;
+const Ca = W(In);
+const Rn = {
   name: "file-text",
   size: 24,
   node: [
@@ -701,9 +701,9 @@ const In = {
     ["path", { d: "M16 17H8", key: "z1uh3a" }]
   ]
 };
-In.node;
-const ua = W(In);
-const Rn = {
+Rn.node;
+const ua = W(Rn);
+const Mn = {
   name: "gauge",
   size: 24,
   node: [
@@ -711,9 +711,9 @@ const Rn = {
     ["path", { d: "M3.34 19a10 10 0 1 1 17.32 0", key: "19p75a" }]
   ]
 };
-Rn.node;
-const Ci = W(Rn);
-const Mn = {
+Mn.node;
+const Ci = W(Mn);
+const Tn = {
   name: "globe",
   size: 24,
   node: [
@@ -722,9 +722,9 @@ const Mn = {
     ["path", { d: "M2 12h20", key: "9i4pu4" }]
   ]
 };
-Mn.node;
-const Tn = W(Mn);
-const Dn = {
+Tn.node;
+const Dn = W(Tn);
+const Ln = {
   name: "inbox",
   size: 24,
   node: [
@@ -738,9 +738,9 @@ const Dn = {
     ]
   ]
 };
-Dn.node;
-const Ln = W(Dn);
-const En = {
+Ln.node;
+const En = W(Ln);
+const $n = {
   name: "key-round",
   size: 24,
   node: [
@@ -754,9 +754,9 @@ const En = {
     ["circle", { cx: "16.5", cy: "7.5", r: ".5", fill: "currentColor", key: "w0ekpg" }]
   ]
 };
-En.node;
-const lt = W(En);
-const $n = {
+$n.node;
+const lt = W($n);
+const On = {
   name: "laptop",
   size: 24,
   node: [
@@ -770,9 +770,9 @@ const $n = {
     ["path", { d: "M20.054 15.987H3.946", key: "14rxg9" }]
   ]
 };
-$n.node;
-const Ai = W($n);
-const On = {
+On.node;
+const Ai = W(On);
+const zn = {
   name: "layers",
   size: 24,
   node: [
@@ -800,9 +800,9 @@ const On = {
   ],
   aliases: ["layers-3"]
 };
-On.node;
-const ot = W(On);
-const zn = {
+zn.node;
+const ot = W(zn);
+const Bn = {
   name: "layout-dashboard",
   size: 24,
   node: [
@@ -812,9 +812,9 @@ const zn = {
     ["rect", { width: "7", height: "5", x: "3", y: "16", rx: "1", key: "ldoo1y" }]
   ]
 };
-zn.node;
-const ct = W(zn);
-const Bn = {
+Bn.node;
+const ct = W(Bn);
+const Fn = {
   name: "layout-grid",
   size: 24,
   node: [
@@ -824,17 +824,17 @@ const Bn = {
     ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]
   ]
 };
-Bn.node;
-const pa = W(Bn);
-const Fn = {
+Fn.node;
+const pa = W(Fn);
+const Un = {
   name: "loader-circle",
   size: 24,
   node: [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]],
   aliases: ["loader-2"]
 };
-Fn.node;
-const Pi = W(Fn);
-const Un = {
+Un.node;
+const Pi = W(Un);
+const Wn = {
   name: "lock-open",
   size: 24,
   node: [
@@ -843,9 +843,9 @@ const Un = {
   ],
   aliases: ["unlock"]
 };
-Un.node;
-const Wn = W(Un);
-const jn = {
+Wn.node;
+const jn = W(Wn);
+const qn = {
   name: "lock",
   size: 24,
   node: [
@@ -853,9 +853,9 @@ const jn = {
     ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
   ]
 };
-jn.node;
-const zt = W(jn);
-const qn = {
+qn.node;
+const zt = W(qn);
+const Hn = {
   name: "log-out",
   size: 24,
   node: [
@@ -864,9 +864,9 @@ const qn = {
     ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
   ]
 };
-qn.node;
-const Ca = W(qn);
-const Hn = {
+Hn.node;
+const Aa = W(Hn);
+const Vn = {
   name: "mail",
   size: 24,
   node: [
@@ -874,8 +874,8 @@ const Hn = {
     ["rect", { x: "2", y: "4", width: "20", height: "16", rx: "2", key: "izxlao" }]
   ]
 };
-Hn.node;
-const Vn = W(Hn);
+Vn.node;
+const ha = W(Vn);
 const Gn = {
   name: "menu",
   size: 24,
@@ -886,7 +886,7 @@ const Gn = {
   ]
 };
 Gn.node;
-const ha = W(Gn);
+const ba = W(Gn);
 const Kn = {
   name: "message-square",
   size: 24,
@@ -901,14 +901,14 @@ const Kn = {
   ]
 };
 Kn.node;
-const ba = W(Kn);
+const ga = W(Kn);
 const Yn = {
   name: "minus",
   size: 24,
   node: [["path", { d: "M5 12h14", key: "1ays0h" }]]
 };
 Yn.node;
-const Aa = W(Yn);
+const Pa = W(Yn);
 const Qn = {
   name: "monitor-play",
   size: 24,
@@ -926,7 +926,7 @@ const Qn = {
   ]
 };
 Qn.node;
-const Pa = W(Qn);
+const _a = W(Qn);
 const Jn = {
   name: "moon",
   size: 24,
@@ -941,7 +941,7 @@ const Jn = {
   ]
 };
 Jn.node;
-const ga = W(Jn);
+const ya = W(Jn);
 const Xn = {
   name: "package",
   size: 24,
@@ -1140,7 +1140,7 @@ const ms = {
   ]
 };
 ms.node;
-const _a = W(ms);
+const Ia = W(ms);
 const us = {
   name: "shield-check",
   size: 24,
@@ -1156,7 +1156,7 @@ const us = {
   ]
 };
 us.node;
-const Ia = W(us);
+const Ra = W(us);
 const ps = {
   name: "shield",
   size: 24,
@@ -1317,7 +1317,7 @@ const As = {
   ]
 };
 As.node;
-const ya = W(As);
+const fa = W(As);
 const Ps = {
   name: "tag",
   size: 24,
@@ -1333,7 +1333,7 @@ const Ps = {
   ]
 };
 Ps.node;
-const Ra = W(Ps);
+const Ma = W(Ps);
 const _s = {
   name: "trash",
   size: 24,
@@ -1424,7 +1424,7 @@ const $s = {
   ]
 };
 $s.node;
-const Ma = W($s);
+const Ta = W($s);
 const Os = {
   name: "user-plus",
   size: 24,
@@ -2078,18 +2078,18 @@ const wt = W(Ys), Jt = [
   { oldLocation: "Top Section -> Branding / Remote Config / Install App / Sync", newGroup: "Platform Management", newPage: "System Settings", pageId: "platform-settings" }
 ];
 function qt(a = "", n = "") {
-  const s = String(a || "").split("?")[0].replace(/\/+$/, "").toLowerCase(), c = new URLSearchParams(n || "").get("sub") || "", i = St.find((m) => m.path.toLowerCase() === s);
+  const s = String(a || "").split("?")[0].replace(/\/+$/, "").toLowerCase(), d = new URLSearchParams(n || "").get("sub") || "", i = St.find((c) => c.path.toLowerCase() === s);
   if (i) return i.id;
   if (s.startsWith("/super-admin/nova-saas/")) {
-    const m = s.replace("/super-admin/nova-saas/", "").split("/")[0];
-    return jt[m] || "saas-overview";
+    const c = s.replace("/super-admin/nova-saas/", "").split("/")[0];
+    return jt[c] || "saas-overview";
   }
   if (s === "/super-admin/nova-saas") return "saas-overview";
   if (s.startsWith("/super-admin/nova-ai/")) {
-    const m = s.replace("/super-admin/nova-ai/", "").split("/")[0];
-    return Et[m] || "nova-overview";
+    const c = s.replace("/super-admin/nova-ai/", "").split("/")[0];
+    return Et[c] || "nova-overview";
   }
-  return s === "/super-admin/nova-ai" ? c && Et[c] || "nova-overview" : s === "/super-admin/pos/businesses" ? "pos-all" : s === "/super-admin/pos/restaurant" ? "pos-restaurant" : s === "/super-admin/pos/clinic" ? "pos-clinic" : s === "/super-admin/pos/pharmacy" ? "pos-pharmacy" : s === "/super-admin/pos/retail" ? "pos-retail" : s === "/super-admin/pos/pricing" ? "pos-pricing" : s === "/super-admin/pos/licenses" ? "pos-licenses" : s === "/super-admin/pos/preview" ? "software-preview" : s === "/super-admin/saas/nova-business" ? "saas-nova-business" : s === "/super-admin/finance/expenses" ? "finance-expenses" : s === "/super-admin/finance/gateway" ? "finance-gateway" : s === "/super-admin/platform/notifications" ? "platform-support-notifications" : s === "/super-admin/platform/security" ? "platform-security-audit" : s === "/super-admin/platform/cron" ? "platform-webhooks-cron" : s === "/super-admin/platform/settings" ? "platform-settings" : "overview";
+  return s === "/super-admin/nova-ai" ? d && Et[d] || "nova-overview" : s === "/super-admin/pos/businesses" ? "pos-all" : s === "/super-admin/pos/restaurant" ? "pos-restaurant" : s === "/super-admin/pos/clinic" ? "pos-clinic" : s === "/super-admin/pos/pharmacy" ? "pos-pharmacy" : s === "/super-admin/pos/retail" ? "pos-retail" : s === "/super-admin/pos/pricing" ? "pos-pricing" : s === "/super-admin/pos/licenses" ? "pos-licenses" : s === "/super-admin/pos/preview" ? "software-preview" : s === "/super-admin/saas/nova-business" ? "saas-nova-business" : s === "/super-admin/finance/expenses" ? "finance-expenses" : s === "/super-admin/finance/gateway" ? "finance-gateway" : s === "/super-admin/platform/notifications" ? "platform-support-notifications" : s === "/super-admin/platform/security" ? "platform-security-audit" : s === "/super-admin/platform/cron" ? "platform-webhooks-cron" : s === "/super-admin/platform/settings" ? "platform-settings" : "overview";
 }
 function Rt(a, n = {}) {
   if (a === "dn-saas-navigate") {
@@ -2124,7 +2124,7 @@ function Rt(a, n = {}) {
   }
   return { pageId: "overview", filter: "" };
 }
-function Ta(a) {
+function Da(a) {
   const n = Ve[a] || Ve.overview, s = ["Super Admin"];
   return n.groupLabel && n.groupLabel !== "Overview" && s.push(n.groupLabel), n.subgroupLabel && s.push(n.subgroupLabel), s.push(n.label), s;
 }
@@ -2138,9 +2138,9 @@ function Xs(a, n = [], s = []) {
       subtitle: `${i.groupLabel}${i.subgroupLabel ? " · " + i.subgroupLabel : ""}`,
       pageId: i.id
     }));
-  const c = [];
+  const d = [];
   for (const i of St)
-    [i.label, i.groupLabel, i.subgroupLabel || "", i.description || "", ...i.keywords || []].join(" ").toLowerCase().includes(l) && c.push({
+    [i.label, i.groupLabel, i.subgroupLabel || "", i.description || "", ...i.keywords || []].join(" ").toLowerCase().includes(l) && d.push({
       kind: "page",
       id: i.id,
       title: i.label,
@@ -2148,7 +2148,7 @@ function Xs(a, n = [], s = []) {
       pageId: i.id
     });
   for (const i of (n || []).slice(0, 40))
-    `${i?.name || ""} ${i?.subdomain || ""} ${i?.vertical || ""} ${i?.businessType || ""}`.toLowerCase().includes(l) && c.push({
+    `${i?.name || ""} ${i?.subdomain || ""} ${i?.vertical || ""} ${i?.businessType || ""}`.toLowerCase().includes(l) && d.push({
       kind: "business",
       id: i.id || i.subdomain,
       title: i.name || i.subdomain,
@@ -2157,7 +2157,7 @@ function Xs(a, n = [], s = []) {
       tenant: i
     });
   for (const i of (s || []).slice(0, 40))
-    `${i?.name || ""} ${i?.owner_email || ""} ${i?.primary_domain || ""}`.toLowerCase().includes(l) && c.push({
+    `${i?.name || ""} ${i?.owner_email || ""} ${i?.primary_domain || ""}`.toLowerCase().includes(l) && d.push({
       kind: "customer",
       id: i.id,
       title: i.name || i.owner_email,
@@ -2165,7 +2165,7 @@ function Xs(a, n = [], s = []) {
       pageId: "saas-customers",
       customer: i
     });
-  return c.slice(0, 14);
+  return d.slice(0, 14);
 }
 typeof window < "u" && (window.DN_SUPERADMIN_NAV = {
   GROUPS: Jt,
@@ -2177,7 +2177,7 @@ typeof window < "u" && (window.DN_SUPERADMIN_NAV = {
   OLD_TO_NEW_NAV_MAP: Js,
   resolveSuperAdminPath: qt,
   resolveLegacyNavigationEvent: Rt,
-  getBreadcrumbForPage: Ta,
+  getBreadcrumbForPage: Da,
   searchEnterpriseNav: Xs
 });
 const It = "RETAIL_MART", ht = "PHARMACY", bt = "CLINIC_HMS", gt = "RESTAURANT", Ft = (a) => {
@@ -2222,14 +2222,14 @@ const It = "RETAIL_MART", ht = "PHARMACY", bt = "CLINIC_HMS", gt = "RESTAURANT",
   Stethoscope: Nt,
   Pill: Dt,
   ShoppingBag: bs,
-  Tag: Ra,
+  Tag: Ma,
   KeyRound: lt,
-  MonitorPlay: Pa,
-  Boxes: xa,
+  MonitorPlay: _a,
+  Boxes: Na,
   BarChart3: Ye,
   Sparkles: Pt,
   Bot: Vt,
-  Globe: Tn,
+  Globe: Dn,
   Gauge: Ci,
   Layers: ot,
   Users: Xe,
@@ -2237,19 +2237,19 @@ const It = "RETAIL_MART", ht = "PHARMACY", bt = "CLINIC_HMS", gt = "RESTAURANT",
   Repeat: Ri,
   TrendingUp: Rs,
   ShoppingCart: Ke,
-  ArrowLeftRight: Ua,
+  ArrowLeftRight: Wa,
   FileText: ua,
   CheckCircle2: Ue,
   Receipt: Je,
   CreditCard: Ot,
-  Cpu: Nn,
+  Cpu: kn,
   SlidersHorizontal: fs,
   BookOpen: ma,
   TerminalSquare: Di,
   Workflow: Ks,
   PieChart: fi,
   Bell: Mt,
-  ShieldCheck: Ia,
+  ShieldCheck: Ra,
   Shield: xt,
   Webhook: qs,
   Settings: Ti
@@ -2263,81 +2263,81 @@ function Ui({
   onToggleCollapse: n,
   mobileOpen: s = !1,
   onCloseMobile: l,
-  activeRole: c,
+  activeRole: d,
   onSelectRole: i,
-  canViewClinicAdmin: m,
-  canViewSuperAdmin: b,
+  canViewClinicAdmin: c,
+  canViewSuperAdmin: g,
   currentTenant: o,
-  loggedInUser: A,
-  platformBrand: y,
-  clinicSection: M,
-  onSelectClinicSection: f,
-  posSubTab: N,
-  onSelectPosSubTab: x,
-  pendingDiscountsCount: I = 0,
+  loggedInUser: P,
+  platformBrand: v,
+  clinicSection: T,
+  onSelectClinicSection: x,
+  posSubTab: k,
+  onSelectPosSubTab: N,
+  pendingDiscountsCount: M = 0,
   pendingResetCount: p = 0,
-  onGoToDashboard: C,
-  activeSuperAdminPage: g = "overview",
+  onGoToDashboard: A,
+  activeSuperAdminPage: y = "overview",
   onSelectSuperAdminPage: F,
-  unreadAlertsCount: k = 0
+  unreadAlertsCount: w = 0
 }) {
-  const H = c === "SUPER_ADMIN" && b, D = Ve[g] || Ve.overview, [Q, u] = r(() => ({
+  const H = d === "SUPER_ADMIN" && g, E = Ve[y] || Ve.overview, [Y, m] = r(() => ({
     overview: !0,
-    [D.groupId || "overview"]: !0
-  })), [_, O] = r(() => ({
-    "pos-hms-group": D.subgroupId === "pos-hms-group",
-    "ai-saas-group": D.subgroupId === "ai-saas-group"
-  })), [re, K] = r(!0), [U, R] = r(!0);
+    [E.groupId || "overview"]: !0
+  })), [_, z] = r(() => ({
+    "pos-hms-group": E.subgroupId === "pos-hms-group",
+    "ai-saas-group": E.subgroupId === "ai-saas-group"
+  })), [se, G] = r(!0), [U, I] = r(!0);
   Se(() => {
-    const be = D?.groupId || "overview", le = D?.subgroupId || null;
-    u({ [be]: !0 }), O(le ? {
-      "pos-hms-group": le === "pos-hms-group",
-      "ai-saas-group": le === "ai-saas-group"
+    const be = E?.groupId || "overview", ie = E?.subgroupId || null;
+    m({ [be]: !0 }), z(ie ? {
+      "pos-hms-group": ie === "pos-hms-group",
+      "ai-saas-group": ie === "ai-saas-group"
     } : { "pos-hms-group": !1, "ai-saas-group": !1 });
-  }, [g]);
+  }, [y]);
   const q = (be) => {
-    u((le) => ({ ...le, [be]: !le[be] }));
-  }, w = (be) => {
-    O((le) => ({ ...le, [be]: !le[be] }));
-  }, se = (be) => {
+    m((ie) => ({ ...ie, [be]: !ie[be] }));
+  }, S = (be) => {
+    z((ie) => ({ ...ie, [be]: !ie[be] }));
+  }, ne = (be) => {
     F ? F(be) : window.dispatchEvent(new CustomEvent("dn-ent-navigate", { detail: { pageId: be } })), s && l && l();
-  }, te = () => {
-    H ? se("overview") : C ? C() : c === "CLINIC_ADMIN" ? f("APPROVALS_AND_REPORTS") : x("POS"), s && l && l();
-  }, X = Bi(o), h = Oi(o), j = zi(o), ne = o?.subscription?.state || "ACTIVE", P = o?.billingCycleDay || 1, T = o?.cycleDays || 30, G = o?.enabledModules || {
+  }, Z = () => {
+    H ? ne("overview") : A ? A() : d === "CLINIC_ADMIN" ? x("APPROVALS_AND_REPORTS") : N("POS"), s && l && l();
+  }, X = Bi(o), b = Oi(o), j = zi(o), ae = o?.subscription?.state || "ACTIVE", R = o?.billingCycleDay || 1, D = o?.cycleDays || 30, V = o?.enabledModules || {
     pos: !0,
     inventory: !0,
     patientsLedger: !0
-  }, ie = y?.logoUrl || "/assets/logo.png", ee = y?.name || "DigitalsNova", ve = (be = !1) => {
-    const le = !be && a;
+  }, ee = v?.logoUrl || "/assets/logo.png", Q = v?.name || "DigitalsNova", ve = (be = !1) => {
+    const ie = !be && a;
     return /* @__PURE__ */ t("div", { className: "flex flex-col h-full justify-between", children: [
       /* @__PURE__ */ t("div", { className: "h-16 px-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0", children: [
-        le ? /* @__PURE__ */ e(
+        ie ? /* @__PURE__ */ e(
           "button",
           {
             type: "button",
-            onClick: te,
+            onClick: Z,
             className: "mx-auto w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center cursor-pointer",
-            title: ee,
-            children: /* @__PURE__ */ e("img", { src: ie, alt: ee, className: "w-full h-full object-contain" })
+            title: Q,
+            children: /* @__PURE__ */ e("img", { src: ee, alt: Q, className: "w-full h-full object-contain" })
           }
         ) : /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: te,
+            onClick: Z,
             className: "flex items-center gap-2.5 min-w-0 text-left cursor-pointer group",
             title: "Platform Overview",
             children: [
               /* @__PURE__ */ e(
                 "img",
                 {
-                  src: ie,
-                  alt: ee,
+                  src: ee,
+                  alt: Q,
                   className: "h-8 w-auto max-w-[96px] rounded-md bg-white px-1.5 py-0.5 object-contain shrink-0"
                 }
               ),
               /* @__PURE__ */ t("div", { className: "min-w-0", children: [
-                /* @__PURE__ */ e("div", { className: "text-xs font-bold text-white tracking-tight truncate", children: ee }),
+                /* @__PURE__ */ e("div", { className: "text-xs font-bold text-white tracking-tight truncate", children: Q }),
                 /* @__PURE__ */ e("div", { className: "text-[10px] font-medium text-indigo-300/80 truncate", children: H ? "Enterprise Admin" : o?.subdomain ? `${o.subdomain}.digitalsnova.com` : "Cloud Portal" })
               ] })
             ]
@@ -2360,28 +2360,28 @@ function Ui({
             className: "p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0 hidden md:flex items-center justify-center",
             title: a ? "Expand sidebar" : "Collapse sidebar",
             "aria-label": a ? "Expand sidebar" : "Collapse sidebar",
-            children: a ? /* @__PURE__ */ e(Tt, { className: "w-4 h-4" }) : /* @__PURE__ */ e(dn, { className: "w-4 h-4" })
+            children: a ? /* @__PURE__ */ e(Tt, { className: "w-4 h-4" }) : /* @__PURE__ */ e(cn, { className: "w-4 h-4" })
           }
         )
       ] }),
-      !le && !H && /* @__PURE__ */ e("div", { className: "px-3 pt-3", children: /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-between text-[11px]", children: [
+      !ie && !H && /* @__PURE__ */ e("div", { className: "px-3 pt-3", children: /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-between text-[11px]", children: [
         /* @__PURE__ */ t("div", { className: "flex items-center gap-2 min-w-0", children: [
           /* @__PURE__ */ e(
             "span",
             {
-              className: `w-2 h-2 rounded-full shrink-0 ${ne === "ACTIVE" ? "bg-emerald-400" : ne === "GRACE_PERIOD" ? "bg-amber-400" : "bg-rose-500"}`
+              className: `w-2 h-2 rounded-full shrink-0 ${ae === "ACTIVE" ? "bg-emerald-400" : ae === "GRACE_PERIOD" ? "bg-amber-400" : "bg-rose-500"}`
             }
           ),
           /* @__PURE__ */ t("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ e("div", { className: "font-semibold text-white truncate text-[11px]", children: o?.name || A?.tenantName || "Store" }),
+            /* @__PURE__ */ e("div", { className: "font-semibold text-white truncate text-[11px]", children: o?.name || P?.tenantName || "Store" }),
             /* @__PURE__ */ e("div", { className: "text-[10px] text-indigo-300 truncate", children: Zs(o) })
           ] })
         ] }),
         /* @__PURE__ */ t("span", { className: "px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/10 text-slate-200 shrink-0", children: [
           "Day ",
-          P,
+          R,
           "/",
-          T
+          D
         ] })
       ] }) }),
       /* @__PURE__ */ e(
@@ -2389,143 +2389,143 @@ function Ui({
         {
           "aria-label": "Workspace Navigation",
           className: "flex-1 overflow-y-auto dn-ent-sidebar-scroll px-2.5 py-3 space-y-2.5 text-[12.5px]",
-          children: H ? Jt.map((ce) => {
-            const ge = le || !!Q[ce.id];
+          children: H ? Jt.map((oe) => {
+            const he = ie || !!Y[oe.id];
             return /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              !le && /* @__PURE__ */ t(
+              !ie && /* @__PURE__ */ t(
                 "button",
                 {
                   type: "button",
-                  onClick: () => q(ce.id),
-                  "aria-expanded": ge,
+                  onClick: () => q(oe.id),
+                  "aria-expanded": he,
                   className: "w-full px-2.5 py-1.5 flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-200 transition cursor-pointer",
                   children: [
-                    /* @__PURE__ */ e("span", { children: ce.label }),
+                    /* @__PURE__ */ e("span", { children: oe.label }),
                     /* @__PURE__ */ e(
                       _t,
                       {
-                        className: `w-3.5 h-3.5 transition-transform duration-150 ${ge ? "rotate-0" : "-rotate-90"}`
+                        className: `w-3.5 h-3.5 transition-transform duration-150 ${he ? "rotate-0" : "-rotate-90"}`
                       }
                     )
                   ]
                 }
               ),
-              ge && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: ce.items.map((v) => {
-                if (v.isSubgroup && Array.isArray(v.children)) {
-                  const z = le || !!_[v.id], E = v.children.some((Z) => Z.id === g);
-                  return le ? v.children.map((Z) => {
-                    const he = g === Z.id;
+              he && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: oe.items.map((re) => {
+                if (re.isSubgroup && Array.isArray(re.children)) {
+                  const u = ie || !!_[re.id], f = re.children.some((L) => L.id === y);
+                  return ie ? re.children.map((L) => {
+                    const ce = y === L.id;
                     return /* @__PURE__ */ e(
                       "button",
                       {
                         type: "button",
-                        "data-sa-page": Z.id,
-                        onClick: () => se(Z.id),
-                        title: Z.label,
-                        className: `w-full p-2.5 rounded-lg flex items-center justify-center transition cursor-pointer ${he ? "bg-[#5145E5] text-white" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
-                        children: /* @__PURE__ */ e(Ut, { name: Z.icon, className: "w-4 h-4 shrink-0" })
+                        "data-sa-page": L.id,
+                        onClick: () => ne(L.id),
+                        title: L.label,
+                        className: `w-full p-2.5 rounded-lg flex items-center justify-center transition cursor-pointer ${ce ? "bg-[#5145E5] text-white" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
+                        children: /* @__PURE__ */ e(Ut, { name: L.icon, className: "w-4 h-4 shrink-0" })
                       },
-                      Z.id
+                      L.id
                     );
                   }) : /* @__PURE__ */ t("div", { className: "space-y-0.5", children: [
                     /* @__PURE__ */ t(
                       "button",
                       {
                         type: "button",
-                        onClick: () => w(v.id),
-                        "aria-expanded": z,
-                        className: `w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left transition cursor-pointer ${E ? "text-white bg-white/[0.06] font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.05] font-medium"}`,
+                        onClick: () => S(re.id),
+                        "aria-expanded": u,
+                        className: `w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left transition cursor-pointer ${f ? "text-white bg-white/[0.06] font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.05] font-medium"}`,
                         children: [
                           /* @__PURE__ */ t("span", { className: "flex items-center gap-2.5 min-w-0", children: [
-                            /* @__PURE__ */ e(Ut, { name: v.icon, className: "w-4 h-4 text-indigo-400 shrink-0" }),
-                            /* @__PURE__ */ e("span", { className: "truncate", children: v.label })
+                            /* @__PURE__ */ e(Ut, { name: re.icon, className: "w-4 h-4 text-indigo-400 shrink-0" }),
+                            /* @__PURE__ */ e("span", { className: "truncate", children: re.label })
                           ] }),
                           /* @__PURE__ */ e(
                             _t,
                             {
-                              className: `w-3.5 h-3.5 text-slate-400 transition-transform duration-150 shrink-0 ${z ? "rotate-0" : "-rotate-90"}`
+                              className: `w-3.5 h-3.5 text-slate-400 transition-transform duration-150 shrink-0 ${u ? "rotate-0" : "-rotate-90"}`
                             }
                           )
                         ]
                       }
                     ),
-                    z && /* @__PURE__ */ e("div", { className: "pl-4 ml-3 border-l border-white/[0.08] space-y-0.5 py-0.5", children: v.children.map((Z) => {
-                      const he = g === Z.id;
+                    u && /* @__PURE__ */ e("div", { className: "pl-4 ml-3 border-l border-white/[0.08] space-y-0.5 py-0.5", children: re.children.map((L) => {
+                      const ce = y === L.id;
                       return /* @__PURE__ */ t(
                         "button",
                         {
                           type: "button",
-                          "data-sa-page": Z.id,
-                          onClick: () => se(Z.id),
-                          title: Z.label,
-                          className: `w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-left text-[12px] transition cursor-pointer ${he ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.05] font-medium"}`,
+                          "data-sa-page": L.id,
+                          onClick: () => ne(L.id),
+                          title: L.label,
+                          className: `w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-left text-[12px] transition cursor-pointer ${ce ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.05] font-medium"}`,
                           children: [
-                            /* @__PURE__ */ e(Ut, { name: Z.icon, className: "w-3.5 h-3.5 shrink-0 opacity-90" }),
-                            /* @__PURE__ */ e("span", { className: "truncate", children: Z.label })
+                            /* @__PURE__ */ e(Ut, { name: L.icon, className: "w-3.5 h-3.5 shrink-0 opacity-90" }),
+                            /* @__PURE__ */ e("span", { className: "truncate", children: L.label })
                           ]
                         },
-                        Z.id
+                        L.id
                       );
                     }) })
-                  ] }, v.id);
+                  ] }, re.id);
                 }
-                const V = g === v.id, d = v.id === "platform-support-notifications" && k > 0;
+                const ge = y === re.id, h = re.id === "platform-support-notifications" && w > 0;
                 return /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    "data-sa-page": v.id,
-                    onClick: () => se(v.id),
-                    title: v.label,
-                    className: `w-full ${le ? "p-2.5 justify-center" : "px-2.5 py-2 justify-between"} rounded-lg flex items-center text-left transition cursor-pointer ${V ? "bg-[#5145E5] text-white font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium"}`,
+                    "data-sa-page": re.id,
+                    onClick: () => ne(re.id),
+                    title: re.label,
+                    className: `w-full ${ie ? "p-2.5 justify-center" : "px-2.5 py-2 justify-between"} rounded-lg flex items-center text-left transition cursor-pointer ${ge ? "bg-[#5145E5] text-white font-semibold" : "text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium"}`,
                     children: [
                       /* @__PURE__ */ t("span", { className: "flex items-center gap-2.5 min-w-0", children: [
-                        /* @__PURE__ */ e(Ut, { name: v.icon, className: "w-4 h-4 shrink-0" }),
-                        !le && /* @__PURE__ */ e("span", { className: "truncate", children: v.label })
+                        /* @__PURE__ */ e(Ut, { name: re.icon, className: "w-4 h-4 shrink-0" }),
+                        !ie && /* @__PURE__ */ e("span", { className: "truncate", children: re.label })
                       ] }),
-                      !le && d && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white", children: k })
+                      !ie && h && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white", children: w })
                     ]
                   },
-                  v.id
+                  re.id
                 );
               }) })
-            ] }, ce.id);
+            ] }, oe.id);
           }) : (
             /* Standard Client Workspace Navigation preserved untouched */
             /* @__PURE__ */ t(Ie, { children: [
               /* @__PURE__ */ t("div", { children: [
-                !le && /* @__PURE__ */ e("div", { className: "px-2 pb-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-500", children: "Workspace" }),
+                !ie && /* @__PURE__ */ e("div", { className: "px-2 pb-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-500", children: "Workspace" }),
                 /* @__PURE__ */ t("div", { className: "space-y-1", children: [
                   /* @__PURE__ */ e(
                     "button",
                     {
                       type: "button",
                       onClick: () => i("STAFF"),
-                      className: `w-full p-2.5 rounded-lg flex items-center justify-between transition cursor-pointer ${c === "STAFF" ? "bg-[#5145E5] text-white" : "hover:bg-white/[0.06] text-slate-300 hover:text-white"}`,
+                      className: `w-full p-2.5 rounded-lg flex items-center justify-between transition cursor-pointer ${d === "STAFF" ? "bg-[#5145E5] text-white" : "hover:bg-white/[0.06] text-slate-300 hover:text-white"}`,
                       title: "Cashier / POS Counter",
                       children: /* @__PURE__ */ t("div", { className: "flex items-center gap-2.5 min-w-0", children: [
                         /* @__PURE__ */ e(Ke, { className: "w-4 h-4 shrink-0" }),
-                        !le && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Cashier / POS" })
+                        !ie && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Cashier / POS" })
                       ] })
                     }
                   ),
-                  m && /* @__PURE__ */ t(
+                  c && /* @__PURE__ */ t(
                     "button",
                     {
                       type: "button",
                       onClick: () => i("CLINIC_ADMIN"),
-                      className: `w-full p-2.5 rounded-lg flex items-center justify-between transition cursor-pointer ${c === "CLINIC_ADMIN" ? "bg-[#5145E5] text-white" : "hover:bg-white/[0.06] text-slate-300 hover:text-white"}`,
+                      className: `w-full p-2.5 rounded-lg flex items-center justify-between transition cursor-pointer ${d === "CLINIC_ADMIN" ? "bg-[#5145E5] text-white" : "hover:bg-white/[0.06] text-slate-300 hover:text-white"}`,
                       title: "Store / Clinic Admin",
                       children: [
                         /* @__PURE__ */ t("div", { className: "flex items-center gap-2.5 min-w-0", children: [
                           /* @__PURE__ */ e(xt, { className: "w-4 h-4 shrink-0" }),
-                          !le && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Store Admin" })
+                          !ie && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Store Admin" })
                         ] }),
-                        !le && I + p > 0 && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-bold text-[10px]", children: I + p })
+                        !ie && M + p > 0 && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-bold text-[10px]", children: M + p })
                       ]
                     }
                   ),
-                  b && /* @__PURE__ */ t(
+                  g && /* @__PURE__ */ t(
                     "button",
                     {
                       type: "button",
@@ -2534,56 +2534,56 @@ function Ui({
                       title: "Return to Enterprise Super Admin",
                       children: [
                         /* @__PURE__ */ e(ct, { className: "w-4 h-4 shrink-0" }),
-                        !le && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Super Admin Console" })
+                        !ie && /* @__PURE__ */ e("span", { className: "font-semibold text-xs truncate", children: "Super Admin Console" })
                       ]
                     }
                   )
                 ] })
               ] }),
-              c === "CLINIC_ADMIN" && /* @__PURE__ */ t("div", { className: "space-y-1 pt-2 border-t border-white/[0.08]", children: [
-                !le && /* @__PURE__ */ t(
+              d === "CLINIC_ADMIN" && /* @__PURE__ */ t("div", { className: "space-y-1 pt-2 border-t border-white/[0.08]", children: [
+                !ie && /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    onClick: () => K((ce) => !ce),
+                    onClick: () => G((oe) => !oe),
                     className: "w-full px-2 py-1 flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-slate-400 cursor-pointer",
                     children: [
-                      /* @__PURE__ */ e("span", { children: X ? "Clinic Admin" : h ? "Restaurant Admin" : j ? "Pharmacy Admin" : "Store Admin" }),
-                      /* @__PURE__ */ e(_t, { className: `w-3.5 h-3.5 transition-transform ${re ? "" : "-rotate-90"}` })
+                      /* @__PURE__ */ e("span", { children: X ? "Clinic Admin" : b ? "Restaurant Admin" : j ? "Pharmacy Admin" : "Store Admin" }),
+                      /* @__PURE__ */ e(_t, { className: `w-3.5 h-3.5 transition-transform ${se ? "" : "-rotate-90"}` })
                     ]
                   }
                 ),
-                (re || le) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
+                (se || ie) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
                   { id: "APPROVALS_AND_REPORTS", label: "Financial Reports & Closing", icon: Ye },
-                  { id: "INVENTORY", label: X ? "Pharmacy & Medicine Stock" : h ? "Food Menu & Recipe Stocks" : j ? "Pharmacy Stock & Expiry" : "Inventory & Stock Management", icon: vt },
-                  ...X && G.patientsLedger !== !1 ? [{ id: "TREATMENT_CATALOG", label: "Treatment Catalog & Dues", icon: ot }] : [],
-                  { id: "STAFF", label: h ? "Waiters & Cashier Accounts" : "Staff / Cashier Accounts", icon: lt },
+                  { id: "INVENTORY", label: X ? "Pharmacy & Medicine Stock" : b ? "Food Menu & Recipe Stocks" : j ? "Pharmacy Stock & Expiry" : "Inventory & Stock Management", icon: vt },
+                  ...X && V.patientsLedger !== !1 ? [{ id: "TREATMENT_CATALOG", label: "Treatment Catalog & Dues", icon: ot }] : [],
+                  { id: "STAFF", label: b ? "Waiters & Cashier Accounts" : "Staff / Cashier Accounts", icon: lt },
                   { id: "SUBSCRIPTION", label: "Subscription & License Key", icon: Ot },
-                  { id: "AUDIT_SMS", label: "Audit Logs & History", icon: va }
-                ].map((ce) => {
-                  const ge = ce.icon, v = M === ce.id;
+                  { id: "AUDIT_SMS", label: "Audit Logs & History", icon: xa }
+                ].map((oe) => {
+                  const he = oe.icon, re = T === oe.id;
                   return /* @__PURE__ */ t(
                     "button",
                     {
                       type: "button",
-                      onClick: () => f(ce.id),
-                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${v ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
-                      title: ce.label,
+                      onClick: () => x(oe.id),
+                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${re ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
+                      title: oe.label,
                       children: [
-                        /* @__PURE__ */ e(ge, { className: "w-3.5 h-3.5 shrink-0" }),
-                        !le && /* @__PURE__ */ e("span", { className: "truncate", children: ce.label })
+                        /* @__PURE__ */ e(he, { className: "w-3.5 h-3.5 shrink-0" }),
+                        !ie && /* @__PURE__ */ e("span", { className: "truncate", children: oe.label })
                       ]
                     },
-                    ce.id
+                    oe.id
                   );
                 }) })
               ] }),
-              c === "STAFF" && /* @__PURE__ */ t("div", { className: "space-y-1 pt-2 border-t border-white/[0.08]", children: [
-                !le && /* @__PURE__ */ t(
+              d === "STAFF" && /* @__PURE__ */ t("div", { className: "space-y-1 pt-2 border-t border-white/[0.08]", children: [
+                !ie && /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    onClick: () => R((ce) => !ce),
+                    onClick: () => I((oe) => !oe),
                     className: "w-full px-2 py-1 flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-slate-400 cursor-pointer",
                     children: [
                       /* @__PURE__ */ e("span", { children: "POS Counter" }),
@@ -2591,26 +2591,26 @@ function Ui({
                     ]
                   }
                 ),
-                (U || le) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
-                  ...G.pos !== !1 ? [{ id: "POS", label: h ? "1. Dine-In Tables & POS" : "1. Fast POS Billing & Cart", icon: Ke }] : [],
-                  ...X && G.patientsLedger !== !1 ? [{ id: "PATIENTS_LEDGER", label: "2. Patient Sessions & Ledger", icon: ot }] : [],
-                  ...G.inventory !== !1 ? [{ id: "STOCK_ENTRY", label: h ? "3. Menu Items & Ingredients" : j ? "3. Medicines & Formulations" : "3. Stock Entry & Barcodes", icon: Ha }] : [],
-                  { id: "RECENT_SALES", label: h ? "4. Completed Orders & Bills" : "4. Completed Invoices", icon: Je }
-                ].map((ce) => {
-                  const ge = ce.icon, v = N === ce.id;
+                (U || ie) && /* @__PURE__ */ e("div", { className: "space-y-0.5", children: [
+                  ...V.pos !== !1 ? [{ id: "POS", label: b ? "1. Dine-In Tables & POS" : "1. Fast POS Billing & Cart", icon: Ke }] : [],
+                  ...X && V.patientsLedger !== !1 ? [{ id: "PATIENTS_LEDGER", label: "2. Patient Sessions & Ledger", icon: ot }] : [],
+                  ...V.inventory !== !1 ? [{ id: "STOCK_ENTRY", label: b ? "3. Menu Items & Ingredients" : j ? "3. Medicines & Formulations" : "3. Stock Entry & Barcodes", icon: Va }] : [],
+                  { id: "RECENT_SALES", label: b ? "4. Completed Orders & Bills" : "4. Completed Invoices", icon: Je }
+                ].map((oe) => {
+                  const he = oe.icon, re = k === oe.id;
                   return /* @__PURE__ */ t(
                     "button",
                     {
                       type: "button",
-                      onClick: () => x(ce.id),
-                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${v ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
-                      title: ce.label,
+                      onClick: () => N(oe.id),
+                      className: `w-full p-2 rounded-lg flex items-center gap-2.5 text-left text-xs transition cursor-pointer ${re ? "bg-[#5145E5] text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-white/[0.06]"}`,
+                      title: oe.label,
                       children: [
-                        /* @__PURE__ */ e(ge, { className: "w-3.5 h-3.5 shrink-0" }),
-                        !le && /* @__PURE__ */ e("span", { className: "truncate", children: ce.label })
+                        /* @__PURE__ */ e(he, { className: "w-3.5 h-3.5 shrink-0" }),
+                        !ie && /* @__PURE__ */ e("span", { className: "truncate", children: oe.label })
                       ]
                     },
-                    ce.id
+                    oe.id
                   );
                 }) })
               ] })
@@ -2618,7 +2618,7 @@ function Ui({
           )
         }
       ),
-      /* @__PURE__ */ e("div", { className: "p-3 border-t border-white/[0.08] shrink-0", children: le ? /* @__PURE__ */ e(
+      /* @__PURE__ */ e("div", { className: "p-3 border-t border-white/[0.08] shrink-0", children: ie ? /* @__PURE__ */ e(
         "a",
         {
           href: "https://wa.me/923131094557",
@@ -2626,7 +2626,7 @@ function Ui({
           rel: "noreferrer",
           className: "w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-indigo-300 flex items-center justify-center mx-auto",
           title: "Technical Support",
-          children: /* @__PURE__ */ e(ba, { className: "w-4 h-4" })
+          children: /* @__PURE__ */ e(ga, { className: "w-4 h-4" })
         }
       ) : /* @__PURE__ */ t("div", { className: "flex items-center justify-between text-[11px] text-slate-400", children: [
         /* @__PURE__ */ t("span", { className: "flex items-center gap-1.5", children: [
@@ -2642,7 +2642,7 @@ function Ui({
             className: "text-indigo-300 hover:text-white inline-flex items-center gap-1 font-medium",
             title: "Technical Support",
             children: [
-              /* @__PURE__ */ e(ba, { className: "w-3 h-3" }),
+              /* @__PURE__ */ e(ga, { className: "w-3 h-3" }),
               /* @__PURE__ */ e("span", { children: "Help" })
             ]
           }
@@ -2675,58 +2675,58 @@ function Wi({
   onToggleSidebar: n,
   onOpenMobileSidebar: s,
   activeRole: l,
-  onSelectRole: c,
+  onSelectRole: d,
   canViewClinicAdmin: i,
-  canViewSuperAdmin: m,
-  currentTenant: b,
+  canViewSuperAdmin: c,
+  currentTenant: g,
   allTenants: o = [],
-  platformBrand: A,
-  loggedInUser: y,
-  isOnline: M = !0,
-  offlineQueueCount: f = 0,
-  onSyncOffline: N,
-  pendingDiscountsCount: x = 0,
-  pendingClinicResetCount: I = 0,
+  platformBrand: P,
+  loggedInUser: v,
+  isOnline: T = !0,
+  offlineQueueCount: x = 0,
+  onSyncOffline: k,
+  pendingDiscountsCount: N = 0,
+  pendingClinicResetCount: M = 0,
   pendingSuperResetCount: p = 0,
-  saasNotifications: C = [],
-  saasUnreadCount: g = 0,
+  saasNotifications: A = [],
+  saasUnreadCount: y = 0,
   liveSocketToast: F,
-  onDismissToast: k,
+  onDismissToast: w,
   theme: H = "light",
-  themePreference: D = "light",
-  onSetTheme: Q,
-  onToggleTheme: u,
+  themePreference: E = "light",
+  onSetTheme: Y,
+  onToggleTheme: m,
   onOpenProfileModal: _,
-  onOpenBilling: O,
-  onOpenMobileScannerModal: re,
-  onOpenInstallModal: K,
+  onOpenBilling: z,
+  onOpenMobileScannerModal: se,
+  onOpenInstallModal: G,
   onLogout: U,
-  currentSectionTitle: R,
+  currentSectionTitle: I,
   activeSuperAdminPage: q = "overview",
-  onSelectSuperAdminPage: w,
-  onSelectTenant: se,
-  saasCustomers: te = []
+  onSelectSuperAdminPage: S,
+  onSelectTenant: ne,
+  saasCustomers: Z = []
 }) {
-  const [X, h] = r(!1), [j, ne] = r(!1), [P, T] = r(!1), [G, ie] = r(""), [ee, ve] = r(null), be = nt(null), le = nt(null), ce = nt(null), ge = l === "SUPER_ADMIN" && m;
+  const [X, b] = r(!1), [j, ae] = r(!1), [R, D] = r(!1), [V, ee] = r(""), [Q, ve] = r(null), be = nt(null), ie = nt(null), oe = nt(null), he = l === "SUPER_ADMIN" && c;
   Se(() => {
-    const B = (oe) => {
-      oe?.detail && ve(oe.detail);
+    const B = (le) => {
+      le?.detail && ve(le.detail);
     };
     return window.addEventListener("dn-ent-telemetry-updated", B), () => window.removeEventListener("dn-ent-telemetry-updated", B);
   }, []), Se(() => {
     const B = (fe) => {
-      be.current && !be.current.contains(fe.target) && h(!1), le.current && !le.current.contains(fe.target) && ne(!1), ce.current && !ce.current.contains(fe.target) && T(!1);
-    }, oe = (fe) => {
-      (fe.ctrlKey || fe.metaKey) && fe.key.toLowerCase() === "k" ? ge && (fe.preventDefault(), T(!0)) : fe.key === "Escape" && (h(!1), ne(!1), T(!1));
+      be.current && !be.current.contains(fe.target) && b(!1), ie.current && !ie.current.contains(fe.target) && ae(!1), oe.current && !oe.current.contains(fe.target) && D(!1);
+    }, le = (fe) => {
+      (fe.ctrlKey || fe.metaKey) && fe.key.toLowerCase() === "k" ? he && (fe.preventDefault(), D(!0)) : fe.key === "Escape" && (b(!1), ae(!1), D(!1));
     };
-    return document.addEventListener("mousedown", B), document.addEventListener("keydown", oe), () => {
-      document.removeEventListener("mousedown", B), document.removeEventListener("keydown", oe);
+    return document.addEventListener("mousedown", B), document.addEventListener("keydown", le), () => {
+      document.removeEventListener("mousedown", B), document.removeEventListener("keydown", le);
     };
-  }, [ge]);
-  const v = ge ? Ta(q) : [
-    b?.name || y?.tenantName || "Workspace",
-    l === "CLINIC_ADMIN" ? R || "Store Admin" : `POS · ${R || "Counter"}`
-  ], V = ee?.notifications && ee.notifications.length ? ee.notifications : C, d = Number(ee ? ee.unreadCount ?? ee.commercialMetrics?.unreadNotifications ?? 0 : g || 0), z = Number(ee ? ee.pendingResetCount ?? p ?? 0 : p || 0), E = ee?.customers && ee.customers.length ? ee.customers : te, Z = ge ? d + z : Number(x || 0) + Number(I || 0) + (b?.subscription?.state === "GRACE_PERIOD" ? 1 : 0), he = ge ? Xs(G, o, E) : [];
+  }, [he]);
+  const re = he ? Da(q) : [
+    g?.name || v?.tenantName || "Workspace",
+    l === "CLINIC_ADMIN" ? I || "Store Admin" : `POS · ${I || "Counter"}`
+  ], ge = Q?.notifications && Q.notifications.length ? Q.notifications : A, h = Number(Q ? Q.unreadCount ?? Q.commercialMetrics?.unreadNotifications ?? 0 : y || 0), u = Number(Q ? Q.pendingResetCount ?? p ?? 0 : p || 0), f = Q?.customers && Q.customers.length ? Q.customers : Z, L = he ? h + u : Number(N || 0) + Number(M || 0) + (g?.subscription?.state === "GRACE_PERIOD" ? 1 : 0), ce = he ? Xs(V, o, f) : [];
   return /* @__PURE__ */ e("header", { className: "h-16 dn-ent-header sticky top-0 z-30 px-3 sm:px-6 transition-colors", children: /* @__PURE__ */ t("div", { className: "h-full max-w-[1680px] mx-auto flex items-center justify-between gap-3", children: [
     /* @__PURE__ */ t("div", { className: "flex items-center gap-3 min-w-0", children: [
       /* @__PURE__ */ e(
@@ -2739,14 +2739,14 @@ function Wi({
           className: "p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer shrink-0 transition",
           title: a ? "Open / expand sidebar" : "Toggle sidebar",
           "aria-label": "Toggle navigation",
-          children: /* @__PURE__ */ e(ha, { className: "w-4 h-4" })
+          children: /* @__PURE__ */ e(ba, { className: "w-4 h-4" })
         }
       ),
       /* @__PURE__ */ t("nav", { "aria-label": "Breadcrumb", className: "min-w-0 flex items-center gap-1.5 text-xs sm:text-sm", children: [
-        v.map((B, oe) => {
-          const fe = oe === v.length - 1;
-          return /* @__PURE__ */ t(Oa.Fragment, { children: [
-            oe > 0 && /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline" }),
+        re.map((B, le) => {
+          const fe = le === re.length - 1;
+          return /* @__PURE__ */ t(za.Fragment, { children: [
+            le > 0 && /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline" }),
             /* @__PURE__ */ e(
               "span",
               {
@@ -2754,34 +2754,34 @@ function Wi({
                 children: B
               }
             )
-          ] }, oe);
+          ] }, le);
         }),
-        !ge && /* @__PURE__ */ e("span", { className: "hidden md:inline-flex px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 ml-1 shrink-0", children: Zs(b) })
+        !he && /* @__PURE__ */ e("span", { className: "hidden md:inline-flex px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 ml-1 shrink-0", children: Zs(g) })
       ] })
     ] }),
     /* @__PURE__ */ t("div", { className: "flex items-center gap-2 shrink-0", children: [
-      !ge && /* @__PURE__ */ t(Ie, { children: [
+      !he && /* @__PURE__ */ t(Ie, { children: [
         /* @__PURE__ */ t(
           "div",
           {
-            className: `hidden sm:flex px-2.5 py-1 rounded-full text-[11px] font-semibold items-center gap-1.5 border ${M ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800"}`,
+            className: `hidden sm:flex px-2.5 py-1 rounded-full text-[11px] font-semibold items-center gap-1.5 border ${T ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800"}`,
             children: [
-              M ? /* @__PURE__ */ e($i, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ e(Ei, { className: "w-3.5 h-3.5" }),
-              /* @__PURE__ */ e("span", { className: "text-[10px]", children: M ? "Online" : "Offline" })
+              T ? /* @__PURE__ */ e($i, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ e(Ei, { className: "w-3.5 h-3.5" }),
+              /* @__PURE__ */ e("span", { className: "text-[10px]", children: T ? "Online" : "Offline" })
             ]
           }
         ),
-        f > 0 && M && /* @__PURE__ */ t(
+        x > 0 && T && /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: N,
+            onClick: k,
             className: "px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-xs flex items-center gap-1 cursor-pointer",
             children: [
               /* @__PURE__ */ e(At, { className: "w-3 h-3 animate-spin" }),
               /* @__PURE__ */ t("span", { children: [
                 "Sync (",
-                f,
+                x,
                 ")"
               ] })
             ]
@@ -2792,7 +2792,7 @@ function Wi({
             "button",
             {
               type: "button",
-              onClick: () => c("STAFF"),
+              onClick: () => d("STAFF"),
               className: `px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer ${l === "STAFF" ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-xs" : "text-slate-600 dark:text-slate-400"}`,
               children: [
                 /* @__PURE__ */ e(Nt, { className: "w-3.5 h-3.5" }),
@@ -2804,7 +2804,7 @@ function Wi({
             "button",
             {
               type: "button",
-              onClick: () => c("CLINIC_ADMIN"),
+              onClick: () => d("CLINIC_ADMIN"),
               className: `px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer ${l === "CLINIC_ADMIN" ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-xs" : "text-slate-600 dark:text-slate-400"}`,
               children: [
                 /* @__PURE__ */ e(xt, { className: "w-3.5 h-3.5" }),
@@ -2814,12 +2814,12 @@ function Wi({
           )
         ] })
       ] }),
-      ge && /* @__PURE__ */ t("div", { className: "relative", ref: ce, children: [
+      he && /* @__PURE__ */ t("div", { className: "relative", ref: oe, children: [
         /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: () => T((B) => !B),
+            onClick: () => D((B) => !B),
             className: "flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 text-xs text-slate-600 dark:text-slate-300 cursor-pointer transition",
             title: "Global Search (Ctrl+K)",
             "aria-label": "Global Search",
@@ -2830,7 +2830,7 @@ function Wi({
             ]
           }
         ),
-        P && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-80 sm:w-96 dn-ent-card shadow-xl z-50 overflow-hidden", children: [
+        R && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-80 sm:w-96 dn-ent-card shadow-xl z-50 overflow-hidden", children: [
           /* @__PURE__ */ t("div", { className: "p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2", children: [
             /* @__PURE__ */ e(tt, { className: "w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" }),
             /* @__PURE__ */ e(
@@ -2838,19 +2838,19 @@ function Wi({
               {
                 autoFocus: !0,
                 type: "text",
-                value: G,
-                onChange: (B) => ie(B.target.value),
+                value: V,
+                onChange: (B) => ee(B.target.value),
                 placeholder: "Jump to page, business, or customer...",
                 className: "w-full text-xs bg-transparent outline-none text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400"
               }
             )
           ] }),
-          /* @__PURE__ */ e("div", { className: "max-h-72 overflow-y-auto p-1.5 space-y-0.5", children: he.length === 0 ? /* @__PURE__ */ e("div", { className: "p-4 text-center text-xs text-slate-600 dark:text-slate-300", children: "No matching pages, businesses, or customers." }) : he.map((B, oe) => /* @__PURE__ */ t(
+          /* @__PURE__ */ e("div", { className: "max-h-72 overflow-y-auto p-1.5 space-y-0.5", children: ce.length === 0 ? /* @__PURE__ */ e("div", { className: "p-4 text-center text-xs text-slate-600 dark:text-slate-300", children: "No matching pages, businesses, or customers." }) : ce.map((B, le) => /* @__PURE__ */ t(
             "button",
             {
               type: "button",
               onClick: () => {
-                T(!1), ie(""), B.kind === "business" && B.tenant && se ? w && w("pos-all") : w && w(B.pageId);
+                D(!1), ee(""), B.kind === "business" && B.tenant && ne ? S && S("pos-all") : S && S(B.pageId);
               },
               className: "w-full px-3 py-2 rounded-lg text-left hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition flex items-center justify-between gap-2 cursor-pointer",
               children: [
@@ -2861,22 +2861,22 @@ function Wi({
                 /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5 text-slate-400 shrink-0" })
               ]
             },
-            `${B.kind}_${B.id}_${oe}`
+            `${B.kind}_${B.id}_${le}`
           )) })
         ] })
       ] }),
-      /* @__PURE__ */ t("div", { className: "relative", ref: le, children: [
+      /* @__PURE__ */ t("div", { className: "relative", ref: ie, children: [
         /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: () => ne((B) => !B),
+            onClick: () => ae((B) => !B),
             className: "p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer relative transition",
             title: "Notifications",
             "aria-label": "Notification Center",
             children: [
-              Z > 0 ? /* @__PURE__ */ e(va, { className: "w-4 h-4 text-indigo-600 dark:text-indigo-400" }) : /* @__PURE__ */ e(Mt, { className: "w-4 h-4" }),
-              Z > 0 && /* @__PURE__ */ e("span", { className: "absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center", children: Z > 99 ? "99+" : Z })
+              L > 0 ? /* @__PURE__ */ e(xa, { className: "w-4 h-4 text-indigo-600 dark:text-indigo-400" }) : /* @__PURE__ */ e(Mt, { className: "w-4 h-4" }),
+              L > 0 && /* @__PURE__ */ e("span", { className: "absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center", children: L > 99 ? "99+" : L })
             ]
           }
         ),
@@ -2884,15 +2884,15 @@ function Wi({
           /* @__PURE__ */ t("div", { className: "px-4 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between", children: [
             /* @__PURE__ */ t("span", { className: "font-semibold text-xs text-slate-900 dark:text-white", children: [
               "Notifications (",
-              Z,
+              L,
               " unread)"
             ] }),
-            ge && /* @__PURE__ */ e(
+            he && /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  ne(!1), w && w("platform-support-notifications");
+                  ae(!1), S && S("platform-support-notifications");
                 },
                 className: "text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer",
                 children: "Open Center →"
@@ -2903,14 +2903,14 @@ function Wi({
             F && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-start gap-2", children: [
               /* @__PURE__ */ e(Pt, { className: "w-4 h-4 text-indigo-600 shrink-0 mt-0.5" }),
               /* @__PURE__ */ e("div", { className: "flex-1 text-slate-700 dark:text-slate-300", children: F }),
-              k && /* @__PURE__ */ e("button", { type: "button", onClick: k, className: "text-slate-400 hover:text-slate-600", children: "×" })
+              w && /* @__PURE__ */ e("button", { type: "button", onClick: w, className: "text-slate-400 hover:text-slate-600", children: "×" })
             ] }),
-            ge && p > 0 && /* @__PURE__ */ t(
+            he && p > 0 && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  ne(!1), w && w("platform-support-notifications");
+                  ae(!1), S && S("platform-support-notifications");
                 },
                 className: "w-full text-left p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-start gap-2 cursor-pointer",
                 children: [
@@ -2926,12 +2926,12 @@ function Wi({
                 ]
               }
             ),
-            ge && (V || []).slice(0, 4).map((B) => /* @__PURE__ */ t(
+            he && (ge || []).slice(0, 4).map((B) => /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  ne(!1), w && w("platform-support-notifications");
+                  ae(!1), S && S("platform-support-notifications");
                 },
                 className: "w-full text-left p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/70 border border-slate-100 dark:border-slate-800 cursor-pointer",
                 children: [
@@ -2941,20 +2941,20 @@ function Wi({
               },
               B.id
             )),
-            !ge && x > 0 && /* @__PURE__ */ e(
+            !he && N > 0 && /* @__PURE__ */ e(
               "div",
               {
                 onClick: () => {
-                  c("CLINIC_ADMIN"), ne(!1);
+                  d("CLINIC_ADMIN"), ae(!1);
                 },
                 className: "p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 cursor-pointer",
                 children: /* @__PURE__ */ t("div", { className: "font-semibold text-amber-900 dark:text-amber-200", children: [
-                  x,
+                  N,
                   " Pending Discount Request(s)"
                 ] })
               }
             ),
-            Z === 0 && !F && (V || []).length === 0 && /* @__PURE__ */ t("div", { className: "py-5 text-center text-slate-400 text-xs", children: [
+            L === 0 && !F && (ge || []).length === 0 && /* @__PURE__ */ t("div", { className: "py-5 text-center text-slate-400 text-xs", children: [
               /* @__PURE__ */ e(rt, { className: "w-5 h-5 mx-auto mb-1 text-emerald-500" }),
               "All caught up"
             ] })
@@ -2965,11 +2965,11 @@ function Wi({
         "button",
         {
           type: "button",
-          onClick: u,
+          onClick: m,
           className: "p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer transition",
           title: `Switch to ${H === "dark" ? "Light" : "Dark"} Mode`,
           "aria-label": "Toggle theme",
-          children: H === "dark" ? /* @__PURE__ */ e(ya, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ e(ga, { className: "w-4 h-4" })
+          children: H === "dark" ? /* @__PURE__ */ e(fa, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ e(ya, { className: "w-4 h-4" })
         }
       ),
       /* @__PURE__ */ t("div", { className: "relative", ref: be, children: [
@@ -2977,14 +2977,14 @@ function Wi({
           "button",
           {
             type: "button",
-            onClick: () => h((B) => !B),
+            onClick: () => b((B) => !B),
             className: "flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer transition",
             "aria-label": "User profile and workspace menu",
             children: [
-              /* @__PURE__ */ e("div", { className: "w-7 h-7 rounded-md bg-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0", children: A?.logoUrl && m ? /* @__PURE__ */ e("img", { src: A.logoUrl, alt: "Brand", className: "w-full h-full object-contain bg-white p-0.5" }) : (y?.name || "UA").slice(0, 2).toUpperCase() }),
+              /* @__PURE__ */ e("div", { className: "w-7 h-7 rounded-md bg-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0", children: P?.logoUrl && c ? /* @__PURE__ */ e("img", { src: P.logoUrl, alt: "Brand", className: "w-full h-full object-contain bg-white p-0.5" }) : (v?.name || "UA").slice(0, 2).toUpperCase() }),
               /* @__PURE__ */ t("div", { className: "hidden md:block text-left leading-tight", children: [
-                /* @__PURE__ */ e("div", { className: "text-xs font-semibold text-slate-800 dark:text-slate-100 truncate max-w-[120px]", children: y?.name || "Super Admin" }),
-                /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]", children: y?.role === "SUPER_ADMIN" ? "Platform Owner" : y?.role === "CLINIC_ADMIN" ? "Store Admin" : "POS Counter" })
+                /* @__PURE__ */ e("div", { className: "text-xs font-semibold text-slate-800 dark:text-slate-100 truncate max-w-[120px]", children: v?.name || "Super Admin" }),
+                /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]", children: v?.role === "SUPER_ADMIN" ? "Platform Owner" : v?.role === "CLINIC_ADMIN" ? "Store Admin" : "POS Counter" })
               ] }),
               /* @__PURE__ */ e(_t, { className: "w-3.5 h-3.5 text-slate-400 hidden sm:block" })
             ]
@@ -2992,23 +2992,23 @@ function Wi({
         ),
         X && /* @__PURE__ */ t("div", { className: "absolute right-0 mt-2 w-72 dn-ent-card shadow-xl py-2.5 z-50 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "px-4 pb-2.5 border-b border-slate-200 dark:border-slate-800", children: [
-            /* @__PURE__ */ e("div", { className: "font-semibold text-sm text-slate-900 dark:text-white truncate", children: y?.name || "Platform Owner" }),
+            /* @__PURE__ */ e("div", { className: "font-semibold text-sm text-slate-900 dark:text-white truncate", children: v?.name || "Platform Owner" }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5", children: [
               "@",
-              y?.username || "superadmin",
+              v?.username || "superadmin",
               " • ",
-              y?.role || l
+              v?.role || l
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "px-3 py-2 border-b border-slate-200 dark:border-slate-800", children: [
             /* @__PURE__ */ e("div", { className: "text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5", children: "Authorized Workspace" }),
             /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              m && /* @__PURE__ */ t(
+              c && /* @__PURE__ */ t(
                 "button",
                 {
                   type: "button",
                   onClick: () => {
-                    h(!1), c("SUPER_ADMIN");
+                    b(!1), d("SUPER_ADMIN");
                   },
                   className: `w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between cursor-pointer ${l === "SUPER_ADMIN" ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`,
                   children: [
@@ -3025,7 +3025,7 @@ function Wi({
                 {
                   type: "button",
                   onClick: () => {
-                    h(!1), c("CLINIC_ADMIN");
+                    b(!1), d("CLINIC_ADMIN");
                   },
                   className: `w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between cursor-pointer ${l === "CLINIC_ADMIN" ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`,
                   children: [
@@ -3042,7 +3042,7 @@ function Wi({
                 {
                   type: "button",
                   onClick: () => {
-                    h(!1), c("STAFF");
+                    b(!1), d("STAFF");
                   },
                   className: `w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between cursor-pointer ${l === "STAFF" ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`,
                   children: [
@@ -3062,21 +3062,21 @@ function Wi({
               {
                 type: "button",
                 onClick: () => {
-                  h(!1), _ && _();
+                  b(!1), _ && _();
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
-                  /* @__PURE__ */ e(Ma, { className: "w-3.5 h-3.5 text-indigo-500" }),
+                  /* @__PURE__ */ e(Ta, { className: "w-3.5 h-3.5 text-indigo-500" }),
                   /* @__PURE__ */ e("span", { children: "Account & Branding" })
                 ]
               }
             ),
-            K && /* @__PURE__ */ t(
+            G && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  h(!1), K();
+                  b(!1), G();
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
@@ -3085,12 +3085,12 @@ function Wi({
                 ]
               }
             ),
-            !ge && i && /* @__PURE__ */ t(
+            !he && i && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  h(!1), O && O();
+                  b(!1), z && z();
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
@@ -3099,12 +3099,12 @@ function Wi({
                 ]
               }
             ),
-            !ge && re && /* @__PURE__ */ t(
+            !he && se && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  h(!1), re();
+                  b(!1), se();
                 },
                 className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left font-medium",
                 children: [
@@ -3113,19 +3113,19 @@ function Wi({
                 ]
               }
             ),
-            Q && /* @__PURE__ */ e("div", { className: "grid grid-cols-3 gap-1 p-1 mt-1 rounded-lg bg-slate-100 dark:bg-slate-800", children: [
-              { id: "light", label: "Light", Ic: ya },
-              { id: "dark", label: "Dark", Ic: ga },
+            Y && /* @__PURE__ */ e("div", { className: "grid grid-cols-3 gap-1 p-1 mt-1 rounded-lg bg-slate-100 dark:bg-slate-800", children: [
+              { id: "light", label: "Light", Ic: fa },
+              { id: "dark", label: "Dark", Ic: ya },
               { id: "system", label: "Auto", Ic: Ai }
-            ].map(({ id: B, label: oe, Ic: fe }) => /* @__PURE__ */ t(
+            ].map(({ id: B, label: le, Ic: fe }) => /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => Q(B),
-                className: `py-1 rounded-md text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer ${D === B ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-xs" : "text-slate-500 hover:text-slate-800 dark:hover:text-white"}`,
+                onClick: () => Y(B),
+                className: `py-1 rounded-md text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer ${E === B ? "bg-white dark:bg-slate-900 text-indigo-600 shadow-xs" : "text-slate-500 hover:text-slate-800 dark:hover:text-white"}`,
                 children: [
                   /* @__PURE__ */ e(fe, { className: "w-3 h-3" }),
-                  /* @__PURE__ */ e("span", { children: oe })
+                  /* @__PURE__ */ e("span", { children: le })
                 ]
               },
               B
@@ -3136,11 +3136,11 @@ function Wi({
             {
               type: "button",
               onClick: () => {
-                h(!1), U && U();
+                b(!1), U && U();
               },
               className: "w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer font-semibold",
               children: [
-                /* @__PURE__ */ e(Ca, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e(Aa, { className: "w-3.5 h-3.5" }),
                 /* @__PURE__ */ e("span", { children: "Sign Out" })
               ]
             }
@@ -3150,7 +3150,7 @@ function Wi({
     ] })
   ] }) });
 }
-function Me({ title: a, subtitle: n, category: s, badge: l, actions: c }) {
+function Me({ title: a, subtitle: n, category: s, badge: l, actions: d }) {
   return /* @__PURE__ */ t("div", { className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800", children: [
     /* @__PURE__ */ t("div", { className: "min-w-0", children: [
       s && /* @__PURE__ */ e("div", { className: "text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-0.5", children: s }),
@@ -3160,7 +3160,7 @@ function Me({ title: a, subtitle: n, category: s, badge: l, actions: c }) {
       ] }),
       n && /* @__PURE__ */ e("p", { className: "dn-ent-secondary text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed", children: n })
     ] }),
-    c && /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-2 shrink-0", children: c })
+    d && /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-2 shrink-0", children: d })
   ] });
 }
 function me({ children: a, tone: n = "neutral" }) {
@@ -3178,10 +3178,10 @@ function ke({
   value: n,
   subtext: s,
   icon: l,
-  badge: c,
+  badge: d,
   tone: i = "indigo",
-  active: m = !1,
-  onClick: b
+  active: c = !1,
+  onClick: g
 }) {
   const o = {
     indigo: "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400",
@@ -3191,11 +3191,11 @@ function ke({
     slate: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
   }[i] || "bg-indigo-50 text-indigo-600";
   return /* @__PURE__ */ t(
-    b ? "button" : "div",
+    g ? "button" : "div",
     {
-      type: b ? "button" : void 0,
-      onClick: b,
-      className: `dn-ent-card ${b ? "dn-ent-card-hover cursor-pointer text-left w-full" : ""} ${m ? "ring-2 ring-indigo-600 border-indigo-500" : ""} p-4 flex flex-col justify-between transition`,
+      type: g ? "button" : void 0,
+      onClick: g,
+      className: `dn-ent-card ${g ? "dn-ent-card-hover cursor-pointer text-left w-full" : ""} ${c ? "ring-2 ring-indigo-600 border-indigo-500" : ""} p-4 flex flex-col justify-between transition`,
       children: [
         /* @__PURE__ */ t("div", { className: "flex items-start justify-between gap-2", children: [
           /* @__PURE__ */ e("span", { className: "dn-ent-secondary text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug", children: a }),
@@ -3203,7 +3203,7 @@ function ke({
         ] }),
         /* @__PURE__ */ t("div", { className: "mt-2.5 flex items-baseline justify-between gap-2 flex-wrap", children: [
           /* @__PURE__ */ e("span", { className: "dn-ent-heading text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 dn-ent-tabular", children: n }),
-          c
+          d
         ] }),
         s && /* @__PURE__ */ e("div", { className: "dn-ent-muted mt-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 truncate", children: s })
       ]
@@ -3218,14 +3218,14 @@ function ji({ value: a, onChange: n, placeholder: s = "Search...", className: l 
       {
         type: "text",
         value: a,
-        onChange: (c) => n(c.target.value),
+        onChange: (d) => n(d.target.value),
         placeholder: s,
         className: "w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
       }
     )
   ] });
 }
-function Xt({ search: a, onSearchChange: n, searchPlaceholder: s, filters: l = [], rightActions: c }) {
+function Xt({ search: a, onSearchChange: n, searchPlaceholder: s, filters: l = [], rightActions: d }) {
   return /* @__PURE__ */ t("div", { className: "dn-ent-card p-3 flex flex-wrap items-center justify-between gap-2.5", children: [
     /* @__PURE__ */ t("div", { className: "flex flex-wrap items-center gap-2 flex-1 min-w-[200px]", children: [
       typeof n == "function" && /* @__PURE__ */ e(
@@ -3239,19 +3239,19 @@ function Xt({ search: a, onSearchChange: n, searchPlaceholder: s, filters: l = [
       ),
       l
     ] }),
-    c && /* @__PURE__ */ e("div", { className: "flex items-center gap-2 shrink-0", children: c })
+    d && /* @__PURE__ */ e("div", { className: "flex items-center gap-2 shrink-0", children: d })
   ] });
 }
 function qi({ page: a, pageSize: n, total: s, onPageChange: l }) {
-  const c = Math.max(1, Math.ceil(s / n));
+  const d = Math.max(1, Math.ceil(s / n));
   if (s <= n) return null;
-  const i = (a - 1) * n + 1, m = Math.min(s, a * n);
+  const i = (a - 1) * n + 1, c = Math.min(s, a * n);
   return /* @__PURE__ */ t("div", { className: "flex items-center justify-between px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300", children: [
     /* @__PURE__ */ t("span", { className: "dn-ent-tabular", children: [
       "Showing ",
       i,
       "–",
-      m,
+      c,
       " of ",
       s
     ] }),
@@ -3264,7 +3264,7 @@ function qi({ page: a, pageSize: n, total: s, onPageChange: l }) {
           onClick: () => l(a - 1),
           className: "px-2.5 py-1 rounded-md dn-ent-btn-secondary disabled:opacity-40 cursor-pointer flex items-center gap-1",
           children: [
-            /* @__PURE__ */ e(dn, { className: "w-3.5 h-3.5" }),
+            /* @__PURE__ */ e(cn, { className: "w-3.5 h-3.5" }),
             /* @__PURE__ */ e("span", { children: "Prev" })
           ]
         }
@@ -3272,13 +3272,13 @@ function qi({ page: a, pageSize: n, total: s, onPageChange: l }) {
       /* @__PURE__ */ t("span", { className: "px-2 font-medium dn-ent-tabular", children: [
         a,
         " / ",
-        c
+        d
       ] }),
       /* @__PURE__ */ t(
         "button",
         {
           type: "button",
-          disabled: a >= c,
+          disabled: a >= d,
           onClick: () => l(a + 1),
           className: "px-2.5 py-1 rounded-md dn-ent-btn-secondary disabled:opacity-40 cursor-pointer flex items-center gap-1",
           children: [
@@ -3295,25 +3295,25 @@ function He({
   rows: n = [],
   rowKey: s,
   emptyTitle: l = "No matching records",
-  emptyDescription: c = "Adjust your search or filters to view results.",
+  emptyDescription: d = "Adjust your search or filters to view results.",
   page: i = 1,
-  pageSize: m = 12,
-  onPageChange: b
+  pageSize: c = 12,
+  onPageChange: g
 }) {
-  const o = b ? n.slice((i - 1) * m, i * m) : n;
+  const o = g ? n.slice((i - 1) * c, i * c) : n;
   return !n || n.length === 0 ? /* @__PURE__ */ t("div", { className: "dn-ent-card p-8 text-center", children: [
-    /* @__PURE__ */ e(Ln, { className: "w-7 h-7 mx-auto text-slate-500 dark:text-slate-400 mb-2" }),
+    /* @__PURE__ */ e(En, { className: "w-7 h-7 mx-auto text-slate-500 dark:text-slate-400 mb-2" }),
     /* @__PURE__ */ e("div", { className: "text-sm font-semibold text-slate-900 dark:text-slate-100", children: l }),
-    /* @__PURE__ */ e("div", { className: "text-xs text-slate-600 dark:text-slate-300 mt-1", children: c })
+    /* @__PURE__ */ e("div", { className: "text-xs text-slate-600 dark:text-slate-300 mt-1", children: d })
   ] }) : /* @__PURE__ */ t("div", { className: "dn-ent-table-wrap", children: [
     /* @__PURE__ */ t("table", { className: "dn-ent-table", children: [
-      /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ e("tr", { children: a.map((A) => /* @__PURE__ */ e("th", { className: A.thClassName || "", children: A.header }, A.key)) }) }),
-      /* @__PURE__ */ e("tbody", { children: o.map((A, y) => /* @__PURE__ */ e("tr", { children: a.map((M) => /* @__PURE__ */ e("td", { className: M.tdClassName || "", children: M.render ? M.render(A, y) : A[M.key] }, M.key)) }, s ? s(A, y) : y)) })
+      /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ e("tr", { children: a.map((P) => /* @__PURE__ */ e("th", { className: P.thClassName || "", children: P.header }, P.key)) }) }),
+      /* @__PURE__ */ e("tbody", { children: o.map((P, v) => /* @__PURE__ */ e("tr", { children: a.map((T) => /* @__PURE__ */ e("td", { className: T.tdClassName || "", children: T.render ? T.render(P, v) : P[T.key] }, T.key)) }, s ? s(P, v) : v)) })
     ] }),
-    b && /* @__PURE__ */ e(qi, { page: i, pageSize: m, total: n.length, onPageChange: b })
+    g && /* @__PURE__ */ e(qi, { page: i, pageSize: c, total: n.length, onPageChange: g })
   ] });
 }
-function $t({ open: a, onClose: n, title: s, subtitle: l, children: c, footer: i }) {
+function $t({ open: a, onClose: n, title: s, subtitle: l, children: d, footer: i }) {
   return a ? /* @__PURE__ */ t("div", { className: "fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-[1px]", children: [
     /* @__PURE__ */ e("div", { className: "flex-1", onClick: n }),
     /* @__PURE__ */ t("aside", { className: "w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 h-full flex flex-col shadow-xl", children: [
@@ -3333,7 +3333,7 @@ function $t({ open: a, onClose: n, title: s, subtitle: l, children: c, footer: i
           }
         )
       ] }),
-      /* @__PURE__ */ e("div", { className: "flex-1 overflow-y-auto p-5 space-y-4", children: c }),
+      /* @__PURE__ */ e("div", { className: "flex-1 overflow-y-auto p-5 space-y-4", children: d }),
       i && /* @__PURE__ */ e("div", { className: "px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-end gap-2", children: i })
     ] })
   ] }) : null;
@@ -3343,23 +3343,23 @@ function Zt({
   onClose: n,
   onConfirm: s,
   title: l,
-  message: c,
+  message: d,
   confirmLabel: i = "Confirm",
-  tone: m = "rose",
-  busy: b = !1
+  tone: c = "rose",
+  busy: g = !1
 }) {
   return a ? /* @__PURE__ */ e("div", { className: "fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center p-4", children: /* @__PURE__ */ t("div", { className: "dn-ent-card max-w-md w-full p-5 space-y-4 shadow-xl", children: [
     /* @__PURE__ */ t("div", { className: "flex items-start gap-3", children: [
       /* @__PURE__ */ e(
         "span",
         {
-          className: `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${m === "rose" ? "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400" : "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"}`,
-          children: /* @__PURE__ */ e(Na, { className: "w-5 h-5" })
+          className: `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${c === "rose" ? "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400" : "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"}`,
+          children: /* @__PURE__ */ e(ka, { className: "w-5 h-5" })
         }
       ),
       /* @__PURE__ */ t("div", { className: "min-w-0", children: [
         /* @__PURE__ */ e("h3", { className: "text-sm font-bold text-slate-900 dark:text-white", children: l }),
-        /* @__PURE__ */ e("p", { className: "text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed", children: c })
+        /* @__PURE__ */ e("p", { className: "text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed", children: d })
       ] })
     ] }),
     /* @__PURE__ */ t("div", { className: "flex items-center justify-end gap-2 pt-1", children: [
@@ -3376,10 +3376,10 @@ function Zt({
         "button",
         {
           type: "button",
-          disabled: b,
+          disabled: g,
           onClick: s,
-          className: `px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50 ${m === "rose" ? "bg-rose-600 hover:bg-rose-700" : "bg-indigo-600 hover:bg-indigo-700"}`,
-          children: b ? "Working..." : i
+          className: `px-3.5 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50 ${c === "rose" ? "bg-rose-600 hover:bg-rose-700" : "bg-indigo-600 hover:bg-indigo-700"}`,
+          children: g ? "Working..." : i
         }
       )
     ] })
@@ -3387,7 +3387,7 @@ function Zt({
 }
 function yt({ kind: a = "empty", title: n, description: s, onRetry: l }) {
   return /* @__PURE__ */ t("div", { className: "dn-ent-card p-8 text-center", children: [
-    a === "loading" ? /* @__PURE__ */ e(Pi, { className: "w-6 h-6 mx-auto text-indigo-600 animate-spin mb-2" }) : a === "error" ? /* @__PURE__ */ e(Na, { className: "w-6 h-6 mx-auto text-rose-500 mb-2" }) : /* @__PURE__ */ e(Ln, { className: "w-6 h-6 mx-auto text-slate-400 mb-2" }),
+    a === "loading" ? /* @__PURE__ */ e(Pi, { className: "w-6 h-6 mx-auto text-indigo-600 animate-spin mb-2" }) : a === "error" ? /* @__PURE__ */ e(ka, { className: "w-6 h-6 mx-auto text-rose-500 mb-2" }) : /* @__PURE__ */ e(En, { className: "w-6 h-6 mx-auto text-slate-400 mb-2" }),
     /* @__PURE__ */ e("div", { className: "text-sm font-semibold text-slate-900 dark:text-slate-100", children: n }),
     s && /* @__PURE__ */ e("p", { className: "text-xs text-slate-600 dark:text-slate-300 mt-1", children: s }),
     l && /* @__PURE__ */ e(
@@ -3406,16 +3406,16 @@ function Hi({
   saasOverview: n = null,
   novaDashboard: s = null,
   pendingResetCount: l = 0,
-  onNavigate: c,
+  onNavigate: d,
   onRefreshAll: i,
-  loadingSaas: m = !1
+  loadingSaas: c = !1
 }) {
-  const [b, o] = Oa.useState("ALL"), A = b === "ALL" ? a : a.filter((R) => String(R?.vertical || "").toUpperCase() === b), y = A.filter((R) => (R?.subscription?.state || "ACTIVE") === "ACTIVE"), M = A.filter((R) => String(R?.planType || "").toUpperCase().includes("TRIAL")), f = A.filter((R) => (R?.subscription?.state || "ACTIVE") === "ACTIVE" && !String(R?.planType || "").toUpperCase().includes("TRIAL")), N = A.filter((R) => ["LOCKED", "GRACE_PERIOD", "SUSPENDED"].includes(String(R?.subscription?.state || "").toUpperCase())), x = f.reduce((R, q) => R + Number(q?.monthlyFee || 0), 0), I = n?.commercialMetrics || {}, p = Array.isArray(n?.recentPurchases) ? n.recentPurchases : [], C = Array.isArray(n?.recentNotifications) ? n.recentNotifications : [], g = b === "ALL" ? a.length + Number(I.totalCustomers || 0) : A.length, F = b === "ALL" ? y.length + Number(I.activePaidCustomers || 0) + Number(I.freeTrialCustomers || 0) : y.length, k = b === "ALL" ? f.length + Number(I.activePaidCustomers || 0) : f.length, H = b === "ALL" ? M.length + Number(I.freeTrialCustomers || 0) : M.length, D = b === "ALL" ? N.length + Number(I.expiredSubscriptions || 0) + Number(I.cancelledSubscriptions || 0) : N.length, Q = Number(I.unreadNotifications || 0) + Number(I.pendingPaymentsCount || 0) + Number(l || 0), u = Array.isArray(I.chartSeries) ? I.chartSeries : [], _ = Math.max(10, ...u.map((R) => Number(R.revenueUsd || 0))), O = {
-    RESTAURANT: a.filter((R) => R.vertical === "RESTAURANT").length,
-    CLINIC_HMS: a.filter((R) => R.vertical === "CLINIC_HMS").length,
-    PHARMACY: a.filter((R) => R.vertical === "PHARMACY").length,
-    RETAIL_MART: a.filter((R) => !["RESTAURANT", "CLINIC_HMS", "PHARMACY"].includes(R.vertical)).length
-  }, re = s?.settings?.connectionHealth || {}, K = re.status || "unknown", U = re.model || s?.settings?.routineModel || "gemini-3.5-flash-lite";
+  const [g, o] = za.useState("ALL"), P = g === "ALL" ? a : a.filter((I) => String(I?.vertical || "").toUpperCase() === g), v = P.filter((I) => (I?.subscription?.state || "ACTIVE") === "ACTIVE"), T = P.filter((I) => String(I?.planType || "").toUpperCase().includes("TRIAL")), x = P.filter((I) => (I?.subscription?.state || "ACTIVE") === "ACTIVE" && !String(I?.planType || "").toUpperCase().includes("TRIAL")), k = P.filter((I) => ["LOCKED", "GRACE_PERIOD", "SUSPENDED"].includes(String(I?.subscription?.state || "").toUpperCase())), N = x.reduce((I, q) => I + Number(q?.monthlyFee || 0), 0), M = n?.commercialMetrics || {}, p = Array.isArray(n?.recentPurchases) ? n.recentPurchases : [], A = Array.isArray(n?.recentNotifications) ? n.recentNotifications : [], y = g === "ALL" ? a.length + Number(M.totalCustomers || 0) : P.length, F = g === "ALL" ? v.length + Number(M.activePaidCustomers || 0) + Number(M.freeTrialCustomers || 0) : v.length, w = g === "ALL" ? x.length + Number(M.activePaidCustomers || 0) : x.length, H = g === "ALL" ? T.length + Number(M.freeTrialCustomers || 0) : T.length, E = g === "ALL" ? k.length + Number(M.expiredSubscriptions || 0) + Number(M.cancelledSubscriptions || 0) : k.length, Y = Number(M.unreadNotifications || 0) + Number(M.pendingPaymentsCount || 0) + Number(l || 0), m = Array.isArray(M.chartSeries) ? M.chartSeries : [], _ = Math.max(10, ...m.map((I) => Number(I.revenueUsd || 0))), z = {
+    RESTAURANT: a.filter((I) => I.vertical === "RESTAURANT").length,
+    CLINIC_HMS: a.filter((I) => I.vertical === "CLINIC_HMS").length,
+    PHARMACY: a.filter((I) => I.vertical === "PHARMACY").length,
+    RETAIL_MART: a.filter((I) => !["RESTAURANT", "CLINIC_HMS", "PHARMACY"].includes(I.vertical)).length
+  }, se = s?.settings?.connectionHealth || {}, G = se.status || "unknown", U = se.model || s?.settings?.routineModel || "gemini-3.5-flash-lite";
   return /* @__PURE__ */ t("div", { className: "space-y-6", children: [
     /* @__PURE__ */ e(
       Me,
@@ -3429,10 +3429,10 @@ function Hi({
             "button",
             {
               type: "button",
-              onClick: () => c("software-preview"),
+              onClick: () => d("software-preview"),
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5",
               children: [
-                /* @__PURE__ */ e(Pa, { className: "w-3.5 h-3.5 text-indigo-600" }),
+                /* @__PURE__ */ e(_a, { className: "w-3.5 h-3.5 text-indigo-600" }),
                 /* @__PURE__ */ e("span", { children: "Software Preview" })
               ]
             }
@@ -3443,7 +3443,7 @@ function Hi({
               type: "button",
               onClick: i,
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer",
-              children: m ? "Refreshing..." : "Refresh Metrics"
+              children: c ? "Refreshing..." : "Refresh Metrics"
             }
           )
         ] })
@@ -3452,25 +3452,25 @@ function Hi({
     /* @__PURE__ */ t("div", { className: "dn-ent-card p-3 flex flex-wrap items-center justify-between gap-2", children: [
       /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: [
         { id: "ALL", label: "All Platform", count: a.length },
-        { id: "RESTAURANT", label: "Restaurant POS", count: O.RESTAURANT },
-        { id: "RETAIL_MART", label: "Retail POS", count: O.RETAIL_MART },
-        { id: "PHARMACY", label: "Pharmacy POS", count: O.PHARMACY },
-        { id: "CLINIC_HMS", label: "Clinic HMS", count: O.CLINIC_HMS }
-      ].map((R) => /* @__PURE__ */ t(
+        { id: "RESTAURANT", label: "Restaurant POS", count: z.RESTAURANT },
+        { id: "RETAIL_MART", label: "Retail POS", count: z.RETAIL_MART },
+        { id: "PHARMACY", label: "Pharmacy POS", count: z.PHARMACY },
+        { id: "CLINIC_HMS", label: "Clinic HMS", count: z.CLINIC_HMS }
+      ].map((I) => /* @__PURE__ */ t(
         "button",
         {
           type: "button",
-          onClick: () => o(R.id),
-          className: `px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition inline-flex items-center gap-1.5 ${b === R.id ? "bg-[#435ac2] text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
+          onClick: () => o(I.id),
+          className: `px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition inline-flex items-center gap-1.5 ${g === I.id ? "bg-[#435ac2] text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
           children: [
-            /* @__PURE__ */ e("span", { children: R.label }),
-            /* @__PURE__ */ e("span", { className: `px-1.5 py-0.2 rounded-full text-[10px] ${b === R.id ? "bg-white/20 text-white" : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"}`, children: R.count })
+            /* @__PURE__ */ e("span", { children: I.label }),
+            /* @__PURE__ */ e("span", { className: `px-1.5 py-0.2 rounded-full text-[10px] ${g === I.id ? "bg-white/20 text-white" : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"}`, children: I.count })
           ]
         },
-        R.id
+        I.id
       )) }),
       /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5", children: [
-        /* @__PURE__ */ e("button", { type: "button", onClick: () => c("saas-overview"), className: "px-2.5 py-1.5 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "NOVA AI SaaS" }),
+        /* @__PURE__ */ e("button", { type: "button", onClick: () => d("saas-overview"), className: "px-2.5 py-1.5 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "NOVA AI SaaS" }),
         /* @__PURE__ */ e("a", { href: "/admin/rankpulse/", target: "_blank", rel: "noopener noreferrer", className: "px-2.5 py-1.5 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer no-underline", children: "RankPulse Admin ↗" })
       ] })
     ] }),
@@ -3479,11 +3479,11 @@ function Hi({
         ke,
         {
           label: "Total Registered Businesses",
-          value: g,
-          subtext: `${a.length} POS/HMS stores · ${Number(I.totalCustomers || 0)} AI SaaS orgs`,
+          value: y,
+          subtext: `${a.length} POS/HMS stores · ${Number(M.totalCustomers || 0)} AI SaaS orgs`,
           icon: Gt,
           tone: "indigo",
-          onClick: () => c("pos-all")
+          onClick: () => d("pos-all")
         }
       ),
       /* @__PURE__ */ e(
@@ -3491,44 +3491,44 @@ function Hi({
         {
           label: "Active Customers",
           value: F,
-          subtext: `${y.length} active POS · ${Number(I.activePaidCustomers || 0) + Number(I.freeTrialCustomers || 0)} active AI SaaS`,
+          subtext: `${v.length} active POS · ${Number(M.activePaidCustomers || 0) + Number(M.freeTrialCustomers || 0)} active AI SaaS`,
           icon: Xe,
           tone: "emerald",
-          onClick: () => c("saas-customers")
+          onClick: () => d("saas-customers")
         }
       ),
       /* @__PURE__ */ e(
         ke,
         {
           label: "Paid Subscriptions",
-          value: k,
-          subtext: `${f.length} POS paid · ${Number(I.activePaidCustomers || 0)} AI SaaS paid`,
+          value: w,
+          subtext: `${x.length} POS paid · ${Number(M.activePaidCustomers || 0)} AI SaaS paid`,
           icon: Ot,
           tone: "indigo",
-          onClick: () => c("saas-subscriptions")
+          onClick: () => d("saas-subscriptions")
         }
       ),
       /* @__PURE__ */ e(
         ke,
         {
           label: "Monthly Recurring Revenue",
-          value: `$${Number(I.mrrUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-          subtext: `AI SaaS USD · POS/HMS: Rs. ${x.toLocaleString()}/mo`,
+          value: `$${Number(M.mrrUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          subtext: `AI SaaS USD · POS/HMS: Rs. ${N.toLocaleString()}/mo`,
           icon: Rs,
           tone: "emerald",
           badge: /* @__PURE__ */ e(me, { tone: "indigo", children: "USD + PKR split" }),
-          onClick: () => c("finance-revenue")
+          onClick: () => d("finance-revenue")
         }
       ),
       /* @__PURE__ */ e(
         ke,
         {
           label: "Collected Revenue (AI SaaS)",
-          value: `$${Number(I.collectedRevenueUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-          subtext: `Sandbox excluded ($${Number(I.sandboxVolumeUsd || 0).toFixed(2)} sim)`,
+          value: `$${Number(M.collectedRevenueUsd || 0).toLocaleString(void 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          subtext: `Sandbox excluded ($${Number(M.sandboxVolumeUsd || 0).toFixed(2)} sim)`,
           icon: wi,
           tone: "emerald",
-          onClick: () => c("finance-purchases")
+          onClick: () => d("finance-purchases")
         }
       ),
       /* @__PURE__ */ e(
@@ -3536,32 +3536,32 @@ function Hi({
         {
           label: "Free Trials",
           value: H,
-          subtext: `${M.length} POS 3-day · ${Number(I.freeTrialCustomers || 0)} AI SaaS trials`,
-          icon: wa,
+          subtext: `${T.length} POS 3-day · ${Number(M.freeTrialCustomers || 0)} AI SaaS trials`,
+          icon: Sa,
           tone: "amber",
-          onClick: () => c("saas-subscriptions")
+          onClick: () => d("saas-subscriptions")
         }
       ),
       /* @__PURE__ */ e(
         ke,
         {
           label: "Suspended / Expired Accounts",
-          value: D,
-          subtext: `${N.length} POS grace/locked · ${Number(I.expiredSubscriptions || 0)} SaaS expired`,
-          icon: _a,
+          value: E,
+          subtext: `${k.length} POS grace/locked · ${Number(M.expiredSubscriptions || 0)} SaaS expired`,
+          icon: Ia,
           tone: "rose",
-          onClick: () => c("saas-subscriptions", { filter: "expired" })
+          onClick: () => d("saas-subscriptions", { filter: "expired" })
         }
       ),
       /* @__PURE__ */ e(
         ke,
         {
           label: "Important System Alerts",
-          value: Q,
-          subtext: `${l} resets · ${Number(I.pendingPaymentsCount || 0)} pending claims · ${Number(I.unreadNotifications || 0)} alerts`,
-          icon: va,
-          tone: Q > 0 ? "rose" : "slate",
-          onClick: () => c("platform-support-notifications")
+          value: Y,
+          subtext: `${l} resets · ${Number(M.pendingPaymentsCount || 0)} pending claims · ${Number(M.unreadNotifications || 0)} alerts`,
+          icon: xa,
+          tone: Y > 0 ? "rose" : "slate",
+          onClick: () => d("platform-support-notifications")
         }
       )
     ] }),
@@ -3576,16 +3576,16 @@ function Hi({
             "button",
             {
               type: "button",
-              onClick: () => c("finance-revenue"),
+              onClick: () => d("finance-revenue"),
               className: "text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer",
               children: "Full Report →"
             }
           )
         ] }),
-        /* @__PURE__ */ e("div", { className: "mt-4", children: u.length === 0 ? /* @__PURE__ */ e("div", { className: "h-36 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300", children: "No verified paid AI SaaS revenue recorded yet in active date window." }) : /* @__PURE__ */ t("div", { className: "space-y-2", children: [
-          /* @__PURE__ */ e("div", { className: "h-36 flex items-end gap-3 pt-3 border-b border-slate-200 dark:border-slate-800 pb-2", children: u.slice(-12).map((R) => {
-            const q = Math.max(8, Math.round(Number(R.revenueUsd || 0) / _ * 100));
-            return /* @__PURE__ */ t("div", { className: "flex-1 max-w-[44px] flex flex-col items-center gap-1 group", title: `${R.date}: $${Number(R.revenueUsd || 0).toFixed(2)}`, children: [
+        /* @__PURE__ */ e("div", { className: "mt-4", children: m.length === 0 ? /* @__PURE__ */ e("div", { className: "h-36 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300", children: "No verified paid AI SaaS revenue recorded yet in active date window." }) : /* @__PURE__ */ t("div", { className: "space-y-2", children: [
+          /* @__PURE__ */ e("div", { className: "h-36 flex items-end gap-3 pt-3 border-b border-slate-200 dark:border-slate-800 pb-2", children: m.slice(-12).map((I) => {
+            const q = Math.max(8, Math.round(Number(I.revenueUsd || 0) / _ * 100));
+            return /* @__PURE__ */ t("div", { className: "flex-1 max-w-[44px] flex flex-col items-center gap-1 group", title: `${I.date}: $${Number(I.revenueUsd || 0).toFixed(2)}`, children: [
               /* @__PURE__ */ e("div", { className: "w-full bg-slate-100 dark:bg-slate-800 rounded-t-md h-28 flex items-end overflow-hidden", children: /* @__PURE__ */ e(
                 "div",
                 {
@@ -3593,22 +3593,22 @@ function Hi({
                   style: { height: `${q}%` }
                 }
               ) }),
-              /* @__PURE__ */ e("span", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400 truncate max-w-full", children: String(R.date || "").slice(5) })
-            ] }, R.date);
+              /* @__PURE__ */ e("span", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400 truncate max-w-full", children: String(I.date || "").slice(5) })
+            ] }, I.date);
           }) }),
           /* @__PURE__ */ t("div", { className: "flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300", children: [
             /* @__PURE__ */ t("span", { children: [
               "MRR: ",
               /* @__PURE__ */ t("strong", { className: "text-slate-800 dark:text-white dn-ent-tabular", children: [
                 "$",
-                Number(I.mrrUsd || 0).toFixed(2)
+                Number(M.mrrUsd || 0).toFixed(2)
               ] })
             ] }),
             /* @__PURE__ */ t("span", { children: [
               "Gross Contribution: ",
               /* @__PURE__ */ t("strong", { className: "text-emerald-600 dark:text-emerald-400 dn-ent-tabular", children: [
                 "$",
-                Number(I.grossContributionUsd || 0).toFixed(2)
+                Number(M.grossContributionUsd || 0).toFixed(2)
               ] })
             ] })
           ] })
@@ -3632,17 +3632,17 @@ function Hi({
               /* @__PURE__ */ e("h3", { className: "dn-ent-heading text-xs font-bold text-slate-900 dark:text-slate-50 mt-3", children: "POS & HMS Software" }),
               /* @__PURE__ */ t("p", { className: "text-[11px] text-slate-600 dark:text-slate-300 mt-1", children: [
                 "Rest: ",
-                O.RESTAURANT,
+                z.RESTAURANT,
                 " · Clinic: ",
-                O.CLINIC_HMS,
+                z.CLINIC_HMS,
                 " · Pharm: ",
-                O.PHARMACY,
+                z.PHARMACY,
                 " · Retail: ",
-                O.RETAIL_MART
+                z.RETAIL_MART
               ] }),
               /* @__PURE__ */ t("div", { className: "mt-2 text-xs font-semibold text-slate-900 dark:text-slate-100 dn-ent-tabular", children: [
                 "Rs. ",
-                x.toLocaleString(),
+                N.toLocaleString(),
                 " ",
                 /* @__PURE__ */ e("span", { className: "text-[10px] font-normal text-slate-600 dark:text-slate-400", children: "/mo recurring" })
               ] })
@@ -3651,7 +3651,7 @@ function Hi({
               "button",
               {
                 type: "button",
-                onClick: () => c("pos-all"),
+                onClick: () => d("pos-all"),
                 className: "w-full py-1.5 px-3 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer flex items-center justify-between",
                 children: [
                   /* @__PURE__ */ e("span", { children: "Open POS/HMS" }),
@@ -3665,20 +3665,20 @@ function Hi({
               /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
                 /* @__PURE__ */ e("span", { className: "w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center", children: /* @__PURE__ */ e(Pt, { className: "w-4 h-4" }) }),
                 /* @__PURE__ */ t(me, { tone: "indigo", children: [
-                  Number(I.verifiedInstallations || 0),
+                  Number(M.verifiedInstallations || 0),
                   " Installs"
                 ] })
               ] }),
               /* @__PURE__ */ e("h3", { className: "text-xs font-bold text-slate-900 dark:text-white mt-3", children: "NOVA AI for Business" }),
               /* @__PURE__ */ t("p", { className: "text-[11px] text-slate-500 dark:text-slate-400 mt-1", children: [
-                Number(I.totalCustomers || 0),
+                Number(M.totalCustomers || 0),
                 " orgs · ",
-                Number(I.totalAssistants || 0),
+                Number(M.totalAssistants || 0),
                 " assistants · Controlled Beta"
               ] }),
               /* @__PURE__ */ t("div", { className: "mt-2 text-xs font-semibold text-slate-800 dark:text-slate-200 dn-ent-tabular", children: [
                 "$",
-                Number(I.mrrUsd || 0).toFixed(2),
+                Number(M.mrrUsd || 0).toFixed(2),
                 " ",
                 /* @__PURE__ */ e("span", { className: "text-[10px] font-normal text-slate-500", children: "USD MRR" })
               ] })
@@ -3687,7 +3687,7 @@ function Hi({
               "button",
               {
                 type: "button",
-                onClick: () => c("saas-overview"),
+                onClick: () => d("saas-overview"),
                 className: "w-full py-1.5 px-3 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer flex items-center justify-between",
                 children: [
                   /* @__PURE__ */ e("span", { children: "Open AI SaaS" }),
@@ -3699,15 +3699,15 @@ function Hi({
           /* @__PURE__ */ t("div", { className: "p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col justify-between gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
-                /* @__PURE__ */ e("span", { className: "w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center", children: /* @__PURE__ */ e(Nn, { className: "w-4 h-4" }) }),
-                /* @__PURE__ */ e(me, { tone: K === "connected" ? "emerald" : "amber", children: K === "connected" ? "Connected" : "Ready" })
+                /* @__PURE__ */ e("span", { className: "w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center", children: /* @__PURE__ */ e(kn, { className: "w-4 h-4" }) }),
+                /* @__PURE__ */ e(me, { tone: G === "connected" ? "emerald" : "amber", children: G === "connected" ? "Connected" : "Ready" })
               ] }),
               /* @__PURE__ */ e("h3", { className: "text-xs font-bold text-slate-900 dark:text-white mt-3", children: "NOVA AI Intelligence" }),
               /* @__PURE__ */ t("p", { className: "text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate", children: [
                 "Model: ",
                 U,
                 " ",
-                re.latencyMs ? `(${re.latencyMs}ms)` : ""
+                se.latencyMs ? `(${se.latencyMs}ms)` : ""
               ] }),
               /* @__PURE__ */ t("div", { className: "mt-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1", children: [
                 /* @__PURE__ */ e(Ks, { className: "w-3.5 h-3.5" }),
@@ -3718,7 +3718,7 @@ function Hi({
               "button",
               {
                 type: "button",
-                onClick: () => c("nova-overview"),
+                onClick: () => d("nova-overview"),
                 className: "w-full py-1.5 px-3 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer flex items-center justify-between",
                 children: [
                   /* @__PURE__ */ e("span", { children: "Open Intelligence" }),
@@ -3738,7 +3738,7 @@ function Hi({
             "button",
             {
               type: "button",
-              onClick: () => c("finance-purchases"),
+              onClick: () => d("finance-purchases"),
               className: "text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer",
               children: "View All →"
             }
@@ -3751,25 +3751,25 @@ function Hi({
             title: "No verified purchases yet",
             description: "Verified paid transactions from Manual Payment approvals or live webhooks will appear here."
           }
-        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: p.slice(0, 5).map((R) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-center justify-between gap-2 text-xs", children: [
+        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: p.slice(0, 5).map((I) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-center justify-between gap-2 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ e("div", { className: "font-semibold text-slate-800 dark:text-slate-100 truncate", children: R.organizationName || R.org_name || R.organization_id }),
+            /* @__PURE__ */ e("div", { className: "font-semibold text-slate-800 dark:text-slate-100 truncate", children: I.organizationName || I.org_name || I.organization_id }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate", children: [
-              R.plan_id,
+              I.plan_id,
               " · ",
-              R.payment_method || R.provider,
+              I.payment_method || I.provider,
               " · ",
-              String(R.created_at || "").slice(0, 10)
+              String(I.created_at || "").slice(0, 10)
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "text-right shrink-0", children: [
             /* @__PURE__ */ t("div", { className: "font-bold text-slate-900 dark:text-white dn-ent-tabular", children: [
               "$",
-              (R.amount_usd !== void 0 ? Number(R.amount_usd) : Number(R.amount_cents || 0) / 100).toFixed(2)
+              (I.amount_usd !== void 0 ? Number(I.amount_usd) : Number(I.amount_cents || 0) / 100).toFixed(2)
             ] }),
-            /* @__PURE__ */ e(me, { tone: R.status === "paid" || R.status === "manual_verified" ? "emerald" : "amber", children: R.status })
+            /* @__PURE__ */ e(me, { tone: I.status === "paid" || I.status === "manual_verified" ? "emerald" : "amber", children: I.status })
           ] })
-        ] }, R.id)) })
+        ] }, I.id)) })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 space-y-3", children: [
         /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
@@ -3778,26 +3778,26 @@ function Hi({
             "button",
             {
               type: "button",
-              onClick: () => c("platform-support-notifications"),
+              onClick: () => d("platform-support-notifications"),
               className: "text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer",
               children: "Notification Center →"
             }
           )
         ] }),
-        C.length === 0 ? /* @__PURE__ */ e(
+        A.length === 0 ? /* @__PURE__ */ e(
           yt,
           {
             kind: "empty",
             title: "No recent commercial activity",
             description: "Customer registrations, trials, purchases and system alerts appear here as events occur."
           }
-        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: C.slice(0, 5).map((R) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-start justify-between gap-2 text-xs", children: [
+        ) : /* @__PURE__ */ e("div", { className: "divide-y divide-slate-100 dark:divide-slate-800", children: A.slice(0, 5).map((I) => /* @__PURE__ */ t("div", { className: "py-2.5 flex items-start justify-between gap-2 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ e("div", { className: "font-semibold text-slate-800 dark:text-slate-100 truncate", children: R.title }),
-            /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5", children: R.message })
+            /* @__PURE__ */ e("div", { className: "font-semibold text-slate-800 dark:text-slate-100 truncate", children: I.title }),
+            /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5", children: I.message })
           ] }),
-          /* @__PURE__ */ e(me, { tone: R.is_read ? "neutral" : "indigo", children: R.is_read ? "Read" : "New" })
-        ] }, R.id)) })
+          /* @__PURE__ */ e(me, { tone: I.is_read ? "neutral" : "indigo", children: I.is_read ? "Read" : "New" })
+        ] }, I.id)) })
       ] })
     ] })
   ] });
@@ -3845,25 +3845,25 @@ function Vi({
   currentTenant: n,
   onSelectTenant: s,
   onSwitchWorkspaceRole: l,
-  canViewSuperAdmin: c = !1
+  canViewSuperAdmin: d = !1
 }) {
-  const i = Wt.some((g) => g.key === n?.vertical) ? n.vertical : "RESTAURANT", [m, b] = r(i), [o, A] = r(
+  const i = Wt.some((y) => y.key === n?.vertical) ? n.vertical : "RESTAURANT", [c, g] = r(i), [o, P] = r(
     () => n?.subdomain || a[0]?.subdomain || ""
-  ), [y, M] = r("CLINIC_ADMIN"), [f, N] = r(""), x = Ne(() => {
-    const g = a.filter((F) => F.vertical === m);
-    return g.length > 0 ? g : a;
-  }, [a, m]), I = Ne(() => a.find((g) => g.subdomain === o) || x[0] || n || null, [a, x, o, n]), p = Wt.find((g) => g.key === m) || Wt[0], C = () => {
-    if (!c) {
-      N("Unauthorized: Super Admin role required.");
+  ), [v, T] = r("CLINIC_ADMIN"), [x, k] = r(""), N = Ne(() => {
+    const y = a.filter((F) => F.vertical === c);
+    return y.length > 0 ? y : a;
+  }, [a, c]), M = Ne(() => a.find((y) => y.subdomain === o) || N[0] || n || null, [a, N, o, n]), p = Wt.find((y) => y.key === c) || Wt[0], A = () => {
+    if (!d) {
+      k("Unauthorized: Super Admin role required.");
       return;
     }
     try {
-      localStorage.setItem("digitalsnova_active_sector", m);
-      const g = new URL(window.location.href);
-      g.searchParams.set("sector", m), I?.subdomain && g.searchParams.set("store", I.subdomain), window.history.replaceState(null, "", g.toString());
+      localStorage.setItem("digitalsnova_active_sector", c);
+      const y = new URL(window.location.href);
+      y.searchParams.set("sector", c), M?.subdomain && y.searchParams.set("store", M.subdomain), window.history.replaceState(null, "", y.toString());
     } catch {
     }
-    I?.subdomain && s && s(I.subdomain), l && l(y);
+    M?.subdomain && s && s(M.subdomain), l && l(v);
   };
   return /* @__PURE__ */ t("div", { className: "space-y-6", children: [
     /* @__PURE__ */ e(
@@ -3875,51 +3875,51 @@ function Vi({
         badge: /* @__PURE__ */ e(me, { tone: "indigo", children: "Authorized Super Admin Preview" })
       }
     ),
-    c ? /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
+    d ? /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
       /* @__PURE__ */ t("div", { className: "lg:col-span-7 dn-ent-card p-5 space-y-4", children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "1. Select Software Industry" }),
           /* @__PURE__ */ e("p", { className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5", children: "Choose one of the 4 supported DigitalsNova POS & HMS verticals." })
         ] }),
-        /* @__PURE__ */ e("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: Wt.map((g) => {
-          const F = g.icon, k = m === g.key, H = a.filter((D) => D.vertical === g.key).length;
+        /* @__PURE__ */ e("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: Wt.map((y) => {
+          const F = y.icon, w = c === y.key, H = a.filter((E) => E.vertical === y.key).length;
           return /* @__PURE__ */ t(
             "button",
             {
               type: "button",
-              "data-preview-industry": g.key,
+              "data-preview-industry": y.key,
               onClick: () => {
-                b(g.key);
-                const D = a.find((Q) => Q.vertical === g.key);
-                D?.subdomain && A(D.subdomain);
+                g(y.key);
+                const E = a.find((Y) => Y.vertical === y.key);
+                E?.subdomain && P(E.subdomain);
               },
-              className: `p-4 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 ${k ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-[#5145E5]" : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"}`,
+              className: `p-4 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 ${w ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-[#5145E5]" : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"}`,
               children: [
                 /* @__PURE__ */ t("div", { className: "flex items-start justify-between gap-2", children: [
                   /* @__PURE__ */ e(
                     "span",
                     {
-                      className: `w-9 h-9 rounded-lg flex items-center justify-center ${k ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`,
+                      className: `w-9 h-9 rounded-lg flex items-center justify-center ${w ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`,
                       children: /* @__PURE__ */ e(F, { className: "w-4 h-4" })
                     }
                   ),
-                  /* @__PURE__ */ t(me, { tone: k ? "indigo" : "neutral", children: [
+                  /* @__PURE__ */ t(me, { tone: w ? "indigo" : "neutral", children: [
                     H,
                     " stores"
                   ] })
                 ] }),
                 /* @__PURE__ */ t("div", { children: [
-                  /* @__PURE__ */ e("div", { className: "text-xs font-bold text-slate-900 dark:text-white", children: g.label }),
-                  /* @__PURE__ */ e("p", { className: "text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed", children: g.description })
+                  /* @__PURE__ */ e("div", { className: "text-xs font-bold text-slate-900 dark:text-white", children: y.label }),
+                  /* @__PURE__ */ e("p", { className: "text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed", children: y.description })
                 ] }),
                 /* @__PURE__ */ t("div", { className: "text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 dn-ent-tabular", children: [
                   "Standard Tier: Rs. ",
-                  g.monthlyPkr.toLocaleString(),
+                  y.monthlyPkr.toLocaleString(),
                   "/mo"
                 ] })
               ]
             },
-            g.key
+            y.key
           );
         }) })
       ] }),
@@ -3936,17 +3936,17 @@ function Vi({
               /* @__PURE__ */ e(
                 "select",
                 {
-                  value: I?.subdomain || "",
-                  onChange: (g) => A(g.target.value),
+                  value: M?.subdomain || "",
+                  onChange: (y) => P(y.target.value),
                   className: "w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-900 dark:text-white",
-                  children: a.length === 0 ? /* @__PURE__ */ e("option", { value: "", children: "No registered businesses yet" }) : a.map((g) => /* @__PURE__ */ t("option", { value: g.subdomain, children: [
-                    g.name,
+                  children: a.length === 0 ? /* @__PURE__ */ e("option", { value: "", children: "No registered businesses yet" }) : a.map((y) => /* @__PURE__ */ t("option", { value: y.subdomain, children: [
+                    y.name,
                     " (",
-                    g.subdomain,
+                    y.subdomain,
                     ".digitalsnova.com · ",
-                    g.vertical,
+                    y.vertical,
                     ")"
-                  ] }, g.id || g.subdomain))
+                  ] }, y.id || y.subdomain))
                 }
               )
             ] })
@@ -3958,13 +3958,13 @@ function Vi({
                 "button",
                 {
                   type: "button",
-                  onClick: () => M("CLINIC_ADMIN"),
-                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${y === "CLINIC_ADMIN" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
+                  onClick: () => T("CLINIC_ADMIN"),
+                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${v === "CLINIC_ADMIN" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
                   children: [
                     /* @__PURE__ */ e(xt, { className: "w-4 h-4 shrink-0" }),
                     /* @__PURE__ */ t("div", { children: [
                       /* @__PURE__ */ e("div", { className: "text-xs font-semibold", children: "Store Admin" }),
-                      /* @__PURE__ */ e("div", { className: `text-[11px] ${y === "CLINIC_ADMIN" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Reports & Stock" })
+                      /* @__PURE__ */ e("div", { className: `text-[11px] ${v === "CLINIC_ADMIN" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Reports & Stock" })
                     ] })
                   ]
                 }
@@ -3973,13 +3973,13 @@ function Vi({
                 "button",
                 {
                   type: "button",
-                  onClick: () => M("STAFF"),
-                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${y === "STAFF" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
+                  onClick: () => T("STAFF"),
+                  className: `p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2 transition ${v === "STAFF" ? "border-[#5145E5] bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold" : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"}`,
                   children: [
                     /* @__PURE__ */ e(Ke, { className: "w-4 h-4 shrink-0" }),
                     /* @__PURE__ */ t("div", { children: [
                       /* @__PURE__ */ e("div", { className: "text-xs font-semibold", children: "POS Counter" }),
-                      /* @__PURE__ */ e("div", { className: `text-[11px] ${y === "STAFF" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Cashier Terminal" })
+                      /* @__PURE__ */ e("div", { className: `text-[11px] ${v === "STAFF" ? "text-indigo-700 dark:text-indigo-200" : "text-slate-600 dark:text-slate-300"}`, children: "Cashier Terminal" })
                     ] })
                   ]
                 }
@@ -3997,7 +3997,7 @@ function Vi({
             ] }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-300", children: [
               "Tenant: ",
-              /* @__PURE__ */ e("strong", { children: I?.name || "Active Workspace" })
+              /* @__PURE__ */ e("strong", { children: M?.name || "Active Workspace" })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-300", children: [
               "Modules: POS ",
@@ -4008,18 +4008,18 @@ function Vi({
               p.modules.patientsLedger ? "On" : "Off"
             ] })
           ] }),
-          f && /* @__PURE__ */ e("div", { className: "p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium", children: f })
+          x && /* @__PURE__ */ e("div", { className: "p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium", children: x })
         ] }),
         /* @__PURE__ */ t(
           "button",
           {
             type: "button",
             "data-action": "launch-software-preview",
-            disabled: !I,
-            onClick: C,
+            disabled: !M,
+            onClick: A,
             className: "w-full py-2.5 px-4 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50",
             children: [
-              /* @__PURE__ */ e(Pa, { className: "w-4 h-4" }),
+              /* @__PURE__ */ e(_a, { className: "w-4 h-4" }),
               /* @__PURE__ */ e("span", { children: "Launch Selected Software" })
             ]
           }
@@ -4036,129 +4036,146 @@ function Gi({
   saasUnreadCount: n = 0,
   passwordResetRequests: s = [],
   onResolvePasswordReset: l,
-  onMarkSaasNotificationRead: c,
+  onMarkSaasNotificationRead: d,
   onMarkAllSaasRead: i,
-  onRefreshSaas: m,
-  onOpenSaaSSupportModule: b
+  onRefreshSaas: c,
+  onOpenSaaSSupportModule: g
 }) {
-  const [o, A] = r("ALL"), [y, M] = r(""), [f, N] = r(() => {
+  const [o, P] = r("ALL"), [v, T] = r(""), [x, k] = r(() => {
     try {
       return JSON.parse(localStorage.getItem("dn_sa_read_notif_ids") || "[]");
     } catch {
       return [];
     }
-  }), [x, I] = r({}), [p, C] = r([]), [g, F] = r(!1), [k, H] = r("ALERTS"), [D, Q] = r([]), [u, _] = r([]), [O, re] = r([]), [K, U] = r({ configured: null, provider: "", from: "", host: "", port: 0 }), [R, q] = r(null), [w, se] = r("digitalsnovaofficial@gmail.com"), [te, X] = r(!1), [h, j] = r(!1), [ne, P] = r(""), T = async () => {
+  }), [N, M] = r({}), [p, A] = r([]), [y, F] = r(!1), [w, H] = r("ALERTS"), [E, Y] = r([]), [m, _] = r([]), [z, se] = r([]), [G, U] = r({ configured: null, provider: "", from: "", host: "", port: 0 }), [I, q] = r(null), [S, ne] = r("digitalsnovaofficial@gmail.com"), [Z, X] = r(!1), [b, j] = r(!1), [ae, R] = r(!1), [D, V] = r(""), ee = async () => {
     F(!0);
     try {
-      const v = localStorage.getItem("dn_nova_auth_token") || "", d = await (await fetch("/api/nova-saas.php?action=sa_support_list", {
-        headers: v ? { Authorization: `Bearer ${v}` } : {},
+      const u = localStorage.getItem("dn_nova_auth_token") || "", L = await (await fetch("/api/nova-saas.php?action=sa_support_list", {
+        headers: u ? { Authorization: `Bearer ${u}` } : {},
         credentials: "include"
       })).json();
-      d?.ok && Array.isArray(d.tickets) && C(d.tickets);
+      L?.ok && Array.isArray(L.tickets) && A(L.tickets);
     } catch {
     }
     F(!1);
-  }, G = async () => {
+  }, Q = async () => {
     X(!0);
     try {
-      const v = localStorage.getItem("dn_nova_auth_token") || "", d = await (await fetch("/api/sync.php?action=get_leads", {
-        headers: v ? { Authorization: `Bearer ${v}` } : {},
+      const u = localStorage.getItem("dn_nova_auth_token") || "", L = await (await fetch("/api/sync.php?action=get_leads", {
+        headers: u ? { Authorization: `Bearer ${u}` } : {},
         credentials: "include"
       })).json();
-      d?.success && (Q(Array.isArray(d.leads) ? d.leads : []), _(Array.isArray(d.queue) ? d.queue : []), re(Array.isArray(d.transactionalQueue) ? d.transactionalQueue : []), typeof d.smtpConfigured == "boolean" && q(d.smtpConfigured), U({
-        configured: d.smtpConfigured,
-        provider: d.smtpProvider || "gmail_smtp",
-        from: d.smtpFrom || "",
-        host: d.smtpHost || "",
-        port: Number(d.smtpPort || 0)
-      }), d.ownerEmail && se(d.ownerEmail));
+      L?.success && (Y(Array.isArray(L.leads) ? L.leads : []), _(Array.isArray(L.queue) ? L.queue : []), se(Array.isArray(L.transactionalQueue) ? L.transactionalQueue : []), typeof L.smtpConfigured == "boolean" && q(L.smtpConfigured), U({
+        configured: L.smtpConfigured,
+        provider: L.smtpProvider || "gmail_smtp",
+        from: L.smtpFrom || "",
+        host: L.smtpHost || "",
+        port: Number(L.smtpPort || 0)
+      }), L.ownerEmail && ne(L.ownerEmail));
     } catch {
     }
     X(!1);
-  }, ie = async () => {
-    j(!0), P("");
+  }, ve = async () => {
+    R(!0), V("");
     try {
-      const v = localStorage.getItem("dn_nova_auth_token") || "", d = await (await fetch("/api/sync.php?action=retry_owner_emails", {
+      const u = localStorage.getItem("dn_nova_auth_token") || "", L = await (await fetch("/api/sync.php?action=test_email", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...v ? { Authorization: `Bearer ${v}` } : {}
+          ...u ? { Authorization: `Bearer ${u}` } : {}
+        },
+        credentials: "include",
+        body: JSON.stringify({ to: S || "digitalsnovaofficial@gmail.com" })
+      })).json();
+      V(L?.message || (L?.success ? "Test email delivered." : "Test email failed.")), await Q();
+    } catch {
+      V("Network error running SMTP test.");
+    }
+    R(!1);
+  }, be = async () => {
+    j(!0), V("");
+    try {
+      const u = localStorage.getItem("dn_nova_auth_token") || "", L = await (await fetch("/api/sync.php?action=retry_owner_emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...u ? { Authorization: `Bearer ${u}` } : {}
         },
         credentials: "include",
         body: JSON.stringify({})
       })).json();
-      d?.success ? (P(`Retried ${d.retried || 0} message(s), delivered ${d.delivered || 0}.`), await G()) : P(d?.error || "Retry failed.");
+      L?.success ? (V(`Retried ${L.retried || 0} message(s), delivered ${L.delivered || 0}.`), await Q()) : V(L?.error || "Retry failed.");
     } catch {
-      P("Network error retrying email queue.");
+      V("Network error retrying email queue.");
     }
     j(!1);
   };
   Se(() => {
-    T(), G();
+    ee(), Q();
   }, []);
-  const ee = (v) => {
-    const V = Array.from(/* @__PURE__ */ new Set([...f, v]));
-    N(V);
+  const ie = (u) => {
+    const f = Array.from(/* @__PURE__ */ new Set([...x, u]));
+    k(f);
     try {
-      localStorage.setItem("dn_sa_read_notif_ids", JSON.stringify(V));
+      localStorage.setItem("dn_sa_read_notif_ids", JSON.stringify(f));
     } catch {
     }
-  }, ve = Ne(() => {
-    const v = [];
-    return (a || []).forEach((V) => {
-      const d = String(V.event_type || "").toLowerCase();
-      let z = "SYSTEM";
-      d.includes("reg") || d.includes("trial") || d.includes("customer") ? z = "REGISTRATIONS" : d.includes("purchase") || d.includes("payment") || d.includes("manual") || d.includes("verify") ? z = "PURCHASES" : (d.includes("sub") || d.includes("expire") || d.includes("renew") || d.includes("cancel")) && (z = "SUBSCRIPTIONS"), v.push({
-        id: V.id,
+  }, oe = Ne(() => {
+    const u = [];
+    return (a || []).forEach((f) => {
+      const L = String(f.event_type || "").toLowerCase();
+      let ce = "SYSTEM";
+      L.includes("reg") || L.includes("trial") || L.includes("customer") ? ce = "REGISTRATIONS" : L.includes("purchase") || L.includes("payment") || L.includes("manual") || L.includes("verify") ? ce = "PURCHASES" : (L.includes("sub") || L.includes("expire") || L.includes("renew") || L.includes("cancel")) && (ce = "SUBSCRIPTIONS"), u.push({
+        id: f.id,
         source: "saas",
-        category: z,
-        title: V.title || V.event_type || "Platform Notification",
-        message: V.message || "",
-        timestamp: V.created_at || (/* @__PURE__ */ new Date()).toISOString(),
-        unread: !V.is_read,
-        raw: V
+        category: ce,
+        title: f.title || f.event_type || "Platform Notification",
+        message: f.message || "",
+        timestamp: f.created_at || (/* @__PURE__ */ new Date()).toISOString(),
+        unread: !f.is_read,
+        raw: f
       });
-    }), (s || []).forEach((V) => {
-      v.push({
-        id: `reset_${V.id}`,
+    }), (s || []).forEach((f) => {
+      u.push({
+        id: `reset_${f.id}`,
         source: "pos_reset",
         category: "SYSTEM",
-        title: `Account Recovery: @${V.username || V.subdomain || "User"}`,
-        message: `${V.tenantName || V.subdomain || "Tenant"} requested a password reset (${V.status || "PENDING"}).`,
-        timestamp: V.createdAt || (/* @__PURE__ */ new Date()).toISOString(),
-        unread: V.status === "PENDING" && !f.includes(`reset_${V.id}`),
-        raw: V
+        title: `Account Recovery: @${f.username || f.subdomain || "User"}`,
+        message: `${f.tenantName || f.subdomain || "Tenant"} requested a password reset (${f.status || "PENDING"}).`,
+        timestamp: f.createdAt || (/* @__PURE__ */ new Date()).toISOString(),
+        unread: f.status === "PENDING" && !x.includes(`reset_${f.id}`),
+        raw: f
       });
-    }), (p || []).forEach((V) => {
-      v.push({
-        id: `ticket_${V.id}`,
+    }), (p || []).forEach((f) => {
+      u.push({
+        id: `ticket_${f.id}`,
         source: "ticket",
         category: "SUPPORT",
-        title: `Support Ticket: ${V.subject}`,
-        message: `${V.org_name || V.organization_id} (${V.priority || "normal"}) — ${V.message || ""}`,
-        timestamp: V.created_at || (/* @__PURE__ */ new Date()).toISOString(),
-        unread: String(V.status || "").toLowerCase() === "open" && !f.includes(`ticket_${V.id}`),
-        raw: V
+        title: `Support Ticket: ${f.subject}`,
+        message: `${f.org_name || f.organization_id} (${f.priority || "normal"}) — ${f.message || ""}`,
+        timestamp: f.created_at || (/* @__PURE__ */ new Date()).toISOString(),
+        unread: String(f.status || "").toLowerCase() === "open" && !x.includes(`ticket_${f.id}`),
+        raw: f
       });
-    }), v.sort((V, d) => new Date(d.timestamp).getTime() - new Date(V.timestamp).getTime());
-  }, [a, s, p, f]), be = Ne(() => {
-    const v = y.trim().toLowerCase();
-    return ve.filter((V) => !(o !== "ALL" && V.category !== o || v && !`${V.title} ${V.message}`.toLowerCase().includes(v)));
-  }, [ve, o, y]), le = ve.filter((v) => v.unread).length, ce = [
+    }), u.sort((f, L) => new Date(L.timestamp).getTime() - new Date(f.timestamp).getTime());
+  }, [a, s, p, x]), he = Ne(() => {
+    const u = v.trim().toLowerCase();
+    return oe.filter((f) => !(o !== "ALL" && f.category !== o || u && !`${f.title} ${f.message}`.toLowerCase().includes(u)));
+  }, [oe, o, v]), re = oe.filter((u) => u.unread).length, ge = [
     { id: "ALL", label: "All Alerts" },
     { id: "REGISTRATIONS", label: "Registrations" },
     { id: "PURCHASES", label: "Purchases & Payments" },
     { id: "SUBSCRIPTIONS", label: "Subscriptions" },
     { id: "SUPPORT", label: "Support Tickets" },
     { id: "SYSTEM", label: "System & Resets" }
-  ], ge = (v) => {
-    switch (v) {
+  ], h = (u) => {
+    switch (u) {
       case "REGISTRATIONS":
         return kt;
       case "PURCHASES":
         return Ke;
       case "SUPPORT":
-        return ba;
+        return ga;
       case "SUBSCRIPTIONS":
         return Mt;
       default:
@@ -4172,8 +4189,8 @@ function Gi({
         category: "Platform Management",
         title: "Support & Notification Center",
         subtitle: "Consolidated registrations, payment claims, subscription alerts, recovery requests and support tickets.",
-        badge: /* @__PURE__ */ t(me, { tone: le > 0 ? "rose" : "emerald", children: [
-          le,
+        badge: /* @__PURE__ */ t(me, { tone: re > 0 ? "rose" : "emerald", children: [
+          re,
           " Unread"
         ] }),
         actions: /* @__PURE__ */ t(Ie, { children: [
@@ -4182,11 +4199,11 @@ function Gi({
             {
               type: "button",
               onClick: () => {
-                m && m(), T(), G();
+                c && c(), ee(), Q();
               },
               className: "px-3 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5",
               children: [
-                /* @__PURE__ */ e(At, { className: `w-3.5 h-3.5 ${g || te ? "animate-spin" : ""}` }),
+                /* @__PURE__ */ e(At, { className: `w-3.5 h-3.5 ${y || Z ? "animate-spin" : ""}` }),
                 /* @__PURE__ */ e("span", { children: "Refresh" })
               ]
             }
@@ -4197,10 +4214,10 @@ function Gi({
               type: "button",
               onClick: () => {
                 i && i();
-                const v = ve.filter((V) => V.source !== "saas").map((V) => V.id);
-                N(v);
+                const u = oe.filter((f) => f.source !== "saas").map((f) => f.id);
+                k(u);
                 try {
-                  localStorage.setItem("dn_sa_read_notif_ids", JSON.stringify(v));
+                  localStorage.setItem("dn_sa_read_notif_ids", JSON.stringify(u));
                 } catch {
                 }
               },
@@ -4220,12 +4237,12 @@ function Gi({
         {
           type: "button",
           onClick: () => H("ALERTS"),
-          className: `px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${k === "ALERTS" ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}`,
+          className: `px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${w === "ALERTS" ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}`,
           children: [
             /* @__PURE__ */ e(Mt, { className: "w-3.5 h-3.5" }),
             /* @__PURE__ */ t("span", { children: [
               "Platform Alerts (",
-              ve.length,
+              oe.length,
               ")"
             ] })
           ]
@@ -4236,65 +4253,90 @@ function Gi({
         {
           type: "button",
           onClick: () => H("LEADS_EMAIL"),
-          className: `px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${k === "LEADS_EMAIL" ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}`,
+          className: `px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 ${w === "LEADS_EMAIL" ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"}`,
           children: [
-            /* @__PURE__ */ e(Vn, { className: "w-3.5 h-3.5" }),
+            /* @__PURE__ */ e(ha, { className: "w-3.5 h-3.5" }),
             /* @__PURE__ */ t("span", { children: [
               "Leads & Email Delivery (",
-              D.length,
+              E.length,
               ")"
             ] })
           ]
         }
       )
     ] }),
-    k === "LEADS_EMAIL" ? /* @__PURE__ */ t("div", { className: "space-y-4", children: [
+    w === "LEADS_EMAIL" ? /* @__PURE__ */ t("div", { className: "space-y-4", children: [
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3", children: [
         /* @__PURE__ */ t("div", { className: "space-y-1", children: [
           /* @__PURE__ */ t("div", { className: "flex items-center gap-2 flex-wrap", children: [
             /* @__PURE__ */ t("span", { className: "text-xs font-bold text-slate-900 dark:text-white", children: [
               "Owner Notification Inbox: ",
-              w
+              S
             ] }),
-            /* @__PURE__ */ e(me, { tone: R ? "emerald" : "amber", children: R === null ? "Checking SMTP..." : R ? `SMTP Ready (${K.provider || "configured"})` : "Missing DIGITALSNOVA_SMTP_PASS" }),
-            K.from && /* @__PURE__ */ t(me, { tone: "neutral", children: [
+            /* @__PURE__ */ e(me, { tone: I ? "emerald" : "amber", children: I === null ? "Checking SMTP..." : I ? `SMTP Ready (${G.provider || "configured"})` : "Missing DIGITALSNOVA_SMTP_PASS" }),
+            G.from && /* @__PURE__ */ t(me, { tone: "neutral", children: [
               "From: ",
-              K.from
+              G.from
             ] })
           ] }),
           /* @__PURE__ */ t("p", { className: "text-xs text-slate-600 dark:text-slate-400", children: [
             "Owner Alerts — Sent: ",
-            u.filter((v) => v.status === "sent").length,
+            m.filter((u) => u.status === "sent").length,
             " • Failed: ",
-            u.filter((v) => v.status === "failed").length,
+            m.filter((u) => u.status === "failed").length,
             "  |  Customer Transactional — Sent: ",
-            O.filter((v) => v.status === "sent").length,
+            z.filter((u) => u.status === "sent").length,
             " • Failed: ",
-            O.filter((v) => v.status === "failed").length
+            z.filter((u) => u.status === "failed").length
           ] }),
-          ne && /* @__PURE__ */ e("p", { className: "text-xs font-medium text-indigo-600 dark:text-indigo-400", children: ne })
+          D && /* @__PURE__ */ e("p", { className: "text-xs font-medium text-indigo-600 dark:text-indigo-400", children: D })
         ] }),
-        /* @__PURE__ */ t(
-          "button",
-          {
-            type: "button",
-            disabled: h,
-            onClick: ie,
-            className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60",
-            children: [
-              /* @__PURE__ */ e(Mi, { className: "w-3.5 h-3.5" }),
-              /* @__PURE__ */ e("span", { children: h ? "Retrying..." : "Retry Failed Emails" })
-            ]
-          }
-        )
+        /* @__PURE__ */ t("div", { className: "flex flex-wrap items-center gap-2 shrink-0", children: [
+          /* @__PURE__ */ t(
+            "button",
+            {
+              type: "button",
+              disabled: ae,
+              onClick: ve,
+              className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60",
+              children: [
+                /* @__PURE__ */ e(ha, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e("span", { children: ae ? "Sending Test..." : "Send Test Email" })
+              ]
+            }
+          ),
+          /* @__PURE__ */ t(
+            "button",
+            {
+              type: "button",
+              disabled: b,
+              onClick: be,
+              className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60",
+              children: [
+                /* @__PURE__ */ e(Mi, { className: "w-3.5 h-3.5" }),
+                /* @__PURE__ */ e("span", { children: b ? "Retrying..." : "Retry Failed Emails" })
+              ]
+            }
+          )
+        ] })
+      ] }),
+      !I && I !== null && /* @__PURE__ */ t("div", { className: "dn-ent-card p-4 border-l-4 border-l-amber-500 text-xs space-y-1.5", children: [
+        /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-white", children: "Gmail SMTP Credentials Needed in Hostinger `.env`" }),
+        /* @__PURE__ */ t("p", { className: "text-slate-600 dark:text-slate-300", children: [
+          "Set a freshly generated 16-character Google App Password (after revoking any older App Password) in your protected server `.env` outside `public_html` (`DIGITALSNOVA_SMTP_HOST=ssl://smtp.gmail.com`, `DIGITALSNOVA_SMTP_PORT=465`, `DIGITALSNOVA_SMTP_USER=digitalsnovaofficial@gmail.com`, `DIGITALSNOVA_SMTP_PASS=...`), then click ",
+          /* @__PURE__ */ e("strong", { children: "Send Test Email" }),
+          " and ",
+          /* @__PURE__ */ e("strong", { children: "Retry Failed Emails" }),
+          "."
+        ] })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-4 space-y-3", children: [
         /* @__PURE__ */ t("h3", { className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300", children: [
           "Captured Website & Tool Leads (",
-          D.length,
+          E.length,
           ")"
         ] }),
-        D.length === 0 ? /* @__PURE__ */ e(yt, { kind: "empty", title: "No leads recorded yet", description: "Contact forms, RankPulse PDF unlocks, booking requests and inquiry submissions appear here." }) : /* @__PURE__ */ e("div", { className: "overflow-x-auto", children: /* @__PURE__ */ t("table", { className: "w-full text-left text-xs", children: [
+        E.length === 0 ? /* @__PURE__ */ e(yt, { kind: "empty", title: "No leads recorded yet", description: "Contact forms, RankPulse PDF unlocks, booking requests and inquiry submissions appear here." }) : /* @__PURE__ */ e("div", { className: "overflow-x-auto", children: /* @__PURE__ */ t("table", { className: "w-full text-left text-xs", children: [
           /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { className: "border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400", children: [
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Date" }),
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Contact" }),
@@ -4302,32 +4344,32 @@ function Gi({
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Interest / Notes" }),
             /* @__PURE__ */ e("th", { className: "py-2 font-semibold", children: "Email Status" })
           ] }) }),
-          /* @__PURE__ */ e("tbody", { className: "divide-y divide-slate-100 dark:divide-slate-800/70", children: D.slice(0, 60).map((v) => /* @__PURE__ */ t("tr", { children: [
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap", children: String(v.createdAt || "").slice(0, 16).replace("T", " ") }),
+          /* @__PURE__ */ e("tbody", { className: "divide-y divide-slate-100 dark:divide-slate-800/70", children: E.slice(0, 60).map((u) => /* @__PURE__ */ t("tr", { children: [
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap", children: String(u.createdAt || "").slice(0, 16).replace("T", " ") }),
             /* @__PURE__ */ t("td", { className: "py-2.5 pr-3", children: [
-              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-white", children: v.name || "Visitor" }),
+              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-white", children: u.name || "Visitor" }),
               /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-500", children: [
-                v.email,
-                v.phone ? ` • ${v.phone}` : ""
+                u.email,
+                u.phone ? ` • ${u.phone}` : ""
               ] })
             ] }),
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3", children: /* @__PURE__ */ e(me, { tone: "indigo", children: v.source || "WEB" }) }),
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3", children: /* @__PURE__ */ e(me, { tone: "indigo", children: u.source || "WEB" }) }),
             /* @__PURE__ */ t("td", { className: "py-2.5 pr-3 max-w-xs truncate text-slate-600 dark:text-slate-300", children: [
-              Array.isArray(v.services) && v.services.length ? v.services.join(", ") : v.package || "Inquiry",
-              v.preferredDate ? ` • Slot: ${v.preferredDate} ${v.preferredWindow || ""} ${v.timezone || ""}` : "",
-              v.message ? ` — ${v.message}` : ""
+              Array.isArray(u.services) && u.services.length ? u.services.join(", ") : u.package || "Inquiry",
+              u.preferredDate ? ` • Slot: ${u.preferredDate} ${u.preferredWindow || ""} ${u.timezone || ""}` : "",
+              u.message ? ` — ${u.message}` : ""
             ] }),
-            /* @__PURE__ */ e("td", { className: "py-2.5", children: /* @__PURE__ */ e(me, { tone: v.emailDeliveryStatus === "sent" ? "emerald" : "rose", children: v.emailDeliveryStatus || "queued" }) })
-          ] }, v.id)) })
+            /* @__PURE__ */ e("td", { className: "py-2.5", children: /* @__PURE__ */ e(me, { tone: u.emailDeliveryStatus === "sent" ? "emerald" : "rose", children: u.emailDeliveryStatus || "queued" }) })
+          ] }, u.id)) })
         ] }) })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-4 space-y-3", children: [
         /* @__PURE__ */ t("h3", { className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300", children: [
           "Customer Transactional Email Log (",
-          O.length,
+          z.length,
           ")"
         ] }),
-        O.length === 0 ? /* @__PURE__ */ e(yt, { kind: "empty", title: "No customer transactional emails yet", description: "Customer welcome, email verification, staff invite and OTP recovery emails appear here." }) : /* @__PURE__ */ e("div", { className: "overflow-x-auto", children: /* @__PURE__ */ t("table", { className: "w-full text-left text-xs", children: [
+        z.length === 0 ? /* @__PURE__ */ e(yt, { kind: "empty", title: "No customer transactional emails yet", description: "Customer welcome, email verification, staff invite and OTP recovery emails appear here." }) : /* @__PURE__ */ e("div", { className: "overflow-x-auto", children: /* @__PURE__ */ t("table", { className: "w-full text-left text-xs", children: [
           /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { className: "border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400", children: [
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Time" }),
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Recipient" }),
@@ -4335,22 +4377,22 @@ function Gi({
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Subject" }),
             /* @__PURE__ */ e("th", { className: "py-2 font-semibold", children: "Status" })
           ] }) }),
-          /* @__PURE__ */ e("tbody", { className: "divide-y divide-slate-100 dark:divide-slate-800/70", children: O.slice(0, 60).map((v) => /* @__PURE__ */ t("tr", { children: [
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap", children: String(v.lastAttemptAt || v.createdAt || "").slice(0, 16).replace("T", " ") }),
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-medium text-slate-900 dark:text-white", children: v.recipient }),
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-600 dark:text-slate-300", children: v.eventType }),
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 max-w-xs truncate text-slate-700 dark:text-slate-200", children: v.subject }),
-            /* @__PURE__ */ e("td", { className: "py-2.5", children: /* @__PURE__ */ e(me, { tone: v.status === "sent" ? "emerald" : "rose", children: v.status === "sent" ? "sent" : `failed${v.lastError ? ` (${v.lastError})` : ""}` }) })
-          ] }, v.id)) })
+          /* @__PURE__ */ e("tbody", { className: "divide-y divide-slate-100 dark:divide-slate-800/70", children: z.slice(0, 60).map((u) => /* @__PURE__ */ t("tr", { children: [
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap", children: String(u.lastAttemptAt || u.createdAt || "").slice(0, 16).replace("T", " ") }),
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-medium text-slate-900 dark:text-white", children: u.recipient }),
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-600 dark:text-slate-300", children: u.eventType }),
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 max-w-xs truncate text-slate-700 dark:text-slate-200", children: u.subject }),
+            /* @__PURE__ */ e("td", { className: "py-2.5", children: /* @__PURE__ */ e(me, { tone: u.status === "sent" ? "emerald" : "rose", children: u.status === "sent" ? "sent" : `failed${u.lastError ? ` (${u.lastError})` : ""}` }) })
+          ] }, u.id)) })
         ] }) })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-4 space-y-3", children: [
         /* @__PURE__ */ t("h3", { className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300", children: [
           "Owner SMTP Delivery Log (",
-          u.length,
+          m.length,
           ")"
         ] }),
-        u.length === 0 ? /* @__PURE__ */ e(yt, { kind: "empty", title: "No email delivery logs yet", description: "Every owner notification attempt is logged here with status and retry count." }) : /* @__PURE__ */ e("div", { className: "overflow-x-auto", children: /* @__PURE__ */ t("table", { className: "w-full text-left text-xs", children: [
+        m.length === 0 ? /* @__PURE__ */ e(yt, { kind: "empty", title: "No email delivery logs yet", description: "Every owner notification attempt is logged here with status and retry count." }) : /* @__PURE__ */ e("div", { className: "overflow-x-auto", children: /* @__PURE__ */ t("table", { className: "w-full text-left text-xs", children: [
           /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { className: "border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400", children: [
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Time" }),
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Event" }),
@@ -4358,77 +4400,77 @@ function Gi({
             /* @__PURE__ */ e("th", { className: "py-2 pr-3 font-semibold", children: "Attempts" }),
             /* @__PURE__ */ e("th", { className: "py-2 font-semibold", children: "Status" })
           ] }) }),
-          /* @__PURE__ */ e("tbody", { className: "divide-y divide-slate-100 dark:divide-slate-800/70", children: u.slice(0, 60).map((v) => /* @__PURE__ */ t("tr", { children: [
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap", children: String(v.lastAttemptAt || v.createdAt || "").slice(0, 16).replace("T", " ") }),
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-700 dark:text-slate-300", children: v.eventType }),
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 max-w-sm truncate text-slate-900 dark:text-white", children: v.subject }),
-            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono", children: v.attempts || 1 }),
-            /* @__PURE__ */ e("td", { className: "py-2.5", children: /* @__PURE__ */ e(me, { tone: v.status === "sent" ? "emerald" : "rose", children: v.status === "sent" ? "sent" : `failed${v.lastError ? ` (${v.lastError})` : ""}` }) })
-          ] }, v.id)) })
+          /* @__PURE__ */ e("tbody", { className: "divide-y divide-slate-100 dark:divide-slate-800/70", children: m.slice(0, 60).map((u) => /* @__PURE__ */ t("tr", { children: [
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap", children: String(u.lastAttemptAt || u.createdAt || "").slice(0, 16).replace("T", " ") }),
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono text-[11px] text-slate-700 dark:text-slate-300", children: u.eventType }),
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 max-w-sm truncate text-slate-900 dark:text-white", children: u.subject }),
+            /* @__PURE__ */ e("td", { className: "py-2.5 pr-3 font-mono", children: u.attempts || 1 }),
+            /* @__PURE__ */ e("td", { className: "py-2.5", children: /* @__PURE__ */ e(me, { tone: u.status === "sent" ? "emerald" : "rose", children: u.status === "sent" ? "sent" : `failed${u.lastError ? ` (${u.lastError})` : ""}` }) })
+          ] }, u.id)) })
         ] }) })
       ] })
     ] }) : /* @__PURE__ */ t(Ie, { children: [
       /* @__PURE__ */ e(
         Xt,
         {
-          search: y,
-          onSearchChange: M,
+          search: v,
+          onSearchChange: T,
           searchPlaceholder: "Search alerts, stores, or ticket subjects...",
-          filters: /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: ce.map((v) => {
-            const V = v.id === "ALL" ? ve.length : ve.filter((z) => z.category === v.id).length, d = o === v.id;
+          filters: /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: ge.map((u) => {
+            const f = u.id === "ALL" ? oe.length : oe.filter((ce) => ce.category === u.id).length, L = o === u.id;
             return /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => A(v.id),
-                className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${d ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
+                onClick: () => P(u.id),
+                className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${L ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
                 children: [
-                  v.label,
+                  u.label,
                   " (",
-                  V,
+                  f,
                   ")"
                 ]
               },
-              v.id
+              u.id
             );
           }) })
         }
       ),
-      /* @__PURE__ */ e("div", { className: "space-y-2.5", children: be.length === 0 ? /* @__PURE__ */ e(
+      /* @__PURE__ */ e("div", { className: "space-y-2.5", children: he.length === 0 ? /* @__PURE__ */ e(
         yt,
         {
           kind: "empty",
           title: "No notifications in this category",
           description: "When new registrations, payment claims, or alerts arrive, they appear here cleanly."
         }
-      ) : be.map((v) => {
-        const V = ge(v.category);
+      ) : he.map((u) => {
+        const f = h(u.category);
         return /* @__PURE__ */ t(
           "div",
           {
-            className: `dn-ent-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${v.unread ? "border-l-4 border-l-[#5145E5]" : ""}`,
+            className: `dn-ent-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${u.unread ? "border-l-4 border-l-[#5145E5]" : ""}`,
             children: [
               /* @__PURE__ */ t("div", { className: "flex items-start gap-3 min-w-0", children: [
-                /* @__PURE__ */ e("span", { className: "w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ e(V, { className: "w-4 h-4" }) }),
+                /* @__PURE__ */ e("span", { className: "w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ e(f, { className: "w-4 h-4" }) }),
                 /* @__PURE__ */ t("div", { className: "min-w-0", children: [
                   /* @__PURE__ */ t("div", { className: "flex items-center gap-2 flex-wrap", children: [
-                    /* @__PURE__ */ e("span", { className: "text-xs font-bold text-slate-900 dark:text-white", children: v.title }),
-                    /* @__PURE__ */ e(me, { tone: v.unread ? "indigo" : "neutral", children: v.category }),
-                    v.unread && /* @__PURE__ */ e("span", { className: "w-2 h-2 rounded-full bg-[#5145E5]" })
+                    /* @__PURE__ */ e("span", { className: "text-xs font-bold text-slate-900 dark:text-white", children: u.title }),
+                    /* @__PURE__ */ e(me, { tone: u.unread ? "indigo" : "neutral", children: u.category }),
+                    u.unread && /* @__PURE__ */ e("span", { className: "w-2 h-2 rounded-full bg-[#5145E5]" })
                   ] }),
-                  /* @__PURE__ */ e("p", { className: "text-xs text-slate-600 dark:text-slate-400 mt-1", children: v.message }),
-                  /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-400 font-mono mt-1", children: String(v.timestamp || "").slice(0, 19).replace("T", " ") })
+                  /* @__PURE__ */ e("p", { className: "text-xs text-slate-600 dark:text-slate-400 mt-1", children: u.message }),
+                  /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-400 font-mono mt-1", children: String(u.timestamp || "").slice(0, 19).replace("T", " ") })
                 ] })
               ] }),
               /* @__PURE__ */ t("div", { className: "flex items-center gap-2 shrink-0 flex-wrap", children: [
-                v.source === "pos_reset" && v.raw?.status === "PENDING" && l && /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5", children: [
+                u.source === "pos_reset" && u.raw?.status === "PENDING" && l && /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5", children: [
                   /* @__PURE__ */ e(
                     "input",
                     {
                       type: "text",
                       placeholder: "New password",
-                      value: x[v.raw.id] || "",
-                      onChange: (d) => I((z) => ({ ...z, [v.raw.id]: d.target.value })),
+                      value: N[u.raw.id] || "",
+                      onChange: (L) => M((ce) => ({ ...ce, [u.raw.id]: L.target.value })),
                       className: "px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs w-32 bg-white dark:bg-slate-900"
                     }
                   ),
@@ -4437,8 +4479,8 @@ function Gi({
                     {
                       type: "button",
                       onClick: () => {
-                        const d = (x[v.raw.id] || "123456").trim();
-                        l(v.raw.id, { action: "APPROVE", newPassword: d });
+                        const L = (N[u.raw.id] || "123456").trim();
+                        l(u.raw.id, { action: "APPROVE", newPassword: L });
                       },
                       className: "px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1",
                       children: [
@@ -4448,21 +4490,21 @@ function Gi({
                     }
                   )
                 ] }),
-                v.source === "ticket" && b && /* @__PURE__ */ e(
+                u.source === "ticket" && g && /* @__PURE__ */ e(
                   "button",
                   {
                     type: "button",
-                    onClick: b,
+                    onClick: g,
                     className: "px-2.5 py-1.5 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer",
                     children: "Manage Ticket"
                   }
                 ),
-                v.unread && /* @__PURE__ */ t(
+                u.unread && /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
                     onClick: () => {
-                      v.source === "saas" && c ? c(v.raw.id) : ee(v.id);
+                      u.source === "saas" && d ? d(u.raw.id) : ie(u.id);
                     },
                     className: "px-2.5 py-1.5 rounded-lg text-xs font-medium dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1",
                     children: [
@@ -4474,57 +4516,57 @@ function Gi({
               ] })
             ]
           },
-          v.id
+          u.id
         );
       }) })
     ] })
   ] });
 }
 function Ki({ onRefreshAll: a }) {
-  const [n, s] = r([]), [l, c] = r([]), [i, m] = r([]), [b, o] = r(!1), [A, y] = r(!1), [M, f] = r(!1), [N, x] = r(""), I = async () => {
+  const [n, s] = r([]), [l, d] = r([]), [i, c] = r([]), [g, o] = r(!1), [P, v] = r(!1), [T, x] = r(!1), [k, N] = r(""), M = async () => {
     o(!0);
     try {
-      const k = localStorage.getItem("dn_nova_auth_token") || "", D = await (await fetch("/api/sync.php?action=backup_inventory", {
-        headers: k ? { Authorization: `Bearer ${k}` } : {},
+      const w = localStorage.getItem("dn_nova_auth_token") || "", E = await (await fetch("/api/sync.php?action=backup_inventory", {
+        headers: w ? { Authorization: `Bearer ${w}` } : {},
         credentials: "include"
       })).json();
-      D?.success && (s(Array.isArray(D.inventory) ? D.inventory : []), c(Array.isArray(D.backups) ? D.backups : []));
+      E?.success && (s(Array.isArray(E.inventory) ? E.inventory : []), d(Array.isArray(E.backups) ? E.backups : []));
     } catch {
     }
     o(!1);
   };
   Se(() => {
-    I();
+    M();
   }, []);
   const p = async () => {
-    y(!0), x("");
+    v(!0), N("");
     try {
-      const k = localStorage.getItem("dn_nova_auth_token") || "";
+      const w = localStorage.getItem("dn_nova_auth_token") || "";
       (await (await fetch("/api/sync.php?action=create_backup", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...k ? { Authorization: `Bearer ${k}` } : {} },
+        headers: { "Content-Type": "application/json", ...w ? { Authorization: `Bearer ${w}` } : {} },
         credentials: "include",
         body: JSON.stringify({})
-      })).json())?.success && (x("Verified platform snapshot saved securely in protected server storage."), await I());
+      })).json())?.success && (N("Verified platform snapshot saved securely in protected server storage."), await M());
     } finally {
-      y(!1);
+      v(!1);
     }
-  }, C = async () => {
+  }, A = async () => {
     if (i.length !== 0) {
-      y(!0), x("");
+      v(!0), N("");
       try {
-        const k = localStorage.getItem("dn_nova_auth_token") || "", D = await (await fetch("/api/sync.php?action=cleanup_test_accounts", {
+        const w = localStorage.getItem("dn_nova_auth_token") || "", E = await (await fetch("/api/sync.php?action=cleanup_test_accounts", {
           method: "POST",
-          headers: { "Content-Type": "application/json", ...k ? { Authorization: `Bearer ${k}` } : {} },
+          headers: { "Content-Type": "application/json", ...w ? { Authorization: `Bearer ${w}` } : {} },
           credentials: "include",
           body: JSON.stringify({ ids: i })
         })).json();
-        D?.success && (x(`Pre-cleanup snapshot (${D.backupFile}) saved. Removed ${D.removedCount} selected test account(s).`), m([]), f(!1), await I(), a && a());
+        E?.success && (N(`Pre-cleanup snapshot (${E.backupFile}) saved. Removed ${E.removedCount} selected test account(s).`), c([]), x(!1), await M(), a && a());
       } finally {
-        y(!1);
+        v(!1);
       }
     }
-  }, g = n.filter((k) => k.classification === "QA_TEST_CANDIDATE"), F = (k) => m((H) => H.includes(k) ? H.filter((D) => D !== k) : [...H, k]);
+  }, y = n.filter((w) => w.classification === "QA_TEST_CANDIDATE"), F = (w) => c((H) => H.includes(w) ? H.filter((E) => E !== w) : [...H, w]);
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -4537,11 +4579,11 @@ function Ki({ onRefreshAll: a }) {
           " Total Tenants"
         ] }),
         actions: /* @__PURE__ */ t(Ie, { children: [
-          /* @__PURE__ */ t("button", { type: "button", onClick: I, className: "px-3 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5", children: [
-            /* @__PURE__ */ e(At, { className: `w-3.5 h-3.5 ${b ? "animate-spin" : ""}` }),
+          /* @__PURE__ */ t("button", { type: "button", onClick: M, className: "px-3 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1.5", children: [
+            /* @__PURE__ */ e(At, { className: `w-3.5 h-3.5 ${g ? "animate-spin" : ""}` }),
             /* @__PURE__ */ e("span", { children: "Scan Inventory" })
           ] }),
-          /* @__PURE__ */ t("button", { type: "button", disabled: A, onClick: p, className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5", children: [
+          /* @__PURE__ */ t("button", { type: "button", disabled: P, onClick: p, className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5", children: [
             /* @__PURE__ */ e(Qe, { className: "w-3.5 h-3.5" }),
             /* @__PURE__ */ e("span", { children: "Create Snapshot Now" })
           ] })
@@ -4549,11 +4591,11 @@ function Ki({ onRefreshAll: a }) {
       }
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-4", children: [
-      /* @__PURE__ */ e(ke, { label: "Total POS/HMS Tenants", value: n.length, icon: Ia, tone: "indigo" }),
-      /* @__PURE__ */ e(ke, { label: "Flagged QA/Test Candidates", value: g.length, subtext: "Never removed automatically", icon: dt, tone: "amber" }),
+      /* @__PURE__ */ e(ke, { label: "Total POS/HMS Tenants", value: n.length, icon: Ra, tone: "indigo" }),
+      /* @__PURE__ */ e(ke, { label: "Flagged QA/Test Candidates", value: y.length, subtext: "Never removed automatically", icon: dt, tone: "amber" }),
       /* @__PURE__ */ e(ke, { label: "Server Backups Stored", value: l.length, icon: Ue, tone: "emerald" })
     ] }),
-    N && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-3 text-xs font-semibold text-indigo-700 dark:text-indigo-300", children: N }),
+    k && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-3 text-xs font-semibold text-indigo-700 dark:text-indigo-300", children: k }),
     /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 space-y-3", children: [
       /* @__PURE__ */ t("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
         /* @__PURE__ */ t("div", { children: [
@@ -4561,15 +4603,15 @@ function Ki({ onRefreshAll: a }) {
           /* @__PURE__ */ e("p", { className: "text-xs text-slate-500", children: "Select confirmed obsolete QA/test rows only. A full pre-cleanup backup snapshot is created automatically before deletion." })
         ] }),
         /* @__PURE__ */ t("div", { className: "flex items-center gap-2", children: [
-          g.length > 0 && /* @__PURE__ */ t(
+          y.length > 0 && /* @__PURE__ */ t(
             "button",
             {
               type: "button",
-              onClick: () => m(g.map((k) => k.id)),
+              onClick: () => c(y.map((w) => w.id)),
               className: "px-3 py-1.5 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer",
               children: [
                 "Select All QA Candidates (",
-                g.length,
+                y.length,
                 ")"
               ]
             }
@@ -4578,8 +4620,8 @@ function Ki({ onRefreshAll: a }) {
             "button",
             {
               type: "button",
-              disabled: i.length === 0 || A,
-              onClick: () => f(!0),
+              disabled: i.length === 0 || P,
+              onClick: () => x(!0),
               className: "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5",
               children: [
                 /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }),
@@ -4601,35 +4643,35 @@ function Ki({ onRefreshAll: a }) {
           /* @__PURE__ */ e("th", { children: "Vertical" }),
           /* @__PURE__ */ e("th", { children: "Classification" })
         ] }) }),
-        /* @__PURE__ */ e("tbody", { children: n.map((k) => {
-          const H = k.classification === "QA_TEST_CANDIDATE";
+        /* @__PURE__ */ e("tbody", { children: n.map((w) => {
+          const H = w.classification === "QA_TEST_CANDIDATE";
           return /* @__PURE__ */ t("tr", { children: [
-            /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("input", { type: "checkbox", checked: i.includes(k.id), onChange: () => F(k.id) }) }),
+            /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("input", { type: "checkbox", checked: i.includes(w.id), onChange: () => F(w.id) }) }),
             /* @__PURE__ */ t("td", { children: [
-              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-white", children: k.name }),
-              /* @__PURE__ */ e("div", { className: "text-[11px] font-mono text-slate-500", children: k.subdomain })
+              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-white", children: w.name }),
+              /* @__PURE__ */ e("div", { className: "text-[11px] font-mono text-slate-500", children: w.subdomain })
             ] }),
-            /* @__PURE__ */ e("td", { className: "text-xs", children: k.email || "—" }),
-            /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e(me, { tone: "neutral", children: k.vertical }) }),
+            /* @__PURE__ */ e("td", { className: "text-xs", children: w.email || "—" }),
+            /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e(me, { tone: "neutral", children: w.vertical }) }),
             /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e(me, { tone: H ? "amber" : "emerald", children: H ? "QA Test Candidate" : "Customer / Standard" }) })
-          ] }, k.id || k.subdomain);
+          ] }, w.id || w.subdomain);
         }) })
       ] }) })
     ] }),
     /* @__PURE__ */ e(
       Zt,
       {
-        open: M,
+        open: T,
         title: "Confirm Obsolete QA Cleanup",
         description: `A full backup snapshot will be written first, then ${i.length} selected account(s) and their workspaces will be permanently deleted.`,
-        confirmLabel: A ? "Cleaning..." : "Backup & Delete Selected",
-        onConfirm: C,
-        onCancel: () => f(!1)
+        confirmLabel: P ? "Cleaning..." : "Backup & Delete Selected",
+        onConfirm: A,
+        onCancel: () => x(!1)
       }
     )
   ] });
 }
-const La = {
+const Ea = {
   ALL: { title: "All POS & HMS Businesses", sub: "Manage all registered multi-tenant POS and HMS stores, plans and status." },
   RESTAURANT: { title: "Restaurant POS Businesses", sub: "Restaurants, cafes, dine-in tables and KOT POS workspaces." },
   CLINIC_HMS: { title: "Clinic & Hospital HMS Businesses", sub: "Medical clinics, OPD workflows, patients and treatment ledgers." },
@@ -4641,12 +4683,12 @@ function Yi({
   safeTenants: n = [],
   onSelectTenant: s,
   onCreateTenant: l,
-  onUpdateTenant: c,
+  onUpdateTenant: d,
   onDeleteTenant: i,
-  onOpenKeyGenerator: m,
-  onOpenPreview: b
+  onOpenKeyGenerator: c,
+  onOpenPreview: g
 }) {
-  const [o, A] = r(""), [y, M] = r("ALL"), [f, N] = r(1), [x, I] = r(!1), [p, C] = r(null), [g, F] = r(null), [k, H] = r(null), [D, Q] = r(!1), [u, _] = r(""), [O, re] = r({
+  const [o, P] = r(""), [v, T] = r("ALL"), [x, k] = r(1), [N, M] = r(!1), [p, A] = r(null), [y, F] = r(null), [w, H] = r(null), [E, Y] = r(!1), [m, _] = r(""), [z, se] = r({
     name: "",
     subdomain: "",
     address: "",
@@ -4665,87 +4707,87 @@ function Yi({
       inventory: !0,
       patientsLedger: a === "CLINIC_HMS"
     }
-  }), K = Ne(() => {
-    const h = o.trim().toLowerCase();
+  }), G = Ne(() => {
+    const b = o.trim().toLowerCase();
     return n.filter((j) => {
       if (a !== "ALL" && j.vertical !== a) return !1;
-      const ne = String(j?.subscription?.state || "ACTIVE").toUpperCase(), P = String(j?.planType || "").toUpperCase().includes("TRIAL");
-      return !(y === "ACTIVE" && (ne !== "ACTIVE" || P) || y === "TRIAL" && !P || y === "GRACE_PERIOD" && ne !== "GRACE_PERIOD" || y === "LOCKED" && ne !== "LOCKED" || h && !`${j.name || ""} ${j.subdomain || ""} ${j.phone || ""} ${j.businessType || ""}`.toLowerCase().includes(h));
+      const ae = String(j?.subscription?.state || "ACTIVE").toUpperCase(), R = String(j?.planType || "").toUpperCase().includes("TRIAL");
+      return !(v === "ACTIVE" && (ae !== "ACTIVE" || R) || v === "TRIAL" && !R || v === "GRACE_PERIOD" && ae !== "GRACE_PERIOD" || v === "LOCKED" && ae !== "LOCKED" || b && !`${j.name || ""} ${j.subdomain || ""} ${j.phone || ""} ${j.businessType || ""}`.toLowerCase().includes(b));
     });
-  }, [n, a, y, o]), U = Ne(
-    () => n.find((h) => h.id === p) || null,
+  }, [n, a, v, o]), U = Ne(
+    () => n.find((b) => b.id === p) || null,
     [n, p]
-  ), R = (h) => {
-    C(h.id), F({
-      name: h.name || "",
-      logoUrl: h.logoUrl || "",
-      address: h.address || "",
-      phone: h.phone || "",
-      planType: h.planType || "MONTHLY",
-      cycleDays: Number(h.cycleDays || 30),
-      monthlyFee: Number(h.monthlyFee || 4999),
-      adminPin: h.adminPin || "1234",
-      adminName: h.adminUser?.name || `${h.name} Admin`,
-      adminUsername: h.adminUser?.username || `admin.${h.subdomain}`,
-      adminPassword: h.adminUser?.password || "123",
-      enabledModules: h.enabledModules || { pos: !0, inventory: !0, patientsLedger: h.vertical === "CLINIC_HMS" }
+  ), I = (b) => {
+    A(b.id), F({
+      name: b.name || "",
+      logoUrl: b.logoUrl || "",
+      address: b.address || "",
+      phone: b.phone || "",
+      planType: b.planType || "MONTHLY",
+      cycleDays: Number(b.cycleDays || 30),
+      monthlyFee: Number(b.monthlyFee || 4999),
+      adminPin: b.adminPin || "1234",
+      adminName: b.adminUser?.name || `${b.name} Admin`,
+      adminUsername: b.adminUser?.username || `admin.${b.subdomain}`,
+      adminPassword: b.adminUser?.password || "123",
+      enabledModules: b.enabledModules || { pos: !0, inventory: !0, patientsLedger: b.vertical === "CLINIC_HMS" }
     });
-  }, q = async (h) => {
-    if (h.preventDefault(), !!l) {
-      Q(!0), _("");
+  }, q = async (b) => {
+    if (b.preventDefault(), !!l) {
+      Y(!0), _("");
       try {
-        await l(O), I(!1), _(`Registered "${O.name}" successfully.`), re((j) => ({ ...j, name: "", subdomain: "", phone: "", address: "", adminName: "", adminUsername: "" }));
+        await l(z), M(!1), _(`Registered "${z.name}" successfully.`), se((j) => ({ ...j, name: "", subdomain: "", phone: "", address: "", adminName: "", adminUsername: "" }));
       } catch (j) {
         _(`Error: ${j.message}`);
       } finally {
-        Q(!1);
+        Y(!1);
       }
     }
-  }, w = async (h) => {
-    if (h.preventDefault(), !(!U || !g || !c)) {
-      Q(!0), _("");
+  }, S = async (b) => {
+    if (b.preventDefault(), !(!U || !y || !d)) {
+      Y(!0), _("");
       try {
-        await c(U.id, {
-          name: g.name,
-          logoUrl: g.logoUrl,
-          address: g.address,
-          phone: g.phone,
-          planType: g.planType,
-          cycleDays: Number(g.cycleDays || 30),
-          monthlyFee: Number(g.monthlyFee || 0),
-          adminPin: g.adminPin,
-          enabledModules: g.enabledModules,
+        await d(U.id, {
+          name: y.name,
+          logoUrl: y.logoUrl,
+          address: y.address,
+          phone: y.phone,
+          planType: y.planType,
+          cycleDays: Number(y.cycleDays || 30),
+          monthlyFee: Number(y.monthlyFee || 0),
+          adminPin: y.adminPin,
+          enabledModules: y.enabledModules,
           adminUser: {
             ...U.adminUser || {},
-            name: g.adminName,
-            username: g.adminUsername,
-            password: g.adminPassword
+            name: y.adminName,
+            username: y.adminUsername,
+            password: y.adminPassword
           }
-        }), C(null), F(null), _(`Updated "${g.name}" cleanly.`);
+        }), A(null), F(null), _(`Updated "${y.name}" cleanly.`);
       } catch (j) {
         _(`Error: ${j.message}`);
       } finally {
-        Q(!1);
+        Y(!1);
       }
     }
-  }, se = La[a] || La.ALL, te = K.filter((h) => (h?.subscription?.state || "ACTIVE") === "ACTIVE").length, X = K.reduce((h, j) => h + Number(j.monthlyFee || 0), 0);
+  }, ne = Ea[a] || Ea.ALL, Z = G.filter((b) => (b?.subscription?.state || "ACTIVE") === "ACTIVE").length, X = G.reduce((b, j) => b + Number(j.monthlyFee || 0), 0);
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
       {
         category: "Business Management · POS & HMS",
-        title: se.title,
-        subtitle: se.sub,
+        title: ne.title,
+        subtitle: ne.sub,
         badge: /* @__PURE__ */ t(me, { tone: "indigo", children: [
-          K.length,
+          G.length,
           " Businesses"
         ] }),
         actions: /* @__PURE__ */ t(Ie, { children: [
-          b && /* @__PURE__ */ e(
+          g && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
-              onClick: b,
+              onClick: g,
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer",
               children: "Software Preview"
             }
@@ -4754,7 +4796,7 @@ function Yi({
             "button",
             {
               type: "button",
-              onClick: () => I(!0),
+              onClick: () => M(!0),
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
               children: [
                 /* @__PURE__ */ e($e, { className: "w-3.5 h-3.5" }),
@@ -4765,20 +4807,20 @@ function Yi({
         ] })
       }
     ),
-    u && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 flex items-center justify-between", children: [
-      /* @__PURE__ */ e("span", { children: u }),
+    m && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 flex items-center justify-between", children: [
+      /* @__PURE__ */ e("span", { children: m }),
       /* @__PURE__ */ e("button", { type: "button", onClick: () => _(""), className: "text-slate-400 hover:text-slate-700", children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-4", children: [
-      /* @__PURE__ */ e(ke, { label: "Businesses in View", value: K.length, icon: Xe, tone: "indigo" }),
-      /* @__PURE__ */ e(ke, { label: "Active Subscriptions", value: te, icon: Ia, tone: "emerald" }),
+      /* @__PURE__ */ e(ke, { label: "Businesses in View", value: G.length, icon: Xe, tone: "indigo" }),
+      /* @__PURE__ */ e(ke, { label: "Active Subscriptions", value: Z, icon: Ra, tone: "emerald" }),
       /* @__PURE__ */ e(
         ke,
         {
           label: "Monthly Recurring (PKR)",
           value: `Rs. ${X.toLocaleString()}`,
           subtext: "POS/HMS tier fees in PKR",
-          icon: Ra,
+          icon: Ma,
           tone: "slate"
         }
       )
@@ -4787,42 +4829,42 @@ function Yi({
       Xt,
       {
         search: o,
-        onSearchChange: (h) => {
-          A(h), N(1);
+        onSearchChange: (b) => {
+          P(b), k(1);
         },
         searchPlaceholder: "Search business name, subdomain, phone...",
-        filters: /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: ["ALL", "ACTIVE", "TRIAL", "GRACE_PERIOD", "LOCKED"].map((h) => /* @__PURE__ */ e(
+        filters: /* @__PURE__ */ e("div", { className: "flex flex-wrap items-center gap-1.5", children: ["ALL", "ACTIVE", "TRIAL", "GRACE_PERIOD", "LOCKED"].map((b) => /* @__PURE__ */ e(
           "button",
           {
             type: "button",
             onClick: () => {
-              M(h), N(1);
+              T(b), k(1);
             },
-            className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${y === h ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
-            children: h.replace("_", " ")
+            className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${v === b ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
+            children: b.replace("_", " ")
           },
-          h
+          b
         )) })
       }
     ),
     /* @__PURE__ */ e(
       He,
       {
-        rows: K,
-        page: f,
+        rows: G,
+        page: x,
         pageSize: 10,
-        onPageChange: N,
-        rowKey: (h) => h.id || h.subdomain,
+        onPageChange: k,
+        rowKey: (b) => b.id || b.subdomain,
         emptyTitle: "No matching POS or HMS businesses",
         emptyDescription: "Click Register Business to provision a new store or adjust filters.",
         columns: [
           {
             key: "name",
             header: "Business / Subdomain",
-            render: (h) => /* @__PURE__ */ t("div", { children: [
-              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: h.name }),
+            render: (b) => /* @__PURE__ */ t("div", { children: [
+              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: b.name }),
               /* @__PURE__ */ t("div", { className: "text-[11px] font-mono text-slate-600 dark:text-slate-300", children: [
-                h.subdomain,
+                b.subdomain,
                 ".digitalsnova.com"
               ] })
             ] })
@@ -4830,59 +4872,59 @@ function Yi({
           {
             key: "vertical",
             header: "Industry",
-            render: (h) => /* @__PURE__ */ e(me, { tone: "neutral", children: h.vertical || "RETAIL_MART" })
+            render: (b) => /* @__PURE__ */ e(me, { tone: "neutral", children: b.vertical || "RETAIL_MART" })
           },
           {
             key: "planType",
             header: "Plan",
-            render: (h) => /* @__PURE__ */ t("div", { className: "text-xs", children: [
-              /* @__PURE__ */ e("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: h.planType || "MONTHLY" }),
+            render: (b) => /* @__PURE__ */ t("div", { className: "text-xs", children: [
+              /* @__PURE__ */ e("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: b.planType || "MONTHLY" }),
               /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: [
                 "Day ",
-                h.billingCycleDay || 1,
+                b.billingCycleDay || 1,
                 "/",
-                h.cycleDays || 30
+                b.cycleDays || 30
               ] })
             ] })
           },
           {
             key: "monthlyFee",
             header: "Monthly Fee",
-            render: (h) => /* @__PURE__ */ t("span", { className: "font-semibold text-slate-900 dark:text-white dn-ent-tabular", children: [
+            render: (b) => /* @__PURE__ */ t("span", { className: "font-semibold text-slate-900 dark:text-white dn-ent-tabular", children: [
               "Rs. ",
-              Number(h.monthlyFee || 0).toLocaleString()
+              Number(b.monthlyFee || 0).toLocaleString()
             ] })
           },
           {
             key: "status",
             header: "Status",
-            render: (h) => {
-              const j = String(h?.subscription?.state || "ACTIVE").toUpperCase();
+            render: (b) => {
+              const j = String(b?.subscription?.state || "ACTIVE").toUpperCase();
               return /* @__PURE__ */ e(me, { tone: j === "ACTIVE" ? "emerald" : j === "GRACE_PERIOD" ? "amber" : "rose", children: j });
             }
           },
           {
             key: "actions",
             header: "Actions",
-            render: (h) => /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5", children: [
+            render: (b) => /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5", children: [
               /* @__PURE__ */ t(
                 "button",
                 {
                   type: "button",
-                  onClick: () => R(h),
+                  onClick: () => I(b),
                   className: "px-2.5 py-1 rounded-md text-[11px] font-medium dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1",
                   title: "Inspect & Edit",
                   children: [
-                    /* @__PURE__ */ e(Sa, { className: "w-3 h-3" }),
+                    /* @__PURE__ */ e(Ca, { className: "w-3 h-3" }),
                     /* @__PURE__ */ e("span", { children: "Inspect" })
                   ]
                 }
               ),
-              m && /* @__PURE__ */ e(
+              c && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  onClick: () => m(h),
+                  onClick: () => c(b),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Generate License Key",
                   children: /* @__PURE__ */ e(lt, { className: "w-3.5 h-3.5 text-indigo-600" })
@@ -4892,7 +4934,7 @@ function Yi({
                 "button",
                 {
                   type: "button",
-                  onClick: () => s(h.subdomain),
+                  onClick: () => s(b.subdomain),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Open Business Portal",
                   children: /* @__PURE__ */ e(Yt, { className: "w-3.5 h-3.5 text-emerald-600" })
@@ -4902,7 +4944,7 @@ function Yi({
                 "button",
                 {
                   type: "button",
-                  onClick: () => H(h),
+                  onClick: () => H(b),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Delete Tenant",
                   children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5 text-rose-500" })
@@ -4916,34 +4958,34 @@ function Yi({
     /* @__PURE__ */ e(
       $t,
       {
-        open: x,
-        onClose: () => I(!1),
+        open: N,
+        onClose: () => M(!1),
         title: "Register New POS / HMS Business",
         subtitle: "Provisions an isolated multi-tenant store workspace and admin login.",
         footer: /* @__PURE__ */ t(Ie, { children: [
-          /* @__PURE__ */ e("button", { type: "button", onClick: () => I(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
-          /* @__PURE__ */ e("button", { type: "submit", form: "dn-create-biz-form", disabled: D, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: D ? "Provisioning..." : "Provision Business" })
+          /* @__PURE__ */ e("button", { type: "button", onClick: () => M(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
+          /* @__PURE__ */ e("button", { type: "submit", form: "dn-create-biz-form", disabled: E, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: E ? "Provisioning..." : "Provision Business" })
         ] }),
         children: /* @__PURE__ */ t("form", { id: "dn-create-biz-form", onSubmit: q, className: "space-y-3 text-xs", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Business Name" }),
-            /* @__PURE__ */ e("input", { required: !0, value: O.name, onChange: (h) => re({ ...O, name: h.target.value }), placeholder: "e.g. City Care Pharmacy", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, value: z.name, onChange: (b) => se({ ...z, name: b.target.value }), placeholder: "e.g. City Care Pharmacy", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Subdomain Slug" }),
-              /* @__PURE__ */ e("input", { required: !0, value: O.subdomain, onChange: (h) => re({ ...O, subdomain: h.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }), placeholder: "citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { required: !0, value: z.subdomain, onChange: (b) => se({ ...z, subdomain: b.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }), placeholder: "citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Industry Vertical" }),
               /* @__PURE__ */ t(
                 "select",
                 {
-                  value: O.vertical,
-                  onChange: (h) => {
-                    const j = h.target.value;
-                    re({
-                      ...O,
+                  value: z.vertical,
+                  onChange: (b) => {
+                    const j = b.target.value;
+                    se({
+                      ...z,
                       vertical: j,
                       monthlyFee: j === "RESTAURANT" ? 6999 : j === "CLINIC_HMS" ? 7999 : j === "PHARMACY" ? 5999 : 4999,
                       enabledModules: { pos: !0, inventory: !0, patientsLedger: j === "CLINIC_HMS" }
@@ -4963,17 +5005,17 @@ function Yi({
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Username" }),
-              /* @__PURE__ */ e("input", { required: !0, value: O.adminUsername, onChange: (h) => re({ ...O, adminUsername: h.target.value }), placeholder: "admin.citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { required: !0, value: z.adminUsername, onChange: (b) => se({ ...z, adminUsername: b.target.value }), placeholder: "admin.citycare", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Password" }),
-              /* @__PURE__ */ e("input", { required: !0, value: O.adminPassword, onChange: (h) => re({ ...O, adminPassword: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { required: !0, value: z.adminPassword, onChange: (b) => se({ ...z, adminPassword: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-3 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Type" }),
-              /* @__PURE__ */ t("select", { value: O.planType, onChange: (h) => re({ ...O, planType: h.target.value, cycleDays: h.target.value === "TRIAL_3_DAYS" ? 3 : h.target.value === "YEARLY" ? 365 : 30 }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+              /* @__PURE__ */ t("select", { value: z.planType, onChange: (b) => se({ ...z, planType: b.target.value, cycleDays: b.target.value === "TRIAL_3_DAYS" ? 3 : b.target.value === "YEARLY" ? 365 : 30 }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
                 /* @__PURE__ */ e("option", { value: "TRIAL_3_DAYS", children: "3-Day Trial" }),
                 /* @__PURE__ */ e("option", { value: "MONTHLY", children: "Monthly" }),
                 /* @__PURE__ */ e("option", { value: "YEARLY", children: "Yearly" }),
@@ -4982,21 +5024,21 @@ function Yi({
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Cycle Days" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "1", value: O.cycleDays, onChange: (h) => re({ ...O, cycleDays: Number(h.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "1", value: z.cycleDays, onChange: (b) => se({ ...z, cycleDays: Number(b.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Fee (PKR)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "0", value: O.monthlyFee, onChange: (h) => re({ ...O, monthlyFee: Number(h.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "0", value: z.monthlyFee, onChange: (b) => se({ ...z, monthlyFee: Number(b.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Phone" }),
-              /* @__PURE__ */ e("input", { value: O.phone, onChange: (h) => re({ ...O, phone: h.target.value }), placeholder: "0300-0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+              /* @__PURE__ */ e("input", { value: z.phone, onChange: (b) => se({ ...z, phone: b.target.value }), placeholder: "0300-0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Owner PIN" }),
-              /* @__PURE__ */ e("input", { value: O.adminPin, onChange: (h) => re({ ...O, adminPin: h.target.value }), maxLength: 6, className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: z.adminPin, onChange: (b) => se({ ...z, adminPin: b.target.value }), maxLength: 6, className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] })
         ] })
@@ -5005,9 +5047,9 @@ function Yi({
     /* @__PURE__ */ e(
       $t,
       {
-        open: !!(U && g),
+        open: !!(U && y),
         onClose: () => {
-          C(null), F(null);
+          A(null), F(null);
         },
         title: U?.name || "Business Inspector",
         subtitle: U ? `${U.subdomain}.digitalsnova.com · ${U.vertical}` : "",
@@ -5017,33 +5059,33 @@ function Yi({
             {
               type: "button",
               onClick: () => {
-                const h = U.subdomain;
-                C(null), F(null), s(h);
+                const b = U.subdomain;
+                A(null), F(null), s(b);
               },
               className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer mr-auto",
               children: "Open Portal →"
             }
           ),
           /* @__PURE__ */ e("button", { type: "button", onClick: () => {
-            C(null), F(null);
+            A(null), F(null);
           }, className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Close" }),
-          /* @__PURE__ */ e("button", { type: "submit", form: "dn-edit-biz-form", disabled: D, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: D ? "Saving..." : "Save Changes" })
+          /* @__PURE__ */ e("button", { type: "submit", form: "dn-edit-biz-form", disabled: E, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer disabled:opacity-50", children: E ? "Saving..." : "Save Changes" })
         ] }),
-        children: g && /* @__PURE__ */ t("form", { id: "dn-edit-biz-form", onSubmit: w, className: "space-y-4 text-xs", children: [
+        children: y && /* @__PURE__ */ t("form", { id: "dn-edit-biz-form", onSubmit: S, className: "space-y-4 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Business Name" }),
-              /* @__PURE__ */ e("input", { required: !0, value: g.name, onChange: (h) => F({ ...g, name: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+              /* @__PURE__ */ e("input", { required: !0, value: y.name, onChange: (b) => F({ ...y, name: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Phone" }),
-              /* @__PURE__ */ e("input", { value: g.phone, onChange: (h) => F({ ...g, phone: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+              /* @__PURE__ */ e("input", { value: y.phone, onChange: (b) => F({ ...y, phone: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-3 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Type" }),
-              /* @__PURE__ */ t("select", { value: g.planType, onChange: (h) => F({ ...g, planType: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+              /* @__PURE__ */ t("select", { value: y.planType, onChange: (b) => F({ ...y, planType: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
                 /* @__PURE__ */ e("option", { value: "TRIAL_3_DAYS", children: "3-Day Trial" }),
                 /* @__PURE__ */ e("option", { value: "MONTHLY", children: "Monthly" }),
                 /* @__PURE__ */ e("option", { value: "YEARLY", children: "Yearly" }),
@@ -5052,25 +5094,25 @@ function Yi({
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Cycle Days" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "1", value: g.cycleDays, onChange: (h) => F({ ...g, cycleDays: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "1", value: y.cycleDays, onChange: (b) => F({ ...y, cycleDays: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Fee (PKR)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "0", value: g.monthlyFee, onChange: (h) => F({ ...g, monthlyFee: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "0", value: y.monthlyFee, onChange: (b) => F({ ...y, monthlyFee: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-3 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Username" }),
-              /* @__PURE__ */ e("input", { value: g.adminUsername, onChange: (h) => F({ ...g, adminUsername: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: y.adminUsername, onChange: (b) => F({ ...y, adminUsername: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Admin Password" }),
-              /* @__PURE__ */ e("input", { value: g.adminPassword, onChange: (h) => F({ ...g, adminPassword: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: y.adminPassword, onChange: (b) => F({ ...y, adminPassword: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Approval PIN" }),
-              /* @__PURE__ */ e("input", { value: g.adminPin, onChange: (h) => F({ ...g, adminPin: h.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { value: y.adminPin, onChange: (b) => F({ ...y, adminPin: b.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2", children: [
@@ -5079,20 +5121,20 @@ function Yi({
               { k: "pos", label: "POS Counter" },
               { k: "inventory", label: "Inventory Management" },
               { k: "patientsLedger", label: "Patients & Ledger (HMS)" }
-            ].map((h) => /* @__PURE__ */ t("label", { className: "inline-flex items-center gap-1.5 cursor-pointer", children: [
+            ].map((b) => /* @__PURE__ */ t("label", { className: "inline-flex items-center gap-1.5 cursor-pointer", children: [
               /* @__PURE__ */ e(
                 "input",
                 {
                   type: "checkbox",
-                  checked: g.enabledModules?.[h.k] !== !1,
+                  checked: y.enabledModules?.[b.k] !== !1,
                   onChange: (j) => F({
-                    ...g,
-                    enabledModules: { ...g.enabledModules || {}, [h.k]: j.target.checked }
+                    ...y,
+                    enabledModules: { ...y.enabledModules || {}, [b.k]: j.target.checked }
                   })
                 }
               ),
-              /* @__PURE__ */ e("span", { children: h.label })
-            ] }, h.k)) })
+              /* @__PURE__ */ e("span", { children: b.label })
+            ] }, b.k)) })
           ] })
         ] })
       }
@@ -5100,13 +5142,13 @@ function Yi({
     /* @__PURE__ */ e(
       Zt,
       {
-        open: !!k,
+        open: !!w,
         onClose: () => H(null),
         onConfirm: async () => {
-          k && i && (await i(k.id || k.subdomain), H(null));
+          w && i && (await i(w.id || w.subdomain), H(null));
         },
         title: "Delete Registered Business",
-        message: `Permanently delete "${k?.name || ""}" (${k?.subdomain || ""}) and clear its tenant cache? This cannot be undone.`,
+        message: `Permanently delete "${w?.name || ""}" (${w?.subdomain || ""}) and clear its tenant cache? This cannot be undone.`,
         confirmLabel: "Delete Business"
       }
     )
@@ -5143,7 +5185,7 @@ function Qi({ globalPricing: a, setGlobalPricing: n, onSaveGlobalPricing: s, not
               {
                 type: "number",
                 value: a?.[`${i.prefix}Monthly`] ?? 0,
-                onChange: (m) => n({ ...a, [`${i.prefix}Monthly`]: Number(m.target.value) }),
+                onChange: (c) => n({ ...a, [`${i.prefix}Monthly`]: Number(c.target.value) }),
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold dn-ent-tabular"
               }
             )
@@ -5155,7 +5197,7 @@ function Qi({ globalPricing: a, setGlobalPricing: n, onSaveGlobalPricing: s, not
               {
                 type: "number",
                 value: a?.[`${i.prefix}Yearly`] ?? 0,
-                onChange: (m) => n({ ...a, [`${i.prefix}Yearly`]: Number(m.target.value) }),
+                onChange: (c) => n({ ...a, [`${i.prefix}Yearly`]: Number(c.target.value) }),
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold dn-ent-tabular"
               }
             )
@@ -5167,7 +5209,7 @@ function Qi({ globalPricing: a, setGlobalPricing: n, onSaveGlobalPricing: s, not
               {
                 type: "number",
                 value: a?.[`${i.prefix}ThreeYear`] ?? 0,
-                onChange: (m) => n({ ...a, [`${i.prefix}ThreeYear`]: Number(m.target.value) }),
+                onChange: (c) => n({ ...a, [`${i.prefix}ThreeYear`]: Number(c.target.value) }),
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold dn-ent-tabular"
               }
             )
@@ -5199,11 +5241,11 @@ function Ji({
   safeLicenseKeys: n = [],
   onGenerateLicenseKey: s,
   onToggleLicenseKeyStatus: l,
-  onDeleteLicenseKey: c
+  onDeleteLicenseKey: d
 }) {
-  const [i, m] = r(""), [b, o] = r(1), [A, y] = r(!1), [M, f] = r("UNASSIGNED"), [N, x] = r("MONTHLY"), [I, p] = r(30), [C, g] = r(6999), [F, k] = r(null), [H, D] = r(""), Q = Ne(() => {
+  const [i, c] = r(""), [g, o] = r(1), [P, v] = r(!1), [T, x] = r("UNASSIGNED"), [k, N] = r("MONTHLY"), [M, p] = r(30), [A, y] = r(6999), [F, w] = r(null), [H, E] = r(""), Y = Ne(() => {
     const _ = i.trim().toLowerCase();
-    return n.filter((O) => _ ? `${O.keyCode || ""} ${O.tenantName || ""} ${O.planType || ""} ${O.status || ""}`.toLowerCase().includes(_) : !0);
+    return n.filter((z) => _ ? `${z.keyCode || ""} ${z.tenantName || ""} ${z.planType || ""} ${z.status || ""}`.toLowerCase().includes(_) : !0);
   }, [n, i]);
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
@@ -5216,7 +5258,7 @@ function Ji({
           "button",
           {
             type: "button",
-            onClick: () => y(!0),
+            onClick: () => v(!0),
             className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
             children: [
               /* @__PURE__ */ e(Pt, { className: "w-3.5 h-3.5" }),
@@ -5242,7 +5284,7 @@ function Ji({
       {
         search: i,
         onSearchChange: (_) => {
-          m(_), o(1);
+          c(_), o(1);
         },
         searchPlaceholder: "Search license code, store, or status..."
       }
@@ -5250,8 +5292,8 @@ function Ji({
     /* @__PURE__ */ e(
       He,
       {
-        rows: Q,
-        page: b,
+        rows: Y,
+        page: g,
         pageSize: 10,
         onPageChange: o,
         rowKey: (_) => _.id || _.keyCode,
@@ -5268,7 +5310,7 @@ function Ji({
                 {
                   type: "button",
                   onClick: () => {
-                    navigator.clipboard?.writeText(_.keyCode || ""), k(_.id), setTimeout(() => k(null), 1500);
+                    navigator.clipboard?.writeText(_.keyCode || ""), w(_.id), setTimeout(() => w(null), 1500);
                   },
                   className: "p-1 text-slate-400 hover:text-indigo-600 cursor-pointer",
                   title: "Copy Key",
@@ -5310,14 +5352,14 @@ function Ji({
                   onClick: () => l(_.id),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Toggle Key Active/Revoked",
-                  children: _.status === "ACTIVE" ? /* @__PURE__ */ e(zt, { className: "w-3.5 h-3.5 text-amber-500" }) : /* @__PURE__ */ e(Wn, { className: "w-3.5 h-3.5 text-emerald-500" })
+                  children: _.status === "ACTIVE" ? /* @__PURE__ */ e(zt, { className: "w-3.5 h-3.5 text-amber-500" }) : /* @__PURE__ */ e(jn, { className: "w-3.5 h-3.5 text-emerald-500" })
                 }
               ),
-              c && /* @__PURE__ */ e(
+              d && /* @__PURE__ */ e(
                 "button",
                 {
                   type: "button",
-                  onClick: () => c(_.id),
+                  onClick: () => d(_.id),
                   className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer",
                   title: "Delete License Key",
                   children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5 text-rose-500" })
@@ -5331,32 +5373,32 @@ function Ji({
     /* @__PURE__ */ e(
       $t,
       {
-        open: A,
-        onClose: () => y(!1),
+        open: P,
+        onClose: () => v(!1),
         title: "Generate POS / HMS License Key",
         subtitle: "Creates an encrypted activation token redeemable inside a tenant portal.",
         footer: /* @__PURE__ */ t(Ie, { children: [
-          /* @__PURE__ */ e("button", { type: "button", onClick: () => y(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
+          /* @__PURE__ */ e("button", { type: "button", onClick: () => v(!1), className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer", children: "Cancel" }),
           /* @__PURE__ */ e("button", { type: "submit", form: "dn-gen-license-form", className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer", children: "Generate & Copy Key" })
         ] }),
         children: /* @__PURE__ */ t("form", { id: "dn-gen-license-form", onSubmit: async (_) => {
           if (_.preventDefault(), !!s)
             try {
-              const O = a.find((K) => K.id === M), re = await s({
-                tenantId: O ? O.id : "UNASSIGNED",
-                planType: N,
-                cycleDays: Number(I || 30),
-                fee: Number(C || 0),
-                notes: `Generated from License Management (${O ? O.name : "Universal"})`
+              const z = a.find((G) => G.id === T), se = await s({
+                tenantId: z ? z.id : "UNASSIGNED",
+                planType: k,
+                cycleDays: Number(M || 30),
+                fee: Number(A || 0),
+                notes: `Generated from License Management (${z ? z.name : "Universal"})`
               });
-              re?.key?.keyCode && (navigator.clipboard?.writeText(re.key.keyCode), D(`Generated and copied license key: ${re.key.keyCode}`)), y(!1);
-            } catch (O) {
-              D(`Error: ${O.message}`);
+              se?.key?.keyCode && (navigator.clipboard?.writeText(se.key.keyCode), E(`Generated and copied license key: ${se.key.keyCode}`)), v(!1);
+            } catch (z) {
+              E(`Error: ${z.message}`);
             }
         }, className: "space-y-4 text-xs", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Target Business" }),
-            /* @__PURE__ */ t("select", { value: M, onChange: (_) => f(_.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: T, onChange: (_) => x(_.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "UNASSIGNED", children: "Universal / Unassigned Key" }),
               a.map((_) => /* @__PURE__ */ t("option", { value: _.id, children: [
                 _.name,
@@ -5371,10 +5413,10 @@ function Ji({
             /* @__PURE__ */ t(
               "select",
               {
-                value: N,
+                value: k,
                 onChange: (_) => {
-                  const O = _.target.value;
-                  x(O), O === "TRIAL_3_DAYS" ? (p(3), g(0)) : O === "MONTHLY" ? (p(30), g(6999)) : O === "YEARLY" ? (p(365), g(69990)) : O === "3_YEARS" && (p(1095), g(199e3));
+                  const z = _.target.value;
+                  N(z), z === "TRIAL_3_DAYS" ? (p(3), y(0)) : z === "MONTHLY" ? (p(30), y(6999)) : z === "YEARLY" ? (p(365), y(69990)) : z === "3_YEARS" && (p(1095), y(199e3));
                 },
                 className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900",
                 children: [
@@ -5389,11 +5431,11 @@ function Ji({
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Duration (Days)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "1", value: I, onChange: (_) => p(_.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "1", value: M, onChange: (_) => p(_.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Package Fee (PKR)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "0", value: C, onChange: (_) => g(_.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+              /* @__PURE__ */ e("input", { type: "number", min: "0", value: A, onChange: (_) => y(_.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
             ] })
           ] })
         ] })
@@ -5443,7 +5485,7 @@ function Xi({ saasOverview: a, onNavigate: n }) {
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4", children: [
       /* @__PURE__ */ e(ke, { label: "AI Assistants Created", value: Number(s.totalAssistants || 0), icon: Vt, tone: "indigo", onClick: () => n("saas-assistants") }),
-      /* @__PURE__ */ e(ke, { label: "Verified Installations", value: Number(s.verifiedInstallations || 0), subtext: `${Number(s.verifiedDomainsCount || 0)} domains`, icon: Tn, tone: "emerald", onClick: () => n("saas-installations") }),
+      /* @__PURE__ */ e(ke, { label: "Verified Installations", value: Number(s.verifiedInstallations || 0), subtext: `${Number(s.verifiedDomainsCount || 0)} domains`, icon: Dn, tone: "emerald", onClick: () => n("saas-installations") }),
       /* @__PURE__ */ e(ke, { label: "Active Paid Organizations", value: Number(s.activePaidCustomers || 0), subtext: `${Number(s.freeTrialCustomers || 0)} in free trial`, icon: ot, tone: "indigo", onClick: () => n("saas-subscriptions") }),
       /* @__PURE__ */ e(ke, { label: "Product MRR (USD)", value: `$${Number(s.mrrUsd || 0).toFixed(2)}`, subtext: "Sandbox payments excluded", icon: Je, tone: "emerald", onClick: () => n("finance-revenue") })
     ] }),
@@ -5467,50 +5509,50 @@ function Xi({ saasOverview: a, onNavigate: n }) {
   ] });
 }
 function Zi({ saasOverview: a, onRefreshSaas: n }) {
-  const [s, l] = r([]), [c, i] = r(""), [m, b] = r("infrastructure"), [o, A] = r(""), [y, M] = r(""), [f, N] = r(!1), [x, I] = r(""), [p, C] = r(null), g = async () => {
+  const [s, l] = r([]), [d, i] = r(""), [c, g] = r("infrastructure"), [o, P] = r(""), [v, T] = r(""), [x, k] = r(!1), [N, M] = r(""), [p, A] = r(null), y = async () => {
     try {
-      const D = localStorage.getItem("dn_nova_auth_token") || "", u = await (await fetch("/api/nova-saas.php?action=sa_usage_costs", {
-        headers: D ? { Authorization: `Bearer ${D}` } : {},
+      const E = localStorage.getItem("dn_nova_auth_token") || "", m = await (await fetch("/api/nova-saas.php?action=sa_usage_costs", {
+        headers: E ? { Authorization: `Bearer ${E}` } : {},
         credentials: "include"
       })).json();
-      u?.ok && l(Array.isArray(u.operatingExpenses) ? u.operatingExpenses : Array.isArray(u.expenses) ? u.expenses : []);
+      m?.ok && l(Array.isArray(m.operatingExpenses) ? m.operatingExpenses : Array.isArray(m.expenses) ? m.expenses : []);
     } catch {
     }
   };
   Se(() => {
-    Array.isArray(a?.expenses) && a.expenses.length > 0 && l(a.expenses), g();
+    Array.isArray(a?.expenses) && a.expenses.length > 0 && l(a.expenses), y();
   }, [a]);
-  const F = a?.commercialMetrics || {}, k = async (D) => {
-    if (D.preventDefault(), !(!c.trim() || Number(o) <= 0)) {
-      N(!0), I("");
+  const F = a?.commercialMetrics || {}, w = async (E) => {
+    if (E.preventDefault(), !(!d.trim() || Number(o) <= 0)) {
+      k(!0), M("");
       try {
-        const Q = localStorage.getItem("dn_nova_auth_token") || "", u = await fetch("/api/nova-saas.php?action=sa_expense_add", {
+        const Y = localStorage.getItem("dn_nova_auth_token") || "", m = await fetch("/api/nova-saas.php?action=sa_expense_add", {
           method: "POST",
-          headers: { "Content-Type": "application/json", ...Q ? { Authorization: `Bearer ${Q}` } : {} },
+          headers: { "Content-Type": "application/json", ...Y ? { Authorization: `Bearer ${Y}` } : {} },
           credentials: "include",
-          body: JSON.stringify({ title: c.trim(), category: m, amountUsd: Number(o), notes: y })
-        }), _ = await u.json();
-        if (!u.ok || _.ok === !1) throw new Error(_.error || "Failed to add expense");
-        i(""), A(""), M(""), I("Recorded operating expense cleanly."), await g(), n && n();
-      } catch (Q) {
-        I(`Error: ${Q.message}`);
+          body: JSON.stringify({ title: d.trim(), category: c, amountUsd: Number(o), notes: v })
+        }), _ = await m.json();
+        if (!m.ok || _.ok === !1) throw new Error(_.error || "Failed to add expense");
+        i(""), P(""), T(""), M("Recorded operating expense cleanly."), await y(), n && n();
+      } catch (Y) {
+        M(`Error: ${Y.message}`);
       } finally {
-        N(!1);
+        k(!1);
       }
     }
   }, H = async () => {
     if (p) {
-      N(!0);
+      k(!0);
       try {
-        const D = localStorage.getItem("dn_nova_auth_token") || "";
+        const E = localStorage.getItem("dn_nova_auth_token") || "";
         await fetch("/api/nova-saas.php?action=sa_expense_delete", {
           method: "POST",
-          headers: { "Content-Type": "application/json", ...D ? { Authorization: `Bearer ${D}` } : {} },
+          headers: { "Content-Type": "application/json", ...E ? { Authorization: `Bearer ${E}` } : {} },
           credentials: "include",
           body: JSON.stringify({ expenseId: p.id })
-        }), C(null), await g(), n && n();
+        }), A(null), await y(), n && n();
       } finally {
-        N(!1);
+        k(!1);
       }
     }
   };
@@ -5530,18 +5572,18 @@ function Zi({ saasOverview: a, onRefreshSaas: n }) {
       /* @__PURE__ */ e(ke, { label: "Operating Expenses", value: `$${Number(F.recordedOperatingExpensesUsd || 0).toFixed(2)}`, icon: Je, tone: "rose" }),
       /* @__PURE__ */ e(ke, { label: "Gross Contribution", value: `$${Number(F.grossContributionUsd || 0).toFixed(2)}`, icon: Ue, tone: "indigo" })
     ] }),
-    x && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: x }),
+    N && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: N }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: k, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: w, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "Record Expense" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Expense Title" }),
-          /* @__PURE__ */ e("input", { required: !0, value: c, onChange: (D) => i(D.target.value), placeholder: "e.g. Crawler Worker VPS", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, value: d, onChange: (E) => i(E.target.value), placeholder: "e.g. Crawler Worker VPS", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Category" }),
-            /* @__PURE__ */ t("select", { value: m, onChange: (D) => b(D.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: c, onChange: (E) => g(E.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "infrastructure", children: "Infrastructure" }),
               /* @__PURE__ */ e("option", { value: "ai_credits", children: "AI Credits" }),
               /* @__PURE__ */ e("option", { value: "support", children: "Support" }),
@@ -5550,37 +5592,37 @@ function Zi({ saasOverview: a, onRefreshSaas: n }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Amount (USD)" }),
-            /* @__PURE__ */ e("input", { required: !0, type: "number", step: "0.01", min: "0.01", value: o, onChange: (D) => A(D.target.value), placeholder: "12.00", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { required: !0, type: "number", step: "0.01", min: "0.01", value: o, onChange: (E) => P(E.target.value), placeholder: "12.00", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Notes" }),
-          /* @__PURE__ */ e("input", { value: y, onChange: (D) => M(D.target.value), placeholder: "Invoice reference", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { value: v, onChange: (E) => T(E.target.value), placeholder: "Invoice reference", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: f, className: "w-full py-2.5 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
+        /* @__PURE__ */ t("button", { type: "submit", disabled: x, className: "w-full py-2.5 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
           /* @__PURE__ */ e($e, { className: "w-3.5 h-3.5" }),
-          /* @__PURE__ */ e("span", { children: f ? "Saving..." : "Add Expense" })
+          /* @__PURE__ */ e("span", { children: x ? "Saving..." : "Add Expense" })
         ] })
       ] }),
       /* @__PURE__ */ e("div", { className: "lg:col-span-8", children: /* @__PURE__ */ e(
         He,
         {
           rows: s,
-          rowKey: (D) => D.id,
+          rowKey: (E) => E.id,
           emptyTitle: "No recorded operating expenses",
           emptyDescription: "Expenses added here are subtracted cleanly from Commercial USD revenue.",
           columns: [
-            { key: "title", header: "Expense", render: (D) => /* @__PURE__ */ e("span", { className: "font-semibold", children: D.title }) },
-            { key: "category", header: "Category", render: (D) => /* @__PURE__ */ e(me, { tone: "neutral", children: D.category }) },
-            { key: "amount", header: "Amount", render: (D) => /* @__PURE__ */ t("span", { className: "font-semibold dn-ent-tabular", children: [
+            { key: "title", header: "Expense", render: (E) => /* @__PURE__ */ e("span", { className: "font-semibold", children: E.title }) },
+            { key: "category", header: "Category", render: (E) => /* @__PURE__ */ e(me, { tone: "neutral", children: E.category }) },
+            { key: "amount", header: "Amount", render: (E) => /* @__PURE__ */ t("span", { className: "font-semibold dn-ent-tabular", children: [
               "$",
-              (D.amount_usd !== void 0 ? Number(D.amount_usd) : Number(D.amount_cents || 0) / 100).toFixed(2)
+              (E.amount_usd !== void 0 ? Number(E.amount_usd) : Number(E.amount_cents || 0) / 100).toFixed(2)
             ] }) },
-            { key: "date", header: "Recorded", render: (D) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-500 font-mono", children: String(D.created_at || D.incurred_at || "").slice(0, 10) }) },
+            { key: "date", header: "Recorded", render: (E) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-500 font-mono", children: String(E.created_at || E.incurred_at || "").slice(0, 10) }) },
             {
               key: "actions",
               header: "",
-              render: (D) => /* @__PURE__ */ e("button", { type: "button", onClick: () => C(D), className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer", title: "Delete expense", children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5 text-rose-500" }) })
+              render: (E) => /* @__PURE__ */ e("button", { type: "button", onClick: () => A(E), className: "p-1.5 rounded-md dn-ent-btn-secondary cursor-pointer", title: "Delete expense", children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5 text-rose-500" }) })
             }
           ]
         }
@@ -5590,9 +5632,9 @@ function Zi({ saasOverview: a, onRefreshSaas: n }) {
       Zt,
       {
         open: !!p,
-        onClose: () => C(null),
+        onClose: () => A(null),
         onConfirm: H,
-        busy: f,
+        busy: x,
         title: "Delete Operating Expense",
         message: `Remove "${p?.title || ""}" from operating expenses?`,
         confirmLabel: "Delete"
@@ -5605,9 +5647,9 @@ function er({
   setPaymentSettings: n,
   onSavePaymentSettings: s,
   savingPayment: l,
-  notice: c
+  notice: d
 }) {
-  const [i, m] = r(!1), b = a?.localAccounts?.customMethods || [];
+  const [i, c] = r(!1), g = a?.localAccounts?.customMethods || [];
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -5618,7 +5660,7 @@ function er({
         badge: /* @__PURE__ */ e(me, { tone: "amber", children: "Commercial Card Checkout: Controlled Beta Disabled" })
       }
     ),
-    c && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", children: c }),
+    d && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800", children: d }),
     /* @__PURE__ */ t("form", { onSubmit: s, className: "space-y-5", children: [
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
@@ -5651,7 +5693,7 @@ function er({
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Secret Key" }),
             /* @__PURE__ */ t("div", { className: "flex gap-2", children: [
               /* @__PURE__ */ e("input", { type: i ? "text" : "password", value: a?.cardGateway?.secretKey || "", onChange: (o) => n({ ...a, cardGateway: { ...a.cardGateway, secretKey: o.target.value } }), className: "flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" }),
-              /* @__PURE__ */ e("button", { type: "button", onClick: () => m((o) => !o), className: "px-3 rounded-lg dn-ent-btn-secondary cursor-pointer", children: i ? "Hide" : "Show" })
+              /* @__PURE__ */ e("button", { type: "button", onClick: () => c((o) => !o), className: "px-3 rounded-lg dn-ent-btn-secondary cursor-pointer", children: i ? "Hide" : "Show" })
             ] })
           ] })
         ] })
@@ -5681,28 +5723,28 @@ function er({
             }
           )
         ] }),
-        /* @__PURE__ */ e("div", { className: "space-y-3", children: b.map((o) => /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-5 gap-2 items-end", children: [
+        /* @__PURE__ */ e("div", { className: "space-y-3", children: g.map((o) => /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-5 gap-2 items-end", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "Bank / Wallet" }),
-            /* @__PURE__ */ e("input", { value: o.name || "", onChange: (A) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((M) => M.id === o.id ? { ...M, name: A.target.value } : M) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: o.name || "", onChange: (P) => n((v) => ({ ...v, localAccounts: { ...v.localAccounts, customMethods: v.localAccounts.customMethods.map((T) => T.id === o.id ? { ...T, name: P.target.value } : T) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "Account Title" }),
-            /* @__PURE__ */ e("input", { value: o.title || "", onChange: (A) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((M) => M.id === o.id ? { ...M, title: A.target.value } : M) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: o.title || "", onChange: (P) => n((v) => ({ ...v, localAccounts: { ...v.localAccounts, customMethods: v.localAccounts.customMethods.map((T) => T.id === o.id ? { ...T, title: P.target.value } : T) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "Account / Wallet #" }),
-            /* @__PURE__ */ e("input", { value: o.number || "", onChange: (A) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((M) => M.id === o.id ? { ...M, number: A.target.value } : M) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { value: o.number || "", onChange: (P) => n((v) => ({ ...v, localAccounts: { ...v.localAccounts, customMethods: v.localAccounts.customMethods.map((T) => T.id === o.id ? { ...T, number: P.target.value } : T) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block text-[11px] font-medium mb-1", children: "IBAN / Note" }),
-            /* @__PURE__ */ e("input", { value: o.iban || o.note || "", onChange: (A) => n((y) => ({ ...y, localAccounts: { ...y.localAccounts, customMethods: y.localAccounts.customMethods.map((M) => M.id === o.id ? { ...M, iban: A.target.value } : M) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { value: o.iban || o.note || "", onChange: (P) => n((v) => ({ ...v, localAccounts: { ...v.localAccounts, customMethods: v.localAccounts.customMethods.map((T) => T.id === o.id ? { ...T, iban: P.target.value } : T) } })), className: "w-full px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] }),
           /* @__PURE__ */ e(
             "button",
             {
               type: "button",
-              onClick: () => n((A) => ({ ...A, localAccounts: { ...A.localAccounts, customMethods: A.localAccounts.customMethods.filter((y) => y.id !== o.id) } })),
+              onClick: () => n((P) => ({ ...P, localAccounts: { ...P.localAccounts, customMethods: P.localAccounts.customMethods.filter((v) => v.id !== o.id) } })),
               className: "px-2.5 py-1.5 rounded-md dn-ent-btn-secondary text-rose-600 cursor-pointer justify-self-start sm:justify-self-end",
               children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" })
             }
@@ -5714,7 +5756,7 @@ function er({
   ] });
 }
 function tr({ safeCronLogs: a = [], onTriggerMidnightCron: n }) {
-  const [s, l] = r(!1), [c, i] = r("");
+  const [s, l] = r(!1), [d, i] = r("");
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -5731,8 +5773,8 @@ function tr({ safeCronLogs: a = [], onTriggerMidnightCron: n }) {
               l(!0), i("");
               try {
                 await n(), i("Midnight subscription cycle cron executed cleanly.");
-              } catch (m) {
-                i(`Error: ${m.message}`);
+              } catch (c) {
+                i(`Error: ${c.message}`);
               } finally {
                 l(!1);
               }
@@ -5746,7 +5788,7 @@ function tr({ safeCronLogs: a = [], onTriggerMidnightCron: n }) {
         )
       }
     ),
-    c && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: c }),
+    d && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300", children: d }),
     /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 flex items-center justify-between gap-3 text-xs", children: [
       /* @__PURE__ */ t("div", { className: "flex items-center gap-3", children: [
         /* @__PURE__ */ e("span", { className: "w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center", children: /* @__PURE__ */ e(qs, { className: "w-4 h-4" }) }),
@@ -5761,13 +5803,13 @@ function tr({ safeCronLogs: a = [], onTriggerMidnightCron: n }) {
       He,
       {
         rows: a,
-        rowKey: (m, b) => m.id || b,
+        rowKey: (c, g) => c.id || g,
         emptyTitle: "No cron runs logged in this session",
         emptyDescription: "Trigger the midnight cron above to audit billing cycle transitions and grace-period checks.",
         columns: [
-          { key: "time", header: "Timestamp", render: (m) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(m.timestamp || m.createdAt || "").slice(0, 19).replace("T", " ") }) },
-          { key: "type", header: "Job", render: (m) => /* @__PURE__ */ e(me, { tone: "indigo", children: m.type || "CRON" }) },
-          { key: "msg", header: "Execution Detail", render: (m) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-700 dark:text-slate-300", children: m.message || m.details || JSON.stringify(m) }) }
+          { key: "time", header: "Timestamp", render: (c) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(c.timestamp || c.createdAt || "").slice(0, 19).replace("T", " ") }) },
+          { key: "type", header: "Job", render: (c) => /* @__PURE__ */ e(me, { tone: "indigo", children: c.type || "CRON" }) },
+          { key: "msg", header: "Execution Detail", render: (c) => /* @__PURE__ */ e("span", { className: "text-xs text-slate-700 dark:text-slate-300", children: c.message || c.details || JSON.stringify(c) }) }
         ]
       }
     )
@@ -5778,18 +5820,18 @@ function ar({
   onSavePlatformBrand: n,
   remoteConfig: s,
   onSaveRemoteConfig: l,
-  onOpenInstallModal: c
+  onOpenInstallModal: d
 }) {
-  const [i, m] = r(a?.name || "DigitalsNova"), [b, o] = r(a?.logoUrl || "/assets/logo.png"), [A, y] = r({
+  const [i, c] = r(a?.name || "DigitalsNova"), [g, o] = r(a?.logoUrl || "/assets/logo.png"), [P, v] = r({
     globalNoticeActive: !1,
     globalNotice: "",
     globalNoticeType: "INFO",
     maintenanceMode: !1,
     maintenanceMessage: "Scheduled system maintenance in progress. Offline POS records remain safe.",
     ...s || {}
-  }), [M, f] = r(!1), [N, x] = r("");
+  }), [T, x] = r(!1), [k, N] = r("");
   return Se(() => {
-    s && typeof s == "object" && y((p) => ({ ...p, ...s }));
+    s && typeof s == "object" && v((p) => ({ ...p, ...s }));
   }, [s]), /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -5797,11 +5839,11 @@ function ar({
         category: "Platform Management",
         title: "System Settings",
         subtitle: "Platform brand identity, broadcast banners, maintenance lock, Master HQ license and PWA installation.",
-        actions: c && /* @__PURE__ */ t(
+        actions: d && /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: c,
+            onClick: d,
             className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
             children: [
               /* @__PURE__ */ e(Qe, { className: "w-3.5 h-3.5" }),
@@ -5811,27 +5853,27 @@ function ar({
         )
       }
     ),
-    N && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300", children: N }),
+    k && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300", children: k }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-5", children: [
       /* @__PURE__ */ t("form", { onSubmit: async (p) => {
         if (p.preventDefault(), !!n) {
-          f(!0);
+          x(!0);
           try {
-            await n({ ...a || {}, name: i, logoUrl: b }), x("Platform branding saved cleanly.");
+            await n({ ...a || {}, name: i, logoUrl: g }), N("Platform branding saved cleanly.");
           } finally {
-            f(!1);
+            x(!1);
           }
         }
       }, className: "dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "Platform Branding & Logo" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Platform Display Name" }),
-          /* @__PURE__ */ e("input", { value: i, onChange: (p) => m(p.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { value: i, onChange: (p) => c(p.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Official Logo URL / Data URI" }),
           /* @__PURE__ */ t("div", { className: "flex gap-2 items-center", children: [
-            /* @__PURE__ */ e("input", { value: b, onChange: (p) => o(p.target.value), className: "flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" }),
+            /* @__PURE__ */ e("input", { value: g, onChange: (p) => o(p.target.value), className: "flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" }),
             /* @__PURE__ */ t("label", { className: "px-3 py-2 rounded-lg dn-ent-btn-secondary cursor-pointer inline-flex items-center gap-1 font-semibold", children: [
               /* @__PURE__ */ e(Es, { className: "w-3.5 h-3.5" }),
               /* @__PURE__ */ e("span", { children: "Upload" }),
@@ -5842,29 +5884,29 @@ function ar({
                   accept: "image/*",
                   className: "hidden",
                   onChange: (p) => {
-                    const C = p.target.files?.[0];
-                    if (!C) return;
-                    const g = new FileReader();
-                    g.onload = (F) => typeof F.target?.result == "string" && o(F.target.result), g.readAsDataURL(C);
+                    const A = p.target.files?.[0];
+                    if (!A) return;
+                    const y = new FileReader();
+                    y.onload = (F) => typeof F.target?.result == "string" && o(F.target.result), y.readAsDataURL(A);
                   }
                 }
               )
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: M, className: "px-4 py-2 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: "Save Platform Identity" })
+        /* @__PURE__ */ e("button", { type: "submit", disabled: T, className: "px-4 py-2 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: "Save Platform Identity" })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ e("h2", { className: "text-sm font-bold text-slate-900 dark:text-white", children: "Remote Portal Broadcast & Maintenance" }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 cursor-pointer font-semibold", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!A.globalNoticeActive, onChange: (p) => y({ ...A, globalNoticeActive: p.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!P.globalNoticeActive, onChange: (p) => v({ ...P, globalNoticeActive: p.target.checked }) }),
           /* @__PURE__ */ e("span", { children: "Broadcast announcement inside client POS & Admin portals" })
         ] }),
-        /* @__PURE__ */ e("input", { value: A.globalNotice || "", onChange: (p) => y({ ...A, globalNotice: p.target.value }), placeholder: "Client broadcast message...", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" }),
+        /* @__PURE__ */ e("input", { value: P.globalNotice || "", onChange: (p) => v({ ...P, globalNotice: p.target.value }), placeholder: "Client broadcast message...", className: "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 cursor-pointer font-semibold text-rose-600 dark:text-rose-400", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!A.maintenanceMode, onChange: (p) => y({ ...A, maintenanceMode: p.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: !!P.maintenanceMode, onChange: (p) => v({ ...P, maintenanceMode: p.target.checked }) }),
           /* @__PURE__ */ t("span", { className: "inline-flex items-center gap-1", children: [
-            /* @__PURE__ */ e(_a, { className: "w-3.5 h-3.5" }),
+            /* @__PURE__ */ e(Ia, { className: "w-3.5 h-3.5" }),
             " Enable Scheduled Maintenance Lock (non-SuperAdmin)"
           ] })
         ] }),
@@ -5872,13 +5914,13 @@ function ar({
           "button",
           {
             type: "button",
-            disabled: M,
+            disabled: T,
             onClick: async () => {
-              f(!0);
+              x(!0);
               try {
-                await l({ ...A, pushUpdate: !1 }), x("Remote portal configuration synced cleanly.");
+                await l({ ...P, pushUpdate: !1 }), N("Remote portal configuration synced cleanly.");
               } finally {
-                f(!1);
+                x(!1);
               }
             },
             className: "px-4 py-2 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer",
@@ -5900,19 +5942,19 @@ function ar({
   ] });
 }
 async function we(a, { method: n = "GET", params: s = null, body: l = null } = {}) {
-  const c = new URLSearchParams({ action: a });
+  const d = new URLSearchParams({ action: a });
   if (s && typeof s == "object")
-    for (const [y, M] of Object.entries(s))
-      M != null && M !== "" && c.set(y, String(M));
-  const i = localStorage.getItem("dn_nova_auth_token") || "", m = localStorage.getItem("dn_nova_sa_local_key") || "", b = {};
-  i && (b.Authorization = `Bearer ${i}`), m && (b["X-Nova-Sa-Key"] = m), n !== "GET" && (b["Content-Type"] = "application/json");
-  const o = await fetch(`/api/nova-saas.php?${c.toString()}`, {
+    for (const [v, T] of Object.entries(s))
+      T != null && T !== "" && d.set(v, String(T));
+  const i = localStorage.getItem("dn_nova_auth_token") || "", c = localStorage.getItem("dn_nova_sa_local_key") || "", g = {};
+  i && (g.Authorization = `Bearer ${i}`), c && (g["X-Nova-Sa-Key"] = c), n !== "GET" && (g["Content-Type"] = "application/json");
+  const o = await fetch(`/api/nova-saas.php?${d.toString()}`, {
     method: n,
-    headers: b,
+    headers: g,
     credentials: "include",
     body: n === "GET" ? void 0 : JSON.stringify(l || {})
-  }), A = await o.json().catch(() => ({ ok: !1, error: "Invalid server response" }));
-  return !o.ok && A.ok !== !1 && (A.ok = !1), A;
+  }), P = await o.json().catch(() => ({ ok: !1, error: "Invalid server response" }));
+  return !o.ok && P.ok !== !1 && (P.ok = !1), P;
 }
 function Ze(a) {
   try {
@@ -5941,68 +5983,68 @@ const nr = [
   { id: "enterprise", label: "Enterprise Subscription" }
 ];
 function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
-  const [l, c] = r([]), [i, m] = r(!0), [b, o] = r(""), [A, y] = r("ALL"), [M, f] = r("ALL"), [N, x] = r(1), [I, p] = r(null), [C, g] = r(null), [F, k] = r(!1), [H, D] = r(""), [Q, u] = r(null), [_, O] = r(null), [re, K] = r(null), [U, R] = r(null), q = async () => {
-    m(!0);
-    const P = await we("sa_customers_list");
-    P?.ok && Array.isArray(P.customers) && c(P.customers), m(!1);
+  const [l, d] = r([]), [i, c] = r(!0), [g, o] = r(""), [P, v] = r("ALL"), [T, x] = r("ALL"), [k, N] = r(1), [M, p] = r(null), [A, y] = r(null), [F, w] = r(!1), [H, E] = r(""), [Y, m] = r(null), [_, z] = r(null), [se, G] = r(null), [U, I] = r(null), q = async () => {
+    c(!0);
+    const R = await we("sa_customers_list");
+    R?.ok && Array.isArray(R.customers) && d(R.customers), c(!1);
   };
   Se(() => {
     q();
   }, []);
-  const w = async (P) => {
-    p(P), g(null), u(null), O(null), K(null);
-    const T = await we("sa_customer_detail", { params: { organizationId: P } });
-    T?.ok && g(T);
-  }, se = Ne(() => {
-    const P = b.trim().toLowerCase();
-    return l.filter((T) => {
-      const G = String(T.accountType || T.account_type || "trial").toLowerCase();
-      return !(A !== "ALL" && G !== A || M !== "ALL" && String(T.status || "active").toLowerCase() !== M || P && !`${T.id} ${T.name} ${T.ownerName} ${T.username} ${T.ownerEmail} ${T.primary_domain} ${T.detected_industry} ${T.phone} ${T.country}`.toLowerCase().includes(P));
+  const S = async (R) => {
+    p(R), y(null), m(null), z(null), G(null);
+    const D = await we("sa_customer_detail", { params: { organizationId: R } });
+    D?.ok && y(D);
+  }, ne = Ne(() => {
+    const R = g.trim().toLowerCase();
+    return l.filter((D) => {
+      const V = String(D.accountType || D.account_type || "trial").toLowerCase();
+      return !(P !== "ALL" && V !== P || T !== "ALL" && String(D.status || "active").toLowerCase() !== T || R && !`${D.id} ${D.name} ${D.ownerName} ${D.username} ${D.ownerEmail} ${D.primary_domain} ${D.detected_industry} ${D.phone} ${D.country}`.toLowerCase().includes(R));
     });
-  }, [l, A, M, b]), te = async () => {
+  }, [l, P, T, g]), Z = async () => {
     if (U) {
-      k(!0), D("");
+      w(!0), E("");
       try {
-        const { kind: P, org: T } = U;
-        if (P === "reset_password") {
-          const G = await we("sa_customer_reset_password", { method: "POST", body: { organizationId: T.id } });
-          if (!G.ok) throw new Error(G.error || "Failed");
-          u(G), D(`One-time temporary password generated and active sessions revoked for ${G.email}.`);
-        } else if (P === "revoke_sessions") {
-          const G = await we("sa_customer_revoke_sessions", { method: "POST", body: { organizationId: T.id } });
-          if (!G.ok) throw new Error(G.error || "Failed");
-          D(`Revoked active sessions (${G.revokedUsers || 1} user).`);
-        } else if (P === "toggle_lock") {
-          const G = !T.userLocked, ie = await we("sa_customer_update", { method: "POST", body: { organizationId: T.id, locked: G, status: G ? "suspended" : "active" } });
-          if (!ie.ok) throw new Error(ie.error || "Failed");
-          D(G ? "Customer account locked." : "Customer account unlocked.");
-        } else if (P === "send_invite") {
-          const G = await we("sa_customer_send_invite", { method: "POST", body: { organizationId: T.id, validDays: 7 } });
-          if (!G.ok) throw new Error(G.error || "Failed");
-          O(G), D(`Expiring account invitation generated for ${G.email}.`);
+        const { kind: R, org: D } = U;
+        if (R === "reset_password") {
+          const V = await we("sa_customer_reset_password", { method: "POST", body: { organizationId: D.id } });
+          if (!V.ok) throw new Error(V.error || "Failed");
+          m(V), E(`One-time temporary password generated and active sessions revoked for ${V.email}.`);
+        } else if (R === "revoke_sessions") {
+          const V = await we("sa_customer_revoke_sessions", { method: "POST", body: { organizationId: D.id } });
+          if (!V.ok) throw new Error(V.error || "Failed");
+          E(`Revoked active sessions (${V.revokedUsers || 1} user).`);
+        } else if (R === "toggle_lock") {
+          const V = !D.userLocked, ee = await we("sa_customer_update", { method: "POST", body: { organizationId: D.id, locked: V, status: V ? "suspended" : "active" } });
+          if (!ee.ok) throw new Error(ee.error || "Failed");
+          E(V ? "Customer account locked." : "Customer account unlocked.");
+        } else if (R === "send_invite") {
+          const V = await we("sa_customer_send_invite", { method: "POST", body: { organizationId: D.id, validDays: 7 } });
+          if (!V.ok) throw new Error(V.error || "Failed");
+          z(V), E(`Expiring account invitation generated for ${V.email}.`);
         }
-        await q(), I && await w(I), n && n();
-      } catch (P) {
-        D(`Error: ${P.message}`);
+        await q(), M && await S(M), n && n();
+      } catch (R) {
+        E(`Error: ${R.message}`);
       } finally {
-        k(!1), R(null);
+        w(!1), I(null);
       }
     }
-  }, X = async (P) => {
-    k(!0);
+  }, X = async (R) => {
+    w(!0);
     try {
-      const T = await we("sa_support_enter", {
+      const D = await we("sa_support_enter", {
         method: "POST",
-        body: { organizationId: P, reason: "Platform Owner workspace inspection", readOnly: !0, durationMinutes: 30 }
+        body: { organizationId: R, reason: "Platform Owner workspace inspection", readOnly: !0, durationMinutes: 30 }
       });
-      if (!T.ok) throw new Error(T.error || "Could not launch support session");
-      K(T), D(`Support mode session started for ${T.organizationName} (Read-Only, expires in 30 mins).`);
-    } catch (T) {
-      D(`Error: ${T.message}`);
+      if (!D.ok) throw new Error(D.error || "Could not launch support session");
+      G(D), E(`Support mode session started for ${D.organizationName} (Read-Only, expires in 30 mins).`);
+    } catch (D) {
+      E(`Error: ${D.message}`);
     } finally {
-      k(!1);
+      w(!1);
     }
-  }, h = a?.commercialMetrics || {}, j = l.filter((P) => P.isComplimentary || P.account_type === "complimentary").length, ne = l.filter((P) => P.registration_source === "manual_super_admin").length;
+  }, b = a?.commercialMetrics || {}, j = l.filter((R) => R.isComplimentary || R.account_type === "complimentary").length, ae = l.filter((R) => R.registration_source === "manual_super_admin").length;
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -6042,42 +6084,42 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
       }
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4", children: [
-      /* @__PURE__ */ e(ke, { label: "Total Customers", value: l.length, subtext: `${ne} manual · ${l.length - ne} self-reg`, icon: Xe, tone: "indigo" }),
-      /* @__PURE__ */ e(ke, { label: "Active Paid Customers", value: Number(h.activePaidCustomers || 0), subtext: "Excludes free & sandbox", icon: Ue, tone: "emerald" }),
+      /* @__PURE__ */ e(ke, { label: "Total Customers", value: l.length, subtext: `${ae} manual · ${l.length - ae} self-reg`, icon: Xe, tone: "indigo" }),
+      /* @__PURE__ */ e(ke, { label: "Active Paid Customers", value: Number(b.activePaidCustomers || 0), subtext: "Excludes free & sandbox", icon: Ue, tone: "emerald" }),
       /* @__PURE__ */ e(ke, { label: "Complimentary / Lifetime", value: j, subtext: "$0 paid revenue contribution", icon: lt, tone: "amber" }),
-      /* @__PURE__ */ e(ke, { label: "Free Trials", value: Number(h.freeTrialCustomers || 0), subtext: "14-day sandbox workspaces", icon: At, tone: "slate" })
+      /* @__PURE__ */ e(ke, { label: "Free Trials", value: Number(b.freeTrialCustomers || 0), subtext: "14-day sandbox workspaces", icon: At, tone: "slate" })
     ] }),
     H && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800 flex items-center justify-between", children: [
       /* @__PURE__ */ e("span", { children: H }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => D(""), className: "text-slate-500 hover:text-slate-900 dark:text-slate-300", children: "×" })
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => E(""), className: "text-slate-500 hover:text-slate-900 dark:text-slate-300", children: "×" })
     ] }),
     /* @__PURE__ */ e(
       Xt,
       {
-        search: b,
-        onSearchChange: (P) => {
-          o(P), x(1);
+        search: g,
+        onSearchChange: (R) => {
+          o(R), N(1);
         },
         searchPlaceholder: "Search ID, name, business, username, email, domain, country...",
         filters: /* @__PURE__ */ t("div", { className: "flex flex-wrap items-center gap-1.5", children: [
-          nr.map((P) => /* @__PURE__ */ e(
+          nr.map((R) => /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               onClick: () => {
-                y(P.id), x(1);
+                v(R.id), N(1);
               },
-              className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${A === P.id ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
-              children: P.label
+              className: `px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${P === R.id ? "bg-[#5145E5] text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"}`,
+              children: R.label
             },
-            P.id
+            R.id
           )),
           /* @__PURE__ */ t(
             "select",
             {
-              value: M,
-              onChange: (P) => {
-                f(P.target.value), x(1);
+              value: T,
+              onChange: (R) => {
+                x(R.target.value), N(1);
               },
               className: "px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200",
               children: [
@@ -6093,101 +6135,101 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     /* @__PURE__ */ e(
       He,
       {
-        rows: se,
-        page: N,
+        rows: ne,
+        page: k,
         pageSize: 10,
-        onPageChange: x,
-        rowKey: (P) => P.id,
+        onPageChange: N,
+        rowKey: (R) => R.id,
         emptyTitle: i ? "Loading registered customers..." : "No customers match current filter",
         emptyDescription: "Self-registered businesses and manually provisioned accounts appear here.",
         columns: [
           {
             key: "identity",
             header: "Customer / Business",
-            render: (P) => /* @__PURE__ */ t("div", { className: "min-w-[190px]", children: [
-              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: P.name }),
+            render: (R) => /* @__PURE__ */ t("div", { className: "min-w-[190px]", children: [
+              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: R.name }),
               /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-700 dark:text-slate-200", children: [
-                P.ownerName || "—",
+                R.ownerName || "—",
                 " · @",
-                P.username || "user"
+                R.username || "user"
               ] }),
               /* @__PURE__ */ t("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: [
-                P.id,
+                R.id,
                 " · ",
-                P.ownerEmail
+                R.ownerEmail
               ] })
             ] })
           },
           {
             key: "domain",
             header: "Website & Industry",
-            render: (P) => /* @__PURE__ */ t("div", { className: "text-xs min-w-[140px]", children: [
-              /* @__PURE__ */ e("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: P.primary_domain || "Pending URL" }),
-              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: P.detected_industry || "Not scanned" }),
-              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: [P.phone, P.country].filter(Boolean).join(" · ") || "No phone/country" })
+            render: (R) => /* @__PURE__ */ t("div", { className: "text-xs min-w-[140px]", children: [
+              /* @__PURE__ */ e("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: R.primary_domain || "Pending URL" }),
+              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: R.detected_industry || "Not scanned" }),
+              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: [R.phone, R.country].filter(Boolean).join(" · ") || "No phone/country" })
             ] })
           },
           {
             key: "source",
             header: "Source & Access",
-            render: (P) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              /* @__PURE__ */ e(me, { tone: P.isComplimentary ? "amber" : P.account_type === "paid" ? "emerald" : "indigo", children: (P.accessType || P.account_type || "trial").replace(/_/g, " ") }),
+            render: (R) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
+              /* @__PURE__ */ e(me, { tone: R.isComplimentary ? "amber" : R.account_type === "paid" ? "emerald" : "indigo", children: (R.accessType || R.account_type || "trial").replace(/_/g, " ") }),
               /* @__PURE__ */ t("div", { className: "text-[10px] text-slate-600 dark:text-slate-300", children: [
-                P.registration_source === "manual_super_admin" ? "Manual Admin" : "Self-Registered",
+                R.registration_source === "manual_super_admin" ? "Manual Admin" : "Self-Registered",
                 " · ",
-                P.emailVerified ? "Email Verified" : "Unverified"
+                R.emailVerified ? "Email Verified" : "Unverified"
               ] })
             ] })
           },
           {
             key: "subscription",
             header: "Plan & Expiry",
-            render: (P) => /* @__PURE__ */ t("div", { className: "text-xs", children: [
-              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50 uppercase", children: P.plan_id || "trial" }),
-              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: P.isLifetime ? "Lifetime Validity" : String(P.periodEnd || "").slice(0, 10) || "—" })
+            render: (R) => /* @__PURE__ */ t("div", { className: "text-xs", children: [
+              /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50 uppercase", children: R.plan_id || "trial" }),
+              /* @__PURE__ */ e("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: R.isLifetime ? "Lifetime Validity" : String(R.periodEnd || "").slice(0, 10) || "—" })
             ] })
           },
           {
             key: "usage",
             header: "Bots / Usage",
-            render: (P) => /* @__PURE__ */ t("div", { className: "text-xs dn-ent-tabular", children: [
+            render: (R) => /* @__PURE__ */ t("div", { className: "text-xs dn-ent-tabular", children: [
               /* @__PURE__ */ t("div", { className: "font-medium text-slate-900 dark:text-slate-100", children: [
-                P.assistantsCount || 0,
+                R.assistantsCount || 0,
                 " bots · ",
-                P.installationsCount || 0,
+                R.installationsCount || 0,
                 " installs"
               ] }),
               /* @__PURE__ */ t("div", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: [
-                P.monthlyMessages || 0,
+                R.monthlyMessages || 0,
                 " / ",
-                P.msgLimit || 50,
+                R.msgLimit || 50,
                 " msgs"
               ] }),
               /* @__PURE__ */ t("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: [
                 "Paid: $",
-                Number(P.verifiedPaidUsd || 0).toFixed(2)
+                Number(R.verifiedPaidUsd || 0).toFixed(2)
               ] })
             ] })
           },
           {
             key: "status",
             header: "Status / Login",
-            render: (P) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
-              /* @__PURE__ */ e(me, { tone: P.status === "suspended" || P.userLocked ? "rose" : "emerald", children: P.userLocked ? "LOCKED" : String(P.status || "active").toUpperCase() }),
-              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: P.lastLoginAt ? `Login ${String(P.lastLoginAt).slice(0, 10)}` : `Reg ${String(P.created_at || "").slice(0, 10)}` })
+            render: (R) => /* @__PURE__ */ t("div", { className: "space-y-1", children: [
+              /* @__PURE__ */ e(me, { tone: R.status === "suspended" || R.userLocked ? "rose" : "emerald", children: R.userLocked ? "LOCKED" : String(R.status || "active").toUpperCase() }),
+              /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-600 dark:text-slate-400", children: R.lastLoginAt ? `Login ${String(R.lastLoginAt).slice(0, 10)}` : `Reg ${String(R.created_at || "").slice(0, 10)}` })
             ] })
           },
           {
             key: "actions",
             header: "Actions",
-            render: (P) => /* @__PURE__ */ t(
+            render: (R) => /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => w(P.id),
+                onClick: () => S(R.id),
                 className: "px-2.5 py-1.5 rounded-md dn-ent-btn-secondary text-xs font-semibold cursor-pointer inline-flex items-center gap-1",
                 children: [
-                  /* @__PURE__ */ e(Sa, { className: "w-3.5 h-3.5" }),
+                  /* @__PURE__ */ e(Ca, { className: "w-3.5 h-3.5" }),
                   /* @__PURE__ */ e("span", { children: "Manage" })
                 ]
               }
@@ -6199,16 +6241,16 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     /* @__PURE__ */ e(
       $t,
       {
-        open: !!I,
+        open: !!M,
         onClose: () => p(null),
-        title: C?.organization?.name || "Customer Account",
-        subtitle: C?.users?.[0] ? `${C.users[0].name} (@${C.users[0].username || "user"}) · ${C.users[0].email}` : "Loading details...",
-        footer: C && /* @__PURE__ */ t(
+        title: A?.organization?.name || "Customer Account",
+        subtitle: A?.users?.[0] ? `${A.users[0].name} (@${A.users[0].username || "user"}) · ${A.users[0].email}` : "Loading details...",
+        footer: A && /* @__PURE__ */ t(
           "button",
           {
             type: "button",
             disabled: F,
-            onClick: () => X(C.organization.id),
+            onClick: () => X(A.organization.id),
             className: "px-3.5 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center gap-1.5",
             children: [
               /* @__PURE__ */ e(xt, { className: "w-3.5 h-3.5" }),
@@ -6216,13 +6258,13 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
             ]
           }
         ),
-        children: C && /* @__PURE__ */ t("div", { className: "space-y-4 text-xs", children: [
+        children: A && /* @__PURE__ */ t("div", { className: "space-y-4 text-xs", children: [
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-2.5", children: [
             /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => R({ kind: "reset_password", org: C.organization, title: "Reset Customer Password", msg: "Generate a cryptographically random temporary password (displayed once) and require password change on next login? Existing sessions will be revoked immediately." }),
+                onClick: () => I({ kind: "reset_password", org: A.organization, title: "Reset Customer Password", msg: "Generate a cryptographically random temporary password (displayed once) and require password change on next login? Existing sessions will be revoked immediately." }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
                   /* @__PURE__ */ e(lt, { className: "w-3.5 h-3.5 text-indigo-600" }),
@@ -6234,10 +6276,10 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
               "button",
               {
                 type: "button",
-                onClick: () => R({ kind: "send_invite", org: C.organization, title: "Generate Account Invitation", msg: "Create a single-use expiring activation link (valid 7 days) so this customer can set their own password securely?" }),
+                onClick: () => I({ kind: "send_invite", org: A.organization, title: "Generate Account Invitation", msg: "Create a single-use expiring activation link (valid 7 days) so this customer can set their own password securely?" }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
-                  /* @__PURE__ */ e(Vn, { className: "w-3.5 h-3.5 text-indigo-600" }),
+                  /* @__PURE__ */ e(ha, { className: "w-3.5 h-3.5 text-indigo-600" }),
                   /* @__PURE__ */ e("span", { children: "Send Invite Link" })
                 ]
               }
@@ -6246,10 +6288,10 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
               "button",
               {
                 type: "button",
-                onClick: () => R({ kind: "revoke_sessions", org: C.organization, title: "Revoke Active Sessions", msg: "Invalidate all active JWT sessions for all users in this customer workspace?" }),
+                onClick: () => I({ kind: "revoke_sessions", org: A.organization, title: "Revoke Active Sessions", msg: "Invalidate all active JWT sessions for all users in this customer workspace?" }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
-                  /* @__PURE__ */ e(Ca, { className: "w-3.5 h-3.5 text-amber-600" }),
+                  /* @__PURE__ */ e(Aa, { className: "w-3.5 h-3.5 text-amber-600" }),
                   /* @__PURE__ */ e("span", { children: "Revoke Sessions" })
                 ]
               }
@@ -6258,33 +6300,33 @@ function ir({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
               "button",
               {
                 type: "button",
-                onClick: () => R({
+                onClick: () => I({
                   kind: "toggle_lock",
-                  org: { ...C.organization, userLocked: C.users?.[0]?.locked },
-                  title: C.users?.[0]?.locked ? "Unlock Account" : "Lock Customer Account",
-                  msg: C.users?.[0]?.locked ? "Restore customer login and workspace access?" : "Immediately block customer login and suspend this workspace?"
+                  org: { ...A.organization, userLocked: A.users?.[0]?.locked },
+                  title: A.users?.[0]?.locked ? "Unlock Account" : "Lock Customer Account",
+                  msg: A.users?.[0]?.locked ? "Restore customer login and workspace access?" : "Immediately block customer login and suspend this workspace?"
                 }),
                 className: "p-2.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer flex items-center gap-2",
                 children: [
-                  C.users?.[0]?.locked ? /* @__PURE__ */ e(Wn, { className: "w-3.5 h-3.5 text-emerald-600" }) : /* @__PURE__ */ e(zt, { className: "w-3.5 h-3.5 text-rose-600" }),
-                  /* @__PURE__ */ e("span", { children: C.users?.[0]?.locked ? "Unlock Account" : "Lock / Suspend" })
+                  A.users?.[0]?.locked ? /* @__PURE__ */ e(jn, { className: "w-3.5 h-3.5 text-emerald-600" }) : /* @__PURE__ */ e(zt, { className: "w-3.5 h-3.5 text-rose-600" }),
+                  /* @__PURE__ */ e("span", { children: A.users?.[0]?.locked ? "Unlock Account" : "Lock / Suspend" })
                 ]
               }
             )
           ] }),
-          Q && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
+          Y && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-amber-900 dark:text-amber-200", children: "One-Time Temporary Credentials (Shown Once — Not Stored in Plaintext)" }),
             /* @__PURE__ */ t("div", { className: "font-mono text-slate-900 dark:text-white", children: [
               "Username/Email: ",
-              Q.email
+              Y.email
             ] }),
             /* @__PURE__ */ t("div", { className: "font-mono text-slate-900 dark:text-white", children: [
               "Temp Password: ",
-              /* @__PURE__ */ e("strong", { children: Q.oneTimeTempPassword })
+              /* @__PURE__ */ e("strong", { children: Y.oneTimeTempPassword })
             ] }),
             /* @__PURE__ */ t("button", { type: "button", onClick: () => Ze(`Studio: ${location.origin}/nova-ai/studio/
-Login: ${Q.email}
-Temp Password: ${Q.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-amber-600 text-white font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+Login: ${Y.email}
+Temp Password: ${Y.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-amber-600 text-white font-semibold cursor-pointer inline-flex items-center gap-1", children: [
               /* @__PURE__ */ e(Ge, { className: "w-3 h-3" }),
               /* @__PURE__ */ e("span", { children: "Copy Once" })
             ] })
@@ -6304,9 +6346,9 @@ Temp Password: ${Q.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
               /* @__PURE__ */ e("span", { children: "Copy Invitation URL" })
             ] })
           ] }),
-          re && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5", children: [
+          se && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-emerald-900 dark:text-emerald-200", children: "Audited Support Workspace Ready (Read-Only Default)" }),
-            /* @__PURE__ */ t("a", { href: re.studioUrl, target: "_blank", rel: "noreferrer", className: "inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300 underline", children: [
+            /* @__PURE__ */ t("a", { href: se.studioUrl, target: "_blank", rel: "noreferrer", className: "inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300 underline", children: [
               /* @__PURE__ */ e("span", { children: "Open Customer NOVA Studio in New Tab" }),
               /* @__PURE__ */ e(Yt, { className: "w-3.5 h-3.5" })
             ] })
@@ -6315,30 +6357,30 @@ Temp Password: ${Q.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
             /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-50", children: "Subscription & Entitlements" }),
             /* @__PURE__ */ t("div", { className: "text-slate-700 dark:text-slate-300", children: [
               "Plan: ",
-              /* @__PURE__ */ e("strong", { className: "uppercase", children: C.subscription?.plan_id }),
+              /* @__PURE__ */ e("strong", { className: "uppercase", children: A.subscription?.plan_id }),
               " · Mode: ",
-              /* @__PURE__ */ e("strong", { children: C.subscription?.access_type || C.subscription?.mode })
+              /* @__PURE__ */ e("strong", { children: A.subscription?.access_type || A.subscription?.mode })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-700 dark:text-slate-300", children: [
               "Messages Used: ",
               /* @__PURE__ */ t("strong", { children: [
-                C.usageMonth?.messages || 0,
+                A.usageMonth?.messages || 0,
                 " / ",
-                C.subscription?.msg_limit || 50
+                A.subscription?.msg_limit || 50
               ] }),
               " · Spend Cap: ",
               /* @__PURE__ */ t("strong", { children: [
                 "$",
-                C.subscription?.spend_cap_usd ?? 25
+                A.subscription?.spend_cap_usd ?? 25
               ] })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-700 dark:text-slate-300", children: [
               "Assistants (",
-              C.assistants?.length || 0,
+              A.assistants?.length || 0,
               " / ",
-              C.subscription?.bot_limit || 1,
+              A.subscription?.bot_limit || 1,
               "): ",
-              (C.assistants || []).map((P) => P.name).join(", ") || "None yet"
+              (A.assistants || []).map((R) => R.name).join(", ") || "None yet"
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5", children: [
@@ -6348,19 +6390,19 @@ Temp Password: ${Q.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
               {
                 type: "button",
                 onClick: () => {
-                  const P = C.subscription || {}, T = C.users?.[0] || {}, G = C.assistants?.[0], ie = [
-                    `Business: ${C.organization.name}`,
-                    `Username: ${T.username || ""}`,
-                    `Email: ${T.email || ""}`,
+                  const R = A.subscription || {}, D = A.users?.[0] || {}, V = A.assistants?.[0], ee = [
+                    `Business: ${A.organization.name}`,
+                    `Username: ${D.username || ""}`,
+                    `Email: ${D.email || ""}`,
                     `Studio Login URL: ${location.origin}/nova-ai/studio/`,
-                    `Plan: ${P.plan_id} (${P.access_type || P.mode})`,
-                    `Validity: ${P.is_lifetime ? "Lifetime" : String(P.current_period_end || "").slice(0, 10)}`,
-                    `Limits: ${P.bot_limit} assistants, ${P.msg_limit} msgs/mo, $${P.spend_cap_usd ?? 25} AI spend cap`,
-                    `Assistant: ${G?.name || "Not created yet"}`,
-                    G?.widget_id ? `Embed Snippet: <script src="https://digitalsnova.com/nova/embed.js" data-widget-id="${G.widget_id}" async><\/script>` : ""
+                    `Plan: ${R.plan_id} (${R.access_type || R.mode})`,
+                    `Validity: ${R.is_lifetime ? "Lifetime" : String(R.current_period_end || "").slice(0, 10)}`,
+                    `Limits: ${R.bot_limit} assistants, ${R.msg_limit} msgs/mo, $${R.spend_cap_usd ?? 25} AI spend cap`,
+                    `Assistant: ${V?.name || "Not created yet"}`,
+                    V?.widget_id ? `Embed Snippet: <script src="https://digitalsnova.com/nova/embed.js" data-widget-id="${V.widget_id}" async><\/script>` : ""
                   ].filter(Boolean).join(`
 `);
-                  Ze(ie), D("Onboarding summary copied (credentials excluded cleanly).");
+                  Ze(ee), E("Onboarding summary copied (credentials excluded cleanly).");
                 },
                 className: "px-3 py-1.5 rounded-lg dn-ent-btn-secondary font-semibold cursor-pointer inline-flex items-center gap-1.5",
                 children: [
@@ -6377,8 +6419,8 @@ Temp Password: ${Q.oneTimeTempPassword}`), className: "px-2.5 py-1 rounded bg-am
       Zt,
       {
         open: !!U,
-        onClose: () => R(null),
-        onConfirm: te,
+        onClose: () => I(null),
+        onConfirm: Z,
         busy: F,
         title: U?.title || "Confirm Action",
         message: U?.msg || "",
@@ -6394,7 +6436,7 @@ function rr({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     starter: { id: "starter", name: "Starter" },
     pro: { id: "pro", name: "Professional" },
     business: { id: "business", name: "Business" }
-  }), [c, i] = r({
+  }), [d, i] = r({
     customerName: "",
     businessName: "",
     username: "",
@@ -6416,7 +6458,7 @@ function rr({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     credentialMode: "temp_password",
     createInitialAssistant: !0,
     assistantName: ""
-  }), [m, b] = r(!1), [o, A] = r(""), [y, M] = r(null);
+  }), [c, g] = r(!1), [o, P] = r(""), [v, T] = r(null);
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -6437,134 +6479,134 @@ function rr({ saasOverview: a, onRefreshSaas: n, onNavigate: s }) {
     ),
     o && /* @__PURE__ */ e("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800", children: o }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: async (N) => {
-        N.preventDefault(), b(!0), A(""), M(null);
+      /* @__PURE__ */ t("form", { onSubmit: async (k) => {
+        k.preventDefault(), g(!0), P(""), T(null);
         try {
-          const x = await we("sa_customer_create", { method: "POST", body: c });
-          if (!x.ok) throw new Error(x.error || "Failed to create customer");
-          M(x), n && n();
-        } catch (x) {
-          A(x.message);
+          const N = await we("sa_customer_create", { method: "POST", body: d });
+          if (!N.ok) throw new Error(N.error || "Failed to create customer");
+          T(N), n && n();
+        } catch (N) {
+          P(N.message);
         } finally {
-          b(!1);
+          g(!1);
         }
       }, className: "lg:col-span-7 dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "1. Customer & Business Details" }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Customer Full Name *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: c.customerName, onChange: (N) => i({ ...c, customerName: N.target.value }), placeholder: "Ayesha Siddiqui", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, value: d.customerName, onChange: (k) => i({ ...d, customerName: k.target.value }), placeholder: "Ayesha Siddiqui", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Business Name *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: c.businessName, onChange: (N) => i({ ...c, businessName: N.target.value }), placeholder: "Luxe Atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, value: d.businessName, onChange: (k) => i({ ...d, businessName: k.target.value }), placeholder: "Luxe Atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Username *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: c.username, onChange: (N) => i({ ...c, username: N.target.value }), placeholder: "luxe_atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
+            /* @__PURE__ */ e("input", { required: !0, value: d.username, onChange: (k) => i({ ...d, username: k.target.value }), placeholder: "luxe_atelier", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Registered Email *" }),
-            /* @__PURE__ */ e("input", { required: !0, type: "email", value: c.email, onChange: (N) => i({ ...c, email: N.target.value }), placeholder: "owner@luxeatelier.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { required: !0, type: "email", value: d.email, onChange: (k) => i({ ...d, email: k.target.value }), placeholder: "owner@luxeatelier.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Phone Number" }),
-            /* @__PURE__ */ e("input", { value: c.phone, onChange: (N) => i({ ...c, phone: N.target.value }), placeholder: "+92 300 0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: d.phone, onChange: (k) => i({ ...d, phone: k.target.value }), placeholder: "+92 300 0000000", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Country" }),
-            /* @__PURE__ */ e("input", { value: c.country, onChange: (N) => i({ ...c, country: N.target.value }), placeholder: "Pakistan", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: d.country, onChange: (k) => i({ ...d, country: k.target.value }), placeholder: "Pakistan", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { className: "sm:col-span-2", children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Website URL" }),
-            /* @__PURE__ */ e("input", { type: "url", value: c.websiteUrl, onChange: (N) => i({ ...c, websiteUrl: N.target.value }), placeholder: "https://example-business.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "url", value: d.websiteUrl, onChange: (k) => i({ ...d, websiteUrl: k.target.value }), placeholder: "https://example-business.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50 pt-2", children: "2. Subscription, Quota & Spend Caps" }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Tier" }),
-            /* @__PURE__ */ e("select", { value: c.planId, onChange: (N) => i({ ...c, planId: N.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: l.map((N) => /* @__PURE__ */ e("option", { value: N.id, children: N.name }, N.id)) })
+            /* @__PURE__ */ e("select", { value: d.planId, onChange: (k) => i({ ...d, planId: k.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: l.map((k) => /* @__PURE__ */ e("option", { value: k.id, children: k.name }, k.id)) })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Access Type" }),
-            /* @__PURE__ */ e("select", { value: c.accessType, onChange: (N) => i({ ...c, accessType: N.target.value, isLifetime: N.target.value === "complimentary_lifetime" }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: sr.map((N) => /* @__PURE__ */ e("option", { value: N.id, children: N.label }, N.id)) })
+            /* @__PURE__ */ e("select", { value: d.accessType, onChange: (k) => i({ ...d, accessType: k.target.value, isLifetime: k.target.value === "complimentary_lifetime" }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: sr.map((k) => /* @__PURE__ */ e("option", { value: k.id, children: k.label }, k.id)) })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Duration (Days)" }),
-            /* @__PURE__ */ e("input", { type: "number", disabled: c.isLifetime, value: c.durationDays, onChange: (N) => i({ ...c, durationDays: Number(N.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", disabled: d.isLifetime, value: d.durationDays, onChange: (k) => i({ ...d, durationDays: Number(k.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Messages Cap" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "10", value: c.monthlyMessages, onChange: (N) => i({ ...c, monthlyMessages: Number(N.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "10", value: d.monthlyMessages, onChange: (k) => i({ ...d, monthlyMessages: Number(k.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assistants Allowed" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "1", value: c.maxAssistants, onChange: (N) => i({ ...c, maxAssistants: Number(N.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "1", value: d.maxAssistants, onChange: (k) => i({ ...d, maxAssistants: Number(k.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly AI Spend Cap ($)" }),
-            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: c.spendCapUsd, onChange: (N) => i({ ...c, spendCapUsd: Number(N.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: d.spendCapUsd, onChange: (k) => i({ ...d, spendCapUsd: Number(k.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50 pt-2", children: "3. Credentials & Assistant Setup" }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Credential Delivery Method" }),
-            /* @__PURE__ */ t("select", { value: c.credentialMode, onChange: (N) => i({ ...c, credentialMode: N.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: d.credentialMode, onChange: (k) => i({ ...d, credentialMode: k.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "temp_password", children: "Generate One-Time Temporary Password (Force Change)" }),
               /* @__PURE__ */ e("option", { value: "invite", children: "Send Single-Use Activation Invitation Link" })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Account Status" }),
-            /* @__PURE__ */ t("select", { value: c.accountStatus, onChange: (N) => i({ ...c, accountStatus: N.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: d.accountStatus, onChange: (k) => i({ ...d, accountStatus: k.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "active", children: "Active Immediately" }),
               /* @__PURE__ */ e("option", { value: "suspended", children: "Suspended (Pre-Provisioned)" })
             ] })
           ] })
         ] }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: c.createInitialAssistant, onChange: (N) => i({ ...c, createInitialAssistant: N.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: d.createInitialAssistant, onChange: (k) => i({ ...d, createInitialAssistant: k.target.checked }) }),
           /* @__PURE__ */ e("span", { children: "Also provision an initial AI Assistant for Platform Owner Onboarding" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: m, className: "w-full py-2.5 px-4 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-2", children: [
+        /* @__PURE__ */ t("button", { type: "submit", disabled: c, className: "w-full py-2.5 px-4 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer inline-flex items-center justify-center gap-2", children: [
           /* @__PURE__ */ e(kt, { className: "w-4 h-4" }),
-          /* @__PURE__ */ e("span", { children: m ? "Creating Account..." : "Create Customer Account & Grant Access" })
+          /* @__PURE__ */ e("span", { children: c ? "Creating Account..." : "Create Customer Account & Grant Access" })
         ] })
       ] }),
       /* @__PURE__ */ t("div", { className: "lg:col-span-5 dn-ent-card p-5 space-y-4 text-xs", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Onboarding Summary & Credentials" }),
-        y ? /* @__PURE__ */ t("div", { className: "space-y-3", children: [
+        v ? /* @__PURE__ */ t("div", { className: "space-y-3", children: [
           /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-emerald-900 dark:text-emerald-200", children: "Account Created Successfully" }),
             /* @__PURE__ */ t("div", { className: "text-slate-800 dark:text-slate-200", children: [
               "Organization ID: ",
-              /* @__PURE__ */ e("code", { children: y.organization?.id })
+              /* @__PURE__ */ e("code", { children: v.organization?.id })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-800 dark:text-slate-200", children: [
               "Username: ",
-              /* @__PURE__ */ e("code", { children: y.user?.username }),
+              /* @__PURE__ */ e("code", { children: v.user?.username }),
               " · Email: ",
-              /* @__PURE__ */ e("code", { children: y.user?.email })
+              /* @__PURE__ */ e("code", { children: v.user?.email })
             ] }),
             /* @__PURE__ */ t("div", { className: "text-slate-800 dark:text-slate-200", children: [
               "Studio Login: ",
               /* @__PURE__ */ e("code", { children: "/nova-ai/studio/" })
             ] })
           ] }),
-          y.oneTimeTempPassword && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
+          v.oneTimeTempPassword && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-amber-900 dark:text-amber-200", children: "Temporary Password (Shown Once)" }),
-            /* @__PURE__ */ e("div", { className: "font-mono text-sm font-bold text-slate-900 dark:text-white", children: y.oneTimeTempPassword }),
+            /* @__PURE__ */ e("div", { className: "font-mono text-sm font-bold text-slate-900 dark:text-white", children: v.oneTimeTempPassword }),
             /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => Ze(`Business: ${y.onboardingSummary.businessName}
+                onClick: () => Ze(`Business: ${v.onboardingSummary.businessName}
 Studio: ${location.origin}/nova-ai/studio/
-Username: ${y.user.username}
-Email: ${y.user.email}
-Temporary Password: ${y.oneTimeTempPassword}`),
+Username: ${v.user.username}
+Email: ${v.user.email}
+Temporary Password: ${v.oneTimeTempPassword}`),
                 className: "px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer inline-flex items-center gap-1",
                 children: [
                   /* @__PURE__ */ e(Ge, { className: "w-3.5 h-3.5" }),
@@ -6573,18 +6615,18 @@ Temporary Password: ${y.oneTimeTempPassword}`),
               }
             )
           ] }),
-          y.inviteUrl && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5", children: [
+          v.inviteUrl && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-indigo-900 dark:text-indigo-200", children: "Single-Use Activation Link" }),
             /* @__PURE__ */ t("div", { className: "font-mono break-all text-slate-900 dark:text-slate-100", children: [
               location.origin,
-              y.inviteUrl
+              v.inviteUrl
             ] }),
-            /* @__PURE__ */ t("button", { type: "button", onClick: () => Ze(`${location.origin}${y.inviteUrl}`), className: "px-3 py-1 rounded dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+            /* @__PURE__ */ t("button", { type: "button", onClick: () => Ze(`${location.origin}${v.inviteUrl}`), className: "px-3 py-1 rounded dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center gap-1", children: [
               /* @__PURE__ */ e(Ge, { className: "w-3 h-3" }),
               /* @__PURE__ */ e("span", { children: "Copy Invitation Link" })
             ] })
           ] }),
-          y.assistant && /* @__PURE__ */ e(
+          v.assistant && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
@@ -6602,12 +6644,12 @@ Temporary Password: ${y.oneTimeTempPassword}`),
   ] });
 }
 function lr() {
-  const [a, n] = r([]), [s, l] = r([]), [c, i] = r(""), [m, b] = r("Assist customer with website crawl and robot customization"), [o, A] = r(!0), [y, M] = r(null), [f, N] = r(!1), x = async () => {
-    const [p, C] = await Promise.all([we("sa_customers_list"), we("sa_support_sessions")]);
-    p?.ok && (n(p.customers || []), !c && (p.customers || [])[0] && i(p.customers[0].id)), C?.ok && l(C.sessions || []);
+  const [a, n] = r([]), [s, l] = r([]), [d, i] = r(""), [c, g] = r("Assist customer with website crawl and robot customization"), [o, P] = r(!0), [v, T] = r(null), [x, k] = r(!1), N = async () => {
+    const [p, A] = await Promise.all([we("sa_customers_list"), we("sa_support_sessions")]);
+    p?.ok && (n(p.customers || []), !d && (p.customers || [])[0] && i(p.customers[0].id)), A?.ok && l(A.sessions || []);
   };
   return Se(() => {
-    x();
+    N();
   }, []), /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -6620,18 +6662,18 @@ function lr() {
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
       /* @__PURE__ */ t("form", { onSubmit: async (p) => {
-        if (p.preventDefault(), !c) return;
-        N(!0);
-        const C = await we("sa_support_enter", {
+        if (p.preventDefault(), !d) return;
+        k(!0);
+        const A = await we("sa_support_enter", {
           method: "POST",
-          body: { organizationId: c, reason: m, readOnly: o, durationMinutes: 30 }
+          body: { organizationId: d, reason: c, readOnly: o, durationMinutes: 30 }
         });
-        N(!1), C?.ok && (M(C), x());
+        k(!1), A?.ok && (T(A), N());
       }, className: "lg:col-span-5 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Launch Support Session (30 Min TTL)" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Target Customer Organization" }),
-          /* @__PURE__ */ e("select", { value: c, onChange: (p) => i(p.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: a.map((p) => /* @__PURE__ */ t("option", { value: p.id, children: [
+          /* @__PURE__ */ e("select", { value: d, onChange: (p) => i(p.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: a.map((p) => /* @__PURE__ */ t("option", { value: p.id, children: [
             p.name,
             " (",
             p.ownerEmail,
@@ -6640,19 +6682,19 @@ function lr() {
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Audit Reason (Logged)" }),
-          /* @__PURE__ */ e("input", { required: !0, value: m, onChange: (p) => b(p.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, value: c, onChange: (p) => g(p.target.value), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: o, onChange: (p) => A(p.target.checked) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: o, onChange: (p) => P(p.target.checked) }),
           /* @__PURE__ */ e("span", { children: "Read-Only Inspection Mode (Recommended)" })
         ] }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: f || !c, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: f ? "Authorizing..." : "Start Support Session" }),
-        y && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5", children: [
+        /* @__PURE__ */ e("button", { type: "submit", disabled: x || !d, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: x ? "Authorizing..." : "Start Support Session" }),
+        v && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5", children: [
           /* @__PURE__ */ t("div", { className: "font-bold text-emerald-900 dark:text-emerald-200", children: [
             "Support Token Ready for ",
-            y.organizationName
+            v.organizationName
           ] }),
-          /* @__PURE__ */ t("a", { href: y.studioUrl, target: "_blank", rel: "noreferrer", className: "inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300 underline", children: [
+          /* @__PURE__ */ t("a", { href: v.studioUrl, target: "_blank", rel: "noreferrer", className: "inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300 underline", children: [
             /* @__PURE__ */ e("span", { children: "Open NOVA Studio Support View" }),
             /* @__PURE__ */ e(Yt, { className: "w-3.5 h-3.5" })
           ] })
@@ -6677,7 +6719,7 @@ function lr() {
   ] });
 }
 function or({ theme: a = {}, assistantName: n = "NOVA Assistant" }) {
-  const s = a.primaryColor || "#5B46F6", l = a.secondaryColor || "#14B8A6", c = a.robotBodyColor || "#FFFFFF", i = a.visorColor || "#0B1328", m = a.eyeGlowColor || "#60A5FA", b = a.accentGlowColor || s, o = a.surfaceTheme === "dark";
+  const s = a.primaryColor || "#5B46F6", l = a.secondaryColor || "#14B8A6", d = a.robotBodyColor || "#FFFFFF", i = a.visorColor || "#0B1328", c = a.eyeGlowColor || "#60A5FA", g = a.accentGlowColor || s, o = a.surfaceTheme === "dark";
   return /* @__PURE__ */ t("div", { className: `rounded-2xl border p-4 space-y-3 ${o ? "bg-slate-950 border-slate-800 text-slate-100" : "bg-slate-50 border-slate-200 text-slate-900"}`, children: [
     /* @__PURE__ */ t("div", { className: "flex items-center justify-between text-[11px] font-semibold", children: [
       /* @__PURE__ */ e("span", { children: "Live Robot & Widget Preview" }),
@@ -6690,12 +6732,12 @@ function or({ theme: a = {}, assistantName: n = "NOVA Assistant" }) {
     /* @__PURE__ */ t("div", { className: "rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm", children: [
       /* @__PURE__ */ t("div", { style: { background: `linear-gradient(135deg, ${s}, ${l})` }, className: "px-3.5 py-2.5 text-white flex items-center gap-2.5", children: [
         /* @__PURE__ */ e("div", { className: "w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0", children: /* @__PURE__ */ t("svg", { viewBox: "0 0 120 124", width: "28", height: "28", fill: "none", "aria-hidden": "true", children: [
-          /* @__PURE__ */ e("rect", { x: "57.5", y: "6", width: "5", height: "11", rx: "2.5", fill: b }),
-          /* @__PURE__ */ e("circle", { cx: "60", cy: "6", r: "4.5", fill: m }),
-          /* @__PURE__ */ e("rect", { x: "22", y: "18", width: "76", height: "54", rx: "25", fill: c, stroke: b, strokeWidth: "3" }),
+          /* @__PURE__ */ e("rect", { x: "57.5", y: "6", width: "5", height: "11", rx: "2.5", fill: g }),
+          /* @__PURE__ */ e("circle", { cx: "60", cy: "6", r: "4.5", fill: c }),
+          /* @__PURE__ */ e("rect", { x: "22", y: "18", width: "76", height: "54", rx: "25", fill: d, stroke: g, strokeWidth: "3" }),
           /* @__PURE__ */ e("rect", { x: "30", y: "26", width: "60", height: "38", rx: "17", fill: i }),
-          /* @__PURE__ */ e("rect", { x: "40", y: "38", width: "11", height: "14", rx: "5.5", fill: m }),
-          /* @__PURE__ */ e("rect", { x: "69", y: "38", width: "11", height: "14", rx: "5.5", fill: m })
+          /* @__PURE__ */ e("rect", { x: "40", y: "38", width: "11", height: "14", rx: "5.5", fill: c }),
+          /* @__PURE__ */ e("rect", { x: "69", y: "38", width: "11", height: "14", rx: "5.5", fill: c })
         ] }) }),
         /* @__PURE__ */ t("div", { className: "min-w-0", children: [
           /* @__PURE__ */ e("div", { className: "text-xs font-bold truncate", style: { fontFamily: a.fontFamily || "Inter" }, children: n }),
@@ -6704,28 +6746,28 @@ function or({ theme: a = {}, assistantName: n = "NOVA Assistant" }) {
       ] }),
       /* @__PURE__ */ t("div", { className: `p-3 space-y-2 text-xs ${o ? "bg-slate-900 text-slate-200" : "bg-white text-slate-800"}`, style: { fontFamily: a.fontFamily || "Inter" }, children: [
         a.showLauncherGreeting && /* @__PURE__ */ e("div", { className: `p-2 rounded-lg border text-[11px] ${o ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`, children: a.launcherGreeting || "Hi! Questions? Ask our AI assistant." }),
-        /* @__PURE__ */ e("div", { className: "flex justify-end", children: /* @__PURE__ */ e("div", { style: { filter: `drop-shadow(0 10px 16px ${b}55)` }, className: "inline-flex items-center justify-center bg-transparent", children: /* @__PURE__ */ t("svg", { viewBox: "0 0 120 132", width: "66", height: "72", fill: "none", "aria-hidden": "true", children: [
+        /* @__PURE__ */ e("div", { className: "flex justify-end", children: /* @__PURE__ */ e("div", { style: { filter: `drop-shadow(0 10px 16px ${g}55)` }, className: "inline-flex items-center justify-center bg-transparent", children: /* @__PURE__ */ t("svg", { viewBox: "0 0 120 132", width: "66", height: "72", fill: "none", "aria-hidden": "true", children: [
           /* @__PURE__ */ e("ellipse", { cx: "60", cy: "122", rx: "28", ry: "6", fill: "#0F172A", opacity: "0.22" }),
           /* @__PURE__ */ e("rect", { x: "57.5", y: "10", width: "5", height: "12", rx: "2.5", fill: "#94A3B8" }),
-          /* @__PURE__ */ e("circle", { cx: "60", cy: "9", r: "5", fill: m }),
-          /* @__PURE__ */ e("path", { d: "M35 79 C35 72, 85 72, 85 79 L89 96 C89 109, 31 109, 31 96 Z", fill: c, stroke: "#94A3B8", strokeWidth: "1.5" }),
+          /* @__PURE__ */ e("circle", { cx: "60", cy: "9", r: "5", fill: c }),
+          /* @__PURE__ */ e("path", { d: "M35 79 C35 72, 85 72, 85 79 L89 96 C89 109, 31 109, 31 96 Z", fill: d, stroke: "#94A3B8", strokeWidth: "1.5" }),
           /* @__PURE__ */ e("circle", { cx: "60", cy: "91", r: "7.5", fill: i, stroke: "#94A3B8", strokeWidth: "1.3" }),
-          /* @__PURE__ */ e("circle", { cx: "60", cy: "91", r: "4.2", fill: m }),
-          /* @__PURE__ */ e("ellipse", { cx: "26", cy: "90", rx: "6", ry: "10", transform: "rotate(14 26 90)", fill: c, stroke: "#94A3B8", strokeWidth: "1.35" }),
-          /* @__PURE__ */ e("ellipse", { cx: "94", cy: "90", rx: "6", ry: "10", transform: "rotate(-14 94 90)", fill: c, stroke: "#94A3B8", strokeWidth: "1.35" }),
-          /* @__PURE__ */ e("rect", { x: "22", y: "21", width: "76", height: "54", rx: "26", fill: c, stroke: "#94A3B8", strokeWidth: "1.65" }),
-          /* @__PURE__ */ e("rect", { x: "16.5", y: "40", width: "7.5", height: "16", rx: "3.75", fill: b }),
-          /* @__PURE__ */ e("rect", { x: "96", y: "40", width: "7.5", height: "16", rx: "3.75", fill: b }),
+          /* @__PURE__ */ e("circle", { cx: "60", cy: "91", r: "4.2", fill: c }),
+          /* @__PURE__ */ e("ellipse", { cx: "26", cy: "90", rx: "6", ry: "10", transform: "rotate(14 26 90)", fill: d, stroke: "#94A3B8", strokeWidth: "1.35" }),
+          /* @__PURE__ */ e("ellipse", { cx: "94", cy: "90", rx: "6", ry: "10", transform: "rotate(-14 94 90)", fill: d, stroke: "#94A3B8", strokeWidth: "1.35" }),
+          /* @__PURE__ */ e("rect", { x: "22", y: "21", width: "76", height: "54", rx: "26", fill: d, stroke: "#94A3B8", strokeWidth: "1.65" }),
+          /* @__PURE__ */ e("rect", { x: "16.5", y: "40", width: "7.5", height: "16", rx: "3.75", fill: g }),
+          /* @__PURE__ */ e("rect", { x: "96", y: "40", width: "7.5", height: "16", rx: "3.75", fill: g }),
           /* @__PURE__ */ e("rect", { x: "30", y: "29", width: "60", height: "38", rx: "17", fill: i, stroke: "#475569", strokeWidth: "1.4" }),
-          /* @__PURE__ */ e("rect", { x: "39.5", y: "39.5", width: "11.5", height: "14.5", rx: "5.75", fill: m }),
-          /* @__PURE__ */ e("rect", { x: "69", y: "39.5", width: "11.5", height: "14.5", rx: "5.75", fill: m })
+          /* @__PURE__ */ e("rect", { x: "39.5", y: "39.5", width: "11.5", height: "14.5", rx: "5.75", fill: c }),
+          /* @__PURE__ */ e("rect", { x: "69", y: "39.5", width: "11.5", height: "14.5", rx: "5.75", fill: c })
         ] }) }) })
       ] })
     ] })
   ] });
 }
 function dr({ onRefreshSaas: a }) {
-  const [n, s] = r([]), [l, c] = r([]), [i, m] = r({
+  const [n, s] = r([]), [l, d] = r([]), [i, c] = r({
     organizationId: "",
     planId: "business",
     accessType: "complimentary_lifetime",
@@ -6738,23 +6780,23 @@ function dr({ onRefreshSaas: a }) {
     spendCapUsd: 25,
     allowedDomainsText: "",
     assignImmediately: !0
-  }), [b, o] = r(""), [A, y] = r(!1), [M, f] = r(""), N = async () => {
-    const [p, C] = await Promise.all([we("sa_licenses_list"), we("sa_customers_list")]);
-    p?.ok && s(p.licenses || []), C?.ok && c(C.customers || []);
+  }), [g, o] = r(""), [P, v] = r(!1), [T, x] = r(""), k = async () => {
+    const [p, A] = await Promise.all([we("sa_licenses_list"), we("sa_customers_list")]);
+    p?.ok && s(p.licenses || []), A?.ok && d(A.customers || []);
   };
   Se(() => {
-    N();
+    k();
   }, []);
-  const x = async (p) => {
-    p.preventDefault(), y(!0), f("");
-    const C = i.allowedDomainsText.split(",").map((F) => F.trim()).filter(Boolean), g = await we("sa_license_generate", {
+  const N = async (p) => {
+    p.preventDefault(), v(!0), x("");
+    const A = i.allowedDomainsText.split(",").map((F) => F.trim()).filter(Boolean), y = await we("sa_license_generate", {
       method: "POST",
-      body: { ...i, allowedDomains: C }
+      body: { ...i, allowedDomains: A }
     });
-    if (y(!1), !g.ok) return f(`Error: ${g.error}`);
-    o(g.oneTimeActivationCode || ""), f("Cryptographic license generated cleanly."), N(), a && a();
-  }, I = async (p, C) => {
-    (await we("sa_license_update", { method: "POST", body: { licenseId: p, ...C } }))?.ok && (f(`License ${p} updated.`), N(), a && a());
+    if (v(!1), !y.ok) return x(`Error: ${y.error}`);
+    o(y.oneTimeActivationCode || ""), x("Cryptographic license generated cleanly."), k(), a && a();
+  }, M = async (p, A) => {
+    (await we("sa_license_update", { method: "POST", body: { licenseId: p, ...A } }))?.ok && (x(`License ${p} updated.`), k(), a && a());
   };
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
@@ -6769,16 +6811,16 @@ function dr({ onRefreshSaas: a }) {
         ] })
       }
     ),
-    M && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
-      /* @__PURE__ */ e("span", { children: M }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => f(""), children: "×" })
+    T && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
+      /* @__PURE__ */ e("span", { children: T }),
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => x(""), children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: x, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: N, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Generate Cryptographic License" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assign Customer Organization (Optional)" }),
-          /* @__PURE__ */ t("select", { value: i.organizationId, onChange: (p) => m({ ...i, organizationId: p.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+          /* @__PURE__ */ t("select", { value: i.organizationId, onChange: (p) => c({ ...i, organizationId: p.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
             /* @__PURE__ */ e("option", { value: "", children: "Unassigned (Customer Redeems Later)" }),
             l.map((p) => /* @__PURE__ */ t("option", { value: p.id, children: [
               p.name,
@@ -6791,7 +6833,7 @@ function dr({ onRefreshSaas: a }) {
         /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-2.5", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan Tier" }),
-            /* @__PURE__ */ t("select", { value: i.planId, onChange: (p) => m({ ...i, planId: p.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.planId, onChange: (p) => c({ ...i, planId: p.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "starter", children: "Starter" }),
               /* @__PURE__ */ e("option", { value: "pro", children: "Professional" }),
               /* @__PURE__ */ e("option", { value: "business", children: "Business" })
@@ -6799,7 +6841,7 @@ function dr({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Access Type" }),
-            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (p) => m({ ...i, accessType: p.target.value, isLifetime: p.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (p) => c({ ...i, accessType: p.target.value, isLifetime: p.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "complimentary_lifetime", children: "Complimentary Lifetime" }),
               /* @__PURE__ */ e("option", { value: "complimentary_annual", children: "Complimentary Yearly" }),
               /* @__PURE__ */ e("option", { value: "complimentary_monthly", children: "Complimentary Monthly" }),
@@ -6809,41 +6851,41 @@ function dr({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assistants Limit" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.maxAssistants, onChange: (p) => m({ ...i, maxAssistants: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.maxAssistants, onChange: (p) => c({ ...i, maxAssistants: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Messages" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "50", value: i.monthlyMessages, onChange: (p) => m({ ...i, monthlyMessages: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "50", value: i.monthlyMessages, onChange: (p) => c({ ...i, monthlyMessages: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Token Cap / mo" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "10000", value: i.tokenLimit, onChange: (p) => m({ ...i, tokenLimit: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "10000", value: i.tokenLimit, onChange: (p) => c({ ...i, tokenLimit: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Spend Cap ($)" }),
-            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (p) => m({ ...i, spendCapUsd: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (p) => c({ ...i, spendCapUsd: Number(p.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         !i.isLifetime && /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Validity Days" }),
-          /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.durationDays, onChange: (p) => m({ ...i, durationDays: Number(p.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { type: "number", min: "1", value: i.durationDays, onChange: (p) => c({ ...i, durationDays: Number(p.target.value) }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Allowed Domains (comma separated, optional)" }),
-          /* @__PURE__ */ e("input", { value: i.allowedDomainsText, onChange: (p) => m({ ...i, allowedDomainsText: p.target.value }), placeholder: "example.com, shop.example.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { value: i.allowedDomainsText, onChange: (p) => c({ ...i, allowedDomainsText: p.target.value }), placeholder: "example.com, shop.example.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-          /* @__PURE__ */ e("input", { type: "checkbox", checked: i.assignImmediately, onChange: (p) => m({ ...i, assignImmediately: p.target.checked }) }),
+          /* @__PURE__ */ e("input", { type: "checkbox", checked: i.assignImmediately, onChange: (p) => c({ ...i, assignImmediately: p.target.checked }) }),
           /* @__PURE__ */ e("span", { children: "Activate immediately if organization selected" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: A, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
+        /* @__PURE__ */ t("button", { type: "submit", disabled: P, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
           /* @__PURE__ */ e(lt, { className: "w-3.5 h-3.5" }),
-          /* @__PURE__ */ e("span", { children: A ? "Generating..." : "Generate Server-Signed License" })
+          /* @__PURE__ */ e("span", { children: P ? "Generating..." : "Generate Server-Signed License" })
         ] }),
-        b && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
+        g && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5", children: [
           /* @__PURE__ */ e("div", { className: "font-bold text-amber-900 dark:text-amber-200", children: "One-Time Activation Code (Stored Hashed via SHA-256)" }),
-          /* @__PURE__ */ e("div", { className: "font-mono text-sm font-bold text-slate-900 dark:text-white select-all", children: b }),
-          /* @__PURE__ */ t("button", { type: "button", onClick: () => Ze(b), className: "px-2.5 py-1 rounded bg-amber-600 text-white font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+          /* @__PURE__ */ e("div", { className: "font-mono text-sm font-bold text-slate-900 dark:text-white select-all", children: g }),
+          /* @__PURE__ */ t("button", { type: "button", onClick: () => Ze(g), className: "px-2.5 py-1 rounded bg-amber-600 text-white font-semibold cursor-pointer inline-flex items-center gap-1", children: [
             /* @__PURE__ */ e(Ge, { className: "w-3 h-3" }),
             /* @__PURE__ */ e("span", { children: "Copy Activation Code" })
           ] })
@@ -6893,9 +6935,9 @@ function dr({ onRefreshSaas: a }) {
               key: "actions",
               header: "Controls",
               render: (p) => /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => I(p.id, { extendDays: 30 }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "+30d" }),
-                p.status === "active" ? /* @__PURE__ */ e("button", { type: "button", onClick: () => I(p.id, { status: "suspended" }), className: "px-2 py-1 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold cursor-pointer", children: "Suspend" }) : /* @__PURE__ */ e("button", { type: "button", onClick: () => I(p.id, { status: "active" }), className: "px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold cursor-pointer", children: "Reactivate" }),
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => I(p.id, { status: "revoked" }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "Revoke" })
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => M(p.id, { extendDays: 30 }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "+30d" }),
+                p.status === "active" ? /* @__PURE__ */ e("button", { type: "button", onClick: () => M(p.id, { status: "suspended" }), className: "px-2 py-1 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold cursor-pointer", children: "Suspend" }) : /* @__PURE__ */ e("button", { type: "button", onClick: () => M(p.id, { status: "active" }), className: "px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold cursor-pointer", children: "Reactivate" }),
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => M(p.id, { status: "revoked" }), className: "px-2 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer", children: "Revoke" })
               ] })
             }
           ]
@@ -6915,18 +6957,18 @@ function cr() {
     discountAmountUsd: 0,
     maxRedemptions: 1,
     allowedDomain: ""
-  }), [c, i] = r(""), m = async () => {
+  }), [d, i] = r(""), c = async () => {
     const o = await we("sa_vouchers_list");
     o?.ok && n(o.vouchers || []);
   };
   Se(() => {
-    m();
+    c();
   }, []);
-  const b = async (o) => {
+  const g = async (o) => {
     o.preventDefault();
-    const A = await we("sa_voucher_create", { method: "POST", body: s });
-    if (!A.ok) return i(`Error: ${A.error}`);
-    i(`Created activation/discount code: ${A.voucher.code}`), l({ ...s, code: "" }), m();
+    const P = await we("sa_voucher_create", { method: "POST", body: s });
+    if (!P.ok) return i(`Error: ${P.error}`);
+    i(`Created activation/discount code: ${P.voucher.code}`), l({ ...s, code: "" }), c();
   };
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
@@ -6941,12 +6983,12 @@ function cr() {
         ] })
       }
     ),
-    c && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
-      /* @__PURE__ */ e("span", { children: c }),
+    d && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
+      /* @__PURE__ */ e("span", { children: d }),
       /* @__PURE__ */ e("button", { type: "button", onClick: () => i(""), children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: b, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: g, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Create Voucher / Activation Code" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Custom Code (Blank = Random Secure)" }),
@@ -6992,7 +7034,7 @@ function cr() {
           /* @__PURE__ */ e("input", { value: s.allowedDomain, onChange: (o) => l({ ...s, allowedDomain: o.target.value }), placeholder: "domain.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("button", { type: "submit", className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
-          /* @__PURE__ */ e(Ra, { className: "w-3.5 h-3.5" }),
+          /* @__PURE__ */ e(Ma, { className: "w-3.5 h-3.5" }),
           /* @__PURE__ */ e("span", { children: "Generate Code" })
         ] })
       ] }),
@@ -7031,7 +7073,7 @@ function cr() {
                 {
                   type: "button",
                   onClick: async () => {
-                    await we("sa_voucher_toggle", { method: "POST", body: { voucherId: o.id } }), m();
+                    await we("sa_voucher_toggle", { method: "POST", body: { voucherId: o.id } }), c();
                   },
                   className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-xs font-semibold cursor-pointer",
                   children: o.status === "active" ? "Disable" : "Enable"
@@ -7045,7 +7087,7 @@ function cr() {
   ] });
 }
 function mr({ onRefreshSaas: a }) {
-  const [n, s] = r({ accounts: [], summary: {}, paidRevenueContributionUsd: 0 }), [l, c] = r([]), [i, m] = r({
+  const [n, s] = r({ accounts: [], summary: {}, paidRevenueContributionUsd: 0 }), [l, d] = r([]), [i, c] = r({
     organizationId: "",
     planId: "business",
     accessType: "complimentary_lifetime",
@@ -7054,19 +7096,19 @@ function mr({ onRefreshSaas: a }) {
     msgLimit: 15e3,
     tokenLimit: 2e6,
     spendCapUsd: 25
-  }), [b, o] = r(""), A = async () => {
-    const [f, N] = await Promise.all([we("sa_complimentary_usage"), we("sa_customers_list")]);
-    f?.ok && s(f), N?.ok && (c(N.customers || []), !i.organizationId && (N.customers || [])[0] && m((x) => ({ ...x, organizationId: N.customers[0].id })));
+  }), [g, o] = r(""), P = async () => {
+    const [x, k] = await Promise.all([we("sa_complimentary_usage"), we("sa_customers_list")]);
+    x?.ok && s(x), k?.ok && (d(k.customers || []), !i.organizationId && (k.customers || [])[0] && c((N) => ({ ...N, organizationId: k.customers[0].id })));
   };
   Se(() => {
-    A();
+    P();
   }, []);
-  const y = async (f) => {
-    f.preventDefault();
-    const N = await we("sa_complimentary_grant", { method: "POST", body: i });
-    if (!N.ok) return o(`Error: ${N.error}`);
-    o("Complimentary entitlement & monthly AI spend cap applied ($0 paid revenue recorded)."), A(), a && a();
-  }, M = n.summary || {};
+  const v = async (x) => {
+    x.preventDefault();
+    const k = await we("sa_complimentary_grant", { method: "POST", body: i });
+    if (!k.ok) return o(`Error: ${k.error}`);
+    o("Complimentary entitlement & monthly AI spend cap applied ($0 paid revenue recorded)."), P(), a && a();
+  }, T = n.summary || {};
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -7078,31 +7120,31 @@ function mr({ onRefreshSaas: a }) {
       }
     ),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 sm:grid-cols-4 gap-4", children: [
-      /* @__PURE__ */ e(ke, { label: "Complimentary / Free Orgs", value: Number(M.orgsCount || n.accounts?.length || 0), icon: Pt, tone: "indigo" }),
+      /* @__PURE__ */ e(ke, { label: "Complimentary / Free Orgs", value: Number(T.orgsCount || n.accounts?.length || 0), icon: Pt, tone: "indigo" }),
       /* @__PURE__ */ e(ke, { label: "Paid Revenue Counted", value: "$0.00", subtext: "Strictly excluded from MRR/ARR", icon: Ue, tone: "emerald" }),
-      /* @__PURE__ */ e(ke, { label: "Complimentary Messages", value: Number(M.messages || 0).toLocaleString(), icon: Vt, tone: "amber" }),
-      /* @__PURE__ */ e(ke, { label: "Actual Free Account AI Cost", value: `$${Number(M.aiCostUsd || 0).toFixed(5)}`, subtext: "Tracked directly from usage_events", icon: _a, tone: "rose" })
+      /* @__PURE__ */ e(ke, { label: "Complimentary Messages", value: Number(T.messages || 0).toLocaleString(), icon: Vt, tone: "amber" }),
+      /* @__PURE__ */ e(ke, { label: "Actual Free Account AI Cost", value: `$${Number(T.aiCostUsd || 0).toFixed(5)}`, subtext: "Tracked directly from usage_events", icon: Ia, tone: "rose" })
     ] }),
-    b && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
-      /* @__PURE__ */ e("span", { children: b }),
+    g && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
+      /* @__PURE__ */ e("span", { children: g }),
       /* @__PURE__ */ e("button", { type: "button", onClick: () => o(""), children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
-      /* @__PURE__ */ t("form", { onSubmit: y, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
+      /* @__PURE__ */ t("form", { onSubmit: v, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Grant Complimentary Entitlement" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Customer Organization" }),
-          /* @__PURE__ */ e("select", { value: i.organizationId, onChange: (f) => m({ ...i, organizationId: f.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: l.map((f) => /* @__PURE__ */ t("option", { value: f.id, children: [
-            f.name,
+          /* @__PURE__ */ e("select", { value: i.organizationId, onChange: (x) => c({ ...i, organizationId: x.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: l.map((x) => /* @__PURE__ */ t("option", { value: x.id, children: [
+            x.name,
             " (",
-            f.ownerEmail,
+            x.ownerEmail,
             ")"
-          ] }, f.id)) })
+          ] }, x.id)) })
         ] }),
         /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-2.5", children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Plan" }),
-            /* @__PURE__ */ t("select", { value: i.planId, onChange: (f) => m({ ...i, planId: f.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.planId, onChange: (x) => c({ ...i, planId: x.target.value }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "starter", children: "Starter" }),
               /* @__PURE__ */ e("option", { value: "pro", children: "Professional" }),
               /* @__PURE__ */ e("option", { value: "business", children: "Business" })
@@ -7110,7 +7152,7 @@ function mr({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Access Type" }),
-            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (f) => m({ ...i, accessType: f.target.value, isLifetime: f.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+            /* @__PURE__ */ t("select", { value: i.accessType, onChange: (x) => c({ ...i, accessType: x.target.value, isLifetime: x.target.value === "complimentary_lifetime" }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
               /* @__PURE__ */ e("option", { value: "complimentary_lifetime", children: "Complimentary Lifetime" }),
               /* @__PURE__ */ e("option", { value: "complimentary_annual", children: "Complimentary Annual" }),
               /* @__PURE__ */ e("option", { value: "complimentary_monthly", children: "Complimentary Monthly" }),
@@ -7121,11 +7163,11 @@ function mr({ onRefreshSaas: a }) {
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly Messages Cap" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "10", value: i.msgLimit, onChange: (f) => m({ ...i, msgLimit: Number(f.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", min: "10", value: i.msgLimit, onChange: (x) => c({ ...i, msgLimit: Number(x.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Monthly AI Spend Cap ($)" }),
-            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (f) => m({ ...i, spendCapUsd: Number(f.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { type: "number", step: "0.5", min: "1", value: i.spendCapUsd, onChange: (x) => c({ ...i, spendCapUsd: Number(x.target.value) }), className: "w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] })
         ] }),
         /* @__PURE__ */ e("button", { type: "submit", className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer", children: "Apply Bounded Free Entitlement" })
@@ -7134,27 +7176,27 @@ function mr({ onRefreshSaas: a }) {
         He,
         {
           rows: n.accounts || [],
-          rowKey: (f) => f.organizationId,
+          rowKey: (x) => x.organizationId,
           emptyTitle: "No complimentary accounts active",
           emptyDescription: "Grant complimentary or trial access to monitor actual AI costs separately from revenue.",
           columns: [
-            { key: "org", header: "Customer", render: (f) => /* @__PURE__ */ e("span", { className: "font-semibold", children: f.organizationName }) },
-            { key: "access", header: "Plan & Type", render: (f) => /* @__PURE__ */ t("span", { className: "text-xs uppercase font-medium", children: [
-              f.planId,
+            { key: "org", header: "Customer", render: (x) => /* @__PURE__ */ e("span", { className: "font-semibold", children: x.organizationName }) },
+            { key: "access", header: "Plan & Type", render: (x) => /* @__PURE__ */ t("span", { className: "text-xs uppercase font-medium", children: [
+              x.planId,
               " · ",
-              String(f.accessType).replace(/_/g, " ")
+              String(x.accessType).replace(/_/g, " ")
             ] }) },
-            { key: "usage", header: "Usage vs Quota", render: (f) => /* @__PURE__ */ t("span", { className: "text-xs dn-ent-tabular", children: [
-              f.messagesUsed,
+            { key: "usage", header: "Usage vs Quota", render: (x) => /* @__PURE__ */ t("span", { className: "text-xs dn-ent-tabular", children: [
+              x.messagesUsed,
               " / ",
-              f.msgLimit,
+              x.msgLimit,
               " msgs · $",
-              Number(f.spendCapUsd).toFixed(2),
+              Number(x.spendCapUsd).toFixed(2),
               " cap"
             ] }) },
-            { key: "cost", header: "AI Cost (USD)", render: (f) => /* @__PURE__ */ t("span", { className: "font-mono font-semibold text-rose-600 dark:text-rose-400", children: [
+            { key: "cost", header: "AI Cost (USD)", render: (x) => /* @__PURE__ */ t("span", { className: "font-mono font-semibold text-rose-600 dark:text-rose-400", children: [
               "$",
-              Number(f.aiCostUsd || 0).toFixed(5)
+              Number(x.aiCostUsd || 0).toFixed(5)
             ] }) },
             { key: "rev", header: "Paid Revenue", render: () => /* @__PURE__ */ e(me, { tone: "neutral", children: "$0.00 (Free)" }) }
           ]
@@ -7164,7 +7206,7 @@ function mr({ onRefreshSaas: a }) {
   ] });
 }
 function ur({ saasOverview: a, onRefreshSaas: n }) {
-  const [s, l] = r([]), [c, i] = r([]), [m, b] = r({ organizationId: "", name: "", websiteUrl: "" }), [o, A] = r(null), [y, M] = r(null), [f, N] = r({
+  const [s, l] = r([]), [d, i] = r([]), [c, g] = r({ organizationId: "", name: "", websiteUrl: "" }), [o, P] = r(null), [v, T] = r(null), [x, k] = r({
     primaryColor: "#5B46F6",
     secondaryColor: "#14B8A6",
     robotBodyColor: "#FFFFFF",
@@ -7183,34 +7225,34 @@ function ur({ saasOverview: a, onRefreshSaas: n }) {
     showLauncherGreeting: !1,
     launcherGreeting: "Hi! Questions? Ask our AI assistant.",
     animationEnabled: !0
-  }), [x, I] = r(!1), [p, C] = r(""), g = async () => {
-    const [u, _] = await Promise.all([we("sa_assistants_list"), we("sa_customers_list")]);
-    u?.ok && l(u.assistants || []), _?.ok && (i(_.customers || []), !m.organizationId && (_.customers || [])[0] && b((O) => ({ ...O, organizationId: _.customers[0].id })));
+  }), [N, M] = r(!1), [p, A] = r(""), y = async () => {
+    const [m, _] = await Promise.all([we("sa_assistants_list"), we("sa_customers_list")]);
+    m?.ok && l(m.assistants || []), _?.ok && (i(_.customers || []), !c.organizationId && (_.customers || [])[0] && g((z) => ({ ...z, organizationId: _.customers[0].id })));
   };
   Se(() => {
-    g();
+    y();
   }, []);
-  const F = async (u) => {
-    u.preventDefault(), I(!0), C("Running plug-and-play setup: research, catalog extraction, branded robot & knowledge validation...");
-    const _ = await we("sa_assistant_one_click_setup", { method: "POST", body: { organizationId: m.organizationId, name: m.name, websiteUrl: m.websiteUrl } });
-    if (I(!1), !_.ok) return C(`Error: ${_.error}`);
-    M(_), C(`Auto setup ready for "${_.assistant.name}" — ${_.readiness?.pagesCrawled || 0} pages, ${_.readiness?.productsCount || 0} products (${_.readiness?.platform || "Custom HTML"}).`), A(_.assistant), g(), n && n();
-  }, k = async (u) => {
-    I(!0), C("Running SSRF-hardened autonomous website research...");
+  const F = async (m) => {
+    m.preventDefault(), M(!0), A("Running plug-and-play setup: research, catalog extraction, branded robot & knowledge validation...");
+    const _ = await we("sa_assistant_one_click_setup", { method: "POST", body: { organizationId: c.organizationId, name: c.name, websiteUrl: c.websiteUrl } });
+    if (M(!1), !_.ok) return A(`Error: ${_.error}`);
+    T(_), A(`Auto setup ready for "${_.assistant.name}" — ${_.readiness?.pagesCrawled || 0} pages, ${_.readiness?.productsCount || 0} products (${_.readiness?.platform || "Custom HTML"}).`), P(_.assistant), y(), n && n();
+  }, w = async (m) => {
+    M(!0), A("Running SSRF-hardened autonomous website research...");
     const _ = await we("sa_research_start", {
       method: "POST",
-      body: { assistantId: u.id, url: u.website_url, maxPages: 8, sandboxPreview: !0 }
+      body: { assistantId: m.id, url: m.website_url, maxPages: 8, sandboxPreview: !0 }
     });
-    I(!1), M(_), C(_.ok ? `Indexed ${_.pagesIndexed} page(s) (${_.businessProfile?.platform} · ${_.structuredProducts?.length || 0} structured products discovered).` : `Error: ${_.error}`), g();
+    M(!1), T(_), A(_.ok ? `Indexed ${_.pagesIndexed} page(s) (${_.businessProfile?.platform} · ${_.structuredProducts?.length || 0} structured products discovered).` : `Error: ${_.error}`), y();
   }, H = async () => {
     if (!o) return;
-    I(!0);
-    const u = await we("sa_assistant_save_config", {
+    M(!0);
+    const m = await we("sa_assistant_save_config", {
       method: "POST",
-      body: { assistantId: o.id, theme: f, onboardingStep: 8 }
+      body: { assistantId: o.id, theme: x, onboardingStep: 8 }
     });
-    I(!1), C(u.ok ? `Published animated NOVA robot branding to ${o.name} (live embeds update automatically).` : `Error: ${u.error}`);
-  }, Q = !!(a?.saasSettings || {}).globalKillSwitch;
+    M(!1), A(m.ok ? `Published animated NOVA robot branding to ${o.name} (live embeds update automatically).` : `Error: ${m.error}`);
+  }, Y = !!(a?.saasSettings || {}).globalKillSwitch;
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
     /* @__PURE__ */ e(
       Me,
@@ -7218,45 +7260,45 @@ function ur({ saasOverview: a, onRefreshSaas: n }) {
         category: "Business Management · Assisted Onboarding",
         title: "AI Assistants, Research & Robot Studio",
         subtitle: "Create customer assistants, run autonomous website & product discovery, and customize the animated NOVA robot.",
-        badge: /* @__PURE__ */ e(me, { tone: Q ? "rose" : "emerald", children: Q ? "Global Kill Switch ON" : `${s.length} Assistants` }),
+        badge: /* @__PURE__ */ e(me, { tone: Y ? "rose" : "emerald", children: Y ? "Global Kill Switch ON" : `${s.length} Assistants` }),
         actions: /* @__PURE__ */ e(
           "button",
           {
             type: "button",
             onClick: async () => {
-              await we("sa_kill_switch", { method: "POST", body: { globalKillSwitch: !Q } }), n && n();
+              await we("sa_kill_switch", { method: "POST", body: { globalKillSwitch: !Y } }), n && n();
             },
-            className: `px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${Q ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`,
-            children: Q ? "Resume Client Widgets" : "Emergency Kill Switch"
+            className: `px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${Y ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`,
+            children: Y ? "Resume Client Widgets" : "Emergency Kill Switch"
           }
         )
       }
     ),
     p && /* @__PURE__ */ t("div", { className: "dn-ent-card px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200 flex justify-between", children: [
       /* @__PURE__ */ e("span", { children: p }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => C(""), children: "×" })
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => A(""), children: "×" })
     ] }),
     /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-5", children: [
       /* @__PURE__ */ t("form", { onSubmit: F, className: "lg:col-span-4 dn-ent-card p-5 space-y-3 text-xs h-fit", children: [
         /* @__PURE__ */ e("h2", { className: "dn-ent-heading text-sm font-bold text-slate-900 dark:text-slate-50", children: "Platform Owner Assisted Onboarding" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Select Customer" }),
-          /* @__PURE__ */ e("select", { value: m.organizationId, onChange: (u) => b({ ...m, organizationId: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: c.map((u) => /* @__PURE__ */ t("option", { value: u.id, children: [
-            u.name,
+          /* @__PURE__ */ e("select", { value: c.organizationId, onChange: (m) => g({ ...c, organizationId: m.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: d.map((m) => /* @__PURE__ */ t("option", { value: m.id, children: [
+            m.name,
             " (",
-            u.ownerEmail,
+            m.ownerEmail,
             ")"
-          ] }, u.id)) })
+          ] }, m.id)) })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Assistant Name" }),
-          /* @__PURE__ */ e("input", { required: !0, value: m.name, onChange: (u) => b({ ...m, name: u.target.value }), placeholder: "Acme Concierge AI", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, value: c.name, onChange: (m) => g({ ...c, name: m.target.value }), placeholder: "Acme Concierge AI", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Customer Website URL" }),
-          /* @__PURE__ */ e("input", { required: !0, type: "url", value: m.websiteUrl, onChange: (u) => b({ ...m, websiteUrl: u.target.value }), placeholder: "https://example-client.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+          /* @__PURE__ */ e("input", { required: !0, type: "url", value: c.websiteUrl, onChange: (m) => g({ ...c, websiteUrl: m.target.value }), placeholder: "https://example-client.com", className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
         ] }),
-        /* @__PURE__ */ t("button", { type: "submit", disabled: x, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
+        /* @__PURE__ */ t("button", { type: "submit", disabled: N, className: "w-full py-2.5 rounded-lg dn-ent-btn-primary font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5", children: [
           /* @__PURE__ */ e(Vt, { className: "w-3.5 h-3.5" }),
           /* @__PURE__ */ e("span", { children: "Create Customer Assistant" })
         ] })
@@ -7265,31 +7307,31 @@ function ur({ saasOverview: a, onRefreshSaas: n }) {
         He,
         {
           rows: s,
-          rowKey: (u) => u.id,
+          rowKey: (m) => m.id,
           emptyTitle: "No AI assistants created yet",
           emptyDescription: "Create an assistant for a customer to launch autonomous research and robot branding.",
           columns: [
             {
               key: "bot",
               header: "Assistant / Widget ID",
-              render: (u) => /* @__PURE__ */ t("div", { children: [
-                /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: u.name }),
-                /* @__PURE__ */ e("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: u.widget_id })
+              render: (m) => /* @__PURE__ */ t("div", { children: [
+                /* @__PURE__ */ e("div", { className: "font-semibold text-slate-900 dark:text-slate-50", children: m.name }),
+                /* @__PURE__ */ e("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: m.widget_id })
               ] })
             },
-            { key: "org", header: "Customer", render: (u) => /* @__PURE__ */ e("span", { className: "font-medium", children: u.organizationName }) },
-            { key: "domain", header: "Domain", render: (u) => /* @__PURE__ */ e("span", { className: "text-xs", children: u.primary_domain || "—" }) },
-            { key: "status", header: "Status", render: (u) => /* @__PURE__ */ e(me, { tone: u.status === "active" ? "emerald" : "amber", children: u.status }) },
+            { key: "org", header: "Customer", render: (m) => /* @__PURE__ */ e("span", { className: "font-medium", children: m.organizationName }) },
+            { key: "domain", header: "Domain", render: (m) => /* @__PURE__ */ e("span", { className: "text-xs", children: m.primary_domain || "—" }) },
+            { key: "status", header: "Status", render: (m) => /* @__PURE__ */ e(me, { tone: m.status === "active" ? "emerald" : "amber", children: m.status }) },
             {
               key: "actions",
               header: "Onboarding Actions",
-              render: (u) => /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
-                /* @__PURE__ */ t("button", { type: "button", onClick: () => k(u), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+              render: (m) => /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
+                /* @__PURE__ */ t("button", { type: "button", onClick: () => w(m), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                   /* @__PURE__ */ e(Ii, { className: "w-3 h-3 text-indigo-600" }),
                   /* @__PURE__ */ e("span", { children: "Research" })
                 ] }),
                 /* @__PURE__ */ t("button", { type: "button", onClick: () => {
-                  A(u), M(null);
+                  P(m), T(null);
                 }, className: "px-2.5 py-1 rounded dn-ent-btn-primary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                   /* @__PURE__ */ e(fs, { className: "w-3 h-3" }),
                   /* @__PURE__ */ e("span", { children: "Robot Studio" })
@@ -7304,36 +7346,36 @@ function ur({ saasOverview: a, onRefreshSaas: n }) {
       $t,
       {
         open: !!o,
-        onClose: () => A(null),
+        onClose: () => P(null),
         title: `Robot Customizer & Research: ${o?.name || ""}`,
         subtitle: o?.primary_domain || o?.website_url || "Configure animated robot & inspect indexed products",
-        footer: /* @__PURE__ */ e("button", { type: "button", disabled: x, onClick: H, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer", children: "Publish Robot Appearance" }),
+        footer: /* @__PURE__ */ e("button", { type: "button", disabled: N, onClick: H, className: "px-4 py-2 rounded-lg text-xs font-semibold dn-ent-btn-primary cursor-pointer", children: "Publish Robot Appearance" }),
         children: o && /* @__PURE__ */ t("div", { className: "space-y-4 text-xs", children: [
-          /* @__PURE__ */ e(or, { theme: f, assistantName: o.name }),
+          /* @__PURE__ */ e(or, { theme: x, assistantName: o.name }),
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Primary Accent" }),
-              /* @__PURE__ */ e("input", { type: "color", value: f.primaryColor, onChange: (u) => N({ ...f, primaryColor: u.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: x.primaryColor, onChange: (m) => k({ ...x, primaryColor: m.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Secondary Gradient" }),
-              /* @__PURE__ */ e("input", { type: "color", value: f.secondaryColor, onChange: (u) => N({ ...f, secondaryColor: u.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: x.secondaryColor, onChange: (m) => k({ ...x, secondaryColor: m.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Robot Body Color" }),
-              /* @__PURE__ */ e("input", { type: "color", value: f.robotBodyColor, onChange: (u) => N({ ...f, robotBodyColor: u.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: x.robotBodyColor, onChange: (m) => k({ ...x, robotBodyColor: m.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Visor Color" }),
-              /* @__PURE__ */ e("input", { type: "color", value: f.visorColor, onChange: (u) => N({ ...f, visorColor: u.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: x.visorColor, onChange: (m) => k({ ...x, visorColor: m.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Eye Glow Color" }),
-              /* @__PURE__ */ e("input", { type: "color", value: f.eyeGlowColor, onChange: (u) => N({ ...f, eyeGlowColor: u.target.value }), className: "w-full h-9 rounded border" })
+              /* @__PURE__ */ e("input", { type: "color", value: x.eyeGlowColor, onChange: (m) => k({ ...x, eyeGlowColor: m.target.value }), className: "w-full h-9 rounded border" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Surface Theme" }),
-              /* @__PURE__ */ t("select", { value: f.surfaceTheme, onChange: (u) => N({ ...f, surfaceTheme: u.target.value }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+              /* @__PURE__ */ t("select", { value: x.surfaceTheme, onChange: (m) => k({ ...x, surfaceTheme: m.target.value }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
                 /* @__PURE__ */ e("option", { value: "light", children: "Light Mode" }),
                 /* @__PURE__ */ e("option", { value: "dark", children: "Dark Mode" })
               ] })
@@ -7342,51 +7384,51 @@ function ur({ saasOverview: a, onRefreshSaas: n }) {
           /* @__PURE__ */ t("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-3", children: [
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Position" }),
-              /* @__PURE__ */ t("select", { value: f.position, onChange: (u) => N({ ...f, position: u.target.value }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
+              /* @__PURE__ */ t("select", { value: x.position, onChange: (m) => k({ ...x, position: m.target.value }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900", children: [
                 /* @__PURE__ */ e("option", { value: "right", children: "Bottom Right" }),
                 /* @__PURE__ */ e("option", { value: "left", children: "Bottom Left" })
               ] })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Robot Size (px)" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "48", max: "140", value: f.robotSizePx || 87, onChange: (u) => N({ ...f, robotSizePx: Number(u.target.value) }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+              /* @__PURE__ */ e("input", { type: "number", min: "48", max: "140", value: x.robotSizePx || 87, onChange: (m) => k({ ...x, robotSizePx: Number(m.target.value) }), className: "w-full px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Bottom / Side Gap (px)" }),
               /* @__PURE__ */ t("div", { className: "flex gap-1", children: [
-                /* @__PURE__ */ e("input", { type: "number", min: "0", max: "180", value: f.bottomOffset ?? 20, onChange: (u) => N({ ...f, bottomOffset: Number(u.target.value) }), className: "w-1/2 px-2 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" }),
-                /* @__PURE__ */ e("input", { type: "number", min: "0", max: "180", value: f.sideOffset ?? 20, onChange: (u) => N({ ...f, sideOffset: Number(u.target.value) }), className: "w-1/2 px-2 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+                /* @__PURE__ */ e("input", { type: "number", min: "0", max: "180", value: x.bottomOffset ?? 20, onChange: (m) => k({ ...x, bottomOffset: Number(m.target.value) }), className: "w-1/2 px-2 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" }),
+                /* @__PURE__ */ e("input", { type: "number", min: "0", max: "180", value: x.sideOffset ?? 20, onChange: (m) => k({ ...x, sideOffset: Number(m.target.value) }), className: "w-1/2 px-2 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
               ] })
             ] })
           ] }),
           /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-            /* @__PURE__ */ e("input", { type: "checkbox", checked: !!f.showLauncherGreeting, onChange: (u) => N({ ...f, showLauncherGreeting: u.target.checked }) }),
+            /* @__PURE__ */ e("input", { type: "checkbox", checked: !!x.showLauncherGreeting, onChange: (m) => k({ ...x, showLauncherGreeting: m.target.checked }) }),
             /* @__PURE__ */ e("span", { children: "Show persistent greeting bubble beside robot" })
           ] }),
-          f.showLauncherGreeting && /* @__PURE__ */ t("div", { children: [
+          x.showLauncherGreeting && /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { className: "block font-semibold mb-1", children: "Launcher Greeting Pill" }),
-            /* @__PURE__ */ e("input", { value: f.launcherGreeting, onChange: (u) => N({ ...f, launcherGreeting: u.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
+            /* @__PURE__ */ e("input", { value: x.launcherGreeting, onChange: (m) => k({ ...x, launcherGreeting: m.target.value }), className: "w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" })
           ] }),
           /* @__PURE__ */ t("label", { className: "flex items-center gap-2 font-semibold cursor-pointer", children: [
-            /* @__PURE__ */ e("input", { type: "checkbox", checked: f.animationEnabled !== !1, onChange: (u) => N({ ...f, animationEnabled: u.target.checked }) }),
+            /* @__PURE__ */ e("input", { type: "checkbox", checked: x.animationEnabled !== !1, onChange: (m) => k({ ...x, animationEnabled: m.target.checked }) }),
             /* @__PURE__ */ e("span", { children: "Enable smooth GPU levitation & blink animation" })
           ] }),
-          y && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5", children: [
+          v && /* @__PURE__ */ t("div", { className: "p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5", children: [
             /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-50", children: "Autonomous Research Profile" }),
             /* @__PURE__ */ t("div", { children: [
               "Platform: ",
-              /* @__PURE__ */ e("strong", { children: y.businessProfile?.platform }),
+              /* @__PURE__ */ e("strong", { children: v.businessProfile?.platform }),
               " · Industry: ",
-              /* @__PURE__ */ e("strong", { children: y.businessProfile?.industry }),
+              /* @__PURE__ */ e("strong", { children: v.businessProfile?.industry }),
               " · Coverage: ",
               /* @__PURE__ */ t("strong", { children: [
-                y.businessProfile?.coverageScore || 0,
+                v.businessProfile?.coverageScore || 0,
                 "%"
               ] })
             ] }),
             /* @__PURE__ */ t("div", { children: [
               "Structured Products Found: ",
-              /* @__PURE__ */ e("strong", { children: y.structuredProducts?.length || 0 })
+              /* @__PURE__ */ e("strong", { children: v.structuredProducts?.length || 0 })
             ] })
           ] })
         ] })
@@ -7395,41 +7437,41 @@ function ur({ saasOverview: a, onRefreshSaas: n }) {
   ] });
 }
 function pr() {
-  const [a, n] = r([]), [s, l] = r([]), [c, i] = r(""), [m, b] = r(""), [o, A] = r(null), [y, M] = r(""), f = async () => {
-    const [k, H] = await Promise.all([we("sa_assistants_list"), we("sa_installations_list")]);
-    if (k?.ok) {
-      const D = k.assistants || [];
-      n(D), !c && D[0] && i(D[0].id);
+  const [a, n] = r([]), [s, l] = r([]), [d, i] = r(""), [c, g] = r(""), [o, P] = r(null), [v, T] = r(""), x = async () => {
+    const [w, H] = await Promise.all([we("sa_assistants_list"), we("sa_installations_list")]);
+    if (w?.ok) {
+      const E = w.assistants || [];
+      n(E), !d && E[0] && i(E[0].id);
     }
     H?.ok && l(H.installations || []);
   };
   Se(() => {
-    f();
+    x();
   }, []), Se(() => {
-    c && we("sa_widget_code", { params: { assistantId: c } }).then((k) => {
-      k?.ok && (A(k), b((H) => H || k.recommendedPlatform || "html"));
+    d && we("sa_widget_code", { params: { assistantId: d } }).then((w) => {
+      w?.ok && (P(w), g((H) => H || w.recommendedPlatform || "html"));
     });
-  }, [c]);
-  const N = async (k, H = "package") => {
-    if (!c) return;
-    const D = localStorage.getItem("dn_nova_auth_token") || "", Q = localStorage.getItem("dn_nova_sa_local_key") || "", u = {};
-    D && (u.Authorization = `Bearer ${D}`), Q && (u["X-Nova-Sa-Key"] = Q);
-    const _ = await fetch(`/api/nova-saas.php?action=sa_install_kit_download&assistantId=${encodeURIComponent(c)}&platform=${encodeURIComponent(k)}&mode=${encodeURIComponent(H)}`, { headers: u, credentials: "include" });
+  }, [d]);
+  const k = async (w, H = "package") => {
+    if (!d) return;
+    const E = localStorage.getItem("dn_nova_auth_token") || "", Y = localStorage.getItem("dn_nova_sa_local_key") || "", m = {};
+    E && (m.Authorization = `Bearer ${E}`), Y && (m["X-Nova-Sa-Key"] = Y);
+    const _ = await fetch(`/api/nova-saas.php?action=sa_install_kit_download&assistantId=${encodeURIComponent(d)}&platform=${encodeURIComponent(w)}&mode=${encodeURIComponent(H)}`, { headers: m, credentials: "include" });
     if (!_.ok) return;
-    const re = (_.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/i), K = re ? re[1] : `nova-ai-${k}-${H}.zip`, U = await _.blob(), R = document.createElement("a");
-    R.href = URL.createObjectURL(U), R.download = K, R.click();
-  }, x = o?.installCatalog?.platforms || {}, I = ["shopify", "wordpress", "woocommerce", "html", "react", "nextjs", "wix", "webflow", "other"], p = x[m] ? m : o?.recommendedPlatform || "html", C = x[p] || null, g = o?.readiness || {}, F = () => !o || !C ? "" : `NOVA AI Client Installation Instructions
+    const se = (_.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/i), G = se ? se[1] : `nova-ai-${w}-${H}.zip`, U = await _.blob(), I = document.createElement("a");
+    I.href = URL.createObjectURL(U), I.download = G, I.click();
+  }, N = o?.installCatalog?.platforms || {}, M = ["shopify", "wordpress", "woocommerce", "html", "react", "nextjs", "wix", "webflow", "other"], p = N[c] ? c : o?.recommendedPlatform || "html", A = N[p] || null, y = o?.readiness || {}, F = () => !o || !A ? "" : `NOVA AI Client Installation Instructions
 ==========================================
 Assistant: ${o.assistantName}
 Website: ${o.primaryDomain || "Not set"}
-Platform: ${C.name}
+Platform: ${A.name}
 Public Widget ID: ${o.widgetId}
 
 Code:
-${C.code}
+${A.code}
 
 Steps:
-${(C.steps || []).map((k, H) => `${H + 1}. ${k}`).join(`
+${(A.steps || []).map((w, H) => `${H + 1}. ${w}`).join(`
 `)}
 `;
   return /* @__PURE__ */ t("div", { className: "space-y-5", children: [
@@ -7454,116 +7496,116 @@ ${(C.steps || []).map((k, H) => `${H + 1}. ${k}`).join(`
           ] }),
           /* @__PURE__ */ e("p", { className: "dn-ent-secondary text-slate-600 dark:text-slate-300 mt-0.5", children: "Generates prefilled customer installation packages & Preconfigured WordPress ZIPs with zero credentials." })
         ] }),
-        /* @__PURE__ */ t("select", { value: c, onChange: (k) => {
-          i(k.target.value), b("");
+        /* @__PURE__ */ t("select", { value: d, onChange: (w) => {
+          i(w.target.value), g("");
         }, className: "px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold", children: [
           a.length === 0 && /* @__PURE__ */ e("option", { value: "", children: "No assistant selected" }),
-          a.map((k) => /* @__PURE__ */ t("option", { value: k.id, children: [
-            k.name,
+          a.map((w) => /* @__PURE__ */ t("option", { value: w.id, children: [
+            w.name,
             " (",
-            k.organizationName,
+            w.organizationName,
             ")"
-          ] }, k.id))
+          ] }, w.id))
         ] })
       ] }),
       o && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
         /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-2 items-center", children: [
-          /* @__PURE__ */ e(me, { tone: g.readyForInstall ? "emerald" : "amber", children: g.readyForInstall ? `Knowledge Ready (${g.pagesCrawled} pages · ${g.productsCount} items)` : "Research Incomplete" }),
+          /* @__PURE__ */ e(me, { tone: y.readyForInstall ? "emerald" : "amber", children: y.readyForInstall ? `Knowledge Ready (${y.pagesCrawled} pages · ${y.productsCount} items)` : "Research Incomplete" }),
           /* @__PURE__ */ e(me, { tone: o.domainVerified ? "emerald" : "amber", children: o.domainVerified ? "Domain Verified" : "Domain Pending Verification" }),
           /* @__PURE__ */ t(me, { tone: "indigo", children: [
             "Detected: ",
-            g.platform || "Custom HTML"
+            y.platform || "Custom HTML"
           ] }),
           /* @__PURE__ */ t(me, { tone: "indigo", children: [
             "Config v",
             o.configVersion
           ] }),
-          /* @__PURE__ */ t(me, { tone: g.installationState === "live_verified" ? "emerald" : g.installationState === "render_blocked" ? "red" : "neutral", children: [
+          /* @__PURE__ */ t(me, { tone: y.installationState === "live_verified" ? "emerald" : y.installationState === "render_blocked" ? "red" : "neutral", children: [
             "Install: ",
             o.installationStatus
           ] })
         ] }),
-        g.installDiagnostics && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5 items-center", children: [
+        y.installDiagnostics && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5 items-center", children: [
           /* @__PURE__ */ e("span", { className: "font-semibold text-slate-700 dark:text-slate-200 mr-1", children: "Render Diagnostics:" }),
           [
-            ["Script Loaded", g.installDiagnostics.scriptLoaded],
-            ["Config Retrieved", g.installDiagnostics.configRetrieved],
-            ["Mounted", g.installDiagnostics.containerMounted],
-            ["Robot Rendered", g.installDiagnostics.robotRendered],
-            ["Launcher Visible", g.installDiagnostics.launcherVisible],
-            ["Chat Functional", g.installDiagnostics.chatFunctional],
-            ["AI Verified", g.installDiagnostics.aiResponseSuccessful]
-          ].map(([k, H]) => /* @__PURE__ */ t(me, { tone: H ? "emerald" : "neutral", children: [
+            ["Script Loaded", y.installDiagnostics.scriptLoaded],
+            ["Config Retrieved", y.installDiagnostics.configRetrieved],
+            ["Mounted", y.installDiagnostics.containerMounted],
+            ["Robot Rendered", y.installDiagnostics.robotRendered],
+            ["Launcher Visible", y.installDiagnostics.launcherVisible],
+            ["Chat Functional", y.installDiagnostics.chatFunctional],
+            ["AI Verified", y.installDiagnostics.aiResponseSuccessful]
+          ].map(([w, H]) => /* @__PURE__ */ t(me, { tone: H ? "emerald" : "neutral", children: [
             H ? "✓" : "○",
             " ",
-            k
-          ] }, k)),
-          Array.isArray(g.installDiagnostics.authorizedDomains) && g.installDiagnostics.authorizedDomains.length > 0 && /* @__PURE__ */ t("span", { className: "text-slate-600 dark:text-slate-300 ml-1", children: [
+            w
+          ] }, w)),
+          Array.isArray(y.installDiagnostics.authorizedDomains) && y.installDiagnostics.authorizedDomains.length > 0 && /* @__PURE__ */ t("span", { className: "text-slate-600 dark:text-slate-300 ml-1", children: [
             "Authorized: ",
-            /* @__PURE__ */ e("strong", { children: g.installDiagnostics.authorizedDomains.join(", ") })
+            /* @__PURE__ */ e("strong", { children: y.installDiagnostics.authorizedDomains.join(", ") })
           ] }),
-          g.installDiagnostics.reason && /* @__PURE__ */ e("span", { className: "text-rose-600 font-semibold ml-1", children: g.installDiagnostics.reason })
+          y.installDiagnostics.reason && /* @__PURE__ */ e("span", { className: "text-rose-600 font-semibold ml-1", children: y.installDiagnostics.reason })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-100 mb-2", children: "1. Select Target Website Platform" }),
-          /* @__PURE__ */ e("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2", children: I.filter((k) => x[k]).map((k) => {
-            const H = x[k], D = k === p, Q = k === o.recommendedPlatform;
+          /* @__PURE__ */ e("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2", children: M.filter((w) => N[w]).map((w) => {
+            const H = N[w], E = w === p, Y = w === o.recommendedPlatform;
             return /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => b(k),
-                className: `p-2.5 rounded-xl border text-left cursor-pointer transition ${D ? "border-[#5145E5] bg-indigo-50 dark:bg-indigo-950/40" : "border-slate-200 dark:border-slate-800 hover:border-indigo-400"}`,
+                onClick: () => g(w),
+                className: `p-2.5 rounded-xl border text-left cursor-pointer transition ${E ? "border-[#5145E5] bg-indigo-50 dark:bg-indigo-950/40" : "border-slate-200 dark:border-slate-800 hover:border-indigo-400"}`,
                 children: [
                   /* @__PURE__ */ t("div", { className: "flex items-center justify-between gap-1", children: [
                     /* @__PURE__ */ e("span", { className: "font-bold text-slate-900 dark:text-slate-50", children: H.name }),
-                    Q && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold", children: "Rec" })
+                    Y && /* @__PURE__ */ e("span", { className: "px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold", children: "Rec" })
                   ] }),
                   /* @__PURE__ */ e("div", { className: "text-[10px] text-slate-500 dark:text-slate-400 mt-0.5", children: H.badge })
                 ]
               },
-              k
+              w
             );
           }) })
         ] }),
-        C && /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-4", children: [
+        A && /* @__PURE__ */ t("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-4", children: [
           /* @__PURE__ */ t("div", { className: "space-y-2", children: [
             /* @__PURE__ */ t("div", { className: "flex items-center justify-between flex-wrap gap-2", children: [
               /* @__PURE__ */ t("span", { className: "font-bold text-slate-900 dark:text-slate-100", children: [
-                C.name,
+                A.name,
                 " Installation Code"
               ] }),
               /* @__PURE__ */ t("div", { className: "flex flex-wrap gap-1.5", children: [
                 /* @__PURE__ */ t("button", { type: "button", onClick: () => {
-                  Ze(C.code), M("code");
+                  Ze(A.code), T("code");
                 }, className: "px-2.5 py-1 rounded dn-ent-btn-primary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                   /* @__PURE__ */ e(Ge, { className: "w-3 h-3" }),
-                  /* @__PURE__ */ e("span", { children: y === "code" ? "Copied Code" : "Copy Code" })
+                  /* @__PURE__ */ e("span", { children: v === "code" ? "Copied Code" : "Copy Code" })
                 ] }),
-                /* @__PURE__ */ t("button", { type: "button", onClick: () => N(p, "package"), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+                /* @__PURE__ */ t("button", { type: "button", onClick: () => k(p, "package"), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                   /* @__PURE__ */ e(Qe, { className: "w-3 h-3" }),
-                  /* @__PURE__ */ e("span", { children: C.packageLabel })
+                  /* @__PURE__ */ e("span", { children: A.packageLabel })
                 ] }),
-                /* @__PURE__ */ t("button", { type: "button", onClick: () => N(p, "kit"), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
+                /* @__PURE__ */ t("button", { type: "button", onClick: () => k(p, "kit"), className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                   /* @__PURE__ */ e(Qe, { className: "w-3 h-3" }),
                   /* @__PURE__ */ e("span", { children: "Complete Kit (.zip)" })
                 ] })
               ] })
             ] }),
-            /* @__PURE__ */ e("p", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: C.disclosure }),
-            /* @__PURE__ */ e("pre", { className: "p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all max-h-60", children: C.code })
+            /* @__PURE__ */ e("p", { className: "text-[11px] text-slate-600 dark:text-slate-300", children: A.disclosure }),
+            /* @__PURE__ */ e("pre", { className: "p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto select-all max-h-60", children: A.code })
           ] }),
           /* @__PURE__ */ t("div", { className: "p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5", children: [
             /* @__PURE__ */ t("div", { className: "flex items-center justify-between", children: [
               /* @__PURE__ */ e("div", { className: "font-bold text-slate-900 dark:text-slate-50", children: "Client Installation Steps & Share Brief" }),
               /* @__PURE__ */ t("button", { type: "button", onClick: () => {
-                Ze(F()), M("brief");
+                Ze(F()), T("brief");
               }, className: "px-2.5 py-1 rounded dn-ent-btn-secondary text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1", children: [
                 /* @__PURE__ */ e(Ge, { className: "w-3 h-3" }),
-                /* @__PURE__ */ e("span", { children: y === "brief" ? "Copied Brief" : "Copy Client Brief" })
+                /* @__PURE__ */ e("span", { children: v === "brief" ? "Copied Brief" : "Copy Client Brief" })
               ] })
             ] }),
-            /* @__PURE__ */ e("ol", { className: "list-decimal pl-4 text-[11.5px] text-slate-700 dark:text-slate-300 space-y-1", children: (C.steps || []).map((k, H) => /* @__PURE__ */ e("li", { children: k }, H)) }),
+            /* @__PURE__ */ e("ol", { className: "list-decimal pl-4 text-[11.5px] text-slate-700 dark:text-slate-300 space-y-1", children: (A.steps || []).map((w, H) => /* @__PURE__ */ e("li", { children: w }, H)) }),
             /* @__PURE__ */ t("div", { className: "pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400", children: [
               /* @__PURE__ */ t("div", { children: [
                 /* @__PURE__ */ e("strong", { children: "Public Widget ID:" }),
@@ -7586,19 +7628,19 @@ ${(C.steps || []).map((k, H) => `${H + 1}. ${k}`).join(`
       He,
       {
         rows: s,
-        rowKey: (k) => k.id,
+        rowKey: (w) => w.id,
         emptyTitle: "No verified website installations yet",
         emptyDescription: "When a customer's website loads embed.js, its verified domain heartbeat appears here.",
         columns: [
-          { key: "domain", header: "Installed Domain", render: (k) => /* @__PURE__ */ e("span", { className: "font-semibold", children: k.installed_domain || "—" }) },
-          { key: "asst", header: "Assistant / Widget", render: (k) => /* @__PURE__ */ t("div", { children: [
-            /* @__PURE__ */ e("div", { className: "font-medium", children: k.assistantName }),
-            /* @__PURE__ */ e("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: k.widgetId })
+          { key: "domain", header: "Installed Domain", render: (w) => /* @__PURE__ */ e("span", { className: "font-semibold", children: w.installed_domain || "—" }) },
+          { key: "asst", header: "Assistant / Widget", render: (w) => /* @__PURE__ */ t("div", { children: [
+            /* @__PURE__ */ e("div", { className: "font-medium", children: w.assistantName }),
+            /* @__PURE__ */ e("div", { className: "text-[10px] font-mono text-slate-600 dark:text-slate-400", children: w.widgetId })
           ] }) },
-          { key: "org", header: "Customer", render: (k) => /* @__PURE__ */ e("span", { className: "text-xs", children: k.organizationName }) },
-          { key: "plat", header: "Platform", render: (k) => /* @__PURE__ */ e(me, { tone: "neutral", children: k.platform || "html" }) },
-          { key: "ping", header: "Last Heartbeat", render: (k) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(k.last_ping_at || "").slice(0, 19) }) },
-          { key: "st", header: "Status", render: (k) => /* @__PURE__ */ e(me, { tone: k.ping_status === "verified" ? "emerald" : "amber", children: k.ping_status }) }
+          { key: "org", header: "Customer", render: (w) => /* @__PURE__ */ e("span", { className: "text-xs", children: w.organizationName }) },
+          { key: "plat", header: "Platform", render: (w) => /* @__PURE__ */ e(me, { tone: "neutral", children: w.platform || "html" }) },
+          { key: "ping", header: "Last Heartbeat", render: (w) => /* @__PURE__ */ e("span", { className: "font-mono text-xs", children: String(w.last_ping_at || "").slice(0, 19) }) },
+          { key: "st", header: "Status", render: (w) => /* @__PURE__ */ e(me, { tone: w.ping_status === "verified" ? "emerald" : "amber", children: w.ping_status }) }
         ]
       }
     )
@@ -7613,7 +7655,7 @@ const hr = [
   "saas-assistants",
   "saas-installations",
   "platform-support-access"
-], Ea = {
+], $a = {
   pricingVersion: 2,
   monthlyFee: 7999,
   yearlyFee: 79990,
@@ -7640,25 +7682,25 @@ function br(a = [], n = []) {
   });
   try {
     const l = JSON.parse(localStorage.getItem("digitalsnova_registered_tenants") || "[]");
-    Array.isArray(l) && l.forEach((c) => {
-      if (c && (c.id || c.subdomain)) {
-        const i = (c.subdomain || c.id).toLowerCase();
-        s.has(i) || s.set(i, c);
+    Array.isArray(l) && l.forEach((d) => {
+      if (d && (d.id || d.subdomain)) {
+        const i = (d.subdomain || d.id).toLowerCase();
+        s.has(i) || s.set(i, d);
       }
     });
   } catch {
   }
   return Array.from(s.values()).map((l) => {
-    const c = l.name || l.subdomain || "Store", i = String(l.subdomain || "").toLowerCase(), m = String(l.businessType || l.business_type || l.vertical || l.sector || "").toLowerCase();
-    let b = "RETAIL_MART";
-    l.vertical && ["RESTAURANT", "CLINIC_HMS", "PHARMACY", "RETAIL_MART"].includes(String(l.vertical).toUpperCase()) ? b = String(l.vertical).toUpperCase() : /restaurant|cafe|food|dining|kitchen/.test(c + " " + i + " " + m) ? b = "RESTAURANT" : /pharmacy|pharma|medical store|chemist/.test(c + " " + i + " " + m) ? b = "PHARMACY" : /clinic|hospital|hms|dental/.test(c + " " + i + " " + m) && (b = "CLINIC_HMS");
-    const o = b === "RESTAURANT" ? 6999 : b === "PHARMACY" ? 5999 : b === "CLINIC_HMS" ? 7999 : 4999, A = Number(l.monthlyFee || l.monthly_fee || 0);
+    const d = l.name || l.subdomain || "Store", i = String(l.subdomain || "").toLowerCase(), c = String(l.businessType || l.business_type || l.vertical || l.sector || "").toLowerCase();
+    let g = "RETAIL_MART";
+    l.vertical && ["RESTAURANT", "CLINIC_HMS", "PHARMACY", "RETAIL_MART"].includes(String(l.vertical).toUpperCase()) ? g = String(l.vertical).toUpperCase() : /restaurant|cafe|food|dining|kitchen/.test(d + " " + i + " " + c) ? g = "RESTAURANT" : /pharmacy|pharma|medical store|chemist/.test(d + " " + i + " " + c) ? g = "PHARMACY" : /clinic|hospital|hms|dental/.test(d + " " + i + " " + c) && (g = "CLINIC_HMS");
+    const o = g === "RESTAURANT" ? 6999 : g === "PHARMACY" ? 5999 : g === "CLINIC_HMS" ? 7999 : 4999, P = Number(l.monthlyFee || l.monthly_fee || 0);
     return {
       ...l,
-      name: c,
-      vertical: b,
-      sector: b,
-      monthlyFee: A > 0 ? A : o
+      name: d,
+      vertical: g,
+      sector: g,
+      monthlyFee: P > 0 ? P : o
     };
   });
 }
@@ -7667,40 +7709,40 @@ function gr({
   allTenants: n = [],
   currentTenant: s,
   cronLogs: l = [],
-  licenseKeys: c = [],
+  licenseKeys: d = [],
   passwordResetRequests: i = [],
-  remoteConfig: m,
-  onSaveRemoteConfig: b,
+  remoteConfig: c,
+  onSaveRemoteConfig: g,
   onSavePlatformBrand: o,
-  onSelectTenant: A,
-  onCreateTenant: y,
-  onUpdateTenant: M,
-  onDeleteTenant: f,
-  onResolvePasswordReset: N,
-  onGenerateLicenseKey: x,
-  onToggleLicenseKeyStatus: I,
+  onSelectTenant: P,
+  onCreateTenant: v,
+  onUpdateTenant: T,
+  onDeleteTenant: x,
+  onResolvePasswordReset: k,
+  onGenerateLicenseKey: N,
+  onToggleLicenseKeyStatus: M,
   onDeleteLicenseKey: p,
-  onTriggerMidnightCron: C,
-  resetTrigger: g,
+  onTriggerMidnightCron: A,
+  resetTrigger: y,
   activePage: F,
-  onNavigatePage: k,
+  onNavigatePage: w,
   onSwitchWorkspaceRole: H,
-  onOpenInstallModal: D,
-  canViewSuperAdmin: Q = !0,
-  saasOverview: u,
+  onOpenInstallModal: E,
+  canViewSuperAdmin: Y = !0,
+  saasOverview: m,
   novaDashboard: _,
-  onRefreshCommercialData: O
+  onRefreshCommercialData: z
 }) {
-  const [re, K] = r(
+  const [se, G] = r(
     () => qt(window.location.pathname, window.location.search)
-  ), U = F || re, [R, q] = r(""), [w, se] = r("analytics"), [te, X] = r("saas"), [h, j] = r([]), [ne, P] = r([]), [T, G] = r(null), [ie, ee] = r(null), [ve, be] = r(null), [le, ce] = r(() => {
+  ), U = F || se, [I, q] = r(""), [S, ne] = r("analytics"), [Z, X] = r("saas"), [b, j] = r([]), [ae, R] = r([]), [D, V] = r(null), [ee, Q] = r(null), [ve, be] = r(null), [ie, oe] = r(() => {
     try {
       const ue = JSON.parse(localStorage.getItem("digitalsnova_global_pricing") || "null");
-      if (ue) return { ...Ea, ...ue };
+      if (ue) return { ...$a, ...ue };
     } catch {
     }
-    return Ea;
-  }), [ge, v] = r(""), [V, d] = r(() => {
+    return $a;
+  }), [he, re] = r(""), [ge, h] = r(() => {
     try {
       const ue = JSON.parse(localStorage.getItem("digitalsnova_payment_settings") || "null");
       if (ue) return ue;
@@ -7710,9 +7752,9 @@ function gr({
       cardGateway: { provider: "STRIPE", mode: "TEST", publishableKey: "", secretKey: "" },
       localAccounts: { customMethods: [] }
     };
-  }), [z, E] = r(!1), [Z, he] = r(""), Ae = nt(null), B = nt(null), oe = (ue, de = {}) => {
+  }), [u, f] = r(!1), [L, ce] = r(""), Ae = nt(null), B = nt(null), le = (ue, de = {}) => {
     const Pe = Ve[ue] || Ve.overview;
-    q(de.filter || ""), k ? k(Pe.id, de) : K(Pe.id);
+    q(de.filter || ""), w ? w(Pe.id, de) : G(Pe.id);
     try {
       const Ce = de.filter ? `${Pe.path}?filter=${encodeURIComponent(de.filter)}` : Pe.path;
       window.history.pushState(null, "", Ce);
@@ -7721,26 +7763,26 @@ function gr({
     window.dispatchEvent(new CustomEvent("dn-ent-page-changed", { detail: { pageId: Pe.id, meta: Pe, filter: de.filter || "" } }));
   };
   Se(() => {
-    g && oe("overview");
-  }, [g]), Se(() => (document.body.classList.add("dn-superadmin-enterprise-active"), () => {
+    y && le("overview");
+  }, [y]), Se(() => (document.body.classList.add("dn-superadmin-enterprise-active"), () => {
     document.body.classList.remove("dn-superadmin-enterprise-active");
   }), []), Se(() => {
     const ue = (Ce) => {
-      Ce?.detail?.pageId && oe(Ce.detail.pageId, Ce.detail);
+      Ce?.detail?.pageId && le(Ce.detail.pageId, Ce.detail);
     }, de = (Ce) => {
       const qe = Rt(Ce.type, Ce.detail || {});
-      qe?.pageId && (Ce.type === "dn-nova-navigate" && ["analytics", "conversations", "portals"].includes(qe.novaSubpage) && se(qe.novaSubpage), oe(qe.pageId, { filter: qe.filter || "" }));
+      qe?.pageId && (Ce.type === "dn-nova-navigate" && ["analytics", "conversations", "portals"].includes(qe.novaSubpage) && ne(qe.novaSubpage), le(qe.pageId, { filter: qe.filter || "" }));
     }, Pe = () => {
       const Ce = qt(window.location.pathname, window.location.search);
-      k ? k(Ce) : K(Ce);
+      w ? w(Ce) : G(Ce);
     };
     return window.addEventListener("dn-ent-navigate", ue), window.addEventListener("dn-sa-navigate", de), window.addEventListener("dn-nova-navigate", de), window.addEventListener("dn-saas-navigate", de), window.addEventListener("popstate", Pe), () => {
       window.removeEventListener("dn-ent-navigate", ue), window.removeEventListener("dn-sa-navigate", de), window.removeEventListener("dn-nova-navigate", de), window.removeEventListener("dn-saas-navigate", de), window.removeEventListener("popstate", Pe);
     };
-  }, [k]);
+  }, [w]);
   const fe = async () => {
     try {
-      const ue = localStorage.getItem("dn_nova_auth_token") || "", de = ue ? { Authorization: `Bearer ${ue}` } : {}, [Pe, Ce, qe, mt, ut, pt, $] = await Promise.all([
+      const ue = localStorage.getItem("dn_nova_auth_token") || "", de = ue ? { Authorization: `Bearer ${ue}` } : {}, [Pe, Ce, qe, mt, ut, pt, O] = await Promise.all([
         fetch("/api/nova-saas.php?action=sa_commercial_overview", { headers: de, credentials: "include" }).then((pe) => pe.ok ? pe.json() : null).catch(() => null),
         fetch("/api/nova-saas.php?action=sa_notifications_list", { headers: de, credentials: "include" }).then((pe) => pe.ok ? pe.json() : null).catch(() => null),
         fetch("/api/nova-saas.php?action=sa_usage_costs", { headers: de, credentials: "include" }).then((pe) => pe.ok ? pe.json() : null).catch(() => null),
@@ -7749,7 +7791,7 @@ function gr({
         fetch("/api/nova-ai.php?action=admin_dashboard", { headers: de, credentials: "include" }).then((pe) => pe.ok ? pe.json() : null).catch(() => null),
         fetch("/api/sync.php?action=get_all", { headers: de, credentials: "include", cache: "no-store" }).then((pe) => pe.ok ? pe.json() : null).catch(() => null)
       ]);
-      if ($ && (Array.isArray($.tenants) && j($.tenants), Array.isArray($.password_reset_requests) && P($.password_reset_requests)), pt && pt.success && ee(pt), Pe && Pe.ok) {
+      if (O && (Array.isArray(O.tenants) && j(O.tenants), Array.isArray(O.password_reset_requests) && R(O.password_reset_requests)), pt && pt.success && Q(pt), Pe && Pe.ok) {
         const pe = {
           ...Pe,
           notifications: Ce && Array.isArray(Ce.notifications) ? Ce.notifications : Pe.notifications || [],
@@ -7759,8 +7801,8 @@ function gr({
           customers: ut && Array.isArray(ut.customers) ? ut.customers : Pe.customers || [],
           unreadCount: Ce && Ce.unreadCount !== void 0 ? Ce.unreadCount : Number(Pe.commercialMetrics?.unreadNotifications || 0)
         };
-        G(pe);
-        const ra = Array.isArray($?.password_reset_requests) ? $.password_reset_requests.filter((ni) => ni?.status === "PENDING").length : 0;
+        V(pe);
+        const ra = Array.isArray(O?.password_reset_requests) ? O.password_reset_requests.filter((ni) => ni?.status === "PENDING").length : 0;
         window.dispatchEvent(new CustomEvent("dn-ent-telemetry-updated", { detail: { ...pe, pendingResetCount: ra } }));
       }
     } catch {
@@ -7768,7 +7810,7 @@ function gr({
   };
   Se(() => {
     fetch("/api/sync.php?action=get_pricing_plans").then((de) => de.json()).then((de) => {
-      de?.plans && ce((Pe) => ({ ...Pe, ...de.plans }));
+      de?.plans && oe((Pe) => ({ ...Pe, ...de.plans }));
     }).catch(() => {
     });
     const ue = localStorage.getItem("dn_nova_auth_token") || "";
@@ -7776,74 +7818,74 @@ function gr({
       credentials: "include",
       headers: ue ? { Authorization: `Bearer ${ue}` } : {}
     }).then((de) => de.json()).then((de) => {
-      de?.success && de.settings && d(de.settings);
+      de?.success && de.settings && h(de.settings);
     }).catch(() => {
     }), fe();
   }, []);
-  const Y = T || u, Re = ie || _, J = () => {
-    fe(), O && O();
+  const K = D || m, Re = ee || _, J = () => {
+    fe(), z && z();
   }, _e = Ne(
-    () => br(n, h),
-    [n, h]
-  ), ze = Array.isArray(c) ? c : [], We = Array.isArray(l) ? l : [], je = Ne(() => {
+    () => br(n, b),
+    [n, b]
+  ), ze = Array.isArray(d) ? d : [], We = Array.isArray(l) ? l : [], je = Ne(() => {
     const ue = /* @__PURE__ */ new Map();
-    return [...Array.isArray(i) ? i : [], ...ne].forEach((de) => {
+    return [...Array.isArray(i) ? i : [], ...ae].forEach((de) => {
       de && de.id && !ue.has(de.id) && ue.set(de.id, de);
     }), Array.from(ue.values());
-  }, [i, ne]), Be = je.filter((ue) => ue?.status === "PENDING").length, De = Ve[U] || Ve.overview, Oe = Ne(() => U === "platform-security-audit" && te === "saas" ? "security" : hr.includes(U) ? null : De.saasModule || null, [U, De, te]), L = Ne(() => U === "platform-security-audit" && te === "nova" ? "security" : U === "nova-analytics" ? w : De.novaSubpage || null, [U, De, te, w]);
+  }, [i, ae]), Be = je.filter((ue) => ue?.status === "PENDING").length, De = Ve[U] || Ve.overview, Oe = Ne(() => U === "platform-security-audit" && Z === "saas" ? "security" : hr.includes(U) ? null : De.saasModule || null, [U, De, Z]), $ = Ne(() => U === "platform-security-audit" && Z === "nova" ? "security" : U === "nova-analytics" ? S : De.novaSubpage || null, [U, De, Z, S]);
   Se(() => {
     Oe && Ae.current && typeof window.dsMountNovaSaasSuperAdmin == "function" && window.dsMountNovaSaasSuperAdmin(
       Ae.current,
       Oe,
       (ue) => {
         const de = Rt("dn-saas-navigate", { module: ue });
-        de?.pageId && oe(de.pageId);
+        de?.pageId && le(de.pageId);
       },
-      { embedded: !0, filter: R || "" }
+      { embedded: !0, filter: I || "" }
     );
-  }, [Oe, R]), Se(() => {
-    L && B.current && typeof window.dsMountNovaSuperAdminSection == "function" && window.dsMountNovaSuperAdminSection(
+  }, [Oe, I]), Se(() => {
+    $ && B.current && typeof window.dsMountNovaSuperAdminSection == "function" && window.dsMountNovaSuperAdminSection(
       B.current,
-      L,
+      $,
       (ue) => {
         if (["analytics", "conversations", "portals"].includes(ue)) {
-          se(ue), oe("nova-analytics");
+          ne(ue), le("nova-analytics");
           return;
         }
         const de = Rt("dn-nova-navigate", { subpage: ue });
-        de?.pageId && oe(de.pageId);
+        de?.pageId && le(de.pageId);
       },
       { embedded: !0 }
     );
-  }, [L]);
-  const S = async (ue) => {
+  }, [$]);
+  const C = async (ue) => {
     ue.preventDefault();
     try {
       const de = localStorage.getItem("dn_nova_auth_token") || "";
-      localStorage.setItem("digitalsnova_global_pricing", JSON.stringify(le)), await fetch("/api/sync.php?action=save_pricing_plans", {
+      localStorage.setItem("digitalsnova_global_pricing", JSON.stringify(ie)), await fetch("/api/sync.php?action=save_pricing_plans", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json", ...de ? { Authorization: `Bearer ${de}` } : {} },
-        body: JSON.stringify({ plans: le })
+        body: JSON.stringify({ plans: ie })
       }).catch(() => {
-      }), v("POS & HMS 4-sector pricing saved and synced cleanly."), setTimeout(() => v(""), 3500);
+      }), re("POS & HMS 4-sector pricing saved and synced cleanly."), setTimeout(() => re(""), 3500);
     } catch (de) {
-      v(`Error: ${de.message}`);
+      re(`Error: ${de.message}`);
     }
-  }, ae = async (ue) => {
-    ue.preventDefault(), E(!0);
+  }, te = async (ue) => {
+    ue.preventDefault(), f(!0);
     try {
       const de = localStorage.getItem("dn_nova_auth_token") || "", Ce = await (await fetch("/api/sync.php?action=save_payment_settings", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json", ...de ? { Authorization: `Bearer ${de}` } : {} },
-        body: JSON.stringify({ settings: V })
+        body: JSON.stringify({ settings: ge })
       })).json();
-      localStorage.setItem("digitalsnova_payment_settings", JSON.stringify(V)), he(Ce?.success ? "Payment gateway & local transfer accounts saved." : Ce?.error || "Saved locally."), setTimeout(() => he(""), 3500);
+      localStorage.setItem("digitalsnova_payment_settings", JSON.stringify(ge)), ce(Ce?.success ? "Payment gateway & local transfer accounts saved." : Ce?.error || "Saved locally."), setTimeout(() => ce(""), 3500);
     } catch {
-      localStorage.setItem("digitalsnova_payment_settings", JSON.stringify(V)), he("Saved locally (offline fallback).");
+      localStorage.setItem("digitalsnova_payment_settings", JSON.stringify(ge)), ce("Saved locally (offline fallback).");
     } finally {
-      E(!1);
+      f(!1);
     }
   }, xe = async (ue) => {
     try {
@@ -7853,7 +7895,7 @@ function gr({
         headers: { "Content-Type": "application/json", ...de ? { Authorization: `Bearer ${de}` } : {} },
         credentials: "include",
         body: JSON.stringify({ notificationId: ue })
-      }), O && O();
+      }), z && z();
     } catch {
     }
   }, Le = async () => {
@@ -7864,7 +7906,7 @@ function gr({
         headers: { "Content-Type": "application/json", ...ue ? { Authorization: `Bearer ${ue}` } : {} },
         credentials: "include",
         body: JSON.stringify({ markAll: !0 })
-      }), O && O();
+      }), z && z();
     } catch {
     }
   };
@@ -7873,10 +7915,10 @@ function gr({
       Hi,
       {
         safeTenants: _e,
-        saasOverview: Y,
+        saasOverview: K,
         novaDashboard: Re,
         pendingResetCount: Be,
-        onNavigate: oe,
+        onNavigate: le,
         onRefreshAll: J
       }
     ),
@@ -7885,23 +7927,23 @@ function gr({
       {
         sectorFilter: De.sectorFilter || "ALL",
         safeTenants: _e,
-        onSelectTenant: A,
-        onCreateTenant: y,
-        onUpdateTenant: M,
-        onDeleteTenant: f,
-        onOpenPreview: () => oe("software-preview"),
+        onSelectTenant: P,
+        onCreateTenant: v,
+        onUpdateTenant: T,
+        onDeleteTenant: x,
+        onOpenPreview: () => le("software-preview"),
         onOpenKeyGenerator: (ue) => {
-          be(ue), oe("pos-licenses");
+          be(ue), le("pos-licenses");
         }
       }
     ),
     U === "pos-pricing" && /* @__PURE__ */ e(
       Qi,
       {
-        globalPricing: le,
-        setGlobalPricing: ce,
-        onSaveGlobalPricing: S,
-        notice: ge
+        globalPricing: ie,
+        setGlobalPricing: oe,
+        onSaveGlobalPricing: C,
+        notice: he
       }
     ),
     U === "pos-licenses" && /* @__PURE__ */ e(
@@ -7909,8 +7951,8 @@ function gr({
       {
         safeTenants: _e,
         safeLicenseKeys: ze,
-        onGenerateLicenseKey: x,
-        onToggleLicenseKeyStatus: I,
+        onGenerateLicenseKey: N,
+        onToggleLicenseKeyStatus: M,
         onDeleteLicenseKey: p,
         presetTenant: ve
       }
@@ -7920,26 +7962,26 @@ function gr({
       {
         safeTenants: _e,
         currentTenant: s,
-        onSelectTenant: A,
+        onSelectTenant: P,
         onSwitchWorkspaceRole: H,
-        canViewSuperAdmin: Q
+        canViewSuperAdmin: Y
       }
     ),
-    U === "saas-nova-business" && /* @__PURE__ */ e(Xi, { saasOverview: Y, onNavigate: oe }),
+    U === "saas-nova-business" && /* @__PURE__ */ e(Xi, { saasOverview: K, onNavigate: le }),
     U === "saas-customers" && /* @__PURE__ */ e(
       ir,
       {
-        saasOverview: Y,
+        saasOverview: K,
         onRefreshSaas: J,
-        onNavigate: oe
+        onNavigate: le
       }
     ),
     U === "saas-create-customer" && /* @__PURE__ */ e(
       rr,
       {
-        saasOverview: Y,
+        saasOverview: K,
         onRefreshSaas: J,
-        onNavigate: oe
+        onNavigate: le
       }
     ),
     U === "saas-licenses" && /* @__PURE__ */ e(dr, { onRefreshSaas: J }),
@@ -7948,30 +7990,30 @@ function gr({
     U === "saas-assistants" && /* @__PURE__ */ e(
       ur,
       {
-        saasOverview: Y,
+        saasOverview: K,
         onRefreshSaas: J
       }
     ),
     U === "saas-installations" && /* @__PURE__ */ e(pr, {}),
     U === "platform-support-access" && /* @__PURE__ */ e(lr, {}),
-    U === "finance-expenses" && /* @__PURE__ */ e(Zi, { saasOverview: Y, onRefreshSaas: J }),
+    U === "finance-expenses" && /* @__PURE__ */ e(Zi, { saasOverview: K, onRefreshSaas: J }),
     U === "finance-gateway" && /* @__PURE__ */ e(
       er,
       {
-        paymentSettings: V,
-        setPaymentSettings: d,
-        onSavePaymentSettings: ae,
-        savingPayment: z,
-        notice: Z
+        paymentSettings: ge,
+        setPaymentSettings: h,
+        onSavePaymentSettings: te,
+        savingPayment: u,
+        notice: L
       }
     ),
     U === "platform-support-notifications" && /* @__PURE__ */ e(
       Gi,
       {
-        saasNotifications: Y?.notifications || Y?.recentNotifications || [],
-        saasUnreadCount: Number(Y?.commercialMetrics?.unreadNotifications || 0),
+        saasNotifications: K?.notifications || K?.recentNotifications || [],
+        saasUnreadCount: Number(K?.commercialMetrics?.unreadNotifications || 0),
         passwordResetRequests: je,
-        onResolvePasswordReset: N,
+        onResolvePasswordReset: k,
         onMarkSaasNotificationRead: async (ue) => {
           await xe(ue), fe();
         },
@@ -7979,19 +8021,19 @@ function gr({
           await Le(), fe();
         },
         onRefreshSaas: J,
-        onOpenSaaSSupportModule: () => oe("saas-customers")
+        onOpenSaaSSupportModule: () => le("saas-customers")
       }
     ),
-    U === "platform-webhooks-cron" && /* @__PURE__ */ e(tr, { safeCronLogs: We, onTriggerMidnightCron: C }),
+    U === "platform-webhooks-cron" && /* @__PURE__ */ e(tr, { safeCronLogs: We, onTriggerMidnightCron: A }),
     U === "platform-backups" && /* @__PURE__ */ e(Ki, { onRefreshAll: J }),
     U === "platform-settings" && /* @__PURE__ */ e(
       ar,
       {
         platformBrand: a,
         onSavePlatformBrand: o,
-        remoteConfig: m,
-        onSaveRemoteConfig: b,
-        onOpenInstallModal: D
+        remoteConfig: c,
+        onSaveRemoteConfig: g,
+        onOpenInstallModal: E
       }
     ),
     Oe && U !== "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
@@ -8006,7 +8048,7 @@ function gr({
       ),
       /* @__PURE__ */ e("div", { id: "dn-nova-saas-superadmin-mount", ref: Ae, className: "dn-ent-embedded w-full min-h-[420px]" })
     ] }),
-    L && U !== "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
+    $ && U !== "platform-security-audit" && /* @__PURE__ */ t("div", { className: "space-y-4", children: [
       /* @__PURE__ */ e(
         Me,
         {
@@ -8022,8 +8064,8 @@ function gr({
             "button",
             {
               type: "button",
-              onClick: () => se(ue.id),
-              className: `px-2.5 py-1 rounded-md font-semibold cursor-pointer ${w === ue.id ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
+              onClick: () => ne(ue.id),
+              className: `px-2.5 py-1 rounded-md font-semibold cursor-pointer ${S === ue.id ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
               children: ue.label
             },
             ue.id
@@ -8045,7 +8087,7 @@ function gr({
               {
                 type: "button",
                 onClick: () => X("saas"),
-                className: `px-3 py-1.5 rounded-md font-semibold cursor-pointer ${te === "saas" ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
+                className: `px-3 py-1.5 rounded-md font-semibold cursor-pointer ${Z === "saas" ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
                 children: "AI SaaS Security & Kill Switch"
               }
             ),
@@ -8054,14 +8096,14 @@ function gr({
               {
                 type: "button",
                 onClick: () => X("nova"),
-                className: `px-3 py-1.5 rounded-md font-semibold cursor-pointer ${te === "nova" ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
+                className: `px-3 py-1.5 rounded-md font-semibold cursor-pointer ${Z === "nova" ? "bg-white dark:bg-slate-900 text-[#5145E5] shadow-xs" : "text-slate-600 dark:text-slate-300"}`,
                 children: "NOVA AI Audit Logs"
               }
             )
           ] })
         }
       ),
-      te === "saas" ? /* @__PURE__ */ e("div", { id: "dn-nova-saas-superadmin-mount", ref: Ae, className: "dn-ent-embedded w-full min-h-[420px]" }) : /* @__PURE__ */ e("div", { id: "dn-nova-superadmin-mount", ref: B, className: "dn-ent-embedded w-full min-h-[420px]" })
+      Z === "saas" ? /* @__PURE__ */ e("div", { id: "dn-nova-saas-superadmin-mount", ref: Ae, className: "dn-ent-embedded w-full min-h-[420px]" }) : /* @__PURE__ */ e("div", { id: "dn-nova-superadmin-mount", ref: B, className: "dn-ent-embedded w-full min-h-[420px]" })
     ] })
   ] });
 }
@@ -8070,56 +8112,56 @@ function st({
   isStaffShell: n = !1,
   brandTitle: s = "DigitalsNova",
   brandSub: l = "Cloud POS",
-  brandMark: c = "DN",
+  brandMark: d = "DN",
   navGroups: i = [],
-  activeNav: m,
-  onSelectNav: b,
+  activeNav: c,
+  onSelectNav: g,
   breadcrumbRoot: o = "Portal",
-  activeNavLabel: A = "Overview",
-  roleLabel: y = "Business Admin",
-  currentUser: M,
-  tenant: f,
-  activeRole: N,
-  canViewClinicAdmin: x,
-  canViewSuperAdmin: I,
+  activeNavLabel: P = "Overview",
+  roleLabel: v = "Business Admin",
+  currentUser: T,
+  tenant: x,
+  activeRole: k,
+  canViewClinicAdmin: N,
+  canViewSuperAdmin: M,
   onSwitchRole: p,
-  branches: C = [],
-  activeBranchId: g = "ALL",
+  branches: A = [],
+  activeBranchId: y = "ALL",
   onChangeBranch: F,
-  isOnline: k = !0,
+  isOnline: w = !0,
   offlineQueueCount: H = 0,
-  onSyncOffline: D,
-  pendingAlertsCount: Q = 0,
-  discountRequests: u = [],
+  onSyncOffline: E,
+  pendingAlertsCount: Y = 0,
+  discountRequests: m = [],
   passwordResetRequests: _ = [],
-  theme: O = "light",
-  onToggleTheme: re,
-  onOpenScannerModal: K,
+  theme: z = "light",
+  onToggleTheme: se,
+  onOpenScannerModal: G,
   onOpenProfileModal: U,
-  onOpenInstallModal: R,
+  onOpenInstallModal: I,
   onLogout: q,
-  quickSearchItems: w = [],
-  children: se
+  quickSearchItems: S = [],
+  children: ne
 }) {
-  const [te, X] = r(!1), [h, j] = r(!1), [ne, P] = r(!1), [T, G] = r(""), [ie, ee] = r(!1), [ve, be] = r(!1);
+  const [Z, X] = r(!1), [b, j] = r(!1), [ae, R] = r(!1), [D, V] = r(""), [ee, Q] = r(!1), [ve, be] = r(!1);
   Se(() => {
-    const d = (z) => {
-      (z.ctrlKey || z.metaKey) && z.key.toLowerCase() === "k" ? (z.preventDefault(), P((E) => !E)) : z.key === "Escape" && (P(!1), ee(!1), be(!1), X(!1));
+    const h = (u) => {
+      (u.ctrlKey || u.metaKey) && u.key.toLowerCase() === "k" ? (u.preventDefault(), R((f) => !f)) : u.key === "Escape" && (R(!1), Q(!1), be(!1), X(!1));
     };
-    return window.addEventListener("keydown", d), () => window.removeEventListener("keydown", d);
+    return window.addEventListener("keydown", h), () => window.removeEventListener("keydown", h);
   }, []);
-  const le = (w || []).filter((d) => {
-    if (!T.trim()) return !0;
-    const z = T.toLowerCase();
-    return `${d.label || ""} ${d.sub || ""} ${d.group || ""}`.toLowerCase().includes(z);
-  }).slice(0, 12), ce = String(M?.name || M?.username || "DN").split(/\s+/).slice(0, 2).map((d) => d[0] || "").join("").toUpperCase() || "DN", ge = (u || []).filter((d) => d?.status === "PENDING"), v = (_ || []).filter((d) => d?.status === "PENDING"), V = Q || ge.length + v.length;
-  return /* @__PURE__ */ t("div", { className: `dn12-root ${a} ${O === "dark" ? "dn12-dark" : ""}`, children: [
-    /* @__PURE__ */ e("div", { className: `dn12-backdrop ${te ? "dn12-show" : ""}`, onClick: () => X(!1) }),
-    /* @__PURE__ */ t("div", { className: `dn12-shell ${n ? "dn12-staff-shell" : ""} ${h ? "dn12-collapsed" : ""}`, children: [
-      /* @__PURE__ */ t("aside", { className: `dn12-sidebar ${te ? "dn12-mobile-open" : ""}`, children: [
+  const ie = (S || []).filter((h) => {
+    if (!D.trim()) return !0;
+    const u = D.toLowerCase();
+    return `${h.label || ""} ${h.sub || ""} ${h.group || ""}`.toLowerCase().includes(u);
+  }).slice(0, 12), oe = String(T?.name || T?.username || "DN").split(/\s+/).slice(0, 2).map((h) => h[0] || "").join("").toUpperCase() || "DN", he = (m || []).filter((h) => h?.status === "PENDING"), re = (_ || []).filter((h) => h?.status === "PENDING"), ge = Y || he.length + re.length;
+  return /* @__PURE__ */ t("div", { className: `dn12-root ${a} ${z === "dark" ? "dn12-dark" : ""}`, children: [
+    /* @__PURE__ */ e("div", { className: `dn12-backdrop ${Z ? "dn12-show" : ""}`, onClick: () => X(!1) }),
+    /* @__PURE__ */ t("div", { className: `dn12-shell ${n ? "dn12-staff-shell" : ""} ${b ? "dn12-collapsed" : ""}`, children: [
+      /* @__PURE__ */ t("aside", { className: `dn12-sidebar ${Z ? "dn12-mobile-open" : ""}`, children: [
         /* @__PURE__ */ t("div", { className: "dn12-brand", children: [
-          /* @__PURE__ */ e("div", { className: "dn12-brand-mark", children: c }),
-          !h && /* @__PURE__ */ t("div", { style: { minWidth: 0, flex: 1 }, children: [
+          /* @__PURE__ */ e("div", { className: "dn12-brand-mark", children: d }),
+          !b && /* @__PURE__ */ t("div", { style: { minWidth: 0, flex: 1 }, children: [
             /* @__PURE__ */ e("div", { className: "dn12-brand-title", children: s }),
             /* @__PURE__ */ e("div", { className: "dn12-brand-sub", children: l })
           ] }),
@@ -8135,53 +8177,53 @@ function st({
             }
           )
         ] }),
-        /* @__PURE__ */ e("nav", { className: "dn12-nav", children: i.map((d, z) => /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 2, marginTop: z > 0 ? 8 : 0 }, children: [
-          !h && d.label && /* @__PURE__ */ e("div", { className: "dn12-nav-group-label", children: d.label }),
-          (d.items || []).map((E) => {
-            const Z = E.icon, he = m === E.id;
+        /* @__PURE__ */ e("nav", { className: "dn12-nav", children: i.map((h, u) => /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 2, marginTop: u > 0 ? 8 : 0 }, children: [
+          !b && h.label && /* @__PURE__ */ e("div", { className: "dn12-nav-group-label", children: h.label }),
+          (h.items || []).map((f) => {
+            const L = f.icon, ce = c === f.id;
             return /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  b(E.id), X(!1);
+                  g(f.id), X(!1);
                 },
-                className: `dn12-nav-btn ${he ? "dn12-active" : ""}`,
-                title: h ? E.label : void 0,
+                className: `dn12-nav-btn ${ce ? "dn12-active" : ""}`,
+                title: b ? f.label : void 0,
                 children: [
-                  Z && /* @__PURE__ */ e(Z, { className: "w-4 h-4 shrink-0" }),
-                  !h && /* @__PURE__ */ e("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: E.label }),
-                  !h && E.badge ? /* @__PURE__ */ e("span", { className: "dn12-nav-badge", children: E.badge }) : null
+                  L && /* @__PURE__ */ e(L, { className: "w-4 h-4 shrink-0" }),
+                  !b && /* @__PURE__ */ e("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: f.label }),
+                  !b && f.badge ? /* @__PURE__ */ e("span", { className: "dn12-nav-badge", children: f.badge }) : null
                 ]
               },
-              E.id
+              f.id
             );
           })
-        ] }, d.label || z)) }),
+        ] }, h.label || u)) }),
         /* @__PURE__ */ t("div", { className: "dn12-sidebar-foot", children: [
           /* @__PURE__ */ t(
             "button",
             {
               type: "button",
-              onClick: D,
+              onClick: E,
               className: "dn12-sync-pill",
               title: "Click to sync offline records",
               children: [
                 /* @__PURE__ */ t("span", { style: { display: "inline-flex", alignItems: "center", gap: 8 }, children: [
-                  /* @__PURE__ */ e("span", { className: `dn12-dot ${k ? H > 0 ? "dn12-dot-warn" : "dn12-dot-good" : "dn12-dot-warn"}` }),
-                  !h && /* @__PURE__ */ e("span", { children: k ? H > 0 ? `Syncing (${H})` : "Online · Synced" : `Offline (${H})` })
+                  /* @__PURE__ */ e("span", { className: `dn12-dot ${w ? H > 0 ? "dn12-dot-warn" : "dn12-dot-good" : "dn12-dot-warn"}` }),
+                  !b && /* @__PURE__ */ e("span", { children: w ? H > 0 ? `Syncing (${H})` : "Online · Synced" : `Offline (${H})` })
                 ] }),
-                !h && /* @__PURE__ */ e(At, { className: "w-3.5 h-3.5 opacity-75" })
+                !b && /* @__PURE__ */ e(At, { className: "w-3.5 h-3.5 opacity-75" })
               ]
             }
           ),
-          !h && /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px", fontSize: 11.5, color: "#94a3b8" }, children: [
-            /* @__PURE__ */ e("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: M?.name || M?.username || "Workspace User" }),
+          !b && /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px", fontSize: 11.5, color: "#94a3b8" }, children: [
+            /* @__PURE__ */ e("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: T?.name || T?.username || "Workspace User" }),
             /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
-                onClick: () => j((d) => !d),
+                onClick: () => j((h) => !h),
                 style: { background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 11 },
                 title: "Collapse sidebar",
                 children: "‹›"
@@ -8200,62 +8242,62 @@ function st({
                 onClick: () => X(!0),
                 className: "dn12-icon-btn dn12-mobile-only",
                 "aria-label": "Open menu",
-                children: /* @__PURE__ */ e(ha, { className: "w-4 h-4" })
+                children: /* @__PURE__ */ e(ba, { className: "w-4 h-4" })
               }
             ),
             /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
-                onClick: () => j((d) => !d),
+                onClick: () => j((h) => !h),
                 className: "dn12-icon-btn dn12-desktop-only",
                 title: "Toggle sidebar",
                 "aria-label": "Toggle sidebar",
-                children: /* @__PURE__ */ e(ha, { className: "w-4 h-4" })
+                children: /* @__PURE__ */ e(ba, { className: "w-4 h-4" })
               }
             ),
             /* @__PURE__ */ t("div", { className: "dn12-breadcrumb", children: [
               /* @__PURE__ */ e("span", { children: o }),
               /* @__PURE__ */ e(Tt, { className: "w-3.5 h-3.5 shrink-0" }),
-              /* @__PURE__ */ e("strong", { children: A })
+              /* @__PURE__ */ e("strong", { children: P })
             ] })
           ] }),
           /* @__PURE__ */ t("div", { className: "dn12-topbar-right", children: [
-            C.length > 1 && F && /* @__PURE__ */ t(
+            A.length > 1 && F && /* @__PURE__ */ t(
               "select",
               {
-                value: g,
-                onChange: (d) => F(d.target.value),
+                value: y,
+                onChange: (h) => F(h.target.value),
                 className: "dn12-select hidden sm:block",
                 style: { width: "auto", minWidth: 135, height: 34, fontSize: 12 },
                 "aria-label": "Active Branch",
                 children: [
                   /* @__PURE__ */ e("option", { value: "ALL", children: "All Branches" }),
-                  C.map((d) => /* @__PURE__ */ e("option", { value: d.id, children: d.name }, d.id))
+                  A.map((h) => /* @__PURE__ */ e("option", { value: h.id, children: h.name }, h.id))
                 ]
               }
             ),
-            /* @__PURE__ */ t("button", { type: "button", onClick: () => P(!0), className: "dn12-search-trigger", children: [
+            /* @__PURE__ */ t("button", { type: "button", onClick: () => R(!0), className: "dn12-search-trigger", children: [
               /* @__PURE__ */ t("span", { style: { display: "inline-flex", alignItems: "center", gap: 7 }, children: [
                 /* @__PURE__ */ e(tt, { className: "w-3.5 h-3.5" }),
                 /* @__PURE__ */ e("span", { children: "Search..." })
               ] }),
               /* @__PURE__ */ e("kbd", { children: "Ctrl K" })
             ] }),
-            x && p && /* @__PURE__ */ t(
+            N && p && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => p(N === "STAFF" ? "CLINIC_ADMIN" : "STAFF"),
+                onClick: () => p(k === "STAFF" ? "CLINIC_ADMIN" : "STAFF"),
                 className: "dn12-btn dn12-btn-sm hidden sm:inline-flex",
                 title: "Switch between Admin & Staff POS view",
                 children: [
-                  /* @__PURE__ */ e(Ua, { className: "w-3.5 h-3.5" }),
-                  /* @__PURE__ */ e("span", { children: N === "STAFF" ? "Admin View" : "Frontline POS" })
+                  /* @__PURE__ */ e(Wa, { className: "w-3.5 h-3.5" }),
+                  /* @__PURE__ */ e("span", { children: k === "STAFF" ? "Admin View" : "Frontline POS" })
                 ]
               }
             ),
-            I && p && /* @__PURE__ */ t(
+            M && p && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
@@ -8268,13 +8310,13 @@ function st({
                 ]
               }
             ),
-            /* @__PURE__ */ e("span", { className: "dn12-role-chip hidden md:inline-flex", children: y }),
-            K && /* @__PURE__ */ e("button", { type: "button", onClick: K, className: "dn12-icon-btn", title: "Pair Wireless Mobile Scanner", children: /* @__PURE__ */ e(xs, { className: "w-4 h-4" }) }),
-            R && /* @__PURE__ */ e("button", { type: "button", onClick: R, className: "dn12-icon-btn hidden sm:inline-grid", title: "Install App / PWA", children: /* @__PURE__ */ e(Qe, { className: "w-4 h-4" }) }),
+            /* @__PURE__ */ e("span", { className: "dn12-role-chip hidden md:inline-flex", children: v }),
+            G && /* @__PURE__ */ e("button", { type: "button", onClick: G, className: "dn12-icon-btn", title: "Pair Wireless Mobile Scanner", children: /* @__PURE__ */ e(xs, { className: "w-4 h-4" }) }),
+            I && /* @__PURE__ */ e("button", { type: "button", onClick: I, className: "dn12-icon-btn hidden sm:inline-grid", title: "Install App / PWA", children: /* @__PURE__ */ e(Qe, { className: "w-4 h-4" }) }),
             /* @__PURE__ */ t("div", { style: { position: "relative" }, children: [
-              /* @__PURE__ */ t("button", { type: "button", onClick: () => ee((d) => !d), className: "dn12-icon-btn", title: "Alerts & Approvals", children: [
+              /* @__PURE__ */ t("button", { type: "button", onClick: () => Q((h) => !h), className: "dn12-icon-btn", title: "Alerts & Approvals", children: [
                 /* @__PURE__ */ e(Mt, { className: "w-4 h-4" }),
-                V > 0 && /* @__PURE__ */ e(
+                ge > 0 && /* @__PURE__ */ e(
                   "span",
                   {
                     style: {
@@ -8292,38 +8334,38 @@ function st({
                       placeItems: "center",
                       padding: "0 4px"
                     },
-                    children: V
+                    children: ge
                   }
                 )
               ] }),
-              ie && /* @__PURE__ */ t("div", { className: "dn12-card", style: { position: "absolute", right: 0, top: 44, width: 310, zIndex: 60, padding: 14, boxShadow: "var(--shadow-md)" }, children: [
+              ee && /* @__PURE__ */ t("div", { className: "dn12-card", style: { position: "absolute", right: 0, top: 44, width: 310, zIndex: 60, padding: 14, boxShadow: "var(--shadow-md)" }, children: [
                 /* @__PURE__ */ t("div", { style: { fontWeight: 700, fontSize: 13, marginBottom: 8 }, children: [
                   "Workspace Alerts (",
-                  V,
+                  ge,
                   ")"
                 ] }),
-                V === 0 ? /* @__PURE__ */ e("div", { style: { fontSize: 12, color: "var(--muted)" }, children: "No pending approvals or reset requests." }) : /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 8, fontSize: 12 }, children: [
-                  ge.map((d) => /* @__PURE__ */ t("div", { style: { padding: 8, borderRadius: 8, background: "var(--surface-alt)", border: "1px solid var(--border)" }, children: [
+                ge === 0 ? /* @__PURE__ */ e("div", { style: { fontSize: 12, color: "var(--muted)" }, children: "No pending approvals or reset requests." }) : /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 8, fontSize: 12 }, children: [
+                  he.map((h) => /* @__PURE__ */ t("div", { style: { padding: 8, borderRadius: 8, background: "var(--surface-alt)", border: "1px solid var(--border)" }, children: [
                     "Discount request by ",
-                    /* @__PURE__ */ e("strong", { children: d.cashierName || "Staff" }),
+                    /* @__PURE__ */ e("strong", { children: h.cashierName || "Staff" }),
                     " (",
-                    d.discountPercent || d.amount,
+                    h.discountPercent || h.amount,
                     "%)"
-                  ] }, d.id)),
-                  v.map((d) => /* @__PURE__ */ t("div", { style: { padding: 8, borderRadius: 8, background: "var(--surface-alt)", border: "1px solid var(--border)" }, children: [
+                  ] }, h.id)),
+                  re.map((h) => /* @__PURE__ */ t("div", { style: { padding: 8, borderRadius: 8, background: "var(--surface-alt)", border: "1px solid var(--border)" }, children: [
                     "Password reset requested for ",
-                    /* @__PURE__ */ e("strong", { children: d.username })
-                  ] }, d.id))
+                    /* @__PURE__ */ e("strong", { children: h.username })
+                  ] }, h.id))
                 ] })
               ] })
             ] }),
-            re && /* @__PURE__ */ e("button", { type: "button", onClick: re, className: "dn12-icon-btn", title: "Toggle light/dark theme", children: O === "dark" ? /* @__PURE__ */ e(ya, { className: "w-4 h-4" }) : /* @__PURE__ */ e(ga, { className: "w-4 h-4" }) }),
+            se && /* @__PURE__ */ e("button", { type: "button", onClick: se, className: "dn12-icon-btn", title: "Toggle light/dark theme", children: z === "dark" ? /* @__PURE__ */ e(fa, { className: "w-4 h-4" }) : /* @__PURE__ */ e(ya, { className: "w-4 h-4" }) }),
             /* @__PURE__ */ t("div", { style: { position: "relative" }, children: [
               /* @__PURE__ */ t(
                 "button",
                 {
                   type: "button",
-                  onClick: () => be((d) => !d),
+                  onClick: () => be((h) => !h),
                   style: {
                     height: 36,
                     padding: "0 10px 0 5px",
@@ -8339,18 +8381,18 @@ function st({
                     fontWeight: 600
                   },
                   children: [
-                    /* @__PURE__ */ e("span", { style: { width: 26, height: 26, borderRadius: 999, background: "var(--accent)", color: "#fff", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700 }, children: ce }),
-                    /* @__PURE__ */ e("span", { className: "hidden lg:inline", children: M?.name?.split(" ")[0] || "Account" })
+                    /* @__PURE__ */ e("span", { style: { width: 26, height: 26, borderRadius: 999, background: "var(--accent)", color: "#fff", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700 }, children: oe }),
+                    /* @__PURE__ */ e("span", { className: "hidden lg:inline", children: T?.name?.split(" ")[0] || "Account" })
                   ]
                 }
               ),
               ve && /* @__PURE__ */ t("div", { className: "dn12-card", style: { position: "absolute", right: 0, top: 44, width: 230, zIndex: 60, padding: 10, boxShadow: "var(--shadow-md)" }, children: [
                 /* @__PURE__ */ t("div", { style: { padding: "6px 8px 10px 8px", borderBottom: "1px solid var(--border)", marginBottom: 6 }, children: [
-                  /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 13 }, children: M?.name || M?.username }),
+                  /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 13 }, children: T?.name || T?.username }),
                   /* @__PURE__ */ t("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: [
-                    f?.name || "DigitalsNova",
+                    x?.name || "DigitalsNova",
                     " · ",
-                    y
+                    v
                   ] })
                 ] }),
                 U && /* @__PURE__ */ t(
@@ -8363,7 +8405,7 @@ function st({
                     className: "dn12-btn",
                     style: { width: "100%", justifyContent: "flex-start", border: "none", marginBottom: 4 },
                     children: [
-                      /* @__PURE__ */ e(Ma, { className: "w-4 h-4" }),
+                      /* @__PURE__ */ e(Ta, { className: "w-4 h-4" }),
                       /* @__PURE__ */ e("span", { children: "Account & Branding" })
                     ]
                   }
@@ -8378,7 +8420,7 @@ function st({
                     className: "dn12-btn",
                     style: { width: "100%", justifyContent: "flex-start", border: "none", color: "var(--bad)" },
                     children: [
-                      /* @__PURE__ */ e(Ca, { className: "w-4 h-4" }),
+                      /* @__PURE__ */ e(Aa, { className: "w-4 h-4" }),
                       /* @__PURE__ */ e("span", { children: "Sign Out" })
                     ]
                   }
@@ -8387,44 +8429,44 @@ function st({
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ e("main", { className: "dn12-content", children: se })
+        /* @__PURE__ */ e("main", { className: "dn12-content", children: ne })
       ] })
     ] }),
-    ne && /* @__PURE__ */ e(
+    ae && /* @__PURE__ */ e(
       "div",
       {
         style: { position: "fixed", inset: 0, background: "rgba(15, 23, 42, 0.58)", zIndex: 90, display: "grid", placeItems: "start center", paddingTop: 90 },
-        onClick: () => P(!1),
-        children: /* @__PURE__ */ t("div", { className: "dn12-card", style: { width: "92%", maxWidth: 520, padding: 14 }, onClick: (d) => d.stopPropagation(), children: [
+        onClick: () => R(!1),
+        children: /* @__PURE__ */ t("div", { className: "dn12-card", style: { width: "92%", maxWidth: 520, padding: 14 }, onClick: (h) => h.stopPropagation(), children: [
           /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 8, paddingBottom: 10, borderBottom: "1px solid var(--border)" }, children: [
             /* @__PURE__ */ e(tt, { className: "w-4 h-4", style: { color: "var(--muted)" } }),
             /* @__PURE__ */ e(
               "input",
               {
                 autoFocus: !0,
-                value: T,
-                onChange: (d) => G(d.target.value),
+                value: D,
+                onChange: (h) => V(h.target.value),
                 placeholder: "Jump to module, item, patient, or action...",
                 style: { border: "none", outline: "none", background: "transparent", width: "100%", fontSize: 13.5, color: "var(--ink)" }
               }
             ),
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => P(!1), className: "dn12-icon-btn", style: { width: 28, height: 28 }, children: /* @__PURE__ */ e(wt, { className: "w-3.5 h-3.5" }) })
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => R(!1), className: "dn12-icon-btn", style: { width: 28, height: 28 }, children: /* @__PURE__ */ e(wt, { className: "w-3.5 h-3.5" }) })
           ] }),
-          /* @__PURE__ */ e("div", { style: { marginTop: 8, maxHeight: 300, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }, children: le.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 16, textAlign: "center", fontSize: 12.5, color: "var(--muted)" }, children: "No matching module or record found." }) : le.map((d, z) => /* @__PURE__ */ t(
+          /* @__PURE__ */ e("div", { style: { marginTop: 8, maxHeight: 300, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }, children: ie.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 16, textAlign: "center", fontSize: 12.5, color: "var(--muted)" }, children: "No matching module or record found." }) : ie.map((h, u) => /* @__PURE__ */ t(
             "button",
             {
               type: "button",
               onClick: () => {
-                d.onRun && d.onRun(), P(!1), G("");
+                h.onRun && h.onRun(), R(!1), V("");
               },
               className: "dn12-btn",
               style: { width: "100%", justifyContent: "space-between", border: "none", height: 38 },
               children: [
-                /* @__PURE__ */ e("span", { style: { fontWeight: 600 }, children: d.label }),
-                /* @__PURE__ */ e("span", { style: { fontSize: 11.5, color: "var(--muted)" }, children: d.sub || d.group })
+                /* @__PURE__ */ e("span", { style: { fontWeight: 600 }, children: h.label }),
+                /* @__PURE__ */ e("span", { style: { fontSize: 11.5, color: "var(--muted)" }, children: h.sub || h.group })
               ]
             },
-            z
+            u
           )) })
         ] })
       }
@@ -8439,7 +8481,7 @@ function et(a) {
   const n = Number(a || 0);
   return Math.abs(n) >= 1e6 ? "Rs " + (n / 1e6).toFixed(2) + "M" : Math.abs(n) >= 1e4 ? "Rs " + (n / 1e3).toFixed(1) + "k" : "Rs " + Math.round(n).toLocaleString();
 }
-function Te({ label: a, value: n, sub: s, icon: l, badge: c, onClick: i }) {
+function Te({ label: a, value: n, sub: s, icon: l, badge: d, onClick: i }) {
   return /* @__PURE__ */ t(
     "div",
     {
@@ -8466,16 +8508,16 @@ function Te({ label: a, value: n, sub: s, icon: l, badge: c, onClick: i }) {
           )
         ] }),
         /* @__PURE__ */ e("div", { className: "dn12-kpi-val", children: n }),
-        (s || c) && /* @__PURE__ */ t("div", { className: "dn12-kpi-foot", children: [
-          c,
+        (s || d) && /* @__PURE__ */ t("div", { className: "dn12-kpi-foot", children: [
+          d,
           s && /* @__PURE__ */ e("span", { children: s })
         ] })
       ]
     }
   );
 }
-function ea({ title: a, subtitle: n, series: s = [], primaryLabel: l = "Actual", secondaryLabel: c = "Baseline" }) {
-  const i = Math.max(1, ...s.flatMap((m) => [Number(m.a || 0), Number(m.b || 0)]));
+function ea({ title: a, subtitle: n, series: s = [], primaryLabel: l = "Actual", secondaryLabel: d = "Baseline" }) {
+  const i = Math.max(1, ...s.flatMap((c) => [Number(c.a || 0), Number(c.b || 0)]));
   return /* @__PURE__ */ t("div", { className: "dn12-card", children: [
     /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 8 }, children: [
       /* @__PURE__ */ t("div", { children: [
@@ -8489,28 +8531,28 @@ function ea({ title: a, subtitle: n, series: s = [], primaryLabel: l = "Actual",
         ] }),
         /* @__PURE__ */ t("span", { style: { display: "inline-flex", alignItems: "center", gap: 5 }, children: [
           /* @__PURE__ */ e("span", { className: "dn12-dot", style: { background: "#cbd5e1" } }),
-          c
+          d
         ] })
       ] })
     ] }),
-    s.length === 0 ? /* @__PURE__ */ e("div", { style: { height: 170, display: "grid", placeItems: "center", color: "var(--muted)", fontSize: 12.5 }, children: "No transaction history recorded yet for this period." }) : /* @__PURE__ */ e("div", { className: "dn12-bars", children: s.map((m, b) => {
-      const o = Math.max(4, Math.round(Number(m.a || 0) / i * 130)), A = Math.max(4, Math.round(Number(m.b || 0) / i * 130));
-      return /* @__PURE__ */ t("div", { className: "dn12-bar-col", title: `${m.label}: ${ye(m.a)}`, children: [
+    s.length === 0 ? /* @__PURE__ */ e("div", { style: { height: 170, display: "grid", placeItems: "center", color: "var(--muted)", fontSize: 12.5 }, children: "No transaction history recorded yet for this period." }) : /* @__PURE__ */ e("div", { className: "dn12-bars", children: s.map((c, g) => {
+      const o = Math.max(4, Math.round(Number(c.a || 0) / i * 130)), P = Math.max(4, Math.round(Number(c.b || 0) / i * 130));
+      return /* @__PURE__ */ t("div", { className: "dn12-bar-col", title: `${c.label}: ${ye(c.a)}`, children: [
         /* @__PURE__ */ t("div", { className: "dn12-bar-pair", children: [
           /* @__PURE__ */ e("div", { className: "dn12-bar dn12-bar-a", style: { height: o } }),
-          /* @__PURE__ */ e("div", { className: "dn12-bar dn12-bar-b", style: { height: A } })
+          /* @__PURE__ */ e("div", { className: "dn12-bar dn12-bar-b", style: { height: P } })
         ] }),
-        /* @__PURE__ */ e("span", { className: "dn12-bar-lbl", children: m.label })
-      ] }, b);
+        /* @__PURE__ */ e("span", { className: "dn12-bar-lbl", children: c.label })
+      ] }, g);
     }) })
   ] });
 }
-function ta({ title: a, subtitle: n, centerValue: s, centerLabel: l, segments: c = [] }) {
-  const i = c.reduce((o, A) => o + Number(A.value || 0), 0);
-  let m = 0;
-  const b = i > 0 ? c.map((o) => {
-    const A = Number(o.value || 0) / i * 100, y = m;
-    return m += A, `${o.color} ${y.toFixed(1)}% ${m.toFixed(1)}%`;
+function ta({ title: a, subtitle: n, centerValue: s, centerLabel: l, segments: d = [] }) {
+  const i = d.reduce((o, P) => o + Number(P.value || 0), 0);
+  let c = 0;
+  const g = i > 0 ? d.map((o) => {
+    const P = Number(o.value || 0) / i * 100, v = c;
+    return c += P, `${o.color} ${v.toFixed(1)}% ${c.toFixed(1)}%`;
   }).join(", ") : "#e2e8f0 0% 100%";
   return /* @__PURE__ */ t("div", { className: "dn12-card", children: [
     /* @__PURE__ */ t("div", { style: { marginBottom: 14 }, children: [
@@ -8518,22 +8560,22 @@ function ta({ title: a, subtitle: n, centerValue: s, centerLabel: l, segments: c
       n && /* @__PURE__ */ e("p", { style: { margin: "3px 0 0 0", fontSize: 12, color: "var(--muted)" }, children: n })
     ] }),
     /* @__PURE__ */ t("div", { className: "dn12-donut-wrap", children: [
-      /* @__PURE__ */ e("div", { className: "dn12-donut-ring", style: { background: `conic-gradient(${b})` }, children: /* @__PURE__ */ t("div", { className: "dn12-donut-hole", children: [
+      /* @__PURE__ */ e("div", { className: "dn12-donut-ring", style: { background: `conic-gradient(${g})` }, children: /* @__PURE__ */ t("div", { className: "dn12-donut-hole", children: [
         /* @__PURE__ */ e("strong", { style: { fontSize: 15, color: "var(--ink)", fontVariantNumeric: "tabular-nums" }, children: s }),
         /* @__PURE__ */ e("span", { style: { fontSize: 10.5, color: "var(--muted)" }, children: l })
       ] }) }),
-      /* @__PURE__ */ e("div", { style: { flex: 1, minWidth: 140, display: "flex", flexDirection: "column", gap: 9 }, children: c.map((o, A) => {
-        const y = i > 0 ? Math.round(Number(o.value || 0) / i * 100) : 0;
+      /* @__PURE__ */ e("div", { style: { flex: 1, minWidth: 140, display: "flex", flexDirection: "column", gap: 9 }, children: d.map((o, P) => {
+        const v = i > 0 ? Math.round(Number(o.value || 0) / i * 100) : 0;
         return /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12.5 }, children: [
           /* @__PURE__ */ t("span", { style: { display: "inline-flex", alignItems: "center", gap: 7, color: "var(--ink-2)" }, children: [
             /* @__PURE__ */ e("span", { className: "dn12-dot", style: { background: o.color } }),
             o.label
           ] }),
           /* @__PURE__ */ t("strong", { style: { fontVariantNumeric: "tabular-nums", color: "var(--ink)" }, children: [
-            y,
+            v,
             "%"
           ] })
-        ] }, A);
+        ] }, P);
       }) })
     ] })
   ] });
@@ -8550,7 +8592,7 @@ function aa({ tone: a = "warn", title: n, description: s, action: l }) {
     l
   ] });
 }
-function Ht({ open: a, title: n, onClose: s, children: l, maxWidth: c = 540 }) {
+function Ht({ open: a, title: n, onClose: s, children: l, maxWidth: d = 540 }) {
   return a ? /* @__PURE__ */ e(
     "div",
     {
@@ -8569,7 +8611,7 @@ function Ht({ open: a, title: n, onClose: s, children: l, maxWidth: c = 540 }) {
         "div",
         {
           className: "dn12-card",
-          style: { width: "100%", maxWidth: c, maxHeight: "90vh", overflowY: "auto", padding: 22 },
+          style: { width: "100%", maxWidth: d, maxHeight: "90vh", overflowY: "auto", padding: 22 },
           onClick: (i) => i.stopPropagation(),
           children: [
             /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid var(--border)" }, children: [
@@ -8584,58 +8626,58 @@ function Ht({ open: a, title: n, onClose: s, children: l, maxWidth: c = 540 }) {
   ) : null;
 }
 function na(a = [], n = [], s = 15e3) {
-  const l = [], c = /* @__PURE__ */ new Date();
+  const l = [], d = /* @__PURE__ */ new Date();
   for (let i = 6; i >= 0; i--) {
-    const m = new Date(c);
-    m.setDate(c.getDate() - i);
-    const b = m.toISOString().slice(0, 10), o = m.toLocaleDateString("en-US", { weekday: "short" });
-    let A = 0;
-    (a || []).forEach((y) => {
-      String(y?.timestamp || y?.createdAt || "").slice(0, 10) === b && (A += Number(y?.netTotal || y?.amountPaidToday || 0));
-    }), A === 0 && (n || []).length > 0 && (n || []).forEach((y) => {
-      (y?.sessions || []).forEach((M) => {
-        String(M?.paidAt || M?.date || "").slice(0, 10) === b && (A += Number(M?.amountPaid || 0));
+    const c = new Date(d);
+    c.setDate(d.getDate() - i);
+    const g = c.toISOString().slice(0, 10), o = c.toLocaleDateString("en-US", { weekday: "short" });
+    let P = 0;
+    (a || []).forEach((v) => {
+      String(v?.timestamp || v?.createdAt || "").slice(0, 10) === g && (P += Number(v?.netTotal || v?.amountPaidToday || 0));
+    }), P === 0 && (n || []).length > 0 && (n || []).forEach((v) => {
+      (v?.sessions || []).forEach((T) => {
+        String(T?.paidAt || T?.date || "").slice(0, 10) === g && (P += Number(T?.amountPaid || 0));
       });
-    }), l.push({ label: o, a: A, b: s });
+    }), l.push({ label: o, a: P, b: s });
   }
   return l;
 }
 function sa(a = [], n = ["#435ac2", "#5b76df", "#94a3b8"]) {
-  let s = 0, l = 0, c = 0;
+  let s = 0, l = 0, d = 0;
   return (a || []).forEach((i) => {
-    const m = Number(i?.amountPaidToday ?? i?.netTotal ?? 0), b = String(i?.paymentMethod || "CASH").toUpperCase();
-    b.includes("CARD") ? l += m : b.includes("BANK") || b.includes("ONLINE") || b.includes("TRANSFER") ? c += m : s += m;
+    const c = Number(i?.amountPaidToday ?? i?.netTotal ?? 0), g = String(i?.paymentMethod || "CASH").toUpperCase();
+    g.includes("CARD") ? l += c : g.includes("BANK") || g.includes("ONLINE") || g.includes("TRANSFER") ? d += c : s += c;
   }), {
-    total: s + l + c,
+    total: s + l + d,
     segments: [
       { label: "Cash", value: s || (a.length === 0 ? 1 : 0), color: n[0] },
       { label: "Card", value: l, color: n[1] },
-      { label: "Bank transfer", value: c, color: n[2] }
+      { label: "Bank transfer", value: d, color: n[2] }
     ]
   };
 }
 function ei(a, n, s) {
-  const l = (o) => `"${String(o ?? "").replace(/"/g, '""')}"`, c = [n.map(l).join(","), ...s.map((o) => o.map(l).join(","))], i = new Blob([c.join(`
-`)], { type: "text/csv;charset=utf-8;" }), m = URL.createObjectURL(i), b = document.createElement("a");
-  b.href = m, b.download = a, document.body.appendChild(b), b.click(), document.body.removeChild(b), URL.revokeObjectURL(m);
+  const l = (o) => `"${String(o ?? "").replace(/"/g, '""')}"`, d = [n.map(l).join(","), ...s.map((o) => o.map(l).join(","))], i = new Blob([d.join(`
+`)], { type: "text/csv;charset=utf-8;" }), c = URL.createObjectURL(i), g = document.createElement("a");
+  g.href = c, g.download = a, document.body.appendChild(g), g.click(), document.body.removeChild(g), URL.revokeObjectURL(c);
 }
 function Fe(a) {
   if (!a) return null;
   const n = new Date(a);
   return Number.isNaN(n.getTime()) ? null : Math.ceil((n.getTime() - Date.now()) / 864e5);
 }
-function Da({
+function La({
   sector: a = "RETAIL_MART",
   inventory: n = [],
   onAddStock: s,
   onUpdateStock: l,
-  onDeleteStock: c,
+  onDeleteStock: d,
   onBulkAddProducts: i,
-  mode: m = "CATALOG",
+  mode: c = "CATALOG",
   // 'CATALOG' | 'EXPIRY' | 'INGREDIENTS'
-  itemLabel: b = "Product"
+  itemLabel: g = "Product"
 }) {
-  const [o, A] = r(""), [y, M] = r("ALL"), [f, N] = r(!1), [x, I] = r(!1), [p, C] = r(""), [g, F] = r(null), [k, H] = r(!1), [D, Q] = r(""), [u, _] = r({
+  const [o, P] = r(""), [v, T] = r("ALL"), [x, k] = r(!1), [N, M] = r(!1), [p, A] = r(""), [y, F] = r(null), [w, H] = r(!1), [E, Y] = r(""), [m, _] = r({
     name: "",
     barcode: "",
     category: a === "PHARMACY" ? "Tablets" : a === "RESTAURANT" ? "Mains" : "General",
@@ -8647,21 +8689,21 @@ function Da({
     expiryDate: "",
     manufacturer: "",
     unit: a === "RESTAURANT" ? "serving" : "unit"
-  }), O = Ne(() => {
-    const w = /* @__PURE__ */ new Set(["ALL"]);
-    return (n || []).forEach((se) => {
-      se?.category && w.add(String(se.category));
-    }), Array.from(w);
-  }, [n]), re = Ne(() => {
-    const w = o.trim().toLowerCase();
-    return (n || []).filter((se) => {
-      if (m === "EXPIRY") {
-        const te = Fe(se?.expiryDate), X = Number(se?.quantity ?? se?.stockQty ?? se?.stock ?? 0) <= Number(se?.minStock ?? 5);
-        if ((te === null || te > 45) && !X) return !1;
+  }), z = Ne(() => {
+    const S = /* @__PURE__ */ new Set(["ALL"]);
+    return (n || []).forEach((ne) => {
+      ne?.category && S.add(String(ne.category));
+    }), Array.from(S);
+  }, [n]), se = Ne(() => {
+    const S = o.trim().toLowerCase();
+    return (n || []).filter((ne) => {
+      if (c === "EXPIRY") {
+        const Z = Fe(ne?.expiryDate), X = Number(ne?.quantity ?? ne?.stockQty ?? ne?.stock ?? 0) <= Number(ne?.minStock ?? 5);
+        if ((Z === null || Z > 45) && !X) return !1;
       }
-      return !(y !== "ALL" && String(se?.category || "") !== y || w && !`${se.name || ""} ${se.barcode || ""} ${se.sku || ""} ${se.category || ""} ${se.batchNumber || ""}`.toLowerCase().includes(w));
+      return !(v !== "ALL" && String(ne?.category || "") !== v || S && !`${ne.name || ""} ${ne.barcode || ""} ${ne.sku || ""} ${ne.category || ""} ${ne.batchNumber || ""}`.toLowerCase().includes(S));
     });
-  }, [n, o, y, m]), K = () => {
+  }, [n, o, v, c]), G = () => {
     F(null), _({
       name: "",
       barcode: String(Math.floor(1e5 + Math.random() * 899999)),
@@ -8674,83 +8716,83 @@ function Da({
       expiryDate: "",
       manufacturer: "",
       unit: a === "RESTAURANT" ? "serving" : "unit"
-    }), N(!0);
-  }, U = (w) => {
-    F(w), _({
-      name: w.name || "",
-      barcode: w.barcode || w.sku || "",
-      category: w.category || "General",
-      sellPrice: String(w.sellingPrice ?? w.sellPrice ?? w.price ?? ""),
-      costPrice: String(w.purchasePrice ?? w.costPrice ?? w.buyPrice ?? ""),
-      stockQty: String(w.quantity ?? w.stockQty ?? w.stock ?? 0),
-      minStock: String(w.minStock ?? 5),
-      batchNumber: w.batchNumber || "",
-      expiryDate: w.expiryDate || "",
-      manufacturer: w.manufacturer || w.supplier || "",
-      unit: w.unit || "unit"
-    }), N(!0);
-  }, R = async (w) => {
-    if (w.preventDefault(), !!u.name.trim()) {
-      H(!0), Q("");
+    }), k(!0);
+  }, U = (S) => {
+    F(S), _({
+      name: S.name || "",
+      barcode: S.barcode || S.sku || "",
+      category: S.category || "General",
+      sellPrice: String(S.sellingPrice ?? S.sellPrice ?? S.price ?? ""),
+      costPrice: String(S.purchasePrice ?? S.costPrice ?? S.buyPrice ?? ""),
+      stockQty: String(S.quantity ?? S.stockQty ?? S.stock ?? 0),
+      minStock: String(S.minStock ?? 5),
+      batchNumber: S.batchNumber || "",
+      expiryDate: S.expiryDate || "",
+      manufacturer: S.manufacturer || S.supplier || "",
+      unit: S.unit || "unit"
+    }), k(!0);
+  }, I = async (S) => {
+    if (S.preventDefault(), !!m.name.trim()) {
+      H(!0), Y("");
       try {
-        const se = {
-          ...g || {},
-          id: g?.id || `stk_${Date.now()}`,
-          name: u.name.trim(),
-          barcode: u.barcode.trim(),
-          sku: u.barcode.trim(),
-          category: u.category.trim() || "General",
-          sellingPrice: Number(u.sellPrice || 0),
-          sellPrice: Number(u.sellPrice || 0),
-          price: Number(u.sellPrice || 0),
-          purchasePrice: Number(u.costPrice || 0),
-          costPrice: Number(u.costPrice || 0),
-          quantity: Number(u.stockQty || 0),
-          stockQty: Number(u.stockQty || 0),
-          minStock: Number(u.minStock || 5),
-          batchNumber: u.batchNumber.trim(),
-          expiryDate: u.expiryDate,
-          manufacturer: u.manufacturer.trim(),
-          supplier: u.manufacturer.trim(),
-          unit: u.unit.trim() || "unit"
+        const ne = {
+          ...y || {},
+          id: y?.id || `stk_${Date.now()}`,
+          name: m.name.trim(),
+          barcode: m.barcode.trim(),
+          sku: m.barcode.trim(),
+          category: m.category.trim() || "General",
+          sellingPrice: Number(m.sellPrice || 0),
+          sellPrice: Number(m.sellPrice || 0),
+          price: Number(m.sellPrice || 0),
+          purchasePrice: Number(m.costPrice || 0),
+          costPrice: Number(m.costPrice || 0),
+          quantity: Number(m.stockQty || 0),
+          stockQty: Number(m.stockQty || 0),
+          minStock: Number(m.minStock || 5),
+          batchNumber: m.batchNumber.trim(),
+          expiryDate: m.expiryDate,
+          manufacturer: m.manufacturer.trim(),
+          supplier: m.manufacturer.trim(),
+          unit: m.unit.trim() || "unit"
         };
-        g && l ? (await l(se), Q(`${b} "${se.name}" updated.`)) : s && (await s(se), Q(`${b} "${se.name}" added.`)), N(!1);
-      } catch (se) {
-        Q(se?.message || "Unable to save item.");
+        y && l ? (await l(ne), Y(`${g} "${ne.name}" updated.`)) : s && (await s(ne), Y(`${g} "${ne.name}" added.`)), k(!1);
+      } catch (ne) {
+        Y(ne?.message || "Unable to save item.");
       } finally {
         H(!1);
       }
     }
-  }, q = async (w) => {
-    if (w.preventDefault(), !(!p.trim() || !i)) {
+  }, q = async (S) => {
+    if (S.preventDefault(), !(!p.trim() || !i)) {
       H(!0);
       try {
-        const se = p.split(/\r?\n/).map((te) => te.trim()).filter(Boolean).map((te, X) => {
-          const [h, j, ne, P, T] = te.split(",").map((G) => (G || "").trim());
+        const ne = p.split(/\r?\n/).map((Z) => Z.trim()).filter(Boolean).map((Z, X) => {
+          const [b, j, ae, R, D] = Z.split(",").map((V) => (V || "").trim());
           return {
             id: `stk_bulk_${Date.now()}_${X}`,
-            name: h || `Item ${X + 1}`,
+            name: b || `Item ${X + 1}`,
             category: j || "General",
-            sellingPrice: Number(ne || 0),
-            sellPrice: Number(ne || 0),
-            price: Number(ne || 0),
-            quantity: Number(P || 10),
-            stockQty: Number(P || 10),
-            barcode: T || String(Math.floor(1e5 + Math.random() * 899999))
+            sellingPrice: Number(ae || 0),
+            sellPrice: Number(ae || 0),
+            price: Number(ae || 0),
+            quantity: Number(R || 10),
+            stockQty: Number(R || 10),
+            barcode: D || String(Math.floor(1e5 + Math.random() * 899999))
           };
         });
-        await i(se), Q(`Imported ${se.length} items.`), C(""), I(!1);
-      } catch (se) {
-        Q(se?.message || "Bulk import failed.");
+        await i(ne), Y(`Imported ${ne.length} items.`), A(""), M(!1);
+      } catch (ne) {
+        Y(ne?.message || "Bulk import failed.");
       } finally {
         H(!1);
       }
     }
   };
   return /* @__PURE__ */ t("div", { className: "space-y-4", children: [
-    D && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
-      /* @__PURE__ */ e("span", { children: D }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => Q(""), className: "dn12-btn dn12-btn-sm", children: "Dismiss" })
+    E && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
+      /* @__PURE__ */ e("span", { children: E }),
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => Y(""), className: "dn12-btn dn12-btn-sm", children: "Dismiss" })
     ] }),
     /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }, children: [
       /* @__PURE__ */ t("div", { style: { display: "flex", gap: 10, flex: "1 1 320px", flexWrap: "wrap" }, children: [
@@ -8760,17 +8802,17 @@ function Da({
             "input",
             {
               value: o,
-              onChange: (w) => A(w.target.value),
-              placeholder: `Search ${b.toLowerCase()}s, barcode, SKU...`,
+              onChange: (S) => P(S.target.value),
+              placeholder: `Search ${g.toLowerCase()}s, barcode, SKU...`,
               className: "dn12-input",
               style: { paddingLeft: 34 }
             }
           )
         ] }),
-        /* @__PURE__ */ e("select", { value: y, onChange: (w) => M(w.target.value), className: "dn12-select", style: { width: "auto", minWidth: 140 }, children: O.map((w) => /* @__PURE__ */ e("option", { value: w, children: w === "ALL" ? "All Categories" : w }, w)) })
+        /* @__PURE__ */ e("select", { value: v, onChange: (S) => T(S.target.value), className: "dn12-select", style: { width: "auto", minWidth: 140 }, children: z.map((S) => /* @__PURE__ */ e("option", { value: S, children: S === "ALL" ? "All Categories" : S }, S)) })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" }, children: [
-        i && /* @__PURE__ */ t("button", { type: "button", onClick: () => I(!0), className: "dn12-btn", children: [
+        i && /* @__PURE__ */ t("button", { type: "button", onClick: () => M(!0), className: "dn12-btn", children: [
           /* @__PURE__ */ e(Es, { className: "w-3.5 h-3.5" }),
           /* @__PURE__ */ e("span", { children: "Bulk CSV" })
         ] }),
@@ -8781,7 +8823,7 @@ function Da({
             onClick: () => ei(
               `${a.toLowerCase()}-inventory.csv`,
               ["Name", "Barcode", "Category", "Price", "Stock", "MinStock", "Batch", "Expiry"],
-              re.map((w) => [w.name, w.barcode || "", w.category || "", w.sellingPrice ?? w.sellPrice ?? w.price ?? 0, w.quantity ?? w.stockQty ?? 0, w.minStock ?? 5, w.batchNumber || "", w.expiryDate || ""])
+              se.map((S) => [S.name, S.barcode || "", S.category || "", S.sellingPrice ?? S.sellPrice ?? S.price ?? 0, S.quantity ?? S.stockQty ?? 0, S.minStock ?? 5, S.batchNumber || "", S.expiryDate || ""])
             ),
             className: "dn12-btn",
             children: [
@@ -8790,18 +8832,18 @@ function Da({
             ]
           }
         ),
-        /* @__PURE__ */ t("button", { type: "button", onClick: K, className: "dn12-btn dn12-btn-primary", children: [
+        /* @__PURE__ */ t("button", { type: "button", onClick: G, className: "dn12-btn dn12-btn-primary", children: [
           /* @__PURE__ */ e($e, { className: "w-4 h-4" }),
           /* @__PURE__ */ t("span", { children: [
             "Add ",
-            b
+            g
           ] })
         ] })
       ] })
     ] }),
     /* @__PURE__ */ e("div", { className: "dn12-card", children: /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
       /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { children: [
-        /* @__PURE__ */ e("th", { children: b }),
+        /* @__PURE__ */ e("th", { children: g }),
         /* @__PURE__ */ e("th", { children: "Category" }),
         /* @__PURE__ */ e("th", { children: "SKU / Barcode" }),
         a === "PHARMACY" && /* @__PURE__ */ e("th", { children: "Batch / Expiry" }),
@@ -8810,41 +8852,41 @@ function Da({
         /* @__PURE__ */ e("th", { children: "Status" }),
         /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Actions" })
       ] }) }),
-      /* @__PURE__ */ e("tbody", { children: re.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ t("td", { colSpan: a === "PHARMACY" ? 8 : 7, style: { textAlign: "center", padding: 28, color: "var(--muted)" }, children: [
+      /* @__PURE__ */ e("tbody", { children: se.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ t("td", { colSpan: a === "PHARMACY" ? 8 : 7, style: { textAlign: "center", padding: 28, color: "var(--muted)" }, children: [
         "No ",
-        b.toLowerCase(),
+        g.toLowerCase(),
         " records match this filter."
-      ] }) }) : re.map((w) => {
-        const se = Number(w.quantity ?? w.stockQty ?? w.stock ?? 0), te = Number(w.minStock ?? 5), X = Fe(w.expiryDate), h = X !== null && X <= 0, j = X !== null && X > 0 && X <= 30;
-        return /* @__PURE__ */ t("tr", { className: h ? "dn12-row-expired" : "", children: [
+      ] }) }) : se.map((S) => {
+        const ne = Number(S.quantity ?? S.stockQty ?? S.stock ?? 0), Z = Number(S.minStock ?? 5), X = Fe(S.expiryDate), b = X !== null && X <= 0, j = X !== null && X > 0 && X <= 30;
+        return /* @__PURE__ */ t("tr", { className: b ? "dn12-row-expired" : "", children: [
           /* @__PURE__ */ t("td", { children: [
-            /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: w.name }),
-            (w.manufacturer || w.supplier) && /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: w.manufacturer || w.supplier })
+            /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: S.name }),
+            (S.manufacturer || S.supplier) && /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: S.manufacturer || S.supplier })
           ] }),
-          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-neutral", children: w.category || "General" }) }),
-          /* @__PURE__ */ e("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: w.barcode || w.sku || "—" }),
+          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-neutral", children: S.category || "General" }) }),
+          /* @__PURE__ */ e("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: S.barcode || S.sku || "—" }),
           a === "PHARMACY" && /* @__PURE__ */ t("td", { children: [
-            /* @__PURE__ */ e("div", { style: { fontSize: 12, fontWeight: 600 }, children: w.batchNumber || "—" }),
-            /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: h ? "var(--bad)" : j ? "var(--warn)" : "var(--muted)" }, children: w.expiryDate || "No expiry" })
+            /* @__PURE__ */ e("div", { style: { fontSize: 12, fontWeight: 600 }, children: S.batchNumber || "—" }),
+            /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: b ? "var(--bad)" : j ? "var(--warn)" : "var(--muted)" }, children: S.expiryDate || "No expiry" })
           ] }),
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600, fontVariantNumeric: "tabular-nums" }, children: ye(w.sellingPrice ?? w.sellPrice ?? w.price ?? 0) }),
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600, fontVariantNumeric: "tabular-nums" }, children: ye(S.sellingPrice ?? S.sellPrice ?? S.price ?? 0) }),
           /* @__PURE__ */ t("td", { style: { fontWeight: 600, fontVariantNumeric: "tabular-nums" }, children: [
-            se,
+            ne,
             " ",
-            w.unit || ""
+            S.unit || ""
           ] }),
-          /* @__PURE__ */ e("td", { children: h ? /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-bad", children: "Expired" }) : j ? /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-warn", children: [
+          /* @__PURE__ */ e("td", { children: b ? /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-bad", children: "Expired" }) : j ? /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-warn", children: [
             "Expiring (",
             X,
             "d)"
-          ] }) : se <= 0 ? /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-bad", children: "Out of stock" }) : se <= te ? /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-warn", children: "Low stock" }) : /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-good", children: "In stock" }) }),
+          ] }) : ne <= 0 ? /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-bad", children: "Out of stock" }) : ne <= Z ? /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-warn", children: "Low stock" }) : /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-good", children: "In stock" }) }),
           /* @__PURE__ */ t("td", { style: { textAlign: "right", whiteSpace: "nowrap" }, children: [
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => U(w), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6 }, title: "Edit", children: /* @__PURE__ */ e(_i, { className: "w-3.5 h-3.5" }) }),
-            c && /* @__PURE__ */ e(
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => U(S), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6 }, title: "Edit", children: /* @__PURE__ */ e(_i, { className: "w-3.5 h-3.5" }) }),
+            d && /* @__PURE__ */ e(
               "button",
               {
                 type: "button",
-                onClick: () => c(w.id),
+                onClick: () => d(S.id),
                 className: "dn12-btn dn12-btn-sm",
                 style: { color: "var(--bad)" },
                 title: "Delete",
@@ -8852,77 +8894,77 @@ function Da({
               }
             )
           ] })
-        ] }, w.id);
+        ] }, S.id);
       }) })
     ] }) }) }),
-    /* @__PURE__ */ e(Ht, { open: f, title: g ? `Edit ${b}` : `Add ${b}`, onClose: () => N(!1), children: /* @__PURE__ */ t("form", { onSubmit: R, style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+    /* @__PURE__ */ e(Ht, { open: x, title: y ? `Edit ${g}` : `Add ${g}`, onClose: () => k(!1), children: /* @__PURE__ */ t("form", { onSubmit: I, style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
       /* @__PURE__ */ t("div", { children: [
         /* @__PURE__ */ t("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: [
-          b,
+          g,
           " Name *"
         ] }),
-        /* @__PURE__ */ e("input", { required: !0, value: u.name, onChange: (w) => _({ ...u, name: w.target.value }), className: "dn12-input" })
+        /* @__PURE__ */ e("input", { required: !0, value: m.name, onChange: (S) => _({ ...m, name: S.target.value }), className: "dn12-input" })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Category" }),
-          /* @__PURE__ */ e("input", { value: u.category, onChange: (w) => _({ ...u, category: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: m.category, onChange: (S) => _({ ...m, category: S.target.value }), className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Barcode / SKU" }),
-          /* @__PURE__ */ e("input", { value: u.barcode, onChange: (w) => _({ ...u, barcode: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: m.barcode, onChange: (S) => _({ ...m, barcode: S.target.value }), className: "dn12-input" })
         ] })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Sell Price (PKR) *" }),
-          /* @__PURE__ */ e("input", { required: !0, type: "number", min: "0", value: u.sellPrice, onChange: (w) => _({ ...u, sellPrice: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { required: !0, type: "number", min: "0", value: m.sellPrice, onChange: (S) => _({ ...m, sellPrice: S.target.value }), className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Purchase Cost (PKR)" }),
-          /* @__PURE__ */ e("input", { type: "number", min: "0", value: u.costPrice, onChange: (w) => _({ ...u, costPrice: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { type: "number", min: "0", value: m.costPrice, onChange: (S) => _({ ...m, costPrice: S.target.value }), className: "dn12-input" })
         ] })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Stock Qty" }),
-          /* @__PURE__ */ e("input", { type: "number", min: "0", value: u.stockQty, onChange: (w) => _({ ...u, stockQty: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { type: "number", min: "0", value: m.stockQty, onChange: (S) => _({ ...m, stockQty: S.target.value }), className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Min Alert" }),
-          /* @__PURE__ */ e("input", { type: "number", min: "0", value: u.minStock, onChange: (w) => _({ ...u, minStock: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { type: "number", min: "0", value: m.minStock, onChange: (S) => _({ ...m, minStock: S.target.value }), className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Unit" }),
-          /* @__PURE__ */ e("input", { value: u.unit, onChange: (w) => _({ ...u, unit: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: m.unit, onChange: (S) => _({ ...m, unit: S.target.value }), className: "dn12-input" })
         ] })
       ] }),
       a === "PHARMACY" && /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Batch #" }),
-          /* @__PURE__ */ e("input", { value: u.batchNumber, onChange: (w) => _({ ...u, batchNumber: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: m.batchNumber, onChange: (S) => _({ ...m, batchNumber: S.target.value }), className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Expiry Date" }),
-          /* @__PURE__ */ e("input", { type: "date", value: u.expiryDate, onChange: (w) => _({ ...u, expiryDate: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { type: "date", value: m.expiryDate, onChange: (S) => _({ ...m, expiryDate: S.target.value }), className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Manufacturer" }),
-          /* @__PURE__ */ e("input", { value: u.manufacturer, onChange: (w) => _({ ...u, manufacturer: w.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: m.manufacturer, onChange: (S) => _({ ...m, manufacturer: S.target.value }), className: "dn12-input" })
         ] })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }, children: [
-        /* @__PURE__ */ e("button", { type: "button", onClick: () => N(!1), className: "dn12-btn", children: "Cancel" }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: k, className: "dn12-btn dn12-btn-primary", children: k ? "Saving..." : `Save ${b}` })
+        /* @__PURE__ */ e("button", { type: "button", onClick: () => k(!1), className: "dn12-btn", children: "Cancel" }),
+        /* @__PURE__ */ e("button", { type: "submit", disabled: w, className: "dn12-btn dn12-btn-primary", children: w ? "Saving..." : `Save ${g}` })
       ] })
     ] }) }),
-    /* @__PURE__ */ e(Ht, { open: x, title: "Bulk CSV Import (Name, Category, Price, Qty, Barcode)", onClose: () => I(!1), children: /* @__PURE__ */ t("form", { onSubmit: q, style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+    /* @__PURE__ */ e(Ht, { open: N, title: "Bulk CSV Import (Name, Category, Price, Qty, Barcode)", onClose: () => M(!1), children: /* @__PURE__ */ t("form", { onSubmit: q, style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
       /* @__PURE__ */ e(
         "textarea",
         {
           rows: 7,
           value: p,
-          onChange: (w) => C(w.target.value),
+          onChange: (S) => A(S.target.value),
           placeholder: `Panadol Extra, Tablets, 45, 120, 8961001
 Amoxil 500mg, Capsules, 280, 40, 8961002`,
           className: "dn12-input",
@@ -8930,8 +8972,8 @@ Amoxil 500mg, Capsules, 280, 40, 8961002`,
         }
       ),
       /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8 }, children: [
-        /* @__PURE__ */ e("button", { type: "button", onClick: () => I(!1), className: "dn12-btn", children: "Cancel" }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: k, className: "dn12-btn dn12-btn-primary", children: k ? "Importing..." : "Import Items" })
+        /* @__PURE__ */ e("button", { type: "button", onClick: () => M(!1), className: "dn12-btn", children: "Cancel" }),
+        /* @__PURE__ */ e("button", { type: "submit", disabled: w, className: "dn12-btn dn12-btn-primary", children: w ? "Importing..." : "Import Items" })
       ] })
     ] }) })
   ] });
@@ -8941,49 +8983,49 @@ function ia({
   users: n = [],
   discountRequests: s = [],
   passwordResetRequests: l = [],
-  onCreateStaff: c,
+  onCreateStaff: d,
   onToggleStaff: i,
-  onDeleteStaff: m,
-  onRespondDiscountRequest: b,
+  onDeleteStaff: c,
+  onRespondDiscountRequest: g,
   onResolvePasswordReset: o
 }) {
-  const [A, y] = r(""), [M, f] = r(""), [N, x] = r(""), [I, p] = r("123"), [C, g] = r("ALL"), [F, k] = r(!1), [H, D] = r(""), [Q, u] = r(""), _ = String(a?.subdomain || "store").toLowerCase(), O = Array.isArray(a?.branches) ? a.branches : [], re = (n || []).filter((q) => String(q?.role || "").toUpperCase() === "STAFF"), K = (s || []).filter((q) => q?.status === "PENDING"), U = (l || []).filter((q) => q?.status === "PENDING"), R = async (q) => {
-    if (q.preventDefault(), u(""), D(""), !(!A.trim() || !M.trim())) {
-      k(!0);
+  const [P, v] = r(""), [T, x] = r(""), [k, N] = r(""), [M, p] = r("123"), [A, y] = r("ALL"), [F, w] = r(!1), [H, E] = r(""), [Y, m] = r(""), _ = String(a?.subdomain || "store").toLowerCase(), z = Array.isArray(a?.branches) ? a.branches : [], se = (n || []).filter((q) => String(q?.role || "").toUpperCase() === "STAFF"), G = (s || []).filter((q) => q?.status === "PENDING"), U = (l || []).filter((q) => q?.status === "PENDING"), I = async (q) => {
+    if (q.preventDefault(), m(""), E(""), !(!P.trim() || !T.trim())) {
+      w(!0);
       try {
-        const w = M.toLowerCase().trim().endsWith(`.${_}`) ? M.toLowerCase().trim() : `${M.toLowerCase().trim().split(".")[0]}.${_}`, se = O.find((te) => te.id === C);
-        await c({
-          name: A.trim(),
-          username: w,
-          email: N.trim(),
-          password: I || "123",
-          branchId: C,
-          branchName: se?.name || "All Branches"
-        }), D(`Staff member @${w} created.${N.trim() ? " Welcome email queued." : ""}`), y(""), f(""), x(""), p("123");
-      } catch (w) {
-        u(w?.message || "Unable to create staff account.");
+        const S = T.toLowerCase().trim().endsWith(`.${_}`) ? T.toLowerCase().trim() : `${T.toLowerCase().trim().split(".")[0]}.${_}`, ne = z.find((Z) => Z.id === A);
+        await d({
+          name: P.trim(),
+          username: S,
+          email: k.trim(),
+          password: M || "123",
+          branchId: A,
+          branchName: ne?.name || "All Branches"
+        }), E(`Staff member @${S} created.${k.trim() ? " Welcome email queued." : ""}`), v(""), x(""), N(""), p("123");
+      } catch (S) {
+        m(S?.message || "Unable to create staff account.");
       } finally {
-        k(!1);
+        w(!1);
       }
     }
   };
   return /* @__PURE__ */ t("div", { className: "space-y-4", children: [
-    (K.length > 0 || U.length > 0) && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
-      K.length > 0 && /* @__PURE__ */ t("div", { className: "dn12-card space-y-3", children: [
+    (G.length > 0 || U.length > 0) && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
+      G.length > 0 && /* @__PURE__ */ t("div", { className: "dn12-card space-y-3", children: [
         /* @__PURE__ */ t("h3", { style: { margin: 0, fontSize: 14.5, fontWeight: 700 }, children: [
           "Pending Discount Approvals (",
-          K.length,
+          G.length,
           ")"
         ] }),
-        K.map((q) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface-alt)" }, children: [
+        G.map((q) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface-alt)" }, children: [
           /* @__PURE__ */ t("div", { style: { fontSize: 12.5 }, children: [
             /* @__PURE__ */ e("strong", { children: q.cashierName || "Staff" }),
             " requested ",
             q.discountPercent ? `${q.discountPercent}%` : ye(q.amount)
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", gap: 6 }, children: [
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => b(q.id, "APPROVED"), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: /* @__PURE__ */ e(rt, { className: "w-3.5 h-3.5" }) }),
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => b(q.id, "REJECTED"), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(wt, { className: "w-3.5 h-3.5" }) })
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => g(q.id, "APPROVED"), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: /* @__PURE__ */ e(rt, { className: "w-3.5 h-3.5" }) }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => g(q.id, "REJECTED"), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(wt, { className: "w-3.5 h-3.5" }) })
           ] })
         ] }, q.id))
       ] }),
@@ -9010,7 +9052,7 @@ function ia({
         /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }, children: [
           /* @__PURE__ */ t("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: [
             "Team & Frontline Staff (",
-            re.length,
+            se.length,
             ")"
           ] }),
           /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-accent", children: [
@@ -9026,7 +9068,7 @@ function ia({
             /* @__PURE__ */ e("th", { children: "Status" }),
             /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Actions" })
           ] }) }),
-          /* @__PURE__ */ e("tbody", { children: re.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No staff users created yet." }) }) : re.map((q) => /* @__PURE__ */ t("tr", { children: [
+          /* @__PURE__ */ e("tbody", { children: se.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No staff users created yet." }) }) : se.map((q) => /* @__PURE__ */ t("tr", { children: [
             /* @__PURE__ */ t("td", { children: [
               /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: q.name }),
               q.email && /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: q.email })
@@ -9036,23 +9078,23 @@ function ia({
             /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${q.active !== !1 ? "dn12-pill-good" : "dn12-pill-bad"}`, children: q.active !== !1 ? "Active" : "Disabled" }) }),
             /* @__PURE__ */ t("td", { style: { textAlign: "right", whiteSpace: "nowrap" }, children: [
               /* @__PURE__ */ e("button", { type: "button", onClick: () => i(q.id, q.active === !1), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6 }, children: q.active !== !1 ? "Pause" : "Enable" }),
-              /* @__PURE__ */ e("button", { type: "button", onClick: () => m(q.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
+              /* @__PURE__ */ e("button", { type: "button", onClick: () => c(q.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
             ] })
           ] }, q.id)) })
         ] }) })
       ] }),
-      /* @__PURE__ */ t("form", { onSubmit: R, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11 }, children: [
+      /* @__PURE__ */ t("form", { onSubmit: I, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11 }, children: [
         /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Add Staff Member" }),
         /* @__PURE__ */ t("p", { style: { margin: 0, fontSize: 12, color: "var(--muted)" }, children: [
           "Staff accounts receive simplified POS/Reception access only and automatically enforce your `.",
           _,
           "` login scope."
         ] }),
-        Q && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-bad", style: { padding: "7px 11px", borderRadius: 8 }, children: Q }),
+        Y && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-bad", style: { padding: "7px 11px", borderRadius: 8 }, children: Y }),
         H && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-good", style: { padding: "7px 11px", borderRadius: 8 }, children: H }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Full Name *" }),
-          /* @__PURE__ */ e("input", { required: !0, value: A, onChange: (q) => y(q.target.value), placeholder: "e.g. Ayesha Khan", className: "dn12-input" })
+          /* @__PURE__ */ e("input", { required: !0, value: P, onChange: (q) => v(q.target.value), placeholder: "e.g. Ayesha Khan", className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ t("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: [
@@ -9060,22 +9102,22 @@ function ia({
             _,
             ") *"
           ] }),
-          /* @__PURE__ */ e("input", { required: !0, value: M, onChange: (q) => f(q.target.value), placeholder: `cashier1.${_}`, className: "dn12-input" })
+          /* @__PURE__ */ e("input", { required: !0, value: T, onChange: (q) => x(q.target.value), placeholder: `cashier1.${_}`, className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Staff Email (optional invite email)" }),
-          /* @__PURE__ */ e("input", { type: "email", value: N, onChange: (q) => x(q.target.value), placeholder: "staff@company.com", className: "dn12-input" })
+          /* @__PURE__ */ e("input", { type: "email", value: k, onChange: (q) => N(q.target.value), placeholder: "staff@company.com", className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Initial Password" }),
-            /* @__PURE__ */ e("input", { required: !0, value: I, onChange: (q) => p(q.target.value), className: "dn12-input" })
+            /* @__PURE__ */ e("input", { required: !0, value: M, onChange: (q) => p(q.target.value), className: "dn12-input" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Branch" }),
-            /* @__PURE__ */ t("select", { value: C, onChange: (q) => g(q.target.value), className: "dn12-select", children: [
+            /* @__PURE__ */ t("select", { value: A, onChange: (q) => y(q.target.value), className: "dn12-select", children: [
               /* @__PURE__ */ e("option", { value: "ALL", children: "All Branches" }),
-              O.map((q) => /* @__PURE__ */ e("option", { value: q.id, children: q.name }, q.id))
+              z.map((q) => /* @__PURE__ */ e("option", { value: q.id, children: q.name }, q.id))
             ] })
           ] })
         ] }),
@@ -9092,19 +9134,19 @@ function Ct({
   sales: n = [],
   closedShifts: s = [],
   onOpenReceiptModal: l,
-  onAdminRefundSale: c,
+  onAdminRefundSale: d,
   onDeleteSale: i,
-  returnsOnly: m = !1
+  returnsOnly: c = !1
 }) {
-  const [b, o] = r(""), [A, y] = r("ALL"), M = Ne(() => {
-    const x = b.trim().toLowerCase();
-    return (n || []).filter((I) => !(m && !I?.refunded && !I?.isRefund || A !== "ALL" && !String(I?.paymentMethod || "CASH").toUpperCase().includes(A) || x && !`${I.invoiceNumber || ""} ${I.patientName || ""} ${I.customerName || ""} ${I.cashierName || ""}`.toLowerCase().includes(x)));
-  }, [n, b, A, m]), f = M.reduce((x, I) => x + (I?.refunded ? 0 : Number(I?.amountPaidToday ?? I?.netTotal ?? 0)), 0), N = (n || []).filter((x) => x?.refunded).length;
+  const [g, o] = r(""), [P, v] = r("ALL"), T = Ne(() => {
+    const N = g.trim().toLowerCase();
+    return (n || []).filter((M) => !(c && !M?.refunded && !M?.isRefund || P !== "ALL" && !String(M?.paymentMethod || "CASH").toUpperCase().includes(P) || N && !`${M.invoiceNumber || ""} ${M.patientName || ""} ${M.customerName || ""} ${M.cashierName || ""}`.toLowerCase().includes(N)));
+  }, [n, g, P, c]), x = T.reduce((N, M) => N + (M?.refunded ? 0 : Number(M?.amountPaidToday ?? M?.netTotal ?? 0)), 0), k = (n || []).filter((N) => N?.refunded).length;
   return /* @__PURE__ */ t("div", { className: "space-y-4", children: [
     /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }, children: [
       /* @__PURE__ */ t("div", { style: { display: "flex", gap: 10, flex: "1 1 320px", flexWrap: "wrap" }, children: [
-        /* @__PURE__ */ e("input", { value: b, onChange: (x) => o(x.target.value), placeholder: "Search invoice #, customer, cashier...", className: "dn12-input", style: { maxWidth: 280 } }),
-        /* @__PURE__ */ t("select", { value: A, onChange: (x) => y(x.target.value), className: "dn12-select", style: { width: "auto", minWidth: 130 }, children: [
+        /* @__PURE__ */ e("input", { value: g, onChange: (N) => o(N.target.value), placeholder: "Search invoice #, customer, cashier...", className: "dn12-input", style: { maxWidth: 280 } }),
+        /* @__PURE__ */ t("select", { value: P, onChange: (N) => v(N.target.value), className: "dn12-select", style: { width: "auto", minWidth: 130 }, children: [
           /* @__PURE__ */ e("option", { value: "ALL", children: "All Methods" }),
           /* @__PURE__ */ e("option", { value: "CASH", children: "Cash" }),
           /* @__PURE__ */ e("option", { value: "CARD", children: "Card" }),
@@ -9113,12 +9155,12 @@ function Ct({
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 10 }, children: [
         /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-accent", children: [
-          M.length,
+          T.length,
           " invoices · ",
-          ye(f)
+          ye(x)
         ] }),
         /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-neutral", children: [
-          N,
+          k,
           " refunds"
         ] }),
         /* @__PURE__ */ t(
@@ -9128,7 +9170,7 @@ function Ct({
             onClick: () => ei(
               "sales-report.csv",
               ["Invoice", "Date", "Customer", "Cashier", "Method", "Total", "Paid", "Status"],
-              M.map((x) => [x.invoiceNumber || x.id, x.timestamp || x.createdAt || "", x.patientName || x.customerName || "Walk-in", x.cashierName || "Staff", x.paymentMethod || "CASH", x.netTotal || 0, x.amountPaidToday ?? x.netTotal ?? 0, x.refunded ? "REFUNDED" : "PAID"])
+              T.map((N) => [N.invoiceNumber || N.id, N.timestamp || N.createdAt || "", N.patientName || N.customerName || "Walk-in", N.cashierName || "Staff", N.paymentMethod || "CASH", N.netTotal || 0, N.amountPaidToday ?? N.netTotal ?? 0, N.refunded ? "REFUNDED" : "PAID"])
             ),
             className: "dn12-btn",
             children: [
@@ -9151,22 +9193,22 @@ function Ct({
           /* @__PURE__ */ e("th", { children: "Status" }),
           /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Actions" })
         ] }) }),
-        /* @__PURE__ */ e("tbody", { children: M.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 7, style: { textAlign: "center", padding: 26, color: "var(--muted)" }, children: "No transactions found." }) }) : M.slice(0, 80).map((x) => /* @__PURE__ */ t("tr", { children: [
+        /* @__PURE__ */ e("tbody", { children: T.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 7, style: { textAlign: "center", padding: 26, color: "var(--muted)" }, children: "No transactions found." }) }) : T.slice(0, 80).map((N) => /* @__PURE__ */ t("tr", { children: [
           /* @__PURE__ */ t("td", { children: [
-            /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: x.invoiceNumber || x.id }),
-            /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: String(x.timestamp || x.createdAt || "").slice(0, 16).replace("T", " ") })
+            /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: N.invoiceNumber || N.id }),
+            /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: String(N.timestamp || N.createdAt || "").slice(0, 16).replace("T", " ") })
           ] }),
-          /* @__PURE__ */ e("td", { children: x.patientName || x.customerName || "Walk-in Guest" }),
-          /* @__PURE__ */ e("td", { children: x.cashierName || "Staff" }),
-          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-neutral", children: x.paymentMethod || "CASH" }) }),
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600, fontVariantNumeric: "tabular-nums" }, children: ye(x.netTotal ?? x.amountPaidToday ?? 0) }),
-          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${x.refunded ? "dn12-pill-bad" : "dn12-pill-good"}`, children: x.refunded ? "Refunded" : "Completed" }) }),
+          /* @__PURE__ */ e("td", { children: N.patientName || N.customerName || "Walk-in Guest" }),
+          /* @__PURE__ */ e("td", { children: N.cashierName || "Staff" }),
+          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-neutral", children: N.paymentMethod || "CASH" }) }),
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600, fontVariantNumeric: "tabular-nums" }, children: ye(N.netTotal ?? N.amountPaidToday ?? 0) }),
+          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${N.refunded ? "dn12-pill-bad" : "dn12-pill-good"}`, children: N.refunded ? "Refunded" : "Completed" }) }),
           /* @__PURE__ */ t("td", { style: { textAlign: "right", whiteSpace: "nowrap" }, children: [
-            l && /* @__PURE__ */ e("button", { type: "button", onClick: () => l(x), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6 }, title: "Print Receipt", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }),
-            c && !x.refunded && /* @__PURE__ */ e("button", { type: "button", onClick: () => c(x.id), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6, color: "var(--warn)" }, title: "Refund Invoice", children: /* @__PURE__ */ e(Qt, { className: "w-3.5 h-3.5" }) }),
-            i && /* @__PURE__ */ e("button", { type: "button", onClick: () => i(x.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, title: "Delete Record", children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
+            l && /* @__PURE__ */ e("button", { type: "button", onClick: () => l(N), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6 }, title: "Print Receipt", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }),
+            d && !N.refunded && /* @__PURE__ */ e("button", { type: "button", onClick: () => d(N.id), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6, color: "var(--warn)" }, title: "Refund Invoice", children: /* @__PURE__ */ e(Qt, { className: "w-3.5 h-3.5" }) }),
+            i && /* @__PURE__ */ e("button", { type: "button", onClick: () => i(N.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, title: "Delete Record", children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
           ] })
-        ] }, x.id)) })
+        ] }, N.id)) })
       ] }) })
     ] }),
     s && s.length > 0 && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
@@ -9183,77 +9225,77 @@ function Ct({
           /* @__PURE__ */ e("th", { children: "Counted Cash" }),
           /* @__PURE__ */ e("th", { children: "Difference" })
         ] }) }),
-        /* @__PURE__ */ e("tbody", { children: s.slice(0, 20).map((x) => /* @__PURE__ */ t("tr", { children: [
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: x.closedByName || x.openedByName || "Cashier" }),
-          /* @__PURE__ */ e("td", { style: { fontSize: 12, color: "var(--muted)" }, children: String(x.closedAt || "").slice(0, 16).replace("T", " ") }),
-          /* @__PURE__ */ e("td", { children: ye(x.expectedCashInDrawer ?? x.expectedCash ?? 0) }),
-          /* @__PURE__ */ e("td", { children: ye(x.actualCashCounted ?? 0) }),
-          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${Number(x.difference || 0) === 0 ? "dn12-pill-good" : "dn12-pill-warn"}`, children: ye(x.difference || 0) }) })
-        ] }, x.id)) })
+        /* @__PURE__ */ e("tbody", { children: s.slice(0, 20).map((N) => /* @__PURE__ */ t("tr", { children: [
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: N.closedByName || N.openedByName || "Cashier" }),
+          /* @__PURE__ */ e("td", { style: { fontSize: 12, color: "var(--muted)" }, children: String(N.closedAt || "").slice(0, 16).replace("T", " ") }),
+          /* @__PURE__ */ e("td", { children: ye(N.expectedCashInDrawer ?? N.expectedCash ?? 0) }),
+          /* @__PURE__ */ e("td", { children: ye(N.actualCashCounted ?? 0) }),
+          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${Number(N.difference || 0) === 0 ? "dn12-pill-good" : "dn12-pill-warn"}`, children: ye(N.difference || 0) }) })
+        ] }, N.id)) })
       ] }) })
     ] })
   ] });
 }
 function yr({ tenant: a, onUpdateSettings: n }) {
-  const [s, l] = r(a?.name || ""), [c, i] = r(a?.phone || ""), [m, b] = r(a?.address || ""), [o, A] = r(a?.receiptFooter || "Thank you for your visit!"), [y, M] = r(a?.adminPin || "1234"), [f, N] = r(""), [x, I] = r(""), [p, C] = r(!1), [g, F] = r(""), k = Array.isArray(a?.branches) ? a.branches : [], H = async (u) => {
-    u.preventDefault(), C(!0), F("");
+  const [s, l] = r(a?.name || ""), [d, i] = r(a?.phone || ""), [c, g] = r(a?.address || ""), [o, P] = r(a?.receiptFooter || "Thank you for your visit!"), [v, T] = r(a?.adminPin || "1234"), [x, k] = r(""), [N, M] = r(""), [p, A] = r(!1), [y, F] = r(""), w = Array.isArray(a?.branches) ? a.branches : [], H = async (m) => {
+    m.preventDefault(), A(!0), F("");
     try {
-      await n({ name: s.trim(), phone: c.trim(), address: m.trim(), receiptFooter: o.trim(), adminPin: y.trim() || "1234" }), F("Workspace settings saved.");
+      await n({ name: s.trim(), phone: d.trim(), address: c.trim(), receiptFooter: o.trim(), adminPin: v.trim() || "1234" }), F("Workspace settings saved.");
     } finally {
-      C(!1);
+      A(!1);
     }
-  }, D = async (u) => {
-    if (u.preventDefault(), !f.trim()) return;
-    const _ = [...k, { id: `branch_${Date.now()}`, name: f.trim(), phone: x.trim(), isDefault: k.length === 0 }];
-    await n({ branches: _ }), N(""), I(""), F("Branch added.");
-  }, Q = async (u) => {
-    const _ = k.filter((O) => O.id !== u);
+  }, E = async (m) => {
+    if (m.preventDefault(), !x.trim()) return;
+    const _ = [...w, { id: `branch_${Date.now()}`, name: x.trim(), phone: N.trim(), isDefault: w.length === 0 }];
+    await n({ branches: _ }), k(""), M(""), F("Branch added.");
+  }, Y = async (m) => {
+    const _ = w.filter((z) => z.id !== m);
     await n({ branches: _ }), F("Branch removed.");
   };
   return /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
     /* @__PURE__ */ t("form", { onSubmit: H, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11 }, children: [
       /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Workspace & Receipt Settings" }),
-      g && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-good", style: { padding: "7px 11px", borderRadius: 8 }, children: g }),
+      y && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-good", style: { padding: "7px 11px", borderRadius: 8 }, children: y }),
       /* @__PURE__ */ t("div", { children: [
         /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Business Name" }),
-        /* @__PURE__ */ e("input", { value: s, onChange: (u) => l(u.target.value), className: "dn12-input" })
+        /* @__PURE__ */ e("input", { value: s, onChange: (m) => l(m.target.value), className: "dn12-input" })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Phone" }),
-          /* @__PURE__ */ e("input", { value: c, onChange: (u) => i(u.target.value), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: d, onChange: (m) => i(m.target.value), className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Admin Override PIN" }),
-          /* @__PURE__ */ e("input", { value: y, onChange: (u) => M(u.target.value), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: v, onChange: (m) => T(m.target.value), className: "dn12-input" })
         ] })
       ] }),
       /* @__PURE__ */ t("div", { children: [
         /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Address" }),
-        /* @__PURE__ */ e("input", { value: m, onChange: (u) => b(u.target.value), className: "dn12-input" })
+        /* @__PURE__ */ e("input", { value: c, onChange: (m) => g(m.target.value), className: "dn12-input" })
       ] }),
       /* @__PURE__ */ t("div", { children: [
         /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Receipt Footer Note" }),
-        /* @__PURE__ */ e("input", { value: o, onChange: (u) => A(u.target.value), className: "dn12-input" })
+        /* @__PURE__ */ e("input", { value: o, onChange: (m) => P(m.target.value), className: "dn12-input" })
       ] }),
       /* @__PURE__ */ e("button", { type: "submit", disabled: p, className: "dn12-btn dn12-btn-primary", children: p ? "Saving..." : "Save Settings" })
     ] }),
     /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
       /* @__PURE__ */ t("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: [
         "Branches & Outlets (",
-        k.length || 1,
+        w.length || 1,
         ")"
       ] }),
-      /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: (k.length > 0 ? k : [{ id: "branch_main", name: "Main Branch", isDefault: !0 }]).map((u) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface-alt)" }, children: [
+      /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: (w.length > 0 ? w : [{ id: "branch_main", name: "Main Branch", isDefault: !0 }]).map((m) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface-alt)" }, children: [
         /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: u.name }),
-          /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: u.phone || "Primary outlet" })
+          /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: m.name }),
+          /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: m.phone || "Primary outlet" })
         ] }),
-        k.length > 0 && /* @__PURE__ */ e("button", { type: "button", onClick: () => Q(u.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
-      ] }, u.id)) }),
-      /* @__PURE__ */ t("form", { onSubmit: D, style: { display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, marginTop: 4 }, children: [
-        /* @__PURE__ */ e("input", { value: f, onChange: (u) => N(u.target.value), placeholder: "New branch name", className: "dn12-input" }),
-        /* @__PURE__ */ e("input", { value: x, onChange: (u) => I(u.target.value), placeholder: "Phone (optional)", className: "dn12-input" }),
+        w.length > 0 && /* @__PURE__ */ e("button", { type: "button", onClick: () => Y(m.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
+      ] }, m.id)) }),
+      /* @__PURE__ */ t("form", { onSubmit: E, style: { display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, marginTop: 4 }, children: [
+        /* @__PURE__ */ e("input", { value: x, onChange: (m) => k(m.target.value), placeholder: "New branch name", className: "dn12-input" }),
+        /* @__PURE__ */ e("input", { value: N, onChange: (m) => M(m.target.value), placeholder: "Phone (optional)", className: "dn12-input" }),
         /* @__PURE__ */ t("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: [
           /* @__PURE__ */ e($e, { className: "w-4 h-4" }),
           " Add"
@@ -9267,149 +9309,149 @@ const fr = Array.from({ length: 10 }, (a, n) => ({
   seats: n % 3 === 0 ? 6 : 4,
   status: "AVAILABLE"
 }));
-function fa({
+function va({
   tenant: a,
   currentUser: n,
   activeRole: s,
   canViewClinicAdmin: l,
-  canViewSuperAdmin: c,
+  canViewSuperAdmin: d,
   onSwitchRole: i,
-  inventory: m = [],
-  sales: b = [],
+  inventory: c = [],
+  sales: g = [],
   parkedSales: o = [],
-  onCheckoutSale: A,
-  onParkCart: y,
-  onUnparkCart: M,
-  onOpenReceiptModal: f,
-  onRequestRemoteDiscount: N,
-  onVerifyPinDiscount: x,
-  isOnline: I,
+  onCheckoutSale: P,
+  onParkCart: v,
+  onUnparkCart: T,
+  onOpenReceiptModal: x,
+  onRequestRemoteDiscount: k,
+  onVerifyPinDiscount: N,
+  isOnline: M,
   offlineQueueCount: p,
-  onSyncOffline: C,
-  onOpenScannerModal: g,
+  onSyncOffline: A,
+  onOpenScannerModal: y,
   onOpenProfileModal: F,
-  onOpenInstallModal: k,
+  onOpenInstallModal: w,
   onLogout: H,
-  theme: D,
-  onToggleTheme: Q,
-  embedded: u = !1,
+  theme: E,
+  onToggleTheme: Y,
+  embedded: m = !1,
   initialNav: _ = "terminal"
 }) {
-  const [O, re] = r(_), [K, U] = r("DINE_IN"), [R, q] = r("T01"), [w, se] = r("ALL"), [te, X] = r(""), [h, j] = r([]), [ne, P] = r("CASH"), [T, G] = r(0), [ie, ee] = r(!1), [ve, be] = r(""), [le, ce] = r("10"), [ge, v] = r(!1), [V, d] = r(""), [z, E] = r(() => {
+  const [z, se] = r(_), [G, U] = r("DINE_IN"), [I, q] = r("T01"), [S, ne] = r("ALL"), [Z, X] = r(""), [b, j] = r([]), [ae, R] = r("CASH"), [D, V] = r(0), [ee, Q] = r(!1), [ve, be] = r(""), [ie, oe] = r("10"), [he, re] = r(!1), [ge, h] = r(""), [u, f] = r(() => {
     try {
       return JSON.parse(localStorage.getItem(`dn_kots_${a?.subdomain || "store"}`) || "[]");
     } catch {
       return [];
     }
-  }), Z = nt(null), he = Array.isArray(a?.tables) && a.tables.length > 0 ? a.tables : fr;
+  }), L = nt(null), ce = Array.isArray(a?.tables) && a.tables.length > 0 ? a.tables : fr;
   Se(() => {
-    const L = (S) => {
-      S.key === "F6" ? (S.preventDefault(), _e()) : S.key === "F2" && (S.preventDefault(), Z.current?.focus());
+    const $ = (C) => {
+      C.key === "F6" ? (C.preventDefault(), _e()) : C.key === "F2" && (C.preventDefault(), L.current?.focus());
     };
-    return window.addEventListener("keydown", L), () => window.removeEventListener("keydown", L);
+    return window.addEventListener("keydown", $), () => window.removeEventListener("keydown", $);
   });
   const Ae = Ne(() => {
-    const L = /* @__PURE__ */ new Set(["ALL"]);
-    return (m || []).forEach((S) => {
-      S?.category && L.add(String(S.category));
-    }), Array.from(L);
-  }, [m]), B = Ne(() => {
-    const L = te.trim().toLowerCase();
-    return (m || []).filter((S) => !(w !== "ALL" && String(S.category || "") !== w || L && !`${S.name || ""} ${S.category || ""}`.toLowerCase().includes(L)));
-  }, [m, w, te]), oe = (L) => {
-    const S = Number(L.sellingPrice ?? L.sellPrice ?? L.price ?? 0);
-    j((ae) => {
-      const xe = ae.findIndex((Le) => Le.id === L.id);
-      return xe > -1 ? ae.map((Le, ue) => ue === xe ? { ...Le, qty: Le.qty + 1 } : Le) : [...ae, { id: L.id, name: L.name, price: S, unitPrice: S, qty: 1 }];
+    const $ = /* @__PURE__ */ new Set(["ALL"]);
+    return (c || []).forEach((C) => {
+      C?.category && $.add(String(C.category));
+    }), Array.from($);
+  }, [c]), B = Ne(() => {
+    const $ = Z.trim().toLowerCase();
+    return (c || []).filter((C) => !(S !== "ALL" && String(C.category || "") !== S || $ && !`${C.name || ""} ${C.category || ""}`.toLowerCase().includes($)));
+  }, [c, S, Z]), le = ($) => {
+    const C = Number($.sellingPrice ?? $.sellPrice ?? $.price ?? 0);
+    j((te) => {
+      const xe = te.findIndex((Le) => Le.id === $.id);
+      return xe > -1 ? te.map((Le, ue) => ue === xe ? { ...Le, qty: Le.qty + 1 } : Le) : [...te, { id: $.id, name: $.name, price: C, unitPrice: C, qty: 1 }];
     });
-  }, fe = h.reduce((L, S) => L + Number(S.price || 0) * Number(S.qty || 1), 0), Y = Math.max(0, fe - Number(T || 0)), Re = (L) => {
-    E(L);
+  }, fe = b.reduce(($, C) => $ + Number(C.price || 0) * Number(C.qty || 1), 0), K = Math.max(0, fe - Number(D || 0)), Re = ($) => {
+    f($);
     try {
-      localStorage.setItem(`dn_kots_${a?.subdomain || "store"}`, JSON.stringify(L.slice(0, 80)));
+      localStorage.setItem(`dn_kots_${a?.subdomain || "store"}`, JSON.stringify($.slice(0, 80)));
     } catch {
     }
   }, J = () => {
-    if (h.length === 0) return;
-    const L = {
+    if (b.length === 0) return;
+    const $ = {
       id: `KOT-${Date.now().toString().slice(-4)}`,
-      table: K === "DINE_IN" ? R : K,
-      items: h.map((S) => ({ name: S.name, qty: S.qty })),
+      table: G === "DINE_IN" ? I : G,
+      items: b.map((C) => ({ name: C.name, qty: C.qty })),
       cashier: n?.name || "Staff",
       status: "PREPARING",
       createdAt: (/* @__PURE__ */ new Date()).toISOString()
     };
-    Re([L, ...z]), d(`Kitchen ticket ${L.id} sent (${L.table}).`);
+    Re([$, ...u]), h(`Kitchen ticket ${$.id} sent (${$.table}).`);
   }, _e = async () => {
-    h.length !== 0 && (y && await y({ items: h, table: R, orderType: K, note: `${K} ${R}` }), j([]), G(0), d("Order held cleanly (F6)."));
+    b.length !== 0 && (v && await v({ items: b, table: I, orderType: G, note: `${G} ${I}` }), j([]), V(0), h("Order held cleanly (F6)."));
   }, ze = async () => {
-    if (!(h.length === 0 || !A)) {
-      v(!0), d("");
+    if (!(b.length === 0 || !P)) {
+      re(!0), h("");
       try {
-        const L = await A({
-          items: h,
-          discountAmount: Number(T || 0),
-          paymentMethod: ne,
-          amountPaidToday: Y,
-          customerName: K === "DINE_IN" ? `Table ${R}` : K,
-          orderType: K,
-          tableNumber: R
+        const $ = await P({
+          items: b,
+          discountAmount: Number(D || 0),
+          paymentMethod: ae,
+          amountPaidToday: K,
+          customerName: G === "DINE_IN" ? `Table ${I}` : G,
+          orderType: G,
+          tableNumber: I
         });
-        j([]), G(0), d("Order settled and receipt ready."), L?.sale && f && f(L.sale);
-      } catch (L) {
-        d(L?.message || "Unable to settle order.");
+        j([]), V(0), h("Order settled and receipt ready."), $?.sale && x && x($.sale);
+      } catch ($) {
+        h($?.message || "Unable to settle order.");
       } finally {
-        v(!1);
+        re(!1);
       }
     }
-  }, We = async (L) => {
-    L.preventDefault();
-    const S = Math.min(80, Math.max(0, Number(le || 0)));
-    if (x)
+  }, We = async ($) => {
+    $.preventDefault();
+    const C = Math.min(80, Math.max(0, Number(ie || 0)));
+    if (N)
       try {
-        await x({ pin: ve, discountPercent: S }), G(Math.round(fe * S / 100)), ee(!1), be(""), d(`Applied ${S}% manager discount.`);
-      } catch (ae) {
-        d(ae?.message || "Invalid manager PIN.");
+        await N({ pin: ve, discountPercent: C }), V(Math.round(fe * C / 100)), Q(!1), be(""), h(`Applied ${C}% manager discount.`);
+      } catch (te) {
+        h(te?.message || "Invalid manager PIN.");
       }
   }, je = [
     {
       items: [
         { id: "terminal", label: "Order terminal", icon: Lt },
         { id: "tables", label: "Tables", icon: pa },
-        { id: "active", label: "Active orders", icon: ft, badge: z.filter((L) => L.status !== "SERVED").length || void 0 },
-        { id: "kot", label: "Kitchen tickets", icon: rn },
+        { id: "active", label: "Active orders", icon: ft, badge: u.filter(($) => $.status !== "SERVED").length || void 0 },
+        { id: "kot", label: "Kitchen tickets", icon: ln },
         { id: "receipts", label: "Receipts", icon: Je },
-        { id: "held", label: "Held bills", icon: ka, badge: o.length || void 0 }
+        { id: "held", label: "Held bills", icon: wa, badge: o.length || void 0 }
       ]
     }
   ], De = /* @__PURE__ */ t(Ie, { children: [
-    V && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
-      /* @__PURE__ */ e("span", { children: V }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => d(""), className: "dn12-btn dn12-btn-sm", children: "Close" })
+    ge && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
+      /* @__PURE__ */ e("span", { children: ge }),
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => h(""), className: "dn12-btn dn12-btn-sm", children: "Close" })
     ] }),
-    O === "terminal" && /* @__PURE__ */ t("div", { className: "dn12-pos-grid", children: [
+    z === "terminal" && /* @__PURE__ */ t("div", { className: "dn12-pos-grid", children: [
       /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
         /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
           /* @__PURE__ */ t("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }, children: [
-            /* @__PURE__ */ e("div", { style: { display: "flex", gap: 6 }, children: [["DINE_IN", "Dine-in"], ["TAKEAWAY", "Takeaway"], ["DELIVERY", "Delivery"]].map(([L, S]) => /* @__PURE__ */ e("button", { type: "button", onClick: () => U(L), className: `dn12-btn dn12-btn-sm ${K === L ? "dn12-btn-primary" : ""}`, children: S }, L)) }),
-            /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-accent", children: K === "DINE_IN" ? `Selected: ${R}` : K })
+            /* @__PURE__ */ e("div", { style: { display: "flex", gap: 6 }, children: [["DINE_IN", "Dine-in"], ["TAKEAWAY", "Takeaway"], ["DELIVERY", "Delivery"]].map(([$, C]) => /* @__PURE__ */ e("button", { type: "button", onClick: () => U($), className: `dn12-btn dn12-btn-sm ${G === $ ? "dn12-btn-primary" : ""}`, children: C }, $)) }),
+            /* @__PURE__ */ e("span", { className: "dn12-pill dn12-pill-accent", children: G === "DINE_IN" ? `Selected: ${I}` : G })
           ] }),
-          K === "DINE_IN" && /* @__PURE__ */ e("div", { className: "dn12-floor-grid", children: he.map((L) => {
-            const S = z.find((ae) => ae.table === L.id && ae.status !== "SERVED");
+          G === "DINE_IN" && /* @__PURE__ */ e("div", { className: "dn12-floor-grid", children: ce.map(($) => {
+            const C = u.find((te) => te.table === $.id && te.status !== "SERVED");
             return /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => q(L.id),
-                className: `dn12-table-tile ${R === L.id ? "dn12-table-active" : ""}`,
+                onClick: () => q($.id),
+                className: `dn12-table-tile ${I === $.id ? "dn12-table-active" : ""}`,
                 children: [
                   /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: [
-                    /* @__PURE__ */ e("strong", { style: { fontSize: 13 }, children: L.id }),
-                    /* @__PURE__ */ e("span", { className: `dn12-dot ${S ? "dn12-dot-warn" : "dn12-dot-good"}` })
+                    /* @__PURE__ */ e("strong", { style: { fontSize: 13 }, children: $.id }),
+                    /* @__PURE__ */ e("span", { className: `dn12-dot ${C ? "dn12-dot-warn" : "dn12-dot-good"}` })
                   ] }),
-                  /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)", marginTop: 3 }, children: S ? "Occupied" : `${L.seats || 4} seats` })
+                  /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)", marginTop: 3 }, children: C ? "Occupied" : `${$.seats || 4} seats` })
                 ]
               },
-              L.id
+              $.id
             );
           }) })
         ] }),
@@ -9417,26 +9459,26 @@ function fa({
           /* @__PURE__ */ t("div", { style: { display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }, children: [
             /* @__PURE__ */ t("div", { style: { position: "relative", flex: "1 1 220px" }, children: [
               /* @__PURE__ */ e(tt, { className: "w-4 h-4", style: { position: "absolute", left: 10, top: 10, color: "var(--muted)" } }),
-              /* @__PURE__ */ e("input", { ref: Z, value: te, onChange: (L) => X(L.target.value), placeholder: "Search menu items (F2)...", className: "dn12-input", style: { paddingLeft: 32 } })
+              /* @__PURE__ */ e("input", { ref: L, value: Z, onChange: ($) => X($.target.value), placeholder: "Search menu items (F2)...", className: "dn12-input", style: { paddingLeft: 32 } })
             ] }),
-            /* @__PURE__ */ e("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: Ae.slice(0, 6).map((L) => /* @__PURE__ */ e("button", { type: "button", onClick: () => se(L), className: `dn12-btn dn12-btn-sm ${w === L ? "dn12-btn-primary" : ""}`, children: L === "ALL" ? "All Menu" : L }, L)) })
+            /* @__PURE__ */ e("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: Ae.slice(0, 6).map(($) => /* @__PURE__ */ e("button", { type: "button", onClick: () => ne($), className: `dn12-btn dn12-btn-sm ${S === $ ? "dn12-btn-primary" : ""}`, children: $ === "ALL" ? "All Menu" : $ }, $)) })
           ] }),
-          /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(165px, 1fr))", gap: 10 }, children: B.length === 0 ? /* @__PURE__ */ e("div", { style: { gridColumn: "1 / -1", textAlign: "center", padding: 26, color: "var(--muted)", fontSize: 13 }, children: "No menu items added yet. Admin can add dishes in Menu & modifiers." }) : B.map((L) => /* @__PURE__ */ t(
+          /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(165px, 1fr))", gap: 10 }, children: B.length === 0 ? /* @__PURE__ */ e("div", { style: { gridColumn: "1 / -1", textAlign: "center", padding: 26, color: "var(--muted)", fontSize: 13 }, children: "No menu items added yet. Admin can add dishes in Menu & modifiers." }) : B.map(($) => /* @__PURE__ */ t(
             "button",
             {
               type: "button",
-              onClick: () => oe(L),
+              onClick: () => le($),
               className: "dn12-table-tile",
               style: { display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 84 },
               children: [
                 /* @__PURE__ */ t("div", { children: [
-                  /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13, color: "var(--ink)" }, children: L.name }),
-                  /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)" }, children: L.category || "Menu" })
+                  /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13, color: "var(--ink)" }, children: $.name }),
+                  /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)" }, children: $.category || "Menu" })
                 ] }),
-                /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 13.5, color: "var(--accent)", marginTop: 8 }, children: ye(L.sellingPrice ?? L.sellPrice ?? L.price ?? 0) })
+                /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 13.5, color: "var(--accent)", marginTop: 8 }, children: ye($.sellingPrice ?? $.sellPrice ?? $.price ?? 0) })
               ]
             },
-            L.id
+            $.id
           )) })
         ] })
       ] }),
@@ -9444,28 +9486,28 @@ function fa({
         /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 16, fontWeight: 700 }, children: "Current Order" }),
-            /* @__PURE__ */ e("div", { style: { fontSize: 12, color: "var(--muted)" }, children: K === "DINE_IN" ? `Table ${R}` : K })
+            /* @__PURE__ */ e("div", { style: { fontSize: 12, color: "var(--muted)" }, children: G === "DINE_IN" ? `Table ${I}` : G })
           ] }),
           /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-accent", children: [
-            h.reduce((L, S) => L + S.qty, 0),
+            b.reduce(($, C) => $ + C.qty, 0),
             " items"
           ] })
         ] }),
-        /* @__PURE__ */ e("div", { style: { maxHeight: 270, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }, children: h.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", fontSize: 12.5, color: "var(--muted)", border: "1px dashed var(--border)", borderRadius: 10 }, children: "Tap dishes on the left to build this table order." }) : h.map((L) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 8, borderBottom: "1px solid var(--border-soft)" }, children: [
+        /* @__PURE__ */ e("div", { style: { maxHeight: 270, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }, children: b.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", fontSize: 12.5, color: "var(--muted)", border: "1px dashed var(--border)", borderRadius: 10 }, children: "Tap dishes on the left to build this table order." }) : b.map(($) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 8, borderBottom: "1px solid var(--border-soft)" }, children: [
           /* @__PURE__ */ t("div", { style: { minWidth: 0, flex: 1 }, children: [
-            /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: L.name }),
+            /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: $.name }),
             /* @__PURE__ */ t("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: [
-              ye(L.price),
+              ye($.price),
               " each"
             ] })
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 5 }, children: [
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => j((S) => S.map((ae) => ae.id === L.id ? { ...ae, qty: ae.qty - 1 } : ae).filter((ae) => ae.qty > 0)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e(Aa, { className: "w-3 h-3" }) }),
-            /* @__PURE__ */ e("strong", { style: { minWidth: 20, textAlign: "center", fontSize: 12.5 }, children: L.qty }),
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => j((S) => S.map((ae) => ae.id === L.id ? { ...ae, qty: ae.qty + 1 } : ae)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e($e, { className: "w-3 h-3" }) }),
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => j((S) => S.filter((ae) => ae.id !== L.id)), className: "dn12-icon-btn", style: { width: 26, height: 26, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3 h-3" }) })
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => j((C) => C.map((te) => te.id === $.id ? { ...te, qty: te.qty - 1 } : te).filter((te) => te.qty > 0)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e(Pa, { className: "w-3 h-3" }) }),
+            /* @__PURE__ */ e("strong", { style: { minWidth: 20, textAlign: "center", fontSize: 12.5 }, children: $.qty }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => j((C) => C.map((te) => te.id === $.id ? { ...te, qty: te.qty + 1 } : te)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e($e, { className: "w-3 h-3" }) }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => j((C) => C.filter((te) => te.id !== $.id)), className: "dn12-icon-btn", style: { width: 26, height: 26, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3 h-3" }) })
           ] })
-        ] }, L.id)) }),
+        ] }, $.id)) }),
         /* @__PURE__ */ t("div", { style: { borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 6, fontSize: 13 }, children: [
           /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between" }, children: [
             /* @__PURE__ */ e("span", { children: "Subtotal" }),
@@ -9475,85 +9517,85 @@ function fa({
             /* @__PURE__ */ e("span", { children: "Discount" }),
             /* @__PURE__ */ t("strong", { children: [
               "-",
-              ye(T)
+              ye(D)
             ] })
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 16, paddingTop: 4 }, children: [
             /* @__PURE__ */ e("strong", { children: "Total Payable" }),
-            /* @__PURE__ */ e("strong", { style: { color: "var(--accent)" }, children: ye(Y) })
+            /* @__PURE__ */ e("strong", { style: { color: "var(--accent)" }, children: ye(K) })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }, children: [
-          /* @__PURE__ */ e("button", { type: "button", onClick: _e, disabled: h.length === 0, className: "dn12-btn dn12-btn-sm", children: "Hold bill · F6" }),
-          /* @__PURE__ */ e("button", { type: "button", onClick: J, disabled: h.length === 0, className: "dn12-btn dn12-btn-sm", children: "Send KOT" }),
-          /* @__PURE__ */ e("button", { type: "button", onClick: () => ee(!0), disabled: h.length === 0, className: "dn12-btn dn12-btn-sm", children: "Discount" }),
+          /* @__PURE__ */ e("button", { type: "button", onClick: _e, disabled: b.length === 0, className: "dn12-btn dn12-btn-sm", children: "Hold bill · F6" }),
+          /* @__PURE__ */ e("button", { type: "button", onClick: J, disabled: b.length === 0, className: "dn12-btn dn12-btn-sm", children: "Send KOT" }),
+          /* @__PURE__ */ e("button", { type: "button", onClick: () => Q(!0), disabled: b.length === 0, className: "dn12-btn dn12-btn-sm", children: "Discount" }),
           /* @__PURE__ */ e("button", { type: "button", onClick: () => {
-            j([]), G(0);
-          }, disabled: h.length === 0, className: "dn12-btn dn12-btn-sm", children: "Clear bill" })
+            j([]), V(0);
+          }, disabled: b.length === 0, className: "dn12-btn dn12-btn-sm", children: "Clear bill" })
         ] }),
-        /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }, children: ["CASH", "CARD", "BANK"].map((L) => /* @__PURE__ */ e("button", { type: "button", onClick: () => P(L), className: `dn12-btn dn12-btn-sm ${ne === L ? "dn12-btn-primary" : ""}`, children: L }, L)) }),
-        /* @__PURE__ */ t("button", { type: "button", onClick: ze, disabled: ge || h.length === 0, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14 }, children: [
+        /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }, children: ["CASH", "CARD", "BANK"].map(($) => /* @__PURE__ */ e("button", { type: "button", onClick: () => R($), className: `dn12-btn dn12-btn-sm ${ae === $ ? "dn12-btn-primary" : ""}`, children: $ }, $)) }),
+        /* @__PURE__ */ t("button", { type: "button", onClick: ze, disabled: he || b.length === 0, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14 }, children: [
           /* @__PURE__ */ e(Ue, { className: "w-4 h-4" }),
-          /* @__PURE__ */ e("span", { children: ge ? "Settling..." : `Settle bill · ${ye(Y)}` })
+          /* @__PURE__ */ e("span", { children: he ? "Settling..." : `Settle bill · ${ye(K)}` })
         ] })
       ] })
     ] }),
-    O === "tables" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    z === "tables" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ e("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: "Dining Floor Tables" }),
-      /* @__PURE__ */ e("div", { className: "dn12-floor-grid", children: he.map((L) => {
-        const S = z.find((ae) => ae.table === L.id && ae.status !== "SERVED");
+      /* @__PURE__ */ e("div", { className: "dn12-floor-grid", children: ce.map(($) => {
+        const C = u.find((te) => te.table === $.id && te.status !== "SERVED");
         return /* @__PURE__ */ t(
           "button",
           {
             type: "button",
             onClick: () => {
-              q(L.id), U("DINE_IN"), re("terminal");
+              q($.id), U("DINE_IN"), se("terminal");
             },
             className: "dn12-table-tile",
             children: [
               /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: 6 }, children: [
-                /* @__PURE__ */ e("strong", { children: L.id }),
-                /* @__PURE__ */ e("span", { className: `dn12-pill ${S ? "dn12-pill-warn" : "dn12-pill-good"}`, children: S ? "Occupied" : "Available" })
+                /* @__PURE__ */ e("strong", { children: $.id }),
+                /* @__PURE__ */ e("span", { className: `dn12-pill ${C ? "dn12-pill-warn" : "dn12-pill-good"}`, children: C ? "Occupied" : "Available" })
               ] }),
               /* @__PURE__ */ t("div", { style: { fontSize: 12, color: "var(--muted)" }, children: [
-                L.seats || 4,
+                $.seats || 4,
                 " seats · Tap to open order"
               ] })
             ]
           },
-          L.id
+          $.id
         );
       }) })
     ] }),
-    (O === "active" || O === "kot") && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    (z === "active" || z === "kot") && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ e("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: "Kitchen Order Tickets (KOT)" }),
-      z.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No kitchen tickets sent in this session yet." }) : /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }, children: z.map((L) => /* @__PURE__ */ t("div", { className: "dn12-card", style: { padding: 14, background: "var(--surface-alt)" }, children: [
+      u.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No kitchen tickets sent in this session yet." }) : /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }, children: u.map(($) => /* @__PURE__ */ t("div", { className: "dn12-card", style: { padding: 14, background: "var(--surface-alt)" }, children: [
         /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: 8 }, children: [
           /* @__PURE__ */ t("strong", { children: [
-            L.id,
+            $.id,
             " · ",
-            L.table
+            $.table
           ] }),
-          /* @__PURE__ */ e("span", { className: `dn12-pill ${L.status === "SERVED" ? "dn12-pill-good" : "dn12-pill-warn"}`, children: L.status })
+          /* @__PURE__ */ e("span", { className: `dn12-pill ${$.status === "SERVED" ? "dn12-pill-good" : "dn12-pill-warn"}`, children: $.status })
         ] }),
-        /* @__PURE__ */ e("ul", { style: { margin: "0 0 10px 0", paddingLeft: 16, fontSize: 12.5 }, children: (L.items || []).map((S, ae) => /* @__PURE__ */ t("li", { children: [
-          S.qty,
+        /* @__PURE__ */ e("ul", { style: { margin: "0 0 10px 0", paddingLeft: 16, fontSize: 12.5 }, children: ($.items || []).map((C, te) => /* @__PURE__ */ t("li", { children: [
+          C.qty,
           "x ",
-          S.name
-        ] }, ae)) }),
-        L.status !== "SERVED" && /* @__PURE__ */ e(
+          C.name
+        ] }, te)) }),
+        $.status !== "SERVED" && /* @__PURE__ */ e(
           "button",
           {
             type: "button",
-            onClick: () => Re(z.map((S) => S.id === L.id ? { ...S, status: "SERVED" } : S)),
+            onClick: () => Re(u.map((C) => C.id === $.id ? { ...C, status: "SERVED" } : C)),
             className: "dn12-btn dn12-btn-sm dn12-btn-primary",
             style: { width: "100%" },
             children: "Mark Ready / Served"
           }
         )
-      ] }, L.id)) })
+      ] }, $.id)) })
     ] }),
-    O === "receipts" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    z === "receipts" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ e("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: "Recent Receipts" }),
       /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
         /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { children: [
@@ -9563,26 +9605,26 @@ function fa({
           /* @__PURE__ */ e("th", { children: "Total" }),
           /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Print" })
         ] }) }),
-        /* @__PURE__ */ e("tbody", { children: (b || []).slice(0, 30).map((L) => /* @__PURE__ */ t("tr", { children: [
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: L.invoiceNumber || L.id }),
-          /* @__PURE__ */ e("td", { children: L.customerName || L.patientName || "Guest" }),
-          /* @__PURE__ */ e("td", { children: L.paymentMethod || "CASH" }),
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(L.netTotal || 0) }),
-          /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: f && /* @__PURE__ */ e("button", { type: "button", onClick: () => f(L), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }) })
-        ] }, L.id)) })
+        /* @__PURE__ */ e("tbody", { children: (g || []).slice(0, 30).map(($) => /* @__PURE__ */ t("tr", { children: [
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: $.invoiceNumber || $.id }),
+          /* @__PURE__ */ e("td", { children: $.customerName || $.patientName || "Guest" }),
+          /* @__PURE__ */ e("td", { children: $.paymentMethod || "CASH" }),
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye($.netTotal || 0) }),
+          /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: x && /* @__PURE__ */ e("button", { type: "button", onClick: () => x($), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }) })
+        ] }, $.id)) })
       ] }) })
     ] }),
-    O === "held" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    z === "held" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ t("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: [
         "Held Bills (",
         o.length,
         ")"
       ] }),
-      o.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No held orders. Press F6 in the terminal to hold an active bill." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: o.map((L) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, border: "1px solid var(--border)" }, children: [
+      o.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No held orders. Press F6 in the terminal to hold an active bill." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: o.map(($) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, border: "1px solid var(--border)" }, children: [
         /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("strong", { children: L.note || L.table || "Held Order" }),
+          /* @__PURE__ */ e("strong", { children: $.note || $.table || "Held Order" }),
           /* @__PURE__ */ t("div", { style: { fontSize: 12, color: "var(--muted)" }, children: [
-            (L.items || []).length,
+            ($.items || []).length,
             " items"
           ] })
         ] }),
@@ -9591,30 +9633,30 @@ function fa({
           {
             type: "button",
             onClick: async () => {
-              M && await M(L.id), j(L.items || []), re("terminal");
+              T && await T($.id), j($.items || []), se("terminal");
             },
             className: "dn12-btn dn12-btn-sm dn12-btn-primary",
             children: "Resume Order"
           }
         )
-      ] }, L.id)) })
+      ] }, $.id)) })
     ] }),
-    /* @__PURE__ */ e(Ht, { open: ie, title: "Manager PIN Discount Authorization", onClose: () => ee(!1), children: /* @__PURE__ */ t("form", { onSubmit: We, style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+    /* @__PURE__ */ e(Ht, { open: ee, title: "Manager PIN Discount Authorization", onClose: () => Q(!1), children: /* @__PURE__ */ t("form", { onSubmit: We, style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
       /* @__PURE__ */ t("div", { children: [
         /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Discount %" }),
-        /* @__PURE__ */ e("input", { type: "number", min: "1", max: "80", value: le, onChange: (L) => ce(L.target.value), className: "dn12-input" })
+        /* @__PURE__ */ e("input", { type: "number", min: "1", max: "80", value: ie, onChange: ($) => oe($.target.value), className: "dn12-input" })
       ] }),
       /* @__PURE__ */ t("div", { children: [
         /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Admin PIN" }),
-        /* @__PURE__ */ e("input", { type: "password", value: ve, onChange: (L) => be(L.target.value), placeholder: "Enter Admin PIN", className: "dn12-input" })
+        /* @__PURE__ */ e("input", { type: "password", value: ve, onChange: ($) => be($.target.value), placeholder: "Enter Admin PIN", className: "dn12-input" })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", gap: 8 }, children: [
-        N && /* @__PURE__ */ e(
+        k && /* @__PURE__ */ e(
           "button",
           {
             type: "button",
             onClick: async () => {
-              await N({ discountPercent: Number(le || 10), cashierName: n?.name || "Staff" }), ee(!1), d("Remote discount request sent to Manager.");
+              await k({ discountPercent: Number(ie || 10), cashierName: n?.name || "Staff" }), Q(!1), h("Remote discount request sent to Manager.");
             },
             className: "dn12-btn",
             children: "Request Approval"
@@ -9624,8 +9666,8 @@ function fa({
       ] })
     ] }) })
   ] });
-  if (u) return De;
-  const Oe = je[0].items.find((L) => L.id === O);
+  if (m) return De;
+  const Oe = je[0].items.find(($) => $.id === z);
   return /* @__PURE__ */ t(
     st,
     {
@@ -9635,8 +9677,8 @@ function fa({
       brandSub: "Order Terminal",
       brandMark: "R",
       navGroups: je,
-      activeNav: O,
-      onSelectNav: re,
+      activeNav: z,
+      onSelectNav: se,
       breadcrumbRoot: "Restaurant POS",
       activeNavLabel: Oe?.label || "Order terminal",
       roleLabel: "Cashier / Server",
@@ -9644,18 +9686,18 @@ function fa({
       tenant: a,
       activeRole: s,
       canViewClinicAdmin: l,
-      canViewSuperAdmin: c,
+      canViewSuperAdmin: d,
       onSwitchRole: i,
-      isOnline: I,
+      isOnline: M,
       offlineQueueCount: p,
-      onSyncOffline: C,
-      onOpenScannerModal: g,
+      onSyncOffline: A,
+      onOpenScannerModal: y,
       onOpenProfileModal: F,
-      onOpenInstallModal: k,
+      onOpenInstallModal: w,
       onLogout: H,
-      theme: D,
-      onToggleTheme: Q,
-      quickSearchItems: je[0].items.map((L) => ({ label: L.label, group: "Staff", onRun: () => re(L.id) })),
+      theme: E,
+      onToggleTheme: Y,
+      quickSearchItems: je[0].items.map(($) => ({ label: $.label, group: "Staff", onRun: () => se($.id) })),
       children: [
         /* @__PURE__ */ e("div", { className: "dn12-page-head", children: /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("h1", { className: "dn12-page-title", children: Oe?.label || "Order terminal" }),
@@ -9671,47 +9713,47 @@ function vr(a) {
     tenant: n,
     currentUser: s,
     activeRole: l,
-    canViewClinicAdmin: c,
+    canViewClinicAdmin: d,
     canViewSuperAdmin: i,
-    onSwitchRole: m,
-    inventory: b = [],
+    onSwitchRole: c,
+    inventory: g = [],
     sales: o = [],
-    users: A = [],
-    closedShifts: y = [],
-    discountRequests: M = [],
-    passwordResetRequests: f = [],
-    onAddStock: N,
-    onUpdateStock: x,
-    onDeleteStock: I,
+    users: P = [],
+    closedShifts: v = [],
+    discountRequests: T = [],
+    passwordResetRequests: x = [],
+    onAddStock: k,
+    onUpdateStock: N,
+    onDeleteStock: M,
     onBulkAddProducts: p,
-    onCreateStaff: C,
-    onToggleStaff: g,
+    onCreateStaff: A,
+    onToggleStaff: y,
     onDeleteStaff: F,
-    onRespondDiscountRequest: k,
+    onRespondDiscountRequest: w,
     onResolvePasswordReset: H,
-    onAdminRefundSale: D,
-    onDeleteSale: Q,
-    onUpdateSettings: u,
+    onAdminRefundSale: E,
+    onDeleteSale: Y,
+    onUpdateSettings: m,
     onOpenReceiptModal: _,
-    onOpenScannerModal: O,
-    isOnline: re,
-    offlineQueueCount: K,
+    onOpenScannerModal: z,
+    isOnline: se,
+    offlineQueueCount: G,
     onSyncOffline: U,
-    onOpenProfileModal: R,
+    onOpenProfileModal: I,
     onOpenInstallModal: q,
-    onLogout: w,
-    theme: se,
-    onToggleTheme: te
-  } = a, [X, h] = r("overview"), [j, ne] = r(""), [P, T] = r("4"), [G, ie] = r(""), [ee, ve] = r(""), be = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), le = (o || []).filter((Y) => !Y.refunded && String(Y.timestamp || Y.createdAt || "").startsWith(be)), ce = le.reduce((Y, Re) => Y + Number(Re.netTotal ?? Re.amountPaidToday ?? 0), 0), ge = le.length > 0 ? Math.round(ce / le.length) : 0, v = (b || []).filter((Y) => Number(Y.quantity ?? Y.stockQty ?? 0) <= Number(Y.minStock ?? 5)), V = Array.isArray(n?.tables) && n.tables.length > 0 ? n.tables : Array.from({ length: 10 }, (Y, Re) => ({ id: `T${String(Re + 1).padStart(2, "0")}`, seats: Re % 3 === 0 ? 6 : 4 })), d = Ne(() => Array.isArray(n?.expenses) ? n.expenses : [], [n]), z = Ne(() => na(o, [], 25e3), [o]), E = Ne(() => sa(o, ["#b95031", "#e87d55", "#f3b29a"]), [o]), Z = async (Y) => {
-    if (Y.preventDefault(), !j.trim() || !u) return;
-    const Re = [...V, { id: j.trim().toUpperCase(), seats: Number(P || 4) }];
-    await u({ tables: Re }), ne("");
-  }, he = async (Y) => {
-    u && await u({ tables: V.filter((Re) => Re.id !== Y) });
-  }, Ae = async (Y) => {
-    if (Y.preventDefault(), !G.trim() || !ee || !u) return;
-    const Re = [{ id: `exp_${Date.now()}`, title: G.trim(), amount: Number(ee), date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) }, ...d];
-    await u({ expenses: Re.slice(0, 100) }), ie(""), ve("");
+    onLogout: S,
+    theme: ne,
+    onToggleTheme: Z
+  } = a, [X, b] = r("overview"), [j, ae] = r(""), [R, D] = r("4"), [V, ee] = r(""), [Q, ve] = r(""), be = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), ie = (o || []).filter((K) => !K.refunded && String(K.timestamp || K.createdAt || "").startsWith(be)), oe = ie.reduce((K, Re) => K + Number(Re.netTotal ?? Re.amountPaidToday ?? 0), 0), he = ie.length > 0 ? Math.round(oe / ie.length) : 0, re = (g || []).filter((K) => Number(K.quantity ?? K.stockQty ?? 0) <= Number(K.minStock ?? 5)), ge = Array.isArray(n?.tables) && n.tables.length > 0 ? n.tables : Array.from({ length: 10 }, (K, Re) => ({ id: `T${String(Re + 1).padStart(2, "0")}`, seats: Re % 3 === 0 ? 6 : 4 })), h = Ne(() => Array.isArray(n?.expenses) ? n.expenses : [], [n]), u = Ne(() => na(o, [], 25e3), [o]), f = Ne(() => sa(o, ["#b95031", "#e87d55", "#f3b29a"]), [o]), L = async (K) => {
+    if (K.preventDefault(), !j.trim() || !m) return;
+    const Re = [...ge, { id: j.trim().toUpperCase(), seats: Number(R || 4) }];
+    await m({ tables: Re }), ae("");
+  }, ce = async (K) => {
+    m && await m({ tables: ge.filter((Re) => Re.id !== K) });
+  }, Ae = async (K) => {
+    if (K.preventDefault(), !V.trim() || !Q || !m) return;
+    const Re = [{ id: `exp_${Date.now()}`, title: V.trim(), amount: Number(Q), date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) }, ...h];
+    await m({ expenses: Re.slice(0, 100) }), ee(""), ve("");
   }, B = [
     {
       label: "Operations",
@@ -9720,20 +9762,20 @@ function vr(a) {
         { id: "pos", label: "Live POS", icon: Lt },
         { id: "tables", label: "Tables & floor", icon: pa },
         { id: "orders", label: "Orders", icon: ft },
-        { id: "kds", label: "Kitchen display", icon: rn }
+        { id: "kds", label: "Kitchen display", icon: ln }
       ]
     },
     {
       label: "Menu & Finance",
       items: [
         { id: "menu", label: "Menu & modifiers", icon: ma },
-        { id: "ingredients", label: "Ingredients & stock", icon: xa, badge: v.length || void 0 },
+        { id: "ingredients", label: "Ingredients & stock", icon: Na, badge: re.length || void 0 },
         { id: "expenses", label: "Expenses", icon: Ws },
         { id: "staff", label: "Staff & shifts", icon: Xe },
         { id: "reports", label: "Reports", icon: Ye }
       ]
     }
-  ], oe = B.flatMap((Y) => Y.items), fe = oe.find((Y) => Y.id === X);
+  ], le = B.flatMap((K) => K.items), fe = le.find((K) => K.id === X);
   return /* @__PURE__ */ t(
     st,
     {
@@ -9743,29 +9785,29 @@ function vr(a) {
       brandMark: "RP",
       navGroups: B,
       activeNav: X,
-      onSelectNav: h,
+      onSelectNav: b,
       breadcrumbRoot: "Restaurant POS",
       activeNavLabel: fe?.label || "Overview",
       roleLabel: "Business Admin",
       currentUser: s,
       tenant: n,
       activeRole: l,
-      canViewClinicAdmin: c,
+      canViewClinicAdmin: d,
       canViewSuperAdmin: i,
-      onSwitchRole: m,
+      onSwitchRole: c,
       branches: n?.branches || [],
-      isOnline: re,
-      offlineQueueCount: K,
+      isOnline: se,
+      offlineQueueCount: G,
       onSyncOffline: U,
-      discountRequests: M,
-      passwordResetRequests: f,
-      onOpenScannerModal: O,
-      onOpenProfileModal: R,
+      discountRequests: T,
+      passwordResetRequests: x,
+      onOpenScannerModal: z,
+      onOpenProfileModal: I,
       onOpenInstallModal: q,
-      onLogout: w,
-      theme: se,
-      onToggleTheme: te,
-      quickSearchItems: oe.map((Y) => ({ label: Y.label, group: "Restaurant Admin", onRun: () => h(Y.id) })),
+      onLogout: S,
+      theme: ne,
+      onToggleTheme: Z,
+      quickSearchItems: le.map((K) => ({ label: K.label, group: "Restaurant Admin", onRun: () => b(K.id) })),
       children: [
         /* @__PURE__ */ t("div", { className: "dn12-page-head", children: [
           /* @__PURE__ */ t("div", { children: [
@@ -9775,35 +9817,35 @@ function vr(a) {
               " · Dining floor, live kitchen orders, menu & profit visibility."
             ] })
           ] }),
-          X === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => h("pos"), className: "dn12-btn dn12-btn-primary", children: [
+          X === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => b("pos"), className: "dn12-btn dn12-btn-primary", children: [
             /* @__PURE__ */ e(Lt, { className: "w-4 h-4" }),
             /* @__PURE__ */ e("span", { children: "Open Live POS" })
           ] })
         ] }),
         X === "overview" && /* @__PURE__ */ t(Ie, { children: [
           /* @__PURE__ */ t("div", { className: "dn12-kpi-grid", children: [
-            /* @__PURE__ */ e(Te, { label: "Today revenue", value: et(ce), sub: `${le.length} settled orders today`, icon: Ye }),
-            /* @__PURE__ */ e(Te, { label: "Active floor tables", value: V.length, sub: "Configured dining seats", icon: pa, onClick: () => h("tables") }),
-            /* @__PURE__ */ e(Te, { label: "Menu items", value: (b || []).length, sub: `${v.length} low-stock alert(s)`, icon: ma, onClick: () => h("menu") }),
-            /* @__PURE__ */ e(Te, { label: "Average order", value: ye(ge), sub: `${(o || []).length} total invoices`, icon: ft, onClick: () => h("orders") })
+            /* @__PURE__ */ e(Te, { label: "Today revenue", value: et(oe), sub: `${ie.length} settled orders today`, icon: Ye }),
+            /* @__PURE__ */ e(Te, { label: "Active floor tables", value: ge.length, sub: "Configured dining seats", icon: pa, onClick: () => b("tables") }),
+            /* @__PURE__ */ e(Te, { label: "Menu items", value: (g || []).length, sub: `${re.length} low-stock alert(s)`, icon: ma, onClick: () => b("menu") }),
+            /* @__PURE__ */ e(Te, { label: "Average order", value: ye(he), sub: `${(o || []).length} total invoices`, icon: ft, onClick: () => b("orders") })
           ] }),
-          v.length > 0 && /* @__PURE__ */ e(
+          re.length > 0 && /* @__PURE__ */ e(
             aa,
             {
               tone: "warn",
-              title: `${v.length} kitchen ingredient(s) below minimum stock`,
-              description: v.slice(0, 3).map((Y) => `${Y.name} (${Y.quantity ?? Y.stockQty ?? 0})`).join(", "),
-              action: /* @__PURE__ */ e("button", { type: "button", onClick: () => h("ingredients"), className: "dn12-btn dn12-btn-sm", children: "Review stock" })
+              title: `${re.length} kitchen ingredient(s) below minimum stock`,
+              description: re.slice(0, 3).map((K) => `${K.name} (${K.quantity ?? K.stockQty ?? 0})`).join(", "),
+              action: /* @__PURE__ */ e("button", { type: "button", onClick: () => b("ingredients"), className: "dn12-btn dn12-btn-sm", children: "Review stock" })
             }
           ),
           /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
-            /* @__PURE__ */ e(ea, { title: "7-Day Sales vs Target", subtitle: "Settled restaurant receipts (PKR)", series: z, primaryLabel: "Actual sales", secondaryLabel: "Daily target" }),
-            /* @__PURE__ */ e(ta, { title: "Payment Mix", subtitle: "Collected channel breakdown", centerValue: et(E.total), centerLabel: "Collected", segments: E.segments })
+            /* @__PURE__ */ e(ea, { title: "7-Day Sales vs Target", subtitle: "Settled restaurant receipts (PKR)", series: u, primaryLabel: "Actual sales", secondaryLabel: "Daily target" }),
+            /* @__PURE__ */ e(ta, { title: "Payment Mix", subtitle: "Collected channel breakdown", centerValue: et(f.total), centerLabel: "Collected", segments: f.segments })
           ] }),
           /* @__PURE__ */ t("div", { className: "dn12-card", children: [
             /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }, children: [
               /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Recent Restaurant Orders" }),
-              /* @__PURE__ */ e("button", { type: "button", onClick: () => h("orders"), className: "dn12-btn dn12-btn-sm", children: "View all orders" })
+              /* @__PURE__ */ e("button", { type: "button", onClick: () => b("orders"), className: "dn12-btn dn12-btn-sm", children: "View all orders" })
             ] }),
             /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
               /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { children: [
@@ -9813,40 +9855,40 @@ function vr(a) {
                 /* @__PURE__ */ e("th", { children: "Total" }),
                 /* @__PURE__ */ e("th", { children: "Status" })
               ] }) }),
-              /* @__PURE__ */ e("tbody", { children: (o || []).length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No orders settled yet. Open Live POS to take your first order." }) }) : (o || []).slice(0, 6).map((Y) => /* @__PURE__ */ t("tr", { children: [
-                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: Y.invoiceNumber || Y.id }),
-                /* @__PURE__ */ e("td", { children: Y.customerName || Y.tableNumber || "Dine-in" }),
-                /* @__PURE__ */ e("td", { children: Y.paymentMethod || "CASH" }),
-                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(Y.netTotal || 0) }),
-                /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${Y.refunded ? "dn12-pill-bad" : "dn12-pill-good"}`, children: Y.refunded ? "Refunded" : "Paid" }) })
-              ] }, Y.id)) })
+              /* @__PURE__ */ e("tbody", { children: (o || []).length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No orders settled yet. Open Live POS to take your first order." }) }) : (o || []).slice(0, 6).map((K) => /* @__PURE__ */ t("tr", { children: [
+                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: K.invoiceNumber || K.id }),
+                /* @__PURE__ */ e("td", { children: K.customerName || K.tableNumber || "Dine-in" }),
+                /* @__PURE__ */ e("td", { children: K.paymentMethod || "CASH" }),
+                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(K.netTotal || 0) }),
+                /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${K.refunded ? "dn12-pill-bad" : "dn12-pill-good"}`, children: K.refunded ? "Refunded" : "Paid" }) })
+              ] }, K.id)) })
             ] }) })
           ] })
         ] }),
-        X === "pos" && /* @__PURE__ */ e(fa, { ...a, embedded: !0, initialNav: "terminal" }),
-        X === "kds" && /* @__PURE__ */ e(fa, { ...a, embedded: !0, initialNav: "kot" }),
+        X === "pos" && /* @__PURE__ */ e(va, { ...a, embedded: !0, initialNav: "terminal" }),
+        X === "kds" && /* @__PURE__ */ e(va, { ...a, embedded: !0, initialNav: "kot" }),
         X === "tables" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
           /* @__PURE__ */ t("div", { className: "dn12-card", children: [
             /* @__PURE__ */ t("h3", { style: { margin: "0 0 12px 0", fontSize: 15, fontWeight: 700 }, children: [
               "Floor Plan Tables (",
-              V.length,
+              ge.length,
               ")"
             ] }),
-            /* @__PURE__ */ e("div", { className: "dn12-floor-grid", children: V.map((Y) => /* @__PURE__ */ t("div", { className: "dn12-table-tile", style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: [
+            /* @__PURE__ */ e("div", { className: "dn12-floor-grid", children: ge.map((K) => /* @__PURE__ */ t("div", { className: "dn12-table-tile", style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: [
               /* @__PURE__ */ t("div", { children: [
-                /* @__PURE__ */ e("strong", { children: Y.id }),
+                /* @__PURE__ */ e("strong", { children: K.id }),
                 /* @__PURE__ */ t("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: [
-                  Y.seats || 4,
+                  K.seats || 4,
                   " seats"
                 ] })
               ] }),
-              /* @__PURE__ */ e("button", { type: "button", onClick: () => he(Y.id), className: "dn12-icon-btn", style: { width: 28, height: 28, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
-            ] }, Y.id)) })
+              /* @__PURE__ */ e("button", { type: "button", onClick: () => ce(K.id), className: "dn12-icon-btn", style: { width: 28, height: 28, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
+            ] }, K.id)) })
           ] }),
-          /* @__PURE__ */ t("form", { onSubmit: Z, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" }, children: [
+          /* @__PURE__ */ t("form", { onSubmit: L, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" }, children: [
             /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Add Dining Table" }),
-            /* @__PURE__ */ e("input", { required: !0, value: j, onChange: (Y) => ne(Y.target.value), placeholder: "Table code (e.g. T11 or VIP-1)", className: "dn12-input" }),
-            /* @__PURE__ */ e("input", { type: "number", min: "1", max: "30", value: P, onChange: (Y) => T(Y.target.value), placeholder: "Seats", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { required: !0, value: j, onChange: (K) => ae(K.target.value), placeholder: "Table code (e.g. T11 or VIP-1)", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { type: "number", min: "1", max: "30", value: R, onChange: (K) => D(K.target.value), placeholder: "Seats", className: "dn12-input" }),
             /* @__PURE__ */ t("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: [
               /* @__PURE__ */ e($e, { className: "w-4 h-4" }),
               " Save Table"
@@ -9854,13 +9896,13 @@ function vr(a) {
           ] })
         ] }),
         (X === "menu" || X === "ingredients") && /* @__PURE__ */ e(
-          Da,
+          La,
           {
             sector: "RESTAURANT",
-            inventory: b,
-            onAddStock: N,
-            onUpdateStock: x,
-            onDeleteStock: I,
+            inventory: g,
+            onAddStock: k,
+            onUpdateStock: N,
+            onDeleteStock: M,
             onBulkAddProducts: p,
             itemLabel: X === "menu" ? "Menu Item" : "Ingredient"
           }
@@ -9870,17 +9912,17 @@ function vr(a) {
           {
             title: X === "orders" ? "Order History & Invoices" : "Restaurant Financial Summary",
             sales: o,
-            closedShifts: y,
+            closedShifts: v,
             onOpenReceiptModal: _,
-            onAdminRefundSale: D,
-            onDeleteSale: Q
+            onAdminRefundSale: E,
+            onDeleteSale: Y
           }
         ),
         X === "expenses" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
           /* @__PURE__ */ t("form", { onSubmit: Ae, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" }, children: [
             /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Record Kitchen / Operating Expense" }),
-            /* @__PURE__ */ e("input", { required: !0, value: G, onChange: (Y) => ie(Y.target.value), placeholder: "e.g. Fresh produce purchase", className: "dn12-input" }),
-            /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: ee, onChange: (Y) => ve(Y.target.value), placeholder: "Amount (PKR)", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { required: !0, value: V, onChange: (K) => ee(K.target.value), placeholder: "e.g. Fresh produce purchase", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: Q, onChange: (K) => ve(K.target.value), placeholder: "Amount (PKR)", className: "dn12-input" }),
             /* @__PURE__ */ t("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: [
               /* @__PURE__ */ e($e, { className: "w-4 h-4" }),
               " Save Expense"
@@ -9889,34 +9931,34 @@ function vr(a) {
           /* @__PURE__ */ t("div", { className: "dn12-card", children: [
             /* @__PURE__ */ t("h3", { style: { margin: "0 0 10px 0", fontSize: 15, fontWeight: 700 }, children: [
               "Recorded Expenses (",
-              d.length,
+              h.length,
               ")"
             ] }),
-            d.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 20, color: "var(--muted)", fontSize: 13 }, children: "No operating expenses recorded yet." }) : d.map((Y) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
+            h.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 20, color: "var(--muted)", fontSize: 13 }, children: "No operating expenses recorded yet." }) : h.map((K) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
               /* @__PURE__ */ t("span", { children: [
-                Y.title,
+                K.title,
                 " ",
                 /* @__PURE__ */ t("span", { style: { color: "var(--muted)", fontSize: 11.5 }, children: [
                   "(",
-                  Y.date,
+                  K.date,
                   ")"
                 ] })
               ] }),
-              /* @__PURE__ */ e("strong", { children: ye(Y.amount) })
-            ] }, Y.id))
+              /* @__PURE__ */ e("strong", { children: ye(K.amount) })
+            ] }, K.id))
           ] })
         ] }),
         X === "staff" && /* @__PURE__ */ e(
           ia,
           {
             tenant: n,
-            users: A,
-            discountRequests: M,
-            passwordResetRequests: f,
-            onCreateStaff: C,
-            onToggleStaff: g,
+            users: P,
+            discountRequests: T,
+            passwordResetRequests: x,
+            onCreateStaff: A,
+            onToggleStaff: y,
             onDeleteStaff: F,
-            onRespondDiscountRequest: k,
+            onRespondDiscountRequest: w,
             onResolvePasswordReset: H
           }
         )
@@ -9929,82 +9971,82 @@ function ti({
   currentUser: n,
   activeRole: s,
   canViewClinicAdmin: l,
-  canViewSuperAdmin: c,
+  canViewSuperAdmin: d,
   onSwitchRole: i,
-  inventory: m = [],
-  sales: b = [],
+  inventory: c = [],
+  sales: g = [],
   parkedSales: o = [],
-  activeShift: A = null,
-  closedShifts: y = [],
-  remoteScannedBarcode: M = null,
-  onCheckoutSale: f,
-  onParkCart: N,
-  onUnparkCart: x,
-  onOpenShift: I,
+  activeShift: P = null,
+  closedShifts: v = [],
+  remoteScannedBarcode: T = null,
+  onCheckoutSale: x,
+  onParkCart: k,
+  onUnparkCart: N,
+  onOpenShift: M,
   onCloseShift: p,
-  onVerifyPinDiscount: C,
-  onAttemptStaffRefund: g,
+  onVerifyPinDiscount: A,
+  onAttemptStaffRefund: y,
   onOpenReceiptModal: F,
-  onOpenScannerModal: k,
+  onOpenScannerModal: w,
   isOnline: H,
-  offlineQueueCount: D,
-  onSyncOffline: Q,
-  onOpenProfileModal: u,
+  offlineQueueCount: E,
+  onSyncOffline: Y,
+  onOpenProfileModal: m,
   onOpenInstallModal: _,
-  onLogout: O,
-  theme: re,
-  onToggleTheme: K,
+  onLogout: z,
+  theme: se,
+  onToggleTheme: G,
   embedded: U = !1
 }) {
-  const [R, q] = r("checkout"), [w, se] = r(""), [te, X] = r([]), [h, j] = r("CASH"), [ne, P] = r(""), [T, G] = r(""), [ie, ee] = r(0), [ve, be] = r("5000"), [le, ce] = r(""), [ge, v] = r(!1), [V, d] = r(""), [z, E] = r("10"), [Z, he] = r(!1), [Ae, B] = r(""), oe = nt(null), fe = (S) => {
-    const ae = Number(S.quantity ?? S.stockQty ?? S.stock ?? 0);
-    if (ae <= 0) {
-      B(`${S.name} is out of stock.`);
+  const [I, q] = r("checkout"), [S, ne] = r(""), [Z, X] = r([]), [b, j] = r("CASH"), [ae, R] = r(""), [D, V] = r(""), [ee, Q] = r(0), [ve, be] = r("5000"), [ie, oe] = r(""), [he, re] = r(!1), [ge, h] = r(""), [u, f] = r("10"), [L, ce] = r(!1), [Ae, B] = r(""), le = nt(null), fe = (C) => {
+    const te = Number(C.quantity ?? C.stockQty ?? C.stock ?? 0);
+    if (te <= 0) {
+      B(`${C.name} is out of stock.`);
       return;
     }
-    const xe = Number(S.sellingPrice ?? S.sellPrice ?? S.price ?? 0);
+    const xe = Number(C.sellingPrice ?? C.sellPrice ?? C.price ?? 0);
     X((Le) => {
-      const ue = Le.findIndex((de) => de.id === S.id);
-      return ue > -1 ? Le.map((de, Pe) => Pe === ue ? { ...de, qty: Math.min(ae, de.qty + 1) } : de) : [...Le, { id: S.id, name: S.name, barcode: S.barcode || "", price: xe, unitPrice: xe, qty: 1 }];
+      const ue = Le.findIndex((de) => de.id === C.id);
+      return ue > -1 ? Le.map((de, Pe) => Pe === ue ? { ...de, qty: Math.min(te, de.qty + 1) } : de) : [...Le, { id: C.id, name: C.name, barcode: C.barcode || "", price: xe, unitPrice: xe, qty: 1 }];
     });
   };
   Se(() => {
-    if (!M?.code) return;
-    const S = String(M.code).trim().toLowerCase(), ae = (m || []).find((xe) => String(xe.barcode || xe.sku || "").toLowerCase() === S);
-    ae ? (fe(ae), B(`Scanned: ${ae.name}`)) : (se(M.code), B(`Barcode ${M.code} not matched in catalog.`));
-  }, [M]), Se(() => {
-    const S = (ae) => {
-      ae.key === "F2" ? (ae.preventDefault(), oe.current?.focus()) : ae.key === "F6" && (ae.preventDefault(), We());
+    if (!T?.code) return;
+    const C = String(T.code).trim().toLowerCase(), te = (c || []).find((xe) => String(xe.barcode || xe.sku || "").toLowerCase() === C);
+    te ? (fe(te), B(`Scanned: ${te.name}`)) : (ne(T.code), B(`Barcode ${T.code} not matched in catalog.`));
+  }, [T]), Se(() => {
+    const C = (te) => {
+      te.key === "F2" ? (te.preventDefault(), le.current?.focus()) : te.key === "F6" && (te.preventDefault(), We());
     };
-    return window.addEventListener("keydown", S), () => window.removeEventListener("keydown", S);
+    return window.addEventListener("keydown", C), () => window.removeEventListener("keydown", C);
   });
-  const Y = Ne(() => {
-    const S = w.trim().toLowerCase();
-    return (m || []).filter((ae) => S ? `${ae.name || ""} ${ae.barcode || ""} ${ae.sku || ""} ${ae.category || ""}`.toLowerCase().includes(S) : !0);
-  }, [m, w]), Re = (S) => {
-    if (S.key !== "Enter") return;
-    const ae = w.trim().toLowerCase();
-    if (!ae) return;
-    const xe = (m || []).find((Le) => String(Le.barcode || Le.sku || "").toLowerCase() === ae);
-    xe && (S.preventDefault(), fe(xe), se(""));
-  }, J = te.reduce((S, ae) => S + Number(ae.price || 0) * Number(ae.qty || 1), 0), _e = Math.max(0, J - Number(ie || 0)), ze = ne !== "" ? Math.max(0, Number(ne) - _e) : 0, We = async () => {
-    te.length !== 0 && (N && await N({ items: te, customerName: T || "Walk-in", note: T || "Held checkout" }), X([]), ee(0), P(""), B("Sale parked (F6)."));
+  const K = Ne(() => {
+    const C = S.trim().toLowerCase();
+    return (c || []).filter((te) => C ? `${te.name || ""} ${te.barcode || ""} ${te.sku || ""} ${te.category || ""}`.toLowerCase().includes(C) : !0);
+  }, [c, S]), Re = (C) => {
+    if (C.key !== "Enter") return;
+    const te = S.trim().toLowerCase();
+    if (!te) return;
+    const xe = (c || []).find((Le) => String(Le.barcode || Le.sku || "").toLowerCase() === te);
+    xe && (C.preventDefault(), fe(xe), ne(""));
+  }, J = Z.reduce((C, te) => C + Number(te.price || 0) * Number(te.qty || 1), 0), _e = Math.max(0, J - Number(ee || 0)), ze = ae !== "" ? Math.max(0, Number(ae) - _e) : 0, We = async () => {
+    Z.length !== 0 && (k && await k({ items: Z, customerName: D || "Walk-in", note: D || "Held checkout" }), X([]), Q(0), R(""), B("Sale parked (F6)."));
   }, je = async () => {
-    if (!(te.length === 0 || !f)) {
-      he(!0), B("");
+    if (!(Z.length === 0 || !x)) {
+      ce(!0), B("");
       try {
-        const S = await f({
-          items: te,
-          discountAmount: Number(ie || 0),
-          paymentMethod: h,
+        const C = await x({
+          items: Z,
+          discountAmount: Number(ee || 0),
+          paymentMethod: b,
           amountPaidToday: _e,
-          customerName: T.trim() || "Walk-in Customer"
+          customerName: D.trim() || "Walk-in Customer"
         });
-        X([]), ee(0), P(""), G(""), B("Sale completed."), S?.sale && F && F(S.sale);
-      } catch (S) {
-        B(S?.message || "Unable to complete sale.");
+        X([]), Q(0), R(""), V(""), B("Sale completed."), C?.sale && F && F(C.sale);
+      } catch (C) {
+        B(C?.message || "Unable to complete sale.");
       } finally {
-        he(!1);
+        ce(!1);
       }
     }
   }, Be = [
@@ -10012,10 +10054,10 @@ function ti({
       items: [
         { id: "checkout", label: "Checkout", icon: Ke },
         { id: "products", label: "Products", icon: vt },
-        { id: "held", label: "Held bills", icon: ka, badge: o.length || void 0 },
+        { id: "held", label: "Held bills", icon: wa, badge: o.length || void 0 },
         { id: "receipts", label: "Receipts", icon: Je },
         { id: "returns", label: "Returns", icon: Qt },
-        { id: "shift", label: "My shift", icon: wa }
+        { id: "shift", label: "My shift", icon: Sa }
       ]
     }
   ], Oe = /* @__PURE__ */ t(Ie, { children: [
@@ -10023,18 +10065,18 @@ function ti({
       /* @__PURE__ */ e("span", { children: Ae }),
       /* @__PURE__ */ e("button", { type: "button", onClick: () => B(""), className: "dn12-btn dn12-btn-sm", children: "Dismiss" })
     ] }),
-    (R === "checkout" || R === "products") && /* @__PURE__ */ t("div", { className: "dn12-pos-grid", children: [
+    (I === "checkout" || I === "products") && /* @__PURE__ */ t("div", { className: "dn12-pos-grid", children: [
       /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
         /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
           /* @__PURE__ */ t("div", { style: { display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }, children: [
             /* @__PURE__ */ t("div", { style: { position: "relative", flex: "1 1 260px" }, children: [
-              /* @__PURE__ */ e(Ha, { className: "w-4 h-4", style: { position: "absolute", left: 11, top: 10, color: "var(--accent)" } }),
+              /* @__PURE__ */ e(Va, { className: "w-4 h-4", style: { position: "absolute", left: 11, top: 10, color: "var(--accent)" } }),
               /* @__PURE__ */ e(
                 "input",
                 {
-                  ref: oe,
-                  value: w,
-                  onChange: (S) => se(S.target.value),
+                  ref: le,
+                  value: S,
+                  onChange: (C) => ne(C.target.value),
                   onKeyDown: Re,
                   placeholder: "Scan barcode or search SKU / product name (F2)...",
                   className: "dn12-input",
@@ -10042,13 +10084,13 @@ function ti({
                 }
               )
             ] }),
-            k && /* @__PURE__ */ e("button", { type: "button", onClick: k, className: "dn12-btn", children: "Phone Scanner" })
+            w && /* @__PURE__ */ e("button", { type: "button", onClick: w, className: "dn12-btn", children: "Phone Scanner" })
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" }, children: [
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => oe.current?.focus(), className: "dn12-btn dn12-btn-sm", children: "Search · F2" }),
-            /* @__PURE__ */ e("button", { type: "button", onClick: We, disabled: te.length === 0, className: "dn12-btn dn12-btn-sm", children: "Hold bill · F6" }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => le.current?.focus(), className: "dn12-btn dn12-btn-sm", children: "Search · F2" }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: We, disabled: Z.length === 0, className: "dn12-btn dn12-btn-sm", children: "Hold bill · F6" }),
             /* @__PURE__ */ e("button", { type: "button", onClick: () => q("returns"), className: "dn12-btn dn12-btn-sm", children: "Return item" }),
-            b[0] && F && /* @__PURE__ */ e("button", { type: "button", onClick: () => F(b[0]), className: "dn12-btn dn12-btn-sm", children: "Print last receipt" })
+            g[0] && F && /* @__PURE__ */ e("button", { type: "button", onClick: () => F(g[0]), className: "dn12-btn dn12-btn-sm", children: "Print last receipt" })
           ] })
         ] }),
         /* @__PURE__ */ e("div", { className: "dn12-card", children: /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
@@ -10059,21 +10101,21 @@ function ti({
             /* @__PURE__ */ e("th", { children: "Stock" }),
             /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Add" })
           ] }) }),
-          /* @__PURE__ */ e("tbody", { children: Y.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No matching retail items." }) }) : Y.slice(0, 40).map((S) => {
-            const ae = Number(S.quantity ?? S.stockQty ?? S.stock ?? 0);
+          /* @__PURE__ */ e("tbody", { children: K.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No matching retail items." }) }) : K.slice(0, 40).map((C) => {
+            const te = Number(C.quantity ?? C.stockQty ?? C.stock ?? 0);
             return /* @__PURE__ */ t("tr", { children: [
-              /* @__PURE__ */ e("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: S.barcode || S.sku || "—" }),
+              /* @__PURE__ */ e("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: C.barcode || C.sku || "—" }),
               /* @__PURE__ */ t("td", { children: [
-                /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: S.name }),
-                /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: S.category || "General" })
+                /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: C.name }),
+                /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: C.category || "General" })
               ] }),
-              /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(S.sellingPrice ?? S.sellPrice ?? S.price ?? 0) }),
-              /* @__PURE__ */ e("td", { children: /* @__PURE__ */ t("span", { className: `dn12-pill ${ae <= 0 ? "dn12-pill-bad" : ae <= 5 ? "dn12-pill-warn" : "dn12-pill-good"}`, children: [
-                ae,
+              /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(C.sellingPrice ?? C.sellPrice ?? C.price ?? 0) }),
+              /* @__PURE__ */ e("td", { children: /* @__PURE__ */ t("span", { className: `dn12-pill ${te <= 0 ? "dn12-pill-bad" : te <= 5 ? "dn12-pill-warn" : "dn12-pill-good"}`, children: [
+                te,
                 " left"
               ] }) }),
-              /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: /* @__PURE__ */ e("button", { type: "button", disabled: ae <= 0, onClick: () => fe(S), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: "+ Add" }) })
-            ] }, S.id);
+              /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: /* @__PURE__ */ e("button", { type: "button", disabled: te <= 0, onClick: () => fe(C), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: "+ Add" }) })
+            ] }, C.id);
           }) })
         ] }) }) })
       ] }),
@@ -10081,33 +10123,33 @@ function ti({
         /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: [
           /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 16, fontWeight: 700 }, children: "Current Sale" }),
           /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-accent", children: [
-            te.reduce((S, ae) => S + ae.qty, 0),
+            Z.reduce((C, te) => C + te.qty, 0),
             " items"
           ] })
         ] }),
-        /* @__PURE__ */ e("input", { value: T, onChange: (S) => G(S.target.value), placeholder: "Customer name or phone (optional)", className: "dn12-input" }),
-        /* @__PURE__ */ e("div", { style: { maxHeight: 240, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }, children: te.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 22, textAlign: "center", fontSize: 12.5, color: "var(--muted)", border: "1px dashed var(--border)", borderRadius: 10 }, children: "Scan a barcode or click + Add to start billing." }) : te.map((S) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 8, borderBottom: "1px solid var(--border-soft)" }, children: [
+        /* @__PURE__ */ e("input", { value: D, onChange: (C) => V(C.target.value), placeholder: "Customer name or phone (optional)", className: "dn12-input" }),
+        /* @__PURE__ */ e("div", { style: { maxHeight: 240, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }, children: Z.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 22, textAlign: "center", fontSize: 12.5, color: "var(--muted)", border: "1px dashed var(--border)", borderRadius: 10 }, children: "Scan a barcode or click + Add to start billing." }) : Z.map((C) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 8, borderBottom: "1px solid var(--border-soft)" }, children: [
           /* @__PURE__ */ t("div", { style: { minWidth: 0, flex: 1 }, children: [
-            /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: S.name }),
-            /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: ye(S.price) })
+            /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: C.name }),
+            /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: ye(C.price) })
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 5 }, children: [
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => X((ae) => ae.map((xe) => xe.id === S.id ? { ...xe, qty: xe.qty - 1 } : xe).filter((xe) => xe.qty > 0)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e(Aa, { className: "w-3 h-3" }) }),
-            /* @__PURE__ */ e("strong", { style: { minWidth: 18, textAlign: "center", fontSize: 12.5 }, children: S.qty }),
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => X((ae) => ae.map((xe) => xe.id === S.id ? { ...xe, qty: xe.qty + 1 } : xe)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e($e, { className: "w-3 h-3" }) }),
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => X((ae) => ae.filter((xe) => xe.id !== S.id)), className: "dn12-icon-btn", style: { width: 26, height: 26, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3 h-3" }) })
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => X((te) => te.map((xe) => xe.id === C.id ? { ...xe, qty: xe.qty - 1 } : xe).filter((xe) => xe.qty > 0)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e(Pa, { className: "w-3 h-3" }) }),
+            /* @__PURE__ */ e("strong", { style: { minWidth: 18, textAlign: "center", fontSize: 12.5 }, children: C.qty }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => X((te) => te.map((xe) => xe.id === C.id ? { ...xe, qty: xe.qty + 1 } : xe)), className: "dn12-icon-btn", style: { width: 26, height: 26 }, children: /* @__PURE__ */ e($e, { className: "w-3 h-3" }) }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => X((te) => te.filter((xe) => xe.id !== C.id)), className: "dn12-icon-btn", style: { width: 26, height: 26, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3 h-3" }) })
           ] })
-        ] }, S.id)) }),
+        ] }, C.id)) }),
         /* @__PURE__ */ t("div", { style: { borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 6, fontSize: 13 }, children: [
           /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between" }, children: [
             /* @__PURE__ */ e("span", { children: "Subtotal" }),
             /* @__PURE__ */ e("strong", { children: ye(J) })
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between" }, children: [
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => v(!0), style: { background: "none", border: "none", padding: 0, color: "var(--accent)", fontWeight: 600, cursor: "pointer", fontSize: 12.5 }, children: "+ Apply Discount (PIN)" }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => re(!0), style: { background: "none", border: "none", padding: 0, color: "var(--accent)", fontWeight: 600, cursor: "pointer", fontSize: 12.5 }, children: "+ Apply Discount (PIN)" }),
             /* @__PURE__ */ t("strong", { children: [
               "-",
-              ye(ie)
+              ye(ee)
             ] })
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 16 }, children: [
@@ -10115,40 +10157,40 @@ function ti({
             /* @__PURE__ */ e("strong", { style: { color: "var(--accent)" }, children: ye(_e) })
           ] })
         ] }),
-        /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }, children: ["CASH", "CARD", "BANK"].map((S) => /* @__PURE__ */ e("button", { type: "button", onClick: () => j(S), className: `dn12-btn dn12-btn-sm ${h === S ? "dn12-btn-primary" : ""}`, children: S }, S)) }),
-        h === "CASH" && /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center" }, children: [
-          /* @__PURE__ */ e("input", { type: "number", value: ne, onChange: (S) => P(S.target.value), placeholder: "Cash received", className: "dn12-input" }),
+        /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }, children: ["CASH", "CARD", "BANK"].map((C) => /* @__PURE__ */ e("button", { type: "button", onClick: () => j(C), className: `dn12-btn dn12-btn-sm ${b === C ? "dn12-btn-primary" : ""}`, children: C }, C)) }),
+        b === "CASH" && /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center" }, children: [
+          /* @__PURE__ */ e("input", { type: "number", value: ae, onChange: (C) => R(C.target.value), placeholder: "Cash received", className: "dn12-input" }),
           /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-neutral", children: [
             "Change: ",
             ye(ze)
           ] })
         ] }),
-        /* @__PURE__ */ t("button", { type: "button", onClick: je, disabled: Z || te.length === 0, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14 }, children: [
+        /* @__PURE__ */ t("button", { type: "button", onClick: je, disabled: L || Z.length === 0, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14 }, children: [
           /* @__PURE__ */ e(Ue, { className: "w-4 h-4" }),
-          /* @__PURE__ */ e("span", { children: Z ? "Completing..." : `Complete sale · ${ye(_e)}` })
+          /* @__PURE__ */ e("span", { children: L ? "Completing..." : `Complete sale · ${ye(_e)}` })
         ] })
       ] })
     ] }),
-    R === "held" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    I === "held" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ t("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: [
         "Held Bills (",
         o.length,
         ")"
       ] }),
-      o.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No parked sales right now." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: o.map((S) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, border: "1px solid var(--border)" }, children: [
+      o.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No parked sales right now." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: o.map((C) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, border: "1px solid var(--border)" }, children: [
         /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("strong", { children: S.note || "Held Bill" }),
+          /* @__PURE__ */ e("strong", { children: C.note || "Held Bill" }),
           " · ",
-          (S.items || []).length,
+          (C.items || []).length,
           " items"
         ] }),
         /* @__PURE__ */ e("button", { type: "button", onClick: async () => {
-          x && await x(S.id), X(S.items || []), q("checkout");
+          N && await N(C.id), X(C.items || []), q("checkout");
         }, className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: "Recall" })
-      ] }, S.id)) })
+      ] }, C.id)) })
     ] }),
-    (R === "receipts" || R === "returns") && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
-      /* @__PURE__ */ e("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: R === "returns" ? "Process Return (Manager PIN Guarded)" : "Recent Sales Receipts" }),
+    (I === "receipts" || I === "returns") && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+      /* @__PURE__ */ e("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: I === "returns" ? "Process Return (Manager PIN Guarded)" : "Recent Sales Receipts" }),
       /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
         /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { children: [
           /* @__PURE__ */ e("th", { children: "Invoice" }),
@@ -10157,39 +10199,39 @@ function ti({
           /* @__PURE__ */ e("th", { children: "Status" }),
           /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Action" })
         ] }) }),
-        /* @__PURE__ */ e("tbody", { children: (b || []).slice(0, 35).map((S) => /* @__PURE__ */ t("tr", { children: [
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: S.invoiceNumber || S.id }),
-          /* @__PURE__ */ e("td", { children: S.customerName || S.patientName || "Walk-in" }),
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(S.netTotal || 0) }),
-          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${S.refunded ? "dn12-pill-bad" : "dn12-pill-good"}`, children: S.refunded ? "Refunded" : "Paid" }) }),
+        /* @__PURE__ */ e("tbody", { children: (g || []).slice(0, 35).map((C) => /* @__PURE__ */ t("tr", { children: [
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: C.invoiceNumber || C.id }),
+          /* @__PURE__ */ e("td", { children: C.customerName || C.patientName || "Walk-in" }),
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(C.netTotal || 0) }),
+          /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${C.refunded ? "dn12-pill-bad" : "dn12-pill-good"}`, children: C.refunded ? "Refunded" : "Paid" }) }),
           /* @__PURE__ */ t("td", { style: { textAlign: "right" }, children: [
-            F && /* @__PURE__ */ e("button", { type: "button", onClick: () => F(S), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6 }, children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }),
-            R === "returns" && !S.refunded && g && /* @__PURE__ */ e("button", { type: "button", onClick: async () => {
+            F && /* @__PURE__ */ e("button", { type: "button", onClick: () => F(C), className: "dn12-btn dn12-btn-sm", style: { marginRight: 6 }, children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }),
+            I === "returns" && !C.refunded && y && /* @__PURE__ */ e("button", { type: "button", onClick: async () => {
               try {
-                await g(S.id), B("Return submitted.");
-              } catch (ae) {
-                B(ae?.message || "Manager PIN required for refunds.");
+                await y(C.id), B("Return submitted.");
+              } catch (te) {
+                B(te?.message || "Manager PIN required for refunds.");
               }
             }, className: "dn12-btn dn12-btn-sm", children: "Refund" })
           ] })
-        ] }, S.id)) })
+        ] }, C.id)) })
       ] }) })
     ] }),
-    R === "shift" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
+    I === "shift" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
       /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
         /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 16, fontWeight: 700 }, children: "My Drawer Shift" }),
-        A ? /* @__PURE__ */ t(Ie, { children: [
+        P ? /* @__PURE__ */ t(Ie, { children: [
           /* @__PURE__ */ t("div", { className: "dn12-pill dn12-pill-good", style: { width: "fit-content" }, children: [
             "Shift Active · Opening ",
-            ye(A.openingCash || 0)
+            ye(P.openingCash || 0)
           ] }),
-          /* @__PURE__ */ e("input", { type: "number", value: le, onChange: (S) => ce(S.target.value), placeholder: "Counted drawer cash (PKR)", className: "dn12-input" }),
+          /* @__PURE__ */ e("input", { type: "number", value: ie, onChange: (C) => oe(C.target.value), placeholder: "Counted drawer cash (PKR)", className: "dn12-input" }),
           /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               onClick: async () => {
-                p && (await p({ actualCashCounted: Number(le || 0) }), ce(""), B("Shift closed and reconciled."));
+                p && (await p({ actualCashCounted: Number(ie || 0) }), oe(""), B("Shift closed and reconciled."));
               },
               className: "dn12-btn dn12-btn-primary",
               children: "Close Shift"
@@ -10197,13 +10239,13 @@ function ti({
           )
         ] }) : /* @__PURE__ */ t(Ie, { children: [
           /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-neutral", style: { width: "fit-content" }, children: "No active shift" }),
-          /* @__PURE__ */ e("input", { type: "number", value: ve, onChange: (S) => be(S.target.value), placeholder: "Opening float (PKR)", className: "dn12-input" }),
+          /* @__PURE__ */ e("input", { type: "number", value: ve, onChange: (C) => be(C.target.value), placeholder: "Opening float (PKR)", className: "dn12-input" }),
           /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               onClick: async () => {
-                I && (await I({ openingCash: Number(ve || 0) }), B("Shift opened."));
+                M && (await M({ openingCash: Number(ve || 0) }), B("Shift opened."));
               },
               className: "dn12-btn dn12-btn-primary",
               children: "Open Shift"
@@ -10214,44 +10256,44 @@ function ti({
       /* @__PURE__ */ t("div", { className: "dn12-card", children: [
         /* @__PURE__ */ t("h3", { style: { margin: "0 0 10px 0", fontSize: 15, fontWeight: 700 }, children: [
           "Recent Closed Shifts (",
-          y.length,
+          v.length,
           ")"
         ] }),
-        y.slice(0, 6).map((S) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 12.5 }, children: [
+        v.slice(0, 6).map((C) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 12.5 }, children: [
           /* @__PURE__ */ t("span", { children: [
-            String(S.closedAt || "").slice(0, 10),
+            String(C.closedAt || "").slice(0, 10),
             " · ",
-            S.closedByName || "Cashier"
+            C.closedByName || "Cashier"
           ] }),
           /* @__PURE__ */ t("strong", { children: [
             "Counted ",
-            ye(S.actualCashCounted || 0)
+            ye(C.actualCashCounted || 0)
           ] })
-        ] }, S.id))
+        ] }, C.id))
       ] })
     ] }),
-    /* @__PURE__ */ e(Ht, { open: ge, title: "Apply Discount (Admin PIN)", onClose: () => v(!1), children: /* @__PURE__ */ t(
+    /* @__PURE__ */ e(Ht, { open: he, title: "Apply Discount (Admin PIN)", onClose: () => re(!1), children: /* @__PURE__ */ t(
       "form",
       {
-        onSubmit: async (S) => {
-          S.preventDefault();
+        onSubmit: async (C) => {
+          C.preventDefault();
           try {
-            C && await C({ pin: V, discountPercent: Number(z || 0) }), ee(Math.round(J * Number(z || 0) / 100)), v(!1), d("");
-          } catch (ae) {
-            B(ae?.message || "Incorrect PIN.");
+            A && await A({ pin: ge, discountPercent: Number(u || 0) }), Q(Math.round(J * Number(u || 0) / 100)), re(!1), h("");
+          } catch (te) {
+            B(te?.message || "Incorrect PIN.");
           }
         },
         style: { display: "flex", flexDirection: "column", gap: 11 },
         children: [
-          /* @__PURE__ */ e("input", { type: "number", min: "1", max: "80", value: z, onChange: (S) => E(S.target.value), placeholder: "Discount %", className: "dn12-input" }),
-          /* @__PURE__ */ e("input", { type: "password", value: V, onChange: (S) => d(S.target.value), placeholder: "Manager PIN", className: "dn12-input" }),
+          /* @__PURE__ */ e("input", { type: "number", min: "1", max: "80", value: u, onChange: (C) => f(C.target.value), placeholder: "Discount %", className: "dn12-input" }),
+          /* @__PURE__ */ e("input", { type: "password", value: ge, onChange: (C) => h(C.target.value), placeholder: "Manager PIN", className: "dn12-input" }),
           /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Verify & Apply" })
         ]
       }
     ) })
   ] });
   if (U) return Oe;
-  const L = Be[0].items.find((S) => S.id === R);
+  const $ = Be[0].items.find((C) => C.id === I);
   return /* @__PURE__ */ t(
     st,
     {
@@ -10261,30 +10303,30 @@ function ti({
       brandSub: "Sales Checkout",
       brandMark: "RT",
       navGroups: Be,
-      activeNav: R,
+      activeNav: I,
       onSelectNav: q,
       breadcrumbRoot: "Retail POS",
-      activeNavLabel: L?.label || "Checkout",
+      activeNavLabel: $?.label || "Checkout",
       roleLabel: "Cashier",
       currentUser: n,
       tenant: a,
       activeRole: s,
       canViewClinicAdmin: l,
-      canViewSuperAdmin: c,
+      canViewSuperAdmin: d,
       onSwitchRole: i,
       isOnline: H,
-      offlineQueueCount: D,
-      onSyncOffline: Q,
-      onOpenScannerModal: k,
-      onOpenProfileModal: u,
+      offlineQueueCount: E,
+      onSyncOffline: Y,
+      onOpenScannerModal: w,
+      onOpenProfileModal: m,
       onOpenInstallModal: _,
-      onLogout: O,
-      theme: re,
-      onToggleTheme: K,
-      quickSearchItems: Be[0].items.map((S) => ({ label: S.label, group: "Cashier", onRun: () => q(S.id) })),
+      onLogout: z,
+      theme: se,
+      onToggleTheme: G,
+      quickSearchItems: Be[0].items.map((C) => ({ label: C.label, group: "Cashier", onRun: () => q(C.id) })),
       children: [
         /* @__PURE__ */ e("div", { className: "dn12-page-head", children: /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("h1", { className: "dn12-page-title", children: L?.label || "Checkout" }),
+          /* @__PURE__ */ e("h1", { className: "dn12-page-title", children: $?.label || "Checkout" }),
           /* @__PURE__ */ e("p", { className: "dn12-page-sub", children: "Barcode checkout, quick actions (F2/F6), receipts, and drawer shift control." })
         ] }) }),
         Oe
@@ -10297,45 +10339,45 @@ function xr(a) {
     tenant: n,
     currentUser: s,
     activeRole: l,
-    canViewClinicAdmin: c,
+    canViewClinicAdmin: d,
     canViewSuperAdmin: i,
-    onSwitchRole: m,
-    inventory: b = [],
+    onSwitchRole: c,
+    inventory: g = [],
     sales: o = [],
-    patients: A = [],
-    users: y = [],
-    closedShifts: M = [],
-    discountRequests: f = [],
-    passwordResetRequests: N = [],
-    onAddStock: x,
-    onUpdateStock: I,
+    patients: P = [],
+    users: v = [],
+    closedShifts: T = [],
+    discountRequests: x = [],
+    passwordResetRequests: k = [],
+    onAddStock: N,
+    onUpdateStock: M,
     onDeleteStock: p,
-    onBulkAddProducts: C,
-    onCreatePatient: g,
+    onBulkAddProducts: A,
+    onCreatePatient: y,
     onCreateStaff: F,
-    onToggleStaff: k,
+    onToggleStaff: w,
     onDeleteStaff: H,
-    onRespondDiscountRequest: D,
-    onResolvePasswordReset: Q,
-    onAdminRefundSale: u,
+    onRespondDiscountRequest: E,
+    onResolvePasswordReset: Y,
+    onAdminRefundSale: m,
     onDeleteSale: _,
-    onUpdateSettings: O,
-    onOpenReceiptModal: re,
-    onOpenScannerModal: K,
+    onUpdateSettings: z,
+    onOpenReceiptModal: se,
+    onOpenScannerModal: G,
     isOnline: U,
-    offlineQueueCount: R,
+    offlineQueueCount: I,
     onSyncOffline: q,
-    onOpenProfileModal: w,
-    onOpenInstallModal: se,
-    onLogout: te,
+    onOpenProfileModal: S,
+    onOpenInstallModal: ne,
+    onLogout: Z,
     theme: X,
-    onToggleTheme: h
-  } = a, [j, ne] = r("overview"), [P, T] = r(""), [G, ie] = r(""), [ee, ve] = r(""), [be, le] = r("20"), [ce, ge] = r(""), [v, V] = r(""), d = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), z = (o || []).filter((J) => !J.refunded && String(J.timestamp || J.createdAt || "").startsWith(d)), E = z.reduce((J, _e) => J + Number(_e.netTotal ?? _e.amountPaidToday ?? 0), 0), Z = z.length > 0 ? Math.round(E / z.length) : 0, he = (b || []).filter((J) => Number(J.quantity ?? J.stockQty ?? J.stock ?? 0) <= Number(J.minStock ?? 5)), Ae = Ne(() => na(o, [], 2e4), [o]), B = Ne(() => sa(o, ["#435ac2", "#5b76df", "#93c5fd"]), [o]), oe = async (J) => {
+    onToggleTheme: b
+  } = a, [j, ae] = r("overview"), [R, D] = r(""), [V, ee] = r(""), [Q, ve] = r(""), [be, ie] = r("20"), [oe, he] = r(""), [re, ge] = r(""), h = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), u = (o || []).filter((J) => !J.refunded && String(J.timestamp || J.createdAt || "").startsWith(h)), f = u.reduce((J, _e) => J + Number(_e.netTotal ?? _e.amountPaidToday ?? 0), 0), L = u.length > 0 ? Math.round(f / u.length) : 0, ce = (g || []).filter((J) => Number(J.quantity ?? J.stockQty ?? J.stock ?? 0) <= Number(J.minStock ?? 5)), Ae = Ne(() => na(o, [], 2e4), [o]), B = Ne(() => sa(o, ["#435ac2", "#5b76df", "#93c5fd"]), [o]), le = async (J) => {
     J.preventDefault();
-    const _e = (b || []).find((We) => We.id === ee);
-    if (!_e || !I) return;
+    const _e = (g || []).find((We) => We.id === Q);
+    if (!_e || !M) return;
     const ze = Number(_e.quantity ?? _e.stockQty ?? _e.stock ?? 0) + Number(be || 0);
-    await I({ ..._e, quantity: ze, stockQty: ze, lastSupplier: ce.trim() }), V(`Restocked +${be} units for "${_e.name}".`), ge("");
+    await M({ ..._e, quantity: ze, stockQty: ze, lastSupplier: oe.trim() }), ge(`Restocked +${be} units for "${_e.name}".`), he("");
   }, fe = [
     {
       label: "Store Operations",
@@ -10343,7 +10385,7 @@ function xr(a) {
         { id: "overview", label: "Overview", icon: ct },
         { id: "pos", label: "Sales terminal", icon: Ke },
         { id: "products", label: "Products", icon: vt },
-        { id: "inventory", label: "Inventory", icon: xa, badge: he.length || void 0 },
+        { id: "inventory", label: "Inventory", icon: Na, badge: ce.length || void 0 },
         { id: "purchases", label: "Purchases & suppliers", icon: Ds }
       ]
     },
@@ -10352,12 +10394,12 @@ function xr(a) {
       items: [
         { id: "customers", label: "Customers", icon: Xe },
         { id: "returns", label: "Returns & exchanges", icon: Qt },
-        { id: "shifts", label: "Cash & shifts", icon: wa },
+        { id: "shifts", label: "Cash & shifts", icon: Sa },
         { id: "branches", label: "Branches & settings", icon: Gt },
         { id: "reports", label: "Reports", icon: Ye }
       ]
     }
-  ], Y = fe.flatMap((J) => J.items), Re = Y.find((J) => J.id === j);
+  ], K = fe.flatMap((J) => J.items), Re = K.find((J) => J.id === j);
   return /* @__PURE__ */ t(
     st,
     {
@@ -10367,29 +10409,29 @@ function xr(a) {
       brandMark: "RT",
       navGroups: fe,
       activeNav: j,
-      onSelectNav: ne,
+      onSelectNav: ae,
       breadcrumbRoot: "Retail POS",
       activeNavLabel: Re?.label || "Overview",
       roleLabel: "Business Admin",
       currentUser: s,
       tenant: n,
       activeRole: l,
-      canViewClinicAdmin: c,
+      canViewClinicAdmin: d,
       canViewSuperAdmin: i,
-      onSwitchRole: m,
+      onSwitchRole: c,
       branches: n?.branches || [],
       isOnline: U,
-      offlineQueueCount: R,
+      offlineQueueCount: I,
       onSyncOffline: q,
-      discountRequests: f,
-      passwordResetRequests: N,
-      onOpenScannerModal: K,
-      onOpenProfileModal: w,
-      onOpenInstallModal: se,
-      onLogout: te,
+      discountRequests: x,
+      passwordResetRequests: k,
+      onOpenScannerModal: G,
+      onOpenProfileModal: S,
+      onOpenInstallModal: ne,
+      onLogout: Z,
       theme: X,
-      onToggleTheme: h,
-      quickSearchItems: Y.map((J) => ({ label: J.label, group: "Retail Admin", onRun: () => ne(J.id) })),
+      onToggleTheme: b,
+      quickSearchItems: K.map((J) => ({ label: J.label, group: "Retail Admin", onRun: () => ae(J.id) })),
       children: [
         /* @__PURE__ */ t("div", { className: "dn12-page-head", children: [
           /* @__PURE__ */ t("div", { children: [
@@ -10399,25 +10441,25 @@ function xr(a) {
               " · SKUs, barcode checkout, suppliers, branches & shift controls."
             ] })
           ] }),
-          j === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => ne("pos"), className: "dn12-btn dn12-btn-primary", children: [
+          j === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => ae("pos"), className: "dn12-btn dn12-btn-primary", children: [
             /* @__PURE__ */ e(Ke, { className: "w-4 h-4" }),
             /* @__PURE__ */ e("span", { children: "Open Sales Terminal" })
           ] })
         ] }),
         j === "overview" && /* @__PURE__ */ t(Ie, { children: [
           /* @__PURE__ */ t("div", { className: "dn12-kpi-grid", children: [
-            /* @__PURE__ */ e(Te, { label: "Today sales", value: et(E), sub: `${z.length} receipts today`, icon: Ye }),
-            /* @__PURE__ */ e(Te, { label: "Active SKUs", value: (b || []).length, sub: `${he.length} low stock alert(s)`, icon: vt, onClick: () => ne("products") }),
-            /* @__PURE__ */ e(Te, { label: "Avg basket value", value: ye(Z), sub: `${(o || []).length} total invoices`, icon: Ke, onClick: () => ne("reports") }),
-            /* @__PURE__ */ e(Te, { label: "Saved customers", value: (A || []).length, sub: "Customer directory", icon: Xe, onClick: () => ne("customers") })
+            /* @__PURE__ */ e(Te, { label: "Today sales", value: et(f), sub: `${u.length} receipts today`, icon: Ye }),
+            /* @__PURE__ */ e(Te, { label: "Active SKUs", value: (g || []).length, sub: `${ce.length} low stock alert(s)`, icon: vt, onClick: () => ae("products") }),
+            /* @__PURE__ */ e(Te, { label: "Avg basket value", value: ye(L), sub: `${(o || []).length} total invoices`, icon: Ke, onClick: () => ae("reports") }),
+            /* @__PURE__ */ e(Te, { label: "Saved customers", value: (P || []).length, sub: "Customer directory", icon: Xe, onClick: () => ae("customers") })
           ] }),
-          he.length > 0 && /* @__PURE__ */ e(
+          ce.length > 0 && /* @__PURE__ */ e(
             aa,
             {
               tone: "warn",
-              title: `${he.length} SKU(s) are below reorder threshold`,
-              description: he.slice(0, 4).map((J) => `${J.name} (${J.quantity ?? J.stockQty ?? 0})`).join(", "),
-              action: /* @__PURE__ */ e("button", { type: "button", onClick: () => ne("purchases"), className: "dn12-btn dn12-btn-sm", children: "Restock SKUs" })
+              title: `${ce.length} SKU(s) are below reorder threshold`,
+              description: ce.slice(0, 4).map((J) => `${J.name} (${J.quantity ?? J.stockQty ?? 0})`).join(", "),
+              action: /* @__PURE__ */ e("button", { type: "button", onClick: () => ae("purchases"), className: "dn12-btn dn12-btn-sm", children: "Restock SKUs" })
             }
           ),
           /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
@@ -10446,41 +10488,41 @@ function xr(a) {
         ] }),
         j === "pos" && /* @__PURE__ */ e(ti, { ...a, embedded: !0 }),
         (j === "products" || j === "inventory") && /* @__PURE__ */ e(
-          Da,
+          La,
           {
             sector: "RETAIL_MART",
-            inventory: b,
-            onAddStock: x,
-            onUpdateStock: I,
+            inventory: g,
+            onAddStock: N,
+            onUpdateStock: M,
             onDeleteStock: p,
-            onBulkAddProducts: C,
+            onBulkAddProducts: A,
             itemLabel: "Product"
           }
         ),
         j === "purchases" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
-          /* @__PURE__ */ t("form", { onSubmit: oe, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" }, children: [
+          /* @__PURE__ */ t("form", { onSubmit: le, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" }, children: [
             /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Receive Supplier Purchase Stock" }),
-            v && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-good", style: { padding: "7px 11px", borderRadius: 8 }, children: v }),
-            /* @__PURE__ */ t("select", { required: !0, value: ee, onChange: (J) => ve(J.target.value), className: "dn12-select", children: [
+            re && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-good", style: { padding: "7px 11px", borderRadius: 8 }, children: re }),
+            /* @__PURE__ */ t("select", { required: !0, value: Q, onChange: (J) => ve(J.target.value), className: "dn12-select", children: [
               /* @__PURE__ */ e("option", { value: "", children: "Select product to restock..." }),
-              (b || []).map((J) => /* @__PURE__ */ t("option", { value: J.id, children: [
+              (g || []).map((J) => /* @__PURE__ */ t("option", { value: J.id, children: [
                 J.name,
                 " (Current: ",
                 J.quantity ?? J.stockQty ?? 0,
                 ")"
               ] }, J.id))
             ] }),
-            /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: be, onChange: (J) => le(J.target.value), placeholder: "Received quantity", className: "dn12-input" }),
-            /* @__PURE__ */ e("input", { value: ce, onChange: (J) => ge(J.target.value), placeholder: "Supplier / Distributor name", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: be, onChange: (J) => ie(J.target.value), placeholder: "Received quantity", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { value: oe, onChange: (J) => he(J.target.value), placeholder: "Supplier / Distributor name", className: "dn12-input" }),
             /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Update Stock Level" })
           ] }),
           /* @__PURE__ */ t("div", { className: "dn12-card", children: [
             /* @__PURE__ */ t("h3", { style: { margin: "0 0 10px 0", fontSize: 15, fontWeight: 700 }, children: [
               "Low-Stock Reorder Candidates (",
-              he.length,
+              ce.length,
               ")"
             ] }),
-            he.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 20, color: "var(--muted)", fontSize: 13 }, children: "All SKUs have healthy stock quantities." }) : he.map((J) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
+            ce.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 20, color: "var(--muted)", fontSize: 13 }, children: "All SKUs have healthy stock quantities." }) : ce.map((J) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
               /* @__PURE__ */ t("span", { children: [
                 /* @__PURE__ */ e("strong", { children: J.name }),
                 " (",
@@ -10498,7 +10540,7 @@ function xr(a) {
           /* @__PURE__ */ t("div", { className: "dn12-card", children: [
             /* @__PURE__ */ t("h3", { style: { margin: "0 0 10px 0", fontSize: 15, fontWeight: 700 }, children: [
               "Customer Directory (",
-              A.length,
+              P.length,
               ")"
             ] }),
             /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
@@ -10507,7 +10549,7 @@ function xr(a) {
                 /* @__PURE__ */ e("th", { children: "Name" }),
                 /* @__PURE__ */ e("th", { children: "Phone" })
               ] }) }),
-              /* @__PURE__ */ e("tbody", { children: A.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 3, style: { textAlign: "center", padding: 20, color: "var(--muted)" }, children: "No customers saved yet." }) }) : A.map((J) => /* @__PURE__ */ t("tr", { children: [
+              /* @__PURE__ */ e("tbody", { children: P.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 3, style: { textAlign: "center", padding: 20, color: "var(--muted)" }, children: "No customers saved yet." }) }) : P.map((J) => /* @__PURE__ */ t("tr", { children: [
                 /* @__PURE__ */ t("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: [
                   "#",
                   J.code || "—"
@@ -10521,14 +10563,14 @@ function xr(a) {
             "form",
             {
               onSubmit: async (J) => {
-                J.preventDefault(), !(!P.trim() || !g) && (await g({ name: P.trim(), phone: G.trim() }), T(""), ie(""));
+                J.preventDefault(), !(!R.trim() || !y) && (await y({ name: R.trim(), phone: V.trim() }), D(""), ee(""));
               },
               className: "dn12-card",
               style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" },
               children: [
                 /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Add Store Customer" }),
-                /* @__PURE__ */ e("input", { required: !0, value: P, onChange: (J) => T(J.target.value), placeholder: "Customer name", className: "dn12-input" }),
-                /* @__PURE__ */ e("input", { value: G, onChange: (J) => ie(J.target.value), placeholder: "Phone number", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { required: !0, value: R, onChange: (J) => D(J.target.value), placeholder: "Customer name", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { value: V, onChange: (J) => ee(J.target.value), placeholder: "Phone number", className: "dn12-input" }),
                 /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Save Customer" })
               ]
             }
@@ -10539,33 +10581,33 @@ function xr(a) {
           {
             title: "Returns, Exchanges & Refund Ledger",
             sales: o,
-            onOpenReceiptModal: re,
-            onAdminRefundSale: u
+            onOpenReceiptModal: se,
+            onAdminRefundSale: m
           }
         ),
         j === "shifts" && /* @__PURE__ */ e(
           ia,
           {
             tenant: n,
-            users: y,
-            discountRequests: f,
-            passwordResetRequests: N,
+            users: v,
+            discountRequests: x,
+            passwordResetRequests: k,
             onCreateStaff: F,
-            onToggleStaff: k,
+            onToggleStaff: w,
             onDeleteStaff: H,
-            onRespondDiscountRequest: D,
-            onResolvePasswordReset: Q
+            onRespondDiscountRequest: E,
+            onResolvePasswordReset: Y
           }
         ),
-        j === "branches" && /* @__PURE__ */ e(yr, { tenant: n, onUpdateSettings: O }),
+        j === "branches" && /* @__PURE__ */ e(yr, { tenant: n, onUpdateSettings: z }),
         j === "reports" && /* @__PURE__ */ e(
           Ct,
           {
             title: "Retail Financial & Shift Closing Reports",
             sales: o,
-            closedShifts: M,
-            onOpenReceiptModal: re,
-            onAdminRefundSale: u,
+            closedShifts: T,
+            onOpenReceiptModal: se,
+            onAdminRefundSale: m,
             onDeleteSale: _
           }
         )
@@ -10578,111 +10620,111 @@ function ai({
   currentUser: n,
   activeRole: s,
   canViewClinicAdmin: l,
-  canViewSuperAdmin: c,
+  canViewSuperAdmin: d,
   onSwitchRole: i,
-  inventory: m = [],
-  sales: b = [],
+  inventory: c = [],
+  sales: g = [],
   parkedSales: o = [],
-  remoteScannedBarcode: A = null,
-  onCheckoutSale: y,
-  onParkCart: M,
-  onUnparkCart: f,
-  onOpenReceiptModal: N,
-  onOpenScannerModal: x,
-  isOnline: I,
+  remoteScannedBarcode: P = null,
+  onCheckoutSale: v,
+  onParkCart: T,
+  onUnparkCart: x,
+  onOpenReceiptModal: k,
+  onOpenScannerModal: N,
+  isOnline: M,
   offlineQueueCount: p,
-  onSyncOffline: C,
-  onOpenProfileModal: g,
+  onSyncOffline: A,
+  onOpenProfileModal: y,
   onOpenInstallModal: F,
-  onLogout: k,
+  onLogout: w,
   theme: H,
-  onToggleTheme: D,
-  embedded: Q = !1
+  onToggleTheme: E,
+  embedded: Y = !1
 }) {
-  const [u, _] = r("dispensing"), [O, re] = r(""), [K, U] = r([]), [R, q] = r(""), [w, se] = r("CASH"), [te, X] = r(!1), [h, j] = r(""), ne = nt(null), P = (d) => {
-    const z = Fe(d?.expiryDate);
-    return z !== null && z <= 0;
-  }, T = (d) => {
-    if (P(d)) {
-      j(`BLOCKED: ${d.name} (Batch ${d.batchNumber || "N/A"}) is expired and cannot be dispensed.`);
+  const [m, _] = r("dispensing"), [z, se] = r(""), [G, U] = r([]), [I, q] = r(""), [S, ne] = r("CASH"), [Z, X] = r(!1), [b, j] = r(""), ae = nt(null), R = (h) => {
+    const u = Fe(h?.expiryDate);
+    return u !== null && u <= 0;
+  }, D = (h) => {
+    if (R(h)) {
+      j(`BLOCKED: ${h.name} (Batch ${h.batchNumber || "N/A"}) is expired and cannot be dispensed.`);
       return;
     }
-    const z = Number(d.quantity ?? d.stockQty ?? d.stock ?? 0);
-    if (z <= 0) {
-      j(`${d.name} is out of stock.`);
+    const u = Number(h.quantity ?? h.stockQty ?? h.stock ?? 0);
+    if (u <= 0) {
+      j(`${h.name} is out of stock.`);
       return;
     }
-    const E = Number(d.sellingPrice ?? d.sellPrice ?? d.price ?? 0);
-    U((Z) => {
-      const he = Z.findIndex((Ae) => Ae.id === d.id);
-      return he > -1 ? Z.map((Ae, B) => B === he ? { ...Ae, qty: Math.min(z, Ae.qty + 1) } : Ae) : [...Z, { id: d.id, name: d.name, batchNumber: d.batchNumber || "", expiryDate: d.expiryDate || "", price: E, unitPrice: E, qty: 1 }];
+    const f = Number(h.sellingPrice ?? h.sellPrice ?? h.price ?? 0);
+    U((L) => {
+      const ce = L.findIndex((Ae) => Ae.id === h.id);
+      return ce > -1 ? L.map((Ae, B) => B === ce ? { ...Ae, qty: Math.min(u, Ae.qty + 1) } : Ae) : [...L, { id: h.id, name: h.name, batchNumber: h.batchNumber || "", expiryDate: h.expiryDate || "", price: f, unitPrice: f, qty: 1 }];
     });
   };
   Se(() => {
-    if (!A?.code) return;
-    const d = String(A.code).trim().toLowerCase(), z = (m || []).find((E) => String(E.barcode || E.sku || "").toLowerCase() === d);
-    z && T(z);
-  }, [A]), Se(() => {
-    const d = (z) => {
-      z.key === "F6" ? (z.preventDefault(), be()) : z.key === "F2" && (z.preventDefault(), ne.current?.focus());
+    if (!P?.code) return;
+    const h = String(P.code).trim().toLowerCase(), u = (c || []).find((f) => String(f.barcode || f.sku || "").toLowerCase() === h);
+    u && D(u);
+  }, [P]), Se(() => {
+    const h = (u) => {
+      u.key === "F6" ? (u.preventDefault(), be()) : u.key === "F2" && (u.preventDefault(), ae.current?.focus());
     };
-    return window.addEventListener("keydown", d), () => window.removeEventListener("keydown", d);
+    return window.addEventListener("keydown", h), () => window.removeEventListener("keydown", h);
   });
-  const G = Ne(() => {
-    const d = O.trim().toLowerCase();
-    return [...m || []].filter((z) => !d || `${z.name || ""} ${z.barcode || ""} ${z.batchNumber || ""} ${z.manufacturer || ""}`.toLowerCase().includes(d)).sort((z, E) => {
-      const Z = Fe(z.expiryDate) ?? 9999, he = Fe(E.expiryDate) ?? 9999;
-      return Z - he;
+  const V = Ne(() => {
+    const h = z.trim().toLowerCase();
+    return [...c || []].filter((u) => !h || `${u.name || ""} ${u.barcode || ""} ${u.batchNumber || ""} ${u.manufacturer || ""}`.toLowerCase().includes(h)).sort((u, f) => {
+      const L = Fe(u.expiryDate) ?? 9999, ce = Fe(f.expiryDate) ?? 9999;
+      return L - ce;
     });
-  }, [m, O]), ie = Ne(() => (m || []).filter((d) => {
-    const z = Fe(d.expiryDate);
-    return z !== null && z <= 45 || Number(d.quantity ?? d.stockQty ?? 0) <= Number(d.minStock ?? 5);
-  }), [m]), ee = (m || []).filter(P).length, ve = K.reduce((d, z) => d + Number(z.price || 0) * Number(z.qty || 1), 0), be = async () => {
-    K.length !== 0 && (M && await M({ items: K, customerName: R || "Patient", note: R || "Held prescription" }), U([]), j("Dispensing bill held (F6)."));
-  }, le = async () => {
-    if (!(K.length === 0 || !y)) {
-      if (K.some((d) => Fe(d.expiryDate) !== null && Fe(d.expiryDate) <= 0)) {
+  }, [c, z]), ee = Ne(() => (c || []).filter((h) => {
+    const u = Fe(h.expiryDate);
+    return u !== null && u <= 45 || Number(h.quantity ?? h.stockQty ?? 0) <= Number(h.minStock ?? 5);
+  }), [c]), Q = (c || []).filter(R).length, ve = G.reduce((h, u) => h + Number(u.price || 0) * Number(u.qty || 1), 0), be = async () => {
+    G.length !== 0 && (T && await T({ items: G, customerName: I || "Patient", note: I || "Held prescription" }), U([]), j("Dispensing bill held (F6)."));
+  }, ie = async () => {
+    if (!(G.length === 0 || !v)) {
+      if (G.some((h) => Fe(h.expiryDate) !== null && Fe(h.expiryDate) <= 0)) {
         j("Cannot dispense expired medicine batch.");
         return;
       }
       X(!0), j("");
       try {
-        const d = await y({
-          items: K,
-          paymentMethod: w,
+        const h = await v({
+          items: G,
+          paymentMethod: S,
           amountPaidToday: ve,
-          customerName: R.trim() || "Walk-in Patient"
+          customerName: I.trim() || "Walk-in Patient"
         });
-        U([]), q(""), j("Dispensing completed & receipt generated."), d?.sale && N && N(d.sale);
-      } catch (d) {
-        j(d?.message || "Unable to complete dispensing.");
+        U([]), q(""), j("Dispensing completed & receipt generated."), h?.sale && k && k(h.sale);
+      } catch (h) {
+        j(h?.message || "Unable to complete dispensing.");
       } finally {
         X(!1);
       }
     }
-  }, ce = [
+  }, oe = [
     {
       items: [
         { id: "dispensing", label: "Dispensing POS", icon: Dt },
         { id: "lookup", label: "Medicine lookup", icon: tt },
         { id: "batches", label: "Batch stock", icon: ot },
-        { id: "alerts", label: "Expiry alerts", icon: dt, badge: ie.length || void 0 },
+        { id: "alerts", label: "Expiry alerts", icon: dt, badge: ee.length || void 0 },
         { id: "receipts", label: "Receipts", icon: Je },
-        { id: "held", label: "Held bills", icon: ka, badge: o.length || void 0 }
+        { id: "held", label: "Held bills", icon: wa, badge: o.length || void 0 }
       ]
     }
-  ], v = /* @__PURE__ */ t(Ie, { children: [
-    h && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
-      /* @__PURE__ */ e("span", { children: h }),
+  ], re = /* @__PURE__ */ t(Ie, { children: [
+    b && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
+      /* @__PURE__ */ e("span", { children: b }),
       /* @__PURE__ */ e("button", { type: "button", onClick: () => j(""), className: "dn12-btn dn12-btn-sm", children: "Dismiss" })
     ] }),
-    (u === "dispensing" || u === "lookup" || u === "batches") && /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
+    (m === "dispensing" || m === "lookup" || m === "batches") && /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
       /* @__PURE__ */ e(
         aa,
         {
           tone: "warn",
           title: "Batch and expiry protection active",
-          description: `Expired medicines (${ee} batches) are automatically blocked at checkout; near-expiry stock is sorted first (FEFO).`
+          description: `Expired medicines (${Q} batches) are automatically blocked at checkout; near-expiry stock is sorted first (FEFO).`
         }
       ),
       /* @__PURE__ */ t("div", { className: "dn12-pos-grid", children: [
@@ -10692,9 +10734,9 @@ function ai({
             /* @__PURE__ */ e(
               "input",
               {
-                ref: ne,
-                value: O,
-                onChange: (d) => re(d.target.value),
+                ref: ae,
+                value: z,
+                onChange: (h) => se(h.target.value),
                 placeholder: "Search medicine generic/brand, batch # or scan barcode (F2)...",
                 className: "dn12-input",
                 style: { paddingLeft: 34 }
@@ -10709,24 +10751,24 @@ function ai({
               /* @__PURE__ */ e("th", { children: "Qty" }),
               /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Dispense" })
             ] }) }),
-            /* @__PURE__ */ e("tbody", { children: G.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No medicines in catalog yet." }) }) : G.slice(0, 40).map((d) => {
-              const z = Fe(d.expiryDate), E = z !== null && z <= 0, Z = z !== null && z > 0 && z <= 30, he = Number(d.quantity ?? d.stockQty ?? d.stock ?? 0);
-              return /* @__PURE__ */ t("tr", { className: E ? "dn12-row-expired" : "", children: [
+            /* @__PURE__ */ e("tbody", { children: V.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No medicines in catalog yet." }) }) : V.slice(0, 40).map((h) => {
+              const u = Fe(h.expiryDate), f = u !== null && u <= 0, L = u !== null && u > 0 && u <= 30, ce = Number(h.quantity ?? h.stockQty ?? h.stock ?? 0);
+              return /* @__PURE__ */ t("tr", { className: f ? "dn12-row-expired" : "", children: [
                 /* @__PURE__ */ t("td", { children: [
-                  /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: d.name }),
-                  /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: d.manufacturer || d.supplier || d.category || "Medicine" })
+                  /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: h.name }),
+                  /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: h.manufacturer || h.supplier || h.category || "Medicine" })
                 ] }),
                 /* @__PURE__ */ t("td", { children: [
-                  /* @__PURE__ */ e("div", { style: { fontSize: 12, fontWeight: 600 }, children: d.batchNumber || "—" }),
-                  /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: E ? "var(--bad)" : Z ? "var(--warn)" : "var(--muted)" }, children: d.expiryDate ? `${d.expiryDate}${E ? " · EXPIRED" : Z ? ` (${z}d)` : ""}` : "No expiry" })
+                  /* @__PURE__ */ e("div", { style: { fontSize: 12, fontWeight: 600 }, children: h.batchNumber || "—" }),
+                  /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: f ? "var(--bad)" : L ? "var(--warn)" : "var(--muted)" }, children: h.expiryDate ? `${h.expiryDate}${f ? " · EXPIRED" : L ? ` (${u}d)` : ""}` : "No expiry" })
                 ] }),
-                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(d.sellingPrice ?? d.sellPrice ?? d.price ?? 0) }),
-                /* @__PURE__ */ e("td", { children: he }),
-                /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: E ? /* @__PURE__ */ t("button", { type: "button", disabled: !0, className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)", borderColor: "#fecaca", background: "#fef2f2" }, children: [
+                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(h.sellingPrice ?? h.sellPrice ?? h.price ?? 0) }),
+                /* @__PURE__ */ e("td", { children: ce }),
+                /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: f ? /* @__PURE__ */ t("button", { type: "button", disabled: !0, className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)", borderColor: "#fecaca", background: "#fef2f2" }, children: [
                   /* @__PURE__ */ e(Ni, { className: "w-3.5 h-3.5" }),
                   /* @__PURE__ */ e("span", { children: "Blocked" })
-                ] }) : /* @__PURE__ */ e("button", { type: "button", disabled: he <= 0, onClick: () => T(d), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: "+ Add" }) })
-              ] }, d.id);
+                ] }) : /* @__PURE__ */ e("button", { type: "button", disabled: ce <= 0, onClick: () => D(h), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: "+ Add" }) })
+              ] }, h.id);
             }) })
           ] }) })
         ] }) }),
@@ -10735,63 +10777,63 @@ function ai({
             /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }, children: [
               /* @__PURE__ */ e("strong", { style: { fontSize: 13.5 }, children: "Batch alerts" }),
               /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-warn", children: [
-                ie.length,
+                ee.length,
                 " flagged"
               ] })
             ] }),
-            ie.length === 0 ? /* @__PURE__ */ e("div", { style: { fontSize: 12, color: "var(--muted)" }, children: "All medicine batches healthy." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: ie.slice(0, 4).map((d) => {
-              const z = P(d);
+            ee.length === 0 ? /* @__PURE__ */ e("div", { style: { fontSize: 12, color: "var(--muted)" }, children: "All medicine batches healthy." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: ee.slice(0, 4).map((h) => {
+              const u = R(h);
               return /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12, padding: "6px 8px", borderRadius: 8, background: "var(--surface-alt)" }, children: [
-                /* @__PURE__ */ e("span", { style: { fontWeight: 600 }, children: d.name }),
-                /* @__PURE__ */ e("span", { className: `dn12-pill ${z ? "dn12-pill-bad" : "dn12-pill-warn"}`, children: z ? "Expired" : d.expiryDate || "Low stock" })
-              ] }, d.id);
+                /* @__PURE__ */ e("span", { style: { fontWeight: 600 }, children: h.name }),
+                /* @__PURE__ */ e("span", { className: `dn12-pill ${u ? "dn12-pill-bad" : "dn12-pill-warn"}`, children: u ? "Expired" : h.expiryDate || "Low stock" })
+              ] }, h.id);
             }) })
           ] }),
           /* @__PURE__ */ t("div", { className: "dn12-cart", style: { position: "static" }, children: [
             /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: [
               /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 16, fontWeight: 700 }, children: "Dispensing Bill" }),
               /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-accent", children: [
-                K.reduce((d, z) => d + z.qty, 0),
+                G.reduce((h, u) => h + u.qty, 0),
                 " units"
               ] })
             ] }),
-            /* @__PURE__ */ e("input", { value: R, onChange: (d) => q(d.target.value), placeholder: "Patient / Walk-in name", className: "dn12-input" }),
-            /* @__PURE__ */ e("div", { style: { maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }, children: K.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 18, textAlign: "center", fontSize: 12.5, color: "var(--muted)", border: "1px dashed var(--border)", borderRadius: 10 }, children: "Select valid non-expired medicines to dispense." }) : K.map((d) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 6, borderBottom: "1px solid var(--border-soft)" }, children: [
+            /* @__PURE__ */ e("input", { value: I, onChange: (h) => q(h.target.value), placeholder: "Patient / Walk-in name", className: "dn12-input" }),
+            /* @__PURE__ */ e("div", { style: { maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }, children: G.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 18, textAlign: "center", fontSize: 12.5, color: "var(--muted)", border: "1px dashed var(--border)", borderRadius: 10 }, children: "Select valid non-expired medicines to dispense." }) : G.map((h) => /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingBottom: 6, borderBottom: "1px solid var(--border-soft)" }, children: [
               /* @__PURE__ */ t("div", { style: { minWidth: 0, flex: 1 }, children: [
-                /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: d.name }),
+                /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: h.name }),
                 /* @__PURE__ */ t("div", { style: { fontSize: 11, color: "var(--muted)" }, children: [
-                  ye(d.price),
+                  ye(h.price),
                   " · ",
-                  d.batchNumber || "Std"
+                  h.batchNumber || "Std"
                 ] })
               ] }),
               /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 4 }, children: [
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => U((z) => z.map((E) => E.id === d.id ? { ...E, qty: E.qty - 1 } : E).filter((E) => E.qty > 0)), className: "dn12-icon-btn", style: { width: 25, height: 25 }, children: /* @__PURE__ */ e(Aa, { className: "w-3 h-3" }) }),
-                /* @__PURE__ */ e("strong", { style: { minWidth: 18, textAlign: "center", fontSize: 12 }, children: d.qty }),
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => U((z) => z.map((E) => E.id === d.id ? { ...E, qty: E.qty + 1 } : E)), className: "dn12-icon-btn", style: { width: 25, height: 25 }, children: /* @__PURE__ */ e($e, { className: "w-3 h-3" }) }),
-                /* @__PURE__ */ e("button", { type: "button", onClick: () => U((z) => z.filter((E) => E.id !== d.id)), className: "dn12-icon-btn", style: { width: 25, height: 25, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3 h-3" }) })
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => U((u) => u.map((f) => f.id === h.id ? { ...f, qty: f.qty - 1 } : f).filter((f) => f.qty > 0)), className: "dn12-icon-btn", style: { width: 25, height: 25 }, children: /* @__PURE__ */ e(Pa, { className: "w-3 h-3" }) }),
+                /* @__PURE__ */ e("strong", { style: { minWidth: 18, textAlign: "center", fontSize: 12 }, children: h.qty }),
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => U((u) => u.map((f) => f.id === h.id ? { ...f, qty: f.qty + 1 } : f)), className: "dn12-icon-btn", style: { width: 25, height: 25 }, children: /* @__PURE__ */ e($e, { className: "w-3 h-3" }) }),
+                /* @__PURE__ */ e("button", { type: "button", onClick: () => U((u) => u.filter((f) => f.id !== h.id)), className: "dn12-icon-btn", style: { width: 25, height: 25, color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3 h-3" }) })
               ] })
-            ] }, d.id)) }),
+            ] }, h.id)) }),
             /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 16, paddingTop: 6, borderTop: "1px solid var(--border)" }, children: [
               /* @__PURE__ */ e("strong", { children: "Total" }),
               /* @__PURE__ */ e("strong", { style: { color: "var(--accent)" }, children: ye(ve) })
             ] }),
-            /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }, children: ["CASH", "CARD", "BANK"].map((d) => /* @__PURE__ */ e("button", { type: "button", onClick: () => se(d), className: `dn12-btn dn12-btn-sm ${w === d ? "dn12-btn-primary" : ""}`, children: d }, d)) }),
+            /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }, children: ["CASH", "CARD", "BANK"].map((h) => /* @__PURE__ */ e("button", { type: "button", onClick: () => ne(h), className: `dn12-btn dn12-btn-sm ${S === h ? "dn12-btn-primary" : ""}`, children: h }, h)) }),
             /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1.6fr", gap: 8 }, children: [
-              /* @__PURE__ */ e("button", { type: "button", onClick: be, disabled: K.length === 0, className: "dn12-btn", children: "Hold · F6" }),
-              /* @__PURE__ */ t("button", { type: "button", onClick: le, disabled: te || K.length === 0, className: "dn12-btn dn12-btn-primary", children: [
+              /* @__PURE__ */ e("button", { type: "button", onClick: be, disabled: G.length === 0, className: "dn12-btn", children: "Hold · F6" }),
+              /* @__PURE__ */ t("button", { type: "button", onClick: ie, disabled: Z || G.length === 0, className: "dn12-btn dn12-btn-primary", children: [
                 /* @__PURE__ */ e(Ue, { className: "w-4 h-4" }),
-                /* @__PURE__ */ e("span", { children: te ? "Dispensing..." : "Complete Sale" })
+                /* @__PURE__ */ e("span", { children: Z ? "Dispensing..." : "Complete Sale" })
               ] })
             ] })
           ] })
         ] })
       ] })
     ] }),
-    u === "alerts" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    m === "alerts" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ t("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: [
         "Expiry & Reorder Alerts (",
-        ie.length,
+        ee.length,
         ")"
       ] }),
       /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
@@ -10802,19 +10844,19 @@ function ai({
           /* @__PURE__ */ e("th", { children: "Stock" }),
           /* @__PURE__ */ e("th", { children: "Risk Status" })
         ] }) }),
-        /* @__PURE__ */ e("tbody", { children: ie.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No expiring or low-stock batches." }) }) : ie.map((d) => {
-          const z = P(d);
-          return /* @__PURE__ */ t("tr", { className: z ? "dn12-row-expired" : "", children: [
-            /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: d.name }),
-            /* @__PURE__ */ e("td", { children: d.batchNumber || "—" }),
-            /* @__PURE__ */ e("td", { children: d.expiryDate || "—" }),
-            /* @__PURE__ */ e("td", { children: d.stockQty ?? 0 }),
-            /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${z ? "dn12-pill-bad" : "dn12-pill-warn"}`, children: z ? "Expired — Blocked" : "Reorder / Near Expiry" }) })
-          ] }, d.id);
+        /* @__PURE__ */ e("tbody", { children: ee.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No expiring or low-stock batches." }) }) : ee.map((h) => {
+          const u = R(h);
+          return /* @__PURE__ */ t("tr", { className: u ? "dn12-row-expired" : "", children: [
+            /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: h.name }),
+            /* @__PURE__ */ e("td", { children: h.batchNumber || "—" }),
+            /* @__PURE__ */ e("td", { children: h.expiryDate || "—" }),
+            /* @__PURE__ */ e("td", { children: h.stockQty ?? 0 }),
+            /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${u ? "dn12-pill-bad" : "dn12-pill-warn"}`, children: u ? "Expired — Blocked" : "Reorder / Near Expiry" }) })
+          ] }, h.id);
         }) })
       ] }) })
     ] }),
-    u === "receipts" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    m === "receipts" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ e("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: "Dispensing Receipts" }),
       /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
         /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { children: [
@@ -10823,35 +10865,35 @@ function ai({
           /* @__PURE__ */ e("th", { children: "Total" }),
           /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Print" })
         ] }) }),
-        /* @__PURE__ */ e("tbody", { children: (b || []).slice(0, 30).map((d) => /* @__PURE__ */ t("tr", { children: [
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: d.invoiceNumber || d.id }),
-          /* @__PURE__ */ e("td", { children: d.customerName || d.patientName || "Patient" }),
-          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(d.netTotal || 0) }),
-          /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: N && /* @__PURE__ */ e("button", { type: "button", onClick: () => N(d), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }) })
-        ] }, d.id)) })
+        /* @__PURE__ */ e("tbody", { children: (g || []).slice(0, 30).map((h) => /* @__PURE__ */ t("tr", { children: [
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: h.invoiceNumber || h.id }),
+          /* @__PURE__ */ e("td", { children: h.customerName || h.patientName || "Patient" }),
+          /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: ye(h.netTotal || 0) }),
+          /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: k && /* @__PURE__ */ e("button", { type: "button", onClick: () => k(h), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) }) })
+        ] }, h.id)) })
       ] }) })
     ] }),
-    u === "held" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
+    m === "held" && /* @__PURE__ */ t("div", { className: "dn12-card", children: [
       /* @__PURE__ */ t("h3", { style: { margin: "0 0 12px 0", fontSize: 16, fontWeight: 700 }, children: [
         "Held Prescriptions (",
         o.length,
         ")"
       ] }),
-      o.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No held prescriptions right now." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: o.map((d) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, border: "1px solid var(--border)" }, children: [
+      o.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 24, textAlign: "center", color: "var(--muted)" }, children: "No held prescriptions right now." }) : /* @__PURE__ */ e("div", { style: { display: "flex", flexDirection: "column", gap: 10 }, children: o.map((h) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, border: "1px solid var(--border)" }, children: [
         /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("strong", { children: d.note || "Held Bill" }),
+          /* @__PURE__ */ e("strong", { children: h.note || "Held Bill" }),
           " · ",
-          (d.items || []).length,
+          (h.items || []).length,
           " items"
         ] }),
         /* @__PURE__ */ e("button", { type: "button", onClick: async () => {
-          f && await f(d.id), U(d.items || []), _("dispensing");
+          x && await x(h.id), U(h.items || []), _("dispensing");
         }, className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: "Recall" })
-      ] }, d.id)) })
+      ] }, h.id)) })
     ] })
   ] });
-  if (Q) return v;
-  const V = ce[0].items.find((d) => d.id === u);
+  if (Y) return re;
+  const ge = oe[0].items.find((h) => h.id === m);
   return /* @__PURE__ */ t(
     st,
     {
@@ -10860,34 +10902,34 @@ function ai({
       brandTitle: a?.name || "Pharmacy POS",
       brandSub: "Dispensing Counter",
       brandMark: "RX",
-      navGroups: ce,
-      activeNav: u,
+      navGroups: oe,
+      activeNav: m,
       onSelectNav: _,
       breadcrumbRoot: "Pharmacy POS",
-      activeNavLabel: V?.label || "Dispensing POS",
+      activeNavLabel: ge?.label || "Dispensing POS",
       roleLabel: "Pharmacist / Dispenser",
       currentUser: n,
       tenant: a,
       activeRole: s,
       canViewClinicAdmin: l,
-      canViewSuperAdmin: c,
+      canViewSuperAdmin: d,
       onSwitchRole: i,
-      isOnline: I,
+      isOnline: M,
       offlineQueueCount: p,
-      onSyncOffline: C,
-      onOpenScannerModal: x,
-      onOpenProfileModal: g,
+      onSyncOffline: A,
+      onOpenScannerModal: N,
+      onOpenProfileModal: y,
       onOpenInstallModal: F,
-      onLogout: k,
+      onLogout: w,
       theme: H,
-      onToggleTheme: D,
-      quickSearchItems: ce[0].items.map((d) => ({ label: d.label, group: "Pharmacy", onRun: () => _(d.id) })),
+      onToggleTheme: E,
+      quickSearchItems: oe[0].items.map((h) => ({ label: h.label, group: "Pharmacy", onRun: () => _(h.id) })),
       children: [
         /* @__PURE__ */ e("div", { className: "dn12-page-head", children: /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("h1", { className: "dn12-page-title", children: V?.label || "Dispensing POS" }),
+          /* @__PURE__ */ e("h1", { className: "dn12-page-title", children: ge?.label || "Dispensing POS" }),
           /* @__PURE__ */ e("p", { className: "dn12-page-sub", children: "FEFO batch verification with strict automatic blocking on expired medicines." })
         ] }) }),
-        v
+        re
       ]
     }
   );
@@ -10897,55 +10939,55 @@ function Nr(a) {
     tenant: n,
     currentUser: s,
     activeRole: l,
-    canViewClinicAdmin: c,
+    canViewClinicAdmin: d,
     canViewSuperAdmin: i,
-    onSwitchRole: m,
-    inventory: b = [],
+    onSwitchRole: c,
+    inventory: g = [],
     sales: o = [],
-    users: A = [],
-    closedShifts: y = [],
-    discountRequests: M = [],
-    passwordResetRequests: f = [],
-    onAddStock: N,
-    onUpdateStock: x,
-    onDeleteStock: I,
+    users: P = [],
+    closedShifts: v = [],
+    discountRequests: T = [],
+    passwordResetRequests: x = [],
+    onAddStock: k,
+    onUpdateStock: N,
+    onDeleteStock: M,
     onBulkAddProducts: p,
-    onCreateStaff: C,
-    onToggleStaff: g,
+    onCreateStaff: A,
+    onToggleStaff: y,
     onDeleteStaff: F,
-    onRespondDiscountRequest: k,
+    onRespondDiscountRequest: w,
     onResolvePasswordReset: H,
-    onAdminRefundSale: D,
-    onDeleteSale: Q,
-    onOpenReceiptModal: u,
+    onAdminRefundSale: E,
+    onDeleteSale: Y,
+    onOpenReceiptModal: m,
     onOpenScannerModal: _,
-    isOnline: O,
-    offlineQueueCount: re,
-    onSyncOffline: K,
+    isOnline: z,
+    offlineQueueCount: se,
+    onSyncOffline: G,
     onOpenProfileModal: U,
-    onOpenInstallModal: R,
+    onOpenInstallModal: I,
     onLogout: q,
-    theme: w,
-    onToggleTheme: se
-  } = a, [te, X] = r("overview"), [h, j] = r(""), [ne, P] = r("30"), [T, G] = r(""), [ie, ee] = r(""), [ve, be] = r(""), le = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), ce = (o || []).filter((B) => !B.refunded && String(B.timestamp || B.createdAt || "").startsWith(le)), ge = ce.reduce((B, oe) => B + Number(oe.netTotal ?? oe.amountPaidToday ?? 0), 0), v = (b || []).filter((B) => {
-    const oe = Fe(B.expiryDate);
-    return oe !== null && oe <= 0;
-  }), V = (b || []).filter((B) => {
-    const oe = Fe(B.expiryDate);
-    return oe !== null && oe > 0 && oe <= 30;
-  }), d = Ne(() => na(o, [], 18e3), [o]), z = Ne(() => sa(o, ["#147a69", "#22a58c", "#8fd6c9"]), [o]), E = async (B) => {
+    theme: S,
+    onToggleTheme: ne
+  } = a, [Z, X] = r("overview"), [b, j] = r(""), [ae, R] = r("30"), [D, V] = r(""), [ee, Q] = r(""), [ve, be] = r(""), ie = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), oe = (o || []).filter((B) => !B.refunded && String(B.timestamp || B.createdAt || "").startsWith(ie)), he = oe.reduce((B, le) => B + Number(le.netTotal ?? le.amountPaidToday ?? 0), 0), re = (g || []).filter((B) => {
+    const le = Fe(B.expiryDate);
+    return le !== null && le <= 0;
+  }), ge = (g || []).filter((B) => {
+    const le = Fe(B.expiryDate);
+    return le !== null && le > 0 && le <= 30;
+  }), h = Ne(() => na(o, [], 18e3), [o]), u = Ne(() => sa(o, ["#147a69", "#22a58c", "#8fd6c9"]), [o]), f = async (B) => {
     B.preventDefault();
-    const oe = (b || []).find((Y) => Y.id === h);
-    if (!oe || !x) return;
-    const fe = Number(oe.quantity ?? oe.stockQty ?? oe.stock ?? 0) + Number(ne || 0);
-    await x({
-      ...oe,
+    const le = (g || []).find((K) => K.id === b);
+    if (!le || !N) return;
+    const fe = Number(le.quantity ?? le.stockQty ?? le.stock ?? 0) + Number(ae || 0);
+    await N({
+      ...le,
       quantity: fe,
       stockQty: fe,
-      batchNumber: T.trim() || oe.batchNumber || "",
-      expiryDate: ie || oe.expiryDate || ""
-    }), be(`Batch restock saved for "${oe.name}".`), G("");
-  }, Z = [
+      batchNumber: D.trim() || le.batchNumber || "",
+      expiryDate: ee || le.expiryDate || ""
+    }), be(`Batch restock saved for "${le.name}".`), V("");
+  }, L = [
     {
       label: "Pharmacy Operations",
       items: [
@@ -10953,7 +10995,7 @@ function Nr(a) {
         { id: "pos", label: "Pharmacy POS", icon: Dt },
         { id: "catalog", label: "Medicine catalog", icon: vt },
         { id: "batches", label: "Batch inventory", icon: ot },
-        { id: "expiry", label: "Expiry & reorder", icon: dt, badge: v.length + V.length || void 0 }
+        { id: "expiry", label: "Expiry & reorder", icon: dt, badge: re.length + ge.length || void 0 }
       ]
     },
     {
@@ -10965,7 +11007,7 @@ function Nr(a) {
         { id: "reports", label: "Reports", icon: Ye }
       ]
     }
-  ], he = Z.flatMap((B) => B.items), Ae = he.find((B) => B.id === te);
+  ], ce = L.flatMap((B) => B.items), Ae = ce.find((B) => B.id === Z);
   return /* @__PURE__ */ t(
     st,
     {
@@ -10973,8 +11015,8 @@ function Nr(a) {
       brandTitle: n?.name || "Pharmacy POS",
       brandSub: "Business Admin",
       brandMark: "RX",
-      navGroups: Z,
-      activeNav: te,
+      navGroups: L,
+      activeNav: Z,
       onSelectNav: X,
       breadcrumbRoot: "Pharmacy POS",
       activeNavLabel: Ae?.label || "Overview",
@@ -10982,22 +11024,22 @@ function Nr(a) {
       currentUser: s,
       tenant: n,
       activeRole: l,
-      canViewClinicAdmin: c,
+      canViewClinicAdmin: d,
       canViewSuperAdmin: i,
-      onSwitchRole: m,
+      onSwitchRole: c,
       branches: n?.branches || [],
-      isOnline: O,
-      offlineQueueCount: re,
-      onSyncOffline: K,
-      discountRequests: M,
-      passwordResetRequests: f,
+      isOnline: z,
+      offlineQueueCount: se,
+      onSyncOffline: G,
+      discountRequests: T,
+      passwordResetRequests: x,
       onOpenScannerModal: _,
       onOpenProfileModal: U,
-      onOpenInstallModal: R,
+      onOpenInstallModal: I,
       onLogout: q,
-      theme: w,
-      onToggleTheme: se,
-      quickSearchItems: he.map((B) => ({ label: B.label, group: "Pharmacy Admin", onRun: () => X(B.id) })),
+      theme: S,
+      onToggleTheme: ne,
+      quickSearchItems: ce.map((B) => ({ label: B.label, group: "Pharmacy Admin", onRun: () => X(B.id) })),
       children: [
         /* @__PURE__ */ t("div", { className: "dn12-page-head", children: [
           /* @__PURE__ */ t("div", { children: [
@@ -11007,30 +11049,30 @@ function Nr(a) {
               " · FEFO batch tracking, expiry safety, dispensing & compliance reports."
             ] })
           ] }),
-          te === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => X("pos"), className: "dn12-btn dn12-btn-primary", children: [
+          Z === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => X("pos"), className: "dn12-btn dn12-btn-primary", children: [
             /* @__PURE__ */ e(Dt, { className: "w-4 h-4" }),
             /* @__PURE__ */ e("span", { children: "Open Pharmacy POS" })
           ] })
         ] }),
-        te === "overview" && /* @__PURE__ */ t(Ie, { children: [
+        Z === "overview" && /* @__PURE__ */ t(Ie, { children: [
           /* @__PURE__ */ t("div", { className: "dn12-kpi-grid", children: [
-            /* @__PURE__ */ e(Te, { label: "Dispensed today", value: et(ge), sub: `${ce.length} prescriptions billed`, icon: Ye }),
-            /* @__PURE__ */ e(Te, { label: "Medicine SKUs", value: (b || []).length, sub: "Catalog & active batches", icon: vt, onClick: () => X("catalog") }),
-            /* @__PURE__ */ e(Te, { label: "Expiring in 30d", value: V.length, sub: "Prioritize FEFO clearance", icon: dt, onClick: () => X("expiry") }),
-            /* @__PURE__ */ e(Te, { label: "Expired (blocked)", value: v.length, sub: "Blocked from sale automatically", icon: ot, onClick: () => X("expiry") })
+            /* @__PURE__ */ e(Te, { label: "Dispensed today", value: et(he), sub: `${oe.length} prescriptions billed`, icon: Ye }),
+            /* @__PURE__ */ e(Te, { label: "Medicine SKUs", value: (g || []).length, sub: "Catalog & active batches", icon: vt, onClick: () => X("catalog") }),
+            /* @__PURE__ */ e(Te, { label: "Expiring in 30d", value: ge.length, sub: "Prioritize FEFO clearance", icon: dt, onClick: () => X("expiry") }),
+            /* @__PURE__ */ e(Te, { label: "Expired (blocked)", value: re.length, sub: "Blocked from sale automatically", icon: ot, onClick: () => X("expiry") })
           ] }),
-          (v.length > 0 || V.length > 0) && /* @__PURE__ */ e(
+          (re.length > 0 || ge.length > 0) && /* @__PURE__ */ e(
             aa,
             {
               tone: "warn",
               title: "Pharmacy Batch & Expiry Safety Alert",
-              description: `${v.length} expired batch(es) are automatically blocked at POS; ${V.length} batch(es) expire within 30 days.`,
+              description: `${re.length} expired batch(es) are automatically blocked at POS; ${ge.length} batch(es) expire within 30 days.`,
               action: /* @__PURE__ */ e("button", { type: "button", onClick: () => X("expiry"), className: "dn12-btn dn12-btn-sm", children: "Inspect Batches" })
             }
           ),
           /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
-            /* @__PURE__ */ e(ea, { title: "7-Day Dispensing Revenue", subtitle: "Completed pharmacy sales (PKR)", series: d, primaryLabel: "Dispensed", secondaryLabel: "Daily target" }),
-            /* @__PURE__ */ e(ta, { title: "Payment Mix", subtitle: "Collected channel breakdown", centerValue: et(z.total), centerLabel: "Collected", segments: z.segments })
+            /* @__PURE__ */ e(ea, { title: "7-Day Dispensing Revenue", subtitle: "Completed pharmacy sales (PKR)", series: h, primaryLabel: "Dispensed", secondaryLabel: "Daily target" }),
+            /* @__PURE__ */ e(ta, { title: "Payment Mix", subtitle: "Collected channel breakdown", centerValue: et(u.total), centerLabel: "Collected", segments: u.segments })
           ] }),
           /* @__PURE__ */ t("div", { className: "dn12-card", children: [
             /* @__PURE__ */ e("h3", { style: { margin: "0 0 10px 0", fontSize: 15, fontWeight: 700 }, children: "Batch Expiry Risk Monitor" }),
@@ -11042,84 +11084,84 @@ function Nr(a) {
                 /* @__PURE__ */ e("th", { children: "Qty" }),
                 /* @__PURE__ */ e("th", { children: "Safety Status" })
               ] }) }),
-              /* @__PURE__ */ e("tbody", { children: (b || []).length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No medicines added yet." }) }) : [...v, ...V, ...(b || []).filter((B) => !v.includes(B) && !V.includes(B))].slice(0, 7).map((B) => {
-                const oe = Fe(B.expiryDate), fe = oe !== null && oe <= 0, Y = oe !== null && oe > 0 && oe <= 30;
+              /* @__PURE__ */ e("tbody", { children: (g || []).length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No medicines added yet." }) }) : [...re, ...ge, ...(g || []).filter((B) => !re.includes(B) && !ge.includes(B))].slice(0, 7).map((B) => {
+                const le = Fe(B.expiryDate), fe = le !== null && le <= 0, K = le !== null && le > 0 && le <= 30;
                 return /* @__PURE__ */ t("tr", { className: fe ? "dn12-row-expired" : "", children: [
                   /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: B.name }),
                   /* @__PURE__ */ e("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: B.batchNumber || "—" }),
                   /* @__PURE__ */ e("td", { children: B.expiryDate || "—" }),
                   /* @__PURE__ */ e("td", { children: B.quantity ?? B.stockQty ?? 0 }),
-                  /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${fe ? "dn12-pill-bad" : Y ? "dn12-pill-warn" : "dn12-pill-good"}`, children: fe ? "Expired — Blocked" : Y ? `Expiring (${oe}d)` : "Valid" }) })
+                  /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${fe ? "dn12-pill-bad" : K ? "dn12-pill-warn" : "dn12-pill-good"}`, children: fe ? "Expired — Blocked" : K ? `Expiring (${le}d)` : "Valid" }) })
                 ] }, B.id);
               }) })
             ] }) })
           ] })
         ] }),
-        te === "pos" && /* @__PURE__ */ e(ai, { ...a, embedded: !0 }),
-        (te === "catalog" || te === "batches" || te === "expiry") && /* @__PURE__ */ e(
-          Da,
+        Z === "pos" && /* @__PURE__ */ e(ai, { ...a, embedded: !0 }),
+        (Z === "catalog" || Z === "batches" || Z === "expiry") && /* @__PURE__ */ e(
+          La,
           {
             sector: "PHARMACY",
-            inventory: b,
-            onAddStock: N,
-            onUpdateStock: x,
-            onDeleteStock: I,
+            inventory: g,
+            onAddStock: k,
+            onUpdateStock: N,
+            onDeleteStock: M,
             onBulkAddProducts: p,
-            mode: te === "expiry" ? "EXPIRY" : "CATALOG",
+            mode: Z === "expiry" ? "EXPIRY" : "CATALOG",
             itemLabel: "Medicine"
           }
         ),
-        te === "purchases" && /* @__PURE__ */ t("form", { onSubmit: E, className: "dn12-card", style: { maxWidth: 540, display: "flex", flexDirection: "column", gap: 11 }, children: [
+        Z === "purchases" && /* @__PURE__ */ t("form", { onSubmit: f, className: "dn12-card", style: { maxWidth: 540, display: "flex", flexDirection: "column", gap: 11 }, children: [
           /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Receive Medicine Batch (Supplier GRN)" }),
           ve && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-good", style: { padding: "7px 11px", borderRadius: 8 }, children: ve }),
-          /* @__PURE__ */ t("select", { required: !0, value: h, onChange: (B) => j(B.target.value), className: "dn12-select", children: [
+          /* @__PURE__ */ t("select", { required: !0, value: b, onChange: (B) => j(B.target.value), className: "dn12-select", children: [
             /* @__PURE__ */ e("option", { value: "", children: "Select medicine SKU..." }),
-            (b || []).map((B) => /* @__PURE__ */ t("option", { value: B.id, children: [
+            (g || []).map((B) => /* @__PURE__ */ t("option", { value: B.id, children: [
               B.name,
               " (Stock: ",
               B.quantity ?? B.stockQty ?? 0,
               ")"
             ] }, B.id))
           ] }),
-          /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: ne, onChange: (B) => P(B.target.value), placeholder: "Units received", className: "dn12-input" }),
+          /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: ae, onChange: (B) => R(B.target.value), placeholder: "Units received", className: "dn12-input" }),
           /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
-            /* @__PURE__ */ e("input", { value: T, onChange: (B) => G(B.target.value), placeholder: "New Batch #", className: "dn12-input" }),
-            /* @__PURE__ */ e("input", { type: "date", value: ie, onChange: (B) => ee(B.target.value), className: "dn12-input" })
+            /* @__PURE__ */ e("input", { value: D, onChange: (B) => V(B.target.value), placeholder: "New Batch #", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { type: "date", value: ee, onChange: (B) => Q(B.target.value), className: "dn12-input" })
           ] }),
           /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Update Batch Stock" })
         ] }),
-        te === "returns" && /* @__PURE__ */ e(
+        Z === "returns" && /* @__PURE__ */ e(
           Ct,
           {
             title: "Pharmacy Returns & Refunds",
             sales: o,
-            onOpenReceiptModal: u,
-            onAdminRefundSale: D
+            onOpenReceiptModal: m,
+            onAdminRefundSale: E
           }
         ),
-        te === "staff" && /* @__PURE__ */ e(
+        Z === "staff" && /* @__PURE__ */ e(
           ia,
           {
             tenant: n,
-            users: A,
-            discountRequests: M,
-            passwordResetRequests: f,
-            onCreateStaff: C,
-            onToggleStaff: g,
+            users: P,
+            discountRequests: T,
+            passwordResetRequests: x,
+            onCreateStaff: A,
+            onToggleStaff: y,
             onDeleteStaff: F,
-            onRespondDiscountRequest: k,
+            onRespondDiscountRequest: w,
             onResolvePasswordReset: H
           }
         ),
-        te === "reports" && /* @__PURE__ */ e(
+        Z === "reports" && /* @__PURE__ */ e(
           Ct,
           {
             title: "Pharmacy Sales & Shift Audit Reports",
             sales: o,
-            closedShifts: y,
-            onOpenReceiptModal: u,
-            onAdminRefundSale: D,
-            onDeleteSale: Q
+            closedShifts: v,
+            onOpenReceiptModal: m,
+            onAdminRefundSale: E,
+            onDeleteSale: Y
           }
         )
       ]
@@ -11131,67 +11173,67 @@ function kr(a) {
     tenant: n,
     currentUser: s,
     activeRole: l,
-    canViewClinicAdmin: c,
+    canViewClinicAdmin: d,
     canViewSuperAdmin: i,
-    onSwitchRole: m,
-    patients: b = [],
+    onSwitchRole: c,
+    patients: g = [],
     treatments: o = [],
-    treatmentCatalog: A = [],
-    sales: y = [],
-    users: M = [],
-    closedShifts: f = [],
-    discountRequests: N = [],
-    passwordResetRequests: x = [],
-    onCreatePatient: I,
+    treatmentCatalog: P = [],
+    sales: v = [],
+    users: T = [],
+    closedShifts: x = [],
+    discountRequests: k = [],
+    passwordResetRequests: N = [],
+    onCreatePatient: M,
     onDeletePatient: p,
-    onCreateTreatment: C,
-    onPayTreatmentSession: g,
+    onCreateTreatment: A,
+    onPayTreatmentSession: y,
     onAddCatalogTreatment: F,
-    onDeleteCatalogTreatment: k,
+    onDeleteCatalogTreatment: w,
     onCreateStaff: H,
-    onToggleStaff: D,
-    onDeleteStaff: Q,
-    onRespondDiscountRequest: u,
+    onToggleStaff: E,
+    onDeleteStaff: Y,
+    onRespondDiscountRequest: m,
     onResolvePasswordReset: _,
-    onAdminRefundSale: O,
-    onDeleteSale: re,
-    onUpdateSettings: K,
+    onAdminRefundSale: z,
+    onDeleteSale: se,
+    onUpdateSettings: G,
     onOpenReceiptModal: U,
-    isOnline: R,
+    isOnline: I,
     offlineQueueCount: q,
-    onSyncOffline: w,
-    onOpenProfileModal: se,
-    onOpenInstallModal: te,
+    onSyncOffline: S,
+    onOpenProfileModal: ne,
+    onOpenInstallModal: Z,
     onLogout: X,
-    theme: h,
+    theme: b,
     onToggleTheme: j
-  } = a, [ne, P] = r("overview"), [T, G] = r(""), [ie, ee] = r({ name: "", phone: "", gender: "Female", age: "28", address: "", medicalHistory: "" }), [ve, be] = r(""), [le, ce] = r(""), [ge, v] = r("10:00 AM - 4:00 PM"), [V, d] = r(""), [z, E] = r(""), [Z, he] = r(""), [Ae, B] = r("OPD Consultation"), [oe, fe] = r("2000"), [Y, Re] = r("2000"), [J, _e] = r(""), [ze, We] = r(""), [je, Be] = r(""), De = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), Oe = (y || []).filter(($) => !$.refunded && String($.timestamp || $.createdAt || "").startsWith(De)), L = Oe.reduce(($, pe) => $ + Number(pe.netTotal ?? pe.amountPaidToday ?? 0), 0), S = (o || []).reduce(($, pe) => $ + Math.max(0, Number(pe.remainingBalance || 0)), 0), ae = Array.isArray(n?.doctors) ? n.doctors : [], xe = Array.isArray(n?.expenses) ? n.expenses : [], Le = Ne(() => na(y, o, 3e4), [y, o]), ue = Ne(() => sa(y, ["#27669e", "#408dca", "#93c5fd"]), [y]), de = Ne(() => {
-    const $ = T.trim().toLowerCase();
-    return (b || []).filter((pe) => !$ || `${pe.name || ""} ${pe.phone || ""} ${pe.code || ""}`.toLowerCase().includes($));
-  }, [b, T]), Pe = async ($) => {
-    if ($.preventDefault(), !ve.trim() || !K) return;
-    const pe = [...ae, { id: `doc_${Date.now()}`, name: ve.trim(), specialty: le.trim() || "General Physician", schedule: ge.trim() }];
-    await K({ doctors: pe }), be(""), ce(""), Be("Doctor schedule added.");
-  }, Ce = async ($) => {
-    $.preventDefault(), !(!V.trim() || !F) && (await F({ name: V.trim(), defaultFee: Number(z || 0), price: Number(z || 0) }), d(""), E(""), Be("Clinic service added to catalog."));
-  }, qe = async ($) => {
-    $.preventDefault();
-    const pe = (b || []).find((ra) => ra.id === Z) || b[0];
-    !pe || !C || (await C({
+  } = a, [ae, R] = r("overview"), [D, V] = r(""), [ee, Q] = r({ name: "", phone: "", gender: "Female", age: "28", address: "", medicalHistory: "" }), [ve, be] = r(""), [ie, oe] = r(""), [he, re] = r("10:00 AM - 4:00 PM"), [ge, h] = r(""), [u, f] = r(""), [L, ce] = r(""), [Ae, B] = r("OPD Consultation"), [le, fe] = r("2000"), [K, Re] = r("2000"), [J, _e] = r(""), [ze, We] = r(""), [je, Be] = r(""), De = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), Oe = (v || []).filter((O) => !O.refunded && String(O.timestamp || O.createdAt || "").startsWith(De)), $ = Oe.reduce((O, pe) => O + Number(pe.netTotal ?? pe.amountPaidToday ?? 0), 0), C = (o || []).reduce((O, pe) => O + Math.max(0, Number(pe.remainingBalance || 0)), 0), te = Array.isArray(n?.doctors) ? n.doctors : [], xe = Array.isArray(n?.expenses) ? n.expenses : [], Le = Ne(() => na(v, o, 3e4), [v, o]), ue = Ne(() => sa(v, ["#27669e", "#408dca", "#93c5fd"]), [v]), de = Ne(() => {
+    const O = D.trim().toLowerCase();
+    return (g || []).filter((pe) => !O || `${pe.name || ""} ${pe.phone || ""} ${pe.code || ""}`.toLowerCase().includes(O));
+  }, [g, D]), Pe = async (O) => {
+    if (O.preventDefault(), !ve.trim() || !G) return;
+    const pe = [...te, { id: `doc_${Date.now()}`, name: ve.trim(), specialty: ie.trim() || "General Physician", schedule: he.trim() }];
+    await G({ doctors: pe }), be(""), oe(""), Be("Doctor schedule added.");
+  }, Ce = async (O) => {
+    O.preventDefault(), !(!ge.trim() || !F) && (await F({ name: ge.trim(), defaultFee: Number(u || 0), price: Number(u || 0) }), h(""), f(""), Be("Clinic service added to catalog."));
+  }, qe = async (O) => {
+    O.preventDefault();
+    const pe = (g || []).find((ra) => ra.id === L) || g[0];
+    !pe || !A || (await A({
       patientId: pe.id,
       patientName: pe.name,
       patientPhone: pe.phone,
       patientCode: pe.code,
       treatmentName: Ae.trim() || "OPD Consultation",
-      totalCost: Number(oe || 0),
-      initialPaid: Number(Y || 0)
+      totalCost: Number(le || 0),
+      initialPaid: Number(K || 0)
     }), Be(`Clinical plan recorded for ${pe.name}.`));
   }, mt = [
     {
       label: "Clinical Operations",
       items: [
         { id: "overview", label: "Overview", icon: ct },
-        { id: "appointments", label: "Appointments", icon: Za },
+        { id: "appointments", label: "Appointments", icon: en },
         { id: "patients", label: "Patient registry", icon: Xe },
         { id: "opd", label: "OPD & queue", icon: ft },
         { id: "doctors", label: "Doctors & schedules", icon: Nt },
@@ -11203,11 +11245,11 @@ function kr(a) {
       items: [
         { id: "billing", label: "Billing", icon: Je },
         { id: "expenses", label: "Expenses", icon: Ws },
-        { id: "staff", label: "Staff & roles", icon: Ma },
+        { id: "staff", label: "Staff & roles", icon: Ta },
         { id: "reports", label: "Reports", icon: Ye }
       ]
     }
-  ], ut = mt.flatMap(($) => $.items), pt = ut.find(($) => $.id === ne);
+  ], ut = mt.flatMap((O) => O.items), pt = ut.find((O) => O.id === ae);
   return /* @__PURE__ */ t(
     st,
     {
@@ -11216,29 +11258,29 @@ function kr(a) {
       brandSub: "Business Admin",
       brandMark: "CL",
       navGroups: mt,
-      activeNav: ne,
-      onSelectNav: P,
+      activeNav: ae,
+      onSelectNav: R,
       breadcrumbRoot: "Clinic Management",
       activeNavLabel: pt?.label || "Overview",
       roleLabel: "Clinic Admin",
       currentUser: s,
       tenant: n,
       activeRole: l,
-      canViewClinicAdmin: c,
+      canViewClinicAdmin: d,
       canViewSuperAdmin: i,
-      onSwitchRole: m,
+      onSwitchRole: c,
       branches: n?.branches || [],
-      isOnline: R,
+      isOnline: I,
       offlineQueueCount: q,
-      onSyncOffline: w,
-      discountRequests: N,
-      passwordResetRequests: x,
-      onOpenProfileModal: se,
-      onOpenInstallModal: te,
+      onSyncOffline: S,
+      discountRequests: k,
+      passwordResetRequests: N,
+      onOpenProfileModal: ne,
+      onOpenInstallModal: Z,
       onLogout: X,
-      theme: h,
+      theme: b,
       onToggleTheme: j,
-      quickSearchItems: ut.map(($) => ({ label: $.label, group: "Clinic Admin", onRun: () => P($.id) })),
+      quickSearchItems: ut.map((O) => ({ label: O.label, group: "Clinic Admin", onRun: () => R(O.id) })),
       children: [
         /* @__PURE__ */ t("div", { className: "dn12-page-head", children: [
           /* @__PURE__ */ t("div", { children: [
@@ -11248,7 +11290,7 @@ function kr(a) {
               " · Patient registry, OPD queue, doctor schedules, clinical plans & billing."
             ] })
           ] }),
-          ne === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => P("patients"), className: "dn12-btn dn12-btn-primary", children: [
+          ae === "overview" && /* @__PURE__ */ t("button", { type: "button", onClick: () => R("patients"), className: "dn12-btn dn12-btn-primary", children: [
             /* @__PURE__ */ e($e, { className: "w-4 h-4" }),
             /* @__PURE__ */ e("span", { children: "Register Patient" })
           ] })
@@ -11257,12 +11299,12 @@ function kr(a) {
           /* @__PURE__ */ e("span", { children: je }),
           /* @__PURE__ */ e("button", { type: "button", onClick: () => Be(""), className: "dn12-btn dn12-btn-sm", children: "Dismiss" })
         ] }),
-        ne === "overview" && /* @__PURE__ */ t(Ie, { children: [
+        ae === "overview" && /* @__PURE__ */ t(Ie, { children: [
           /* @__PURE__ */ t("div", { className: "dn12-kpi-grid", children: [
-            /* @__PURE__ */ e(Te, { label: "Clinic revenue today", value: et(L), sub: `${Oe.length} receipts today`, icon: Ye }),
-            /* @__PURE__ */ e(Te, { label: "Registered patients", value: (b || []).length, sub: "Total active MRNs", icon: Xe, onClick: () => P("patients") }),
-            /* @__PURE__ */ e(Te, { label: "Clinical plans / OPD", value: (o || []).length, sub: `Pending dues ${et(S)}`, icon: ua, onClick: () => P("clinical") }),
-            /* @__PURE__ */ e(Te, { label: "Doctors & specialists", value: ae.length, sub: "Configured schedules", icon: Nt, onClick: () => P("doctors") })
+            /* @__PURE__ */ e(Te, { label: "Clinic revenue today", value: et($), sub: `${Oe.length} receipts today`, icon: Ye }),
+            /* @__PURE__ */ e(Te, { label: "Registered patients", value: (g || []).length, sub: "Total active MRNs", icon: Xe, onClick: () => R("patients") }),
+            /* @__PURE__ */ e(Te, { label: "Clinical plans / OPD", value: (o || []).length, sub: `Pending dues ${et(C)}`, icon: ua, onClick: () => R("clinical") }),
+            /* @__PURE__ */ e(Te, { label: "Doctors & specialists", value: te.length, sub: "Configured schedules", icon: Nt, onClick: () => R("doctors") })
           ] }),
           /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
             /* @__PURE__ */ e(ea, { title: "7-Day Consultations & Billing", subtitle: "Collected clinic revenue (PKR)", series: Le, primaryLabel: "Collected", secondaryLabel: "Daily target" }),
@@ -11277,23 +11319,23 @@ function kr(a) {
                 /* @__PURE__ */ e("th", { children: "Phone" }),
                 /* @__PURE__ */ e("th", { children: "Age / Gender" })
               ] }) }),
-              /* @__PURE__ */ e("tbody", { children: (b || []).length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 4, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No patients registered yet." }) }) : (b || []).slice(0, 6).map(($) => /* @__PURE__ */ t("tr", { children: [
+              /* @__PURE__ */ e("tbody", { children: (g || []).length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 4, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No patients registered yet." }) }) : (g || []).slice(0, 6).map((O) => /* @__PURE__ */ t("tr", { children: [
                 /* @__PURE__ */ t("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: [
                   "#",
-                  $.code || "—"
+                  O.code || "—"
                 ] }),
-                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: $.name }),
-                /* @__PURE__ */ e("td", { children: $.phone || "—" }),
+                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: O.name }),
+                /* @__PURE__ */ e("td", { children: O.phone || "—" }),
                 /* @__PURE__ */ t("td", { children: [
-                  $.age || "—",
+                  O.age || "—",
                   " · ",
-                  $.gender || "—"
+                  O.gender || "—"
                 ] })
-              ] }, $.id)) })
+              ] }, O.id)) })
             ] }) })
           ] })
         ] }),
-        (ne === "patients" || ne === "appointments" || ne === "opd") && /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
+        (ae === "patients" || ae === "appointments" || ae === "opd") && /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
           /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
             /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }, children: [
               /* @__PURE__ */ t("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: [
@@ -11301,7 +11343,7 @@ function kr(a) {
                 de.length,
                 ")"
               ] }),
-              /* @__PURE__ */ e("input", { value: T, onChange: ($) => G($.target.value), placeholder: "Search MRN, name, phone...", className: "dn12-input", style: { maxWidth: 230 } })
+              /* @__PURE__ */ e("input", { value: D, onChange: (O) => V(O.target.value), placeholder: "Search MRN, name, phone...", className: "dn12-input", style: { maxWidth: 230 } })
             ] }),
             /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
               /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { children: [
@@ -11311,47 +11353,47 @@ function kr(a) {
                 /* @__PURE__ */ e("th", { children: "Age" }),
                 /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Remove" })
               ] }) }),
-              /* @__PURE__ */ e("tbody", { children: de.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No patients matched." }) }) : de.map(($) => /* @__PURE__ */ t("tr", { children: [
+              /* @__PURE__ */ e("tbody", { children: de.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No patients matched." }) }) : de.map((O) => /* @__PURE__ */ t("tr", { children: [
                 /* @__PURE__ */ t("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: [
                   "#",
-                  $.code || "—"
+                  O.code || "—"
                 ] }),
                 /* @__PURE__ */ t("td", { children: [
-                  /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: $.name }),
-                  $.medicalHistory && /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: $.medicalHistory })
+                  /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: O.name }),
+                  O.medicalHistory && /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "var(--muted)" }, children: O.medicalHistory })
                 ] }),
-                /* @__PURE__ */ e("td", { children: $.phone || "—" }),
+                /* @__PURE__ */ e("td", { children: O.phone || "—" }),
                 /* @__PURE__ */ t("td", { children: [
-                  $.age || "—",
+                  O.age || "—",
                   " (",
-                  $.gender || "—",
+                  O.gender || "—",
                   ")"
                 ] }),
-                /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: p && /* @__PURE__ */ e("button", { type: "button", onClick: () => p($.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) }) })
-              ] }, $.id)) })
+                /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: p && /* @__PURE__ */ e("button", { type: "button", onClick: () => p(O.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) }) })
+              ] }, O.id)) })
             ] }) })
           ] }),
           /* @__PURE__ */ t(
             "form",
             {
-              onSubmit: async ($) => {
-                $.preventDefault(), !(!ie.name.trim() || !I) && (await I(ie), ee({ name: "", phone: "", gender: "Female", age: "28", address: "", medicalHistory: "" }), Be("Patient registered cleanly."));
+              onSubmit: async (O) => {
+                O.preventDefault(), !(!ee.name.trim() || !M) && (await M(ee), Q({ name: "", phone: "", gender: "Female", age: "28", address: "", medicalHistory: "" }), Be("Patient registered cleanly."));
               },
               className: "dn12-card",
               style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" },
               children: [
                 /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Register New Patient" }),
-                /* @__PURE__ */ e("input", { required: !0, value: ie.name, onChange: ($) => ee({ ...ie, name: $.target.value }), placeholder: "Full name *", className: "dn12-input" }),
-                /* @__PURE__ */ e("input", { required: !0, value: ie.phone, onChange: ($) => ee({ ...ie, phone: $.target.value }), placeholder: "Phone *", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { required: !0, value: ee.name, onChange: (O) => Q({ ...ee, name: O.target.value }), placeholder: "Full name *", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { required: !0, value: ee.phone, onChange: (O) => Q({ ...ee, phone: O.target.value }), placeholder: "Phone *", className: "dn12-input" }),
                 /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }, children: [
-                  /* @__PURE__ */ e("input", { type: "number", value: ie.age, onChange: ($) => ee({ ...ie, age: $.target.value }), placeholder: "Age", className: "dn12-input" }),
-                  /* @__PURE__ */ t("select", { value: ie.gender, onChange: ($) => ee({ ...ie, gender: $.target.value }), className: "dn12-select", children: [
+                  /* @__PURE__ */ e("input", { type: "number", value: ee.age, onChange: (O) => Q({ ...ee, age: O.target.value }), placeholder: "Age", className: "dn12-input" }),
+                  /* @__PURE__ */ t("select", { value: ee.gender, onChange: (O) => Q({ ...ee, gender: O.target.value }), className: "dn12-select", children: [
                     /* @__PURE__ */ e("option", { value: "Female", children: "Female" }),
                     /* @__PURE__ */ e("option", { value: "Male", children: "Male" }),
                     /* @__PURE__ */ e("option", { value: "Other", children: "Other" })
                   ] })
                 ] }),
-                /* @__PURE__ */ e("input", { value: ie.medicalHistory, onChange: ($) => ee({ ...ie, medicalHistory: $.target.value }), placeholder: "Clinical notes / allergies (Admin only)", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { value: ee.medicalHistory, onChange: (O) => Q({ ...ee, medicalHistory: O.target.value }), placeholder: "Clinical notes / allergies (Admin only)", className: "dn12-input" }),
                 /* @__PURE__ */ t("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: [
                   /* @__PURE__ */ e($e, { className: "w-4 h-4" }),
                   " Register Patient"
@@ -11360,29 +11402,29 @@ function kr(a) {
             }
           )
         ] }),
-        ne === "doctors" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
+        ae === "doctors" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
           /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
             /* @__PURE__ */ t("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: [
               "Doctors & Schedules (",
-              ae.length,
+              te.length,
               ")"
             ] }),
-            ae.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 18, color: "var(--muted)", fontSize: 13 }, children: "No doctors added yet." }) : ae.map(($) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface-alt)" }, children: [
+            te.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 18, color: "var(--muted)", fontSize: 13 }, children: "No doctors added yet." }) : te.map((O) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface-alt)" }, children: [
               /* @__PURE__ */ t("div", { children: [
-                /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: $.name }),
+                /* @__PURE__ */ e("div", { style: { fontWeight: 600 }, children: O.name }),
                 /* @__PURE__ */ t("div", { style: { fontSize: 12, color: "var(--muted)" }, children: [
-                  $.specialty,
+                  O.specialty,
                   " · ",
-                  $.schedule
+                  O.schedule
                 ] })
               ] }),
-              /* @__PURE__ */ e("button", { type: "button", onClick: () => K({ doctors: ae.filter((pe) => pe.id !== $.id) }), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
-            ] }, $.id)),
+              /* @__PURE__ */ e("button", { type: "button", onClick: () => G({ doctors: te.filter((pe) => pe.id !== O.id) }), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
+            ] }, O.id)),
             /* @__PURE__ */ t("form", { onSubmit: Pe, style: { display: "flex", flexDirection: "column", gap: 8, paddingTop: 8, borderTop: "1px solid var(--border)" }, children: [
-              /* @__PURE__ */ e("input", { required: !0, value: ve, onChange: ($) => be($.target.value), placeholder: "Doctor name (e.g. Dr. Kamran)", className: "dn12-input" }),
+              /* @__PURE__ */ e("input", { required: !0, value: ve, onChange: (O) => be(O.target.value), placeholder: "Doctor name (e.g. Dr. Kamran)", className: "dn12-input" }),
               /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }, children: [
-                /* @__PURE__ */ e("input", { value: le, onChange: ($) => ce($.target.value), placeholder: "Specialty", className: "dn12-input" }),
-                /* @__PURE__ */ e("input", { value: ge, onChange: ($) => v($.target.value), placeholder: "OPD Hours", className: "dn12-input" })
+                /* @__PURE__ */ e("input", { value: ie, onChange: (O) => oe(O.target.value), placeholder: "Specialty", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { value: he, onChange: (O) => re(O.target.value), placeholder: "OPD Hours", className: "dn12-input" })
               ] }),
               /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Save Doctor Schedule" })
             ] })
@@ -11390,24 +11432,24 @@ function kr(a) {
           /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
             /* @__PURE__ */ t("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: [
               "Clinic Procedures & Consultation Catalog (",
-              A.length,
+              P.length,
               ")"
             ] }),
-            A.map(($) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
-              /* @__PURE__ */ e("span", { children: /* @__PURE__ */ e("strong", { children: $.name }) }),
+            P.map((O) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
+              /* @__PURE__ */ e("span", { children: /* @__PURE__ */ e("strong", { children: O.name }) }),
               /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-                /* @__PURE__ */ e("strong", { children: ye($.defaultFee ?? $.price ?? 0) }),
-                k && /* @__PURE__ */ e("button", { type: "button", onClick: () => k($.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
+                /* @__PURE__ */ e("strong", { children: ye(O.defaultFee ?? O.price ?? 0) }),
+                w && /* @__PURE__ */ e("button", { type: "button", onClick: () => w(O.id), className: "dn12-btn dn12-btn-sm", style: { color: "var(--bad)" }, children: /* @__PURE__ */ e(Ee, { className: "w-3.5 h-3.5" }) })
               ] })
-            ] }, $.id)),
+            ] }, O.id)),
             /* @__PURE__ */ t("form", { onSubmit: Ce, style: { display: "grid", gridTemplateColumns: "1fr 120px auto", gap: 8 }, children: [
-              /* @__PURE__ */ e("input", { required: !0, value: V, onChange: ($) => d($.target.value), placeholder: "Procedure / Visit name", className: "dn12-input" }),
-              /* @__PURE__ */ e("input", { required: !0, type: "number", min: "0", value: z, onChange: ($) => E($.target.value), placeholder: "Fee", className: "dn12-input" }),
+              /* @__PURE__ */ e("input", { required: !0, value: ge, onChange: (O) => h(O.target.value), placeholder: "Procedure / Visit name", className: "dn12-input" }),
+              /* @__PURE__ */ e("input", { required: !0, type: "number", min: "0", value: u, onChange: (O) => f(O.target.value), placeholder: "Fee", className: "dn12-input" }),
               /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Add" })
             ] })
           ] })
         ] }),
-        ne === "clinical" && /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
+        ae === "clinical" && /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
           /* @__PURE__ */ t("div", { className: "dn12-card", children: [
             /* @__PURE__ */ t("h3", { style: { margin: "0 0 12px 0", fontSize: 15, fontWeight: 700 }, children: [
               "Clinical Treatment Plans & Session Ledgers (",
@@ -11422,66 +11464,66 @@ function kr(a) {
                 /* @__PURE__ */ e("th", { children: "Remaining Due" }),
                 /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Collect" })
               ] }) }),
-              /* @__PURE__ */ e("tbody", { children: o.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No treatment plans recorded yet." }) }) : o.map(($) => {
-                const pe = Number($.remainingBalance || 0);
+              /* @__PURE__ */ e("tbody", { children: o.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 22, color: "var(--muted)" }, children: "No treatment plans recorded yet." }) }) : o.map((O) => {
+                const pe = Number(O.remainingBalance || 0);
                 return /* @__PURE__ */ t("tr", { children: [
-                  /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: $.patientName }),
-                  /* @__PURE__ */ e("td", { children: $.treatmentName || $.title || "Clinical Plan" }),
-                  /* @__PURE__ */ e("td", { children: ye($.totalCost || 0) }),
+                  /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: O.patientName }),
+                  /* @__PURE__ */ e("td", { children: O.treatmentName || O.title || "Clinical Plan" }),
+                  /* @__PURE__ */ e("td", { children: ye(O.totalCost || 0) }),
                   /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${pe > 0 ? "dn12-pill-warn" : "dn12-pill-good"}`, children: pe > 0 ? ye(pe) : "Paid" }) }),
-                  /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: pe > 0 && g && /* @__PURE__ */ t("button", { type: "button", onClick: () => g($.id, { amountPaid: pe, paymentMethod: "CASH" }), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: [
+                  /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: pe > 0 && y && /* @__PURE__ */ t("button", { type: "button", onClick: () => y(O.id, { amountPaid: pe, paymentMethod: "CASH" }), className: "dn12-btn dn12-btn-sm dn12-btn-primary", children: [
                     /* @__PURE__ */ e(Ue, { className: "w-3.5 h-3.5" }),
                     " Clear Due"
                   ] }) })
-                ] }, $.id);
+                ] }, O.id);
               }) })
             ] }) })
           ] }),
           /* @__PURE__ */ t("form", { onSubmit: qe, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" }, children: [
             /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "New Clinical Treatment Plan" }),
-            /* @__PURE__ */ t("select", { required: !0, value: Z, onChange: ($) => he($.target.value), className: "dn12-select", children: [
+            /* @__PURE__ */ t("select", { required: !0, value: L, onChange: (O) => ce(O.target.value), className: "dn12-select", children: [
               /* @__PURE__ */ e("option", { value: "", children: "Select registered patient..." }),
-              (b || []).map(($) => /* @__PURE__ */ t("option", { value: $.id, children: [
-                $.name,
+              (g || []).map((O) => /* @__PURE__ */ t("option", { value: O.id, children: [
+                O.name,
                 " (#",
-                $.code,
+                O.code,
                 ")"
-              ] }, $.id))
+              ] }, O.id))
             ] }),
-            /* @__PURE__ */ e("input", { required: !0, value: Ae, onChange: ($) => B($.target.value), placeholder: "Treatment / Diagnosis Title", className: "dn12-input" }),
+            /* @__PURE__ */ e("input", { required: !0, value: Ae, onChange: (O) => B(O.target.value), placeholder: "Treatment / Diagnosis Title", className: "dn12-input" }),
             /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }, children: [
-              /* @__PURE__ */ e("input", { required: !0, type: "number", min: "0", value: oe, onChange: ($) => fe($.target.value), placeholder: "Total Fee", className: "dn12-input" }),
-              /* @__PURE__ */ e("input", { type: "number", min: "0", value: Y, onChange: ($) => Re($.target.value), placeholder: "Paid Today", className: "dn12-input" })
+              /* @__PURE__ */ e("input", { required: !0, type: "number", min: "0", value: le, onChange: (O) => fe(O.target.value), placeholder: "Total Fee", className: "dn12-input" }),
+              /* @__PURE__ */ e("input", { type: "number", min: "0", value: K, onChange: (O) => Re(O.target.value), placeholder: "Paid Today", className: "dn12-input" })
             ] }),
             /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Create Treatment Plan" })
           ] })
         ] }),
-        (ne === "billing" || ne === "reports") && /* @__PURE__ */ e(
+        (ae === "billing" || ae === "reports") && /* @__PURE__ */ e(
           Ct,
           {
-            title: ne === "billing" ? "Clinic Invoices & Receipts" : "Clinic Financial Reports",
-            sales: y,
-            closedShifts: f,
+            title: ae === "billing" ? "Clinic Invoices & Receipts" : "Clinic Financial Reports",
+            sales: v,
+            closedShifts: x,
             onOpenReceiptModal: U,
-            onAdminRefundSale: O,
-            onDeleteSale: re
+            onAdminRefundSale: z,
+            onDeleteSale: se
           }
         ),
-        ne === "expenses" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
+        ae === "expenses" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
           /* @__PURE__ */ t(
             "form",
             {
-              onSubmit: async ($) => {
-                if ($.preventDefault(), !J.trim() || !ze || !K) return;
+              onSubmit: async (O) => {
+                if (O.preventDefault(), !J.trim() || !ze || !G) return;
                 const pe = [{ id: `exp_${Date.now()}`, title: J.trim(), amount: Number(ze), date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) }, ...xe];
-                await K({ expenses: pe.slice(0, 100) }), _e(""), We("");
+                await G({ expenses: pe.slice(0, 100) }), _e(""), We("");
               },
               className: "dn12-card",
               style: { display: "flex", flexDirection: "column", gap: 11, height: "fit-content" },
               children: [
                 /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Record Clinic Expense" }),
-                /* @__PURE__ */ e("input", { required: !0, value: J, onChange: ($) => _e($.target.value), placeholder: "Expense description", className: "dn12-input" }),
-                /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: ze, onChange: ($) => We($.target.value), placeholder: "Amount (PKR)", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { required: !0, value: J, onChange: (O) => _e(O.target.value), placeholder: "Expense description", className: "dn12-input" }),
+                /* @__PURE__ */ e("input", { required: !0, type: "number", min: "1", value: ze, onChange: (O) => We(O.target.value), placeholder: "Amount (PKR)", className: "dn12-input" }),
                 /* @__PURE__ */ e("button", { type: "submit", className: "dn12-btn dn12-btn-primary", children: "Save Expense" })
               ]
             }
@@ -11492,31 +11534,31 @@ function kr(a) {
               xe.length,
               ")"
             ] }),
-            xe.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 20, color: "var(--muted)", fontSize: 13 }, children: "No clinic expenses logged yet." }) : xe.map(($) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
+            xe.length === 0 ? /* @__PURE__ */ e("div", { style: { padding: 20, color: "var(--muted)", fontSize: 13 }, children: "No clinic expenses logged yet." }) : xe.map((O) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }, children: [
               /* @__PURE__ */ t("span", { children: [
-                $.title,
+                O.title,
                 " ",
                 /* @__PURE__ */ t("span", { style: { color: "var(--muted)", fontSize: 11.5 }, children: [
                   "(",
-                  $.date,
+                  O.date,
                   ")"
                 ] })
               ] }),
-              /* @__PURE__ */ e("strong", { children: ye($.amount) })
-            ] }, $.id))
+              /* @__PURE__ */ e("strong", { children: ye(O.amount) })
+            ] }, O.id))
           ] })
         ] }),
-        ne === "staff" && /* @__PURE__ */ e(
+        ae === "staff" && /* @__PURE__ */ e(
           ia,
           {
             tenant: n,
-            users: M,
-            discountRequests: N,
-            passwordResetRequests: x,
+            users: T,
+            discountRequests: k,
+            passwordResetRequests: N,
             onCreateStaff: H,
-            onToggleStaff: D,
-            onDeleteStaff: Q,
-            onRespondDiscountRequest: u,
+            onToggleStaff: E,
+            onDeleteStaff: Y,
+            onRespondDiscountRequest: m,
             onResolvePasswordReset: _
           }
         )
@@ -11529,119 +11571,119 @@ function wr({
   currentUser: n,
   activeRole: s,
   canViewClinicAdmin: l,
-  canViewSuperAdmin: c,
+  canViewSuperAdmin: d,
   onSwitchRole: i,
-  patients: m = [],
-  treatments: b = [],
+  patients: c = [],
+  treatments: g = [],
   treatmentCatalog: o = [],
-  sales: A = [],
-  onCreatePatient: y,
-  onCreateTreatment: M,
-  onPayTreatmentSession: f,
-  onCheckoutSale: N,
-  onOpenReceiptModal: x,
-  isOnline: I,
+  sales: P = [],
+  onCreatePatient: v,
+  onCreateTreatment: T,
+  onPayTreatmentSession: x,
+  onCheckoutSale: k,
+  onOpenReceiptModal: N,
+  isOnline: M,
   offlineQueueCount: p,
-  onSyncOffline: C,
-  onOpenProfileModal: g,
+  onSyncOffline: A,
+  onOpenProfileModal: y,
   onOpenInstallModal: F,
-  onLogout: k,
+  onLogout: w,
   theme: H,
-  onToggleTheme: D,
-  embedded: Q = !1
+  onToggleTheme: E,
+  embedded: Y = !1
 }) {
-  const [u, _] = r("reception"), [O, re] = r(""), [K, U] = r(null), [R, q] = r({ name: "", phone: "", gender: "Female", age: "28", address: "" }), [w, se] = r("1500"), [te, X] = r("OPD Consultation"), [h, j] = r(!1), [ne, P] = r(""), [T, G] = r(() => {
+  const [m, _] = r("reception"), [z, se] = r(""), [G, U] = r(null), [I, q] = r({ name: "", phone: "", gender: "Female", age: "28", address: "" }), [S, ne] = r("1500"), [Z, X] = r("OPD Consultation"), [b, j] = r(!1), [ae, R] = r(""), [D, V] = r(() => {
     try {
       return JSON.parse(localStorage.getItem(`dn_checkedin_${a?.subdomain || "clinic"}`) || "[]");
     } catch {
       return [];
     }
-  }), ie = Ne(() => {
-    const E = O.trim().toLowerCase();
-    return (m || []).filter((Z) => !E || `${Z.name || ""} ${Z.phone || ""} ${Z.code || ""}`.toLowerCase().includes(E));
-  }, [m, O]), ee = Ne(() => {
-    if (K) {
-      const E = (m || []).find((Z) => Z.id === K);
-      if (E) return E;
+  }), ee = Ne(() => {
+    const f = z.trim().toLowerCase();
+    return (c || []).filter((L) => !f || `${L.name || ""} ${L.phone || ""} ${L.code || ""}`.toLowerCase().includes(f));
+  }, [c, z]), Q = Ne(() => {
+    if (G) {
+      const f = (c || []).find((L) => L.id === G);
+      if (f) return f;
     }
-    return ie[0] || m[0] || null;
-  }, [m, ie, K]), ve = (E) => {
-    if (E) {
-      if (!T.includes(E.id)) {
-        const Z = [...T, E.id];
-        G(Z);
+    return ee[0] || c[0] || null;
+  }, [c, ee, G]), ve = (f) => {
+    if (f) {
+      if (!D.includes(f.id)) {
+        const L = [...D, f.id];
+        V(L);
         try {
-          localStorage.setItem(`dn_checkedin_${a?.subdomain || "clinic"}`, JSON.stringify(Z.slice(-100)));
+          localStorage.setItem(`dn_checkedin_${a?.subdomain || "clinic"}`, JSON.stringify(L.slice(-100)));
         } catch {
         }
       }
-      P(`Checked in ${E.name} (Token #${String(E.code || "101")}).`);
+      R(`Checked in ${f.name} (Token #${String(f.code || "101")}).`);
     }
-  }, be = async (E) => {
-    if (E.preventDefault(), !(!R.name.trim() || !y)) {
-      j(!0), P("");
+  }, be = async (f) => {
+    if (f.preventDefault(), !(!I.name.trim() || !v)) {
+      j(!0), R("");
       try {
-        const Z = await y({
-          name: R.name.trim(),
-          phone: R.phone.trim(),
-          gender: R.gender,
-          age: Number(R.age || 28),
-          address: R.address.trim()
+        const L = await v({
+          name: I.name.trim(),
+          phone: I.phone.trim(),
+          gender: I.gender,
+          age: Number(I.age || 28),
+          address: I.address.trim()
         });
-        Z?.patient?.id && U(Z.patient.id), q({ name: "", phone: "", gender: "Female", age: "28", address: "" }), P(`Patient "${R.name.trim()}" registered.`), _("reception");
-      } catch (Z) {
-        P(Z?.message || "Unable to register patient.");
+        L?.patient?.id && U(L.patient.id), q({ name: "", phone: "", gender: "Female", age: "28", address: "" }), R(`Patient "${I.name.trim()}" registered.`), _("reception");
+      } catch (L) {
+        R(L?.message || "Unable to register patient.");
       } finally {
         j(!1);
       }
     }
-  }, le = async (E) => {
-    if (E.preventDefault(), !ee) return;
-    const Z = Number(w || 0);
-    j(!0), P("");
+  }, ie = async (f) => {
+    if (f.preventDefault(), !Q) return;
+    const L = Number(S || 0);
+    j(!0), R("");
     try {
-      let he = null;
-      N && (he = await N({
-        patientId: ee.id,
-        patientName: ee.name,
-        patientPhone: ee.phone,
-        patientCode: ee.code,
-        items: [{ id: "opd_consult", name: te, price: Z, unitPrice: Z, qty: 1 }],
+      let ce = null;
+      k && (ce = await k({
+        patientId: Q.id,
+        patientName: Q.name,
+        patientPhone: Q.phone,
+        patientCode: Q.code,
+        items: [{ id: "opd_consult", name: Z, price: L, unitPrice: L, qty: 1 }],
         paymentMethod: "CASH",
-        amountPaidToday: Z
-      })), ve(ee), P(`Collected ${ye(Z)} for ${ee.name}.`), he?.sale && x && x(he.sale);
-    } catch (he) {
-      P(he?.message || "Billing failed.");
+        amountPaidToday: L
+      })), ve(Q), R(`Collected ${ye(L)} for ${Q.name}.`), ce?.sale && N && N(ce.sale);
+    } catch (ce) {
+      R(ce?.message || "Billing failed.");
     } finally {
       j(!1);
     }
-  }, ce = (m || []).filter((E) => T.includes(E.id)).length, ge = Math.max(0, (m || []).length - ce), v = [
+  }, oe = (c || []).filter((f) => D.includes(f.id)).length, he = Math.max(0, (c || []).length - oe), re = [
     {
       items: [
         { id: "reception", label: "Reception desk", icon: Nt },
-        { id: "appointments", label: "Appointments", icon: Za },
+        { id: "appointments", label: "Appointments", icon: en },
         { id: "register", label: "Register patient", icon: kt },
         { id: "queue", label: "OPD queue", icon: ft },
         { id: "billing", label: "Billing", icon: Je },
         { id: "help", label: "Help", icon: xi }
       ]
     }
-  ], d = /* @__PURE__ */ t(Ie, { children: [
-    ne && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
-      /* @__PURE__ */ e("span", { children: ne }),
-      /* @__PURE__ */ e("button", { type: "button", onClick: () => P(""), className: "dn12-btn dn12-btn-sm", children: "Dismiss" })
+  ], h = /* @__PURE__ */ t(Ie, { children: [
+    ae && /* @__PURE__ */ t("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 14px", fontSize: 12.5 }, children: [
+      /* @__PURE__ */ e("span", { children: ae }),
+      /* @__PURE__ */ e("button", { type: "button", onClick: () => R(""), className: "dn12-btn dn12-btn-sm", children: "Dismiss" })
     ] }),
-    (u === "reception" || u === "appointments" || u === "queue") && /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 16 }, children: [
+    (m === "reception" || m === "appointments" || m === "queue") && /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 16 }, children: [
       /* @__PURE__ */ t("div", { className: "dn12-kpi-grid-3", children: [
-        /* @__PURE__ */ e(Te, { label: "Registered Patients", value: (m || []).length, sub: "Active patient directory", icon: kt }),
-        /* @__PURE__ */ e(Te, { label: "Checked In Today", value: ce, sub: "Ready for OPD consultation", icon: Ue }),
-        /* @__PURE__ */ e(Te, { label: "Waiting / Pending", value: ge, sub: "Awaiting reception check-in", icon: ft })
+        /* @__PURE__ */ e(Te, { label: "Registered Patients", value: (c || []).length, sub: "Active patient directory", icon: kt }),
+        /* @__PURE__ */ e(Te, { label: "Checked In Today", value: oe, sub: "Ready for OPD consultation", icon: Ue }),
+        /* @__PURE__ */ e(Te, { label: "Waiting / Pending", value: he, sub: "Awaiting reception check-in", icon: ft })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn12-row-2", children: [
         /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
           /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }, children: [
             /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Reception Queue & Appointments" }),
-            /* @__PURE__ */ e("input", { value: O, onChange: (E) => re(E.target.value), placeholder: "Search patient name, MRN, phone...", className: "dn12-input", style: { maxWidth: 230 } })
+            /* @__PURE__ */ e("input", { value: z, onChange: (f) => se(f.target.value), placeholder: "Search patient name, MRN, phone...", className: "dn12-input", style: { maxWidth: 230 } })
           ] }),
           /* @__PURE__ */ e("div", { className: "dn12-table-wrap", children: /* @__PURE__ */ t("table", { className: "dn12-table", children: [
             /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ t("tr", { children: [
@@ -11651,50 +11693,50 @@ function wr({
               /* @__PURE__ */ e("th", { children: "Status" }),
               /* @__PURE__ */ e("th", { style: { textAlign: "right" }, children: "Action" })
             ] }) }),
-            /* @__PURE__ */ e("tbody", { children: ie.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No patients registered yet." }) }) : ie.slice(0, 30).map((E) => {
-              const Z = T.includes(E.id);
-              return /* @__PURE__ */ t("tr", { style: ee?.id === E.id ? { background: "var(--accent-soft)" } : void 0, children: [
+            /* @__PURE__ */ e("tbody", { children: ee.length === 0 ? /* @__PURE__ */ e("tr", { children: /* @__PURE__ */ e("td", { colSpan: 5, style: { textAlign: "center", padding: 24, color: "var(--muted)" }, children: "No patients registered yet." }) }) : ee.slice(0, 30).map((f) => {
+              const L = D.includes(f.id);
+              return /* @__PURE__ */ t("tr", { style: Q?.id === f.id ? { background: "var(--accent-soft)" } : void 0, children: [
                 /* @__PURE__ */ t("td", { style: { fontFamily: "monospace", fontSize: 12 }, children: [
                   "#",
-                  E.code || "—"
+                  f.code || "—"
                 ] }),
-                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: E.name }),
-                /* @__PURE__ */ e("td", { style: { fontSize: 12.5 }, children: E.phone || "—" }),
-                /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${Z ? "dn12-pill-good" : "dn12-pill-warn"}`, children: Z ? "Checked In" : "Scheduled" }) }),
-                /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: /* @__PURE__ */ e("button", { type: "button", onClick: () => U(E.id), className: "dn12-btn dn12-btn-sm", children: "Select" }) })
-              ] }, E.id);
+                /* @__PURE__ */ e("td", { style: { fontWeight: 600 }, children: f.name }),
+                /* @__PURE__ */ e("td", { style: { fontSize: 12.5 }, children: f.phone || "—" }),
+                /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e("span", { className: `dn12-pill ${L ? "dn12-pill-good" : "dn12-pill-warn"}`, children: L ? "Checked In" : "Scheduled" }) }),
+                /* @__PURE__ */ e("td", { style: { textAlign: "right" }, children: /* @__PURE__ */ e("button", { type: "button", onClick: () => U(f.id), className: "dn12-btn dn12-btn-sm", children: "Select" }) })
+              ] }, f.id);
             }) })
           ] }) })
         ] }),
         /* @__PURE__ */ t("div", { className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
           /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: [
             /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Patient Check-In Card" }),
-            ee && /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-accent", children: [
+            Q && /* @__PURE__ */ t("span", { className: "dn12-pill dn12-pill-accent", children: [
               "MRN #",
-              ee.code || "—"
+              Q.code || "—"
             ] })
           ] }),
-          ee ? /* @__PURE__ */ t(Ie, { children: [
+          Q ? /* @__PURE__ */ t(Ie, { children: [
             /* @__PURE__ */ t("div", { className: "dn12-kv-grid", children: [
               /* @__PURE__ */ t("div", { style: { padding: 10, borderRadius: 10, background: "var(--surface-alt)", border: "1px solid var(--border-soft)" }, children: [
                 /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)" }, children: "Patient Name" }),
-                /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 13.5 }, children: ee.name })
+                /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 13.5 }, children: Q.name })
               ] }),
               /* @__PURE__ */ t("div", { style: { padding: 10, borderRadius: 10, background: "var(--surface-alt)", border: "1px solid var(--border-soft)" }, children: [
                 /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)" }, children: "Phone" }),
-                /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: ee.phone || "Not provided" })
+                /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: Q.phone || "Not provided" })
               ] }),
               /* @__PURE__ */ t("div", { style: { padding: 10, borderRadius: 10, background: "var(--surface-alt)", border: "1px solid var(--border-soft)" }, children: [
                 /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)" }, children: "Age / Gender" }),
                 /* @__PURE__ */ t("div", { style: { fontWeight: 600, fontSize: 13 }, children: [
-                  ee.age || "—",
+                  Q.age || "—",
                   " · ",
-                  ee.gender || "—"
+                  Q.gender || "—"
                 ] })
               ] }),
               /* @__PURE__ */ t("div", { style: { padding: 10, borderRadius: 10, background: "var(--surface-alt)", border: "1px solid var(--border-soft)" }, children: [
                 /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "var(--muted)" }, children: "Queue State" }),
-                /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: T.includes(ee.id) ? "Checked In" : "Awaiting Arrival" })
+                /* @__PURE__ */ e("div", { style: { fontWeight: 600, fontSize: 13 }, children: D.includes(Q.id) ? "Checked In" : "Awaiting Arrival" })
               ] })
             ] }),
             /* @__PURE__ */ e("div", { className: "dn12-alert dn12-alert-info", style: { padding: "10px 12px" }, children: /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 12 }, children: [
@@ -11706,32 +11748,32 @@ function wr({
             ] }) }),
             /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }, children: [
               /* @__PURE__ */ e("button", { type: "button", onClick: () => _("billing"), className: "dn12-btn", children: "Open billing" }),
-              /* @__PURE__ */ e("button", { type: "button", onClick: () => ve(ee), className: "dn12-btn dn12-btn-primary", children: "Confirm check-in" })
+              /* @__PURE__ */ e("button", { type: "button", onClick: () => ve(Q), className: "dn12-btn dn12-btn-primary", children: "Confirm check-in" })
             ] })
           ] }) : /* @__PURE__ */ e("div", { style: { padding: 20, textAlign: "center", color: "var(--muted)", fontSize: 13 }, children: "Register or select a patient from the queue to check in." })
         ] })
       ] })
     ] }),
-    u === "register" && /* @__PURE__ */ t("form", { onSubmit: be, className: "dn12-card", style: { maxWidth: 560, display: "flex", flexDirection: "column", gap: 12 }, children: [
+    m === "register" && /* @__PURE__ */ t("form", { onSubmit: be, className: "dn12-card", style: { maxWidth: 560, display: "flex", flexDirection: "column", gap: 12 }, children: [
       /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 16, fontWeight: 700 }, children: "Register New Patient" }),
       /* @__PURE__ */ t("div", { children: [
         /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Patient Full Name *" }),
-        /* @__PURE__ */ e("input", { required: !0, value: R.name, onChange: (E) => q({ ...R, name: E.target.value }), placeholder: "e.g. Sara Ahmed", className: "dn12-input" })
+        /* @__PURE__ */ e("input", { required: !0, value: I.name, onChange: (f) => q({ ...I, name: f.target.value }), placeholder: "e.g. Sara Ahmed", className: "dn12-input" })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Phone *" }),
-          /* @__PURE__ */ e("input", { required: !0, value: R.phone, onChange: (E) => q({ ...R, phone: E.target.value }), placeholder: "0300-0000000", className: "dn12-input" })
+          /* @__PURE__ */ e("input", { required: !0, value: I.phone, onChange: (f) => q({ ...I, phone: f.target.value }), placeholder: "0300-0000000", className: "dn12-input" })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Age" }),
-          /* @__PURE__ */ e("input", { type: "number", value: R.age, onChange: (E) => q({ ...R, age: E.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { type: "number", value: I.age, onChange: (f) => q({ ...I, age: f.target.value }), className: "dn12-input" })
         ] })
       ] }),
       /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Gender" }),
-          /* @__PURE__ */ t("select", { value: R.gender, onChange: (E) => q({ ...R, gender: E.target.value }), className: "dn12-select", children: [
+          /* @__PURE__ */ t("select", { value: I.gender, onChange: (f) => q({ ...I, gender: f.target.value }), className: "dn12-select", children: [
             /* @__PURE__ */ e("option", { value: "Female", children: "Female" }),
             /* @__PURE__ */ e("option", { value: "Male", children: "Male" }),
             /* @__PURE__ */ e("option", { value: "Other", children: "Other" })
@@ -11739,53 +11781,53 @@ function wr({
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "City / Address" }),
-          /* @__PURE__ */ e("input", { value: R.address, onChange: (E) => q({ ...R, address: E.target.value }), className: "dn12-input" })
+          /* @__PURE__ */ e("input", { value: I.address, onChange: (f) => q({ ...I, address: f.target.value }), className: "dn12-input" })
         ] })
       ] }),
-      /* @__PURE__ */ t("button", { type: "submit", disabled: h, className: "dn12-btn dn12-btn-primary", children: [
+      /* @__PURE__ */ t("button", { type: "submit", disabled: b, className: "dn12-btn dn12-btn-primary", children: [
         /* @__PURE__ */ e($e, { className: "w-4 h-4" }),
-        /* @__PURE__ */ e("span", { children: h ? "Registering..." : "Register Patient & Issue MRN" })
+        /* @__PURE__ */ e("span", { children: b ? "Registering..." : "Register Patient & Issue MRN" })
       ] })
     ] }),
-    u === "billing" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
-      /* @__PURE__ */ t("form", { onSubmit: le, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+    m === "billing" && /* @__PURE__ */ t("div", { className: "dn12-row-equal", children: [
+      /* @__PURE__ */ t("form", { onSubmit: ie, className: "dn12-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
         /* @__PURE__ */ e("h3", { style: { margin: 0, fontSize: 15, fontWeight: 700 }, children: "Collect OPD / Consultation Fee" }),
         /* @__PURE__ */ t("div", { style: { fontSize: 13 }, children: [
           "Selected Patient: ",
-          /* @__PURE__ */ e("strong", { children: ee ? `${ee.name} (#${ee.code || "—"})` : "Select a patient first" })
+          /* @__PURE__ */ e("strong", { children: Q ? `${Q.name} (#${Q.code || "—"})` : "Select a patient first" })
         ] }),
-        /* @__PURE__ */ e("input", { value: te, onChange: (E) => X(E.target.value), placeholder: "Service (e.g. OPD Consultation)", className: "dn12-input" }),
-        o.length > 0 && /* @__PURE__ */ t("select", { onChange: (E) => {
-          const Z = o.find((he) => he.id === E.target.value);
-          Z && (X(Z.name), se(String(Z.defaultFee || Z.price || 1500)));
+        /* @__PURE__ */ e("input", { value: Z, onChange: (f) => X(f.target.value), placeholder: "Service (e.g. OPD Consultation)", className: "dn12-input" }),
+        o.length > 0 && /* @__PURE__ */ t("select", { onChange: (f) => {
+          const L = o.find((ce) => ce.id === f.target.value);
+          L && (X(L.name), ne(String(L.defaultFee || L.price || 1500)));
         }, className: "dn12-select", children: [
           /* @__PURE__ */ e("option", { value: "", children: "-- Choose from Clinic Service Catalog --" }),
-          o.map((E) => /* @__PURE__ */ t("option", { value: E.id, children: [
-            E.name,
+          o.map((f) => /* @__PURE__ */ t("option", { value: f.id, children: [
+            f.name,
             " (",
-            ye(E.defaultFee || E.price || 0),
+            ye(f.defaultFee || f.price || 0),
             ")"
-          ] }, E.id))
+          ] }, f.id))
         ] }),
-        /* @__PURE__ */ e("input", { type: "number", min: "0", value: w, onChange: (E) => se(E.target.value), placeholder: "Amount (PKR)", className: "dn12-input" }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: h || !ee, className: "dn12-btn dn12-btn-primary", children: h ? "Processing..." : `Collect ${ye(w)} & Print Token` })
+        /* @__PURE__ */ e("input", { type: "number", min: "0", value: S, onChange: (f) => ne(f.target.value), placeholder: "Amount (PKR)", className: "dn12-input" }),
+        /* @__PURE__ */ e("button", { type: "submit", disabled: b || !Q, className: "dn12-btn dn12-btn-primary", children: b ? "Processing..." : `Collect ${ye(S)} & Print Token` })
       ] }),
       /* @__PURE__ */ t("div", { className: "dn12-card", children: [
         /* @__PURE__ */ e("h3", { style: { margin: "0 0 10px 0", fontSize: 15, fontWeight: 700 }, children: "Recent OPD Receipts" }),
-        (A || []).slice(0, 12).map((E) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 12.5 }, children: [
+        (P || []).slice(0, 12).map((f) => /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 12.5 }, children: [
           /* @__PURE__ */ t("span", { children: [
-            /* @__PURE__ */ e("strong", { children: E.invoiceNumber || E.id }),
+            /* @__PURE__ */ e("strong", { children: f.invoiceNumber || f.id }),
             " · ",
-            E.patientName || E.customerName || "Patient"
+            f.patientName || f.customerName || "Patient"
           ] }),
           /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-            /* @__PURE__ */ e("strong", { children: ye(E.netTotal || 0) }),
-            x && /* @__PURE__ */ e("button", { type: "button", onClick: () => x(E), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) })
+            /* @__PURE__ */ e("strong", { children: ye(f.netTotal || 0) }),
+            N && /* @__PURE__ */ e("button", { type: "button", onClick: () => N(f), className: "dn12-btn dn12-btn-sm", children: /* @__PURE__ */ e(Bt, { className: "w-3.5 h-3.5" }) })
           ] })
-        ] }, E.id))
+        ] }, f.id))
       ] })
     ] }),
-    u === "help" && /* @__PURE__ */ t("div", { className: "dn12-card", style: { maxWidth: 680 }, children: [
+    m === "help" && /* @__PURE__ */ t("div", { className: "dn12-card", style: { maxWidth: 680 }, children: [
       /* @__PURE__ */ e("h3", { style: { margin: "0 0 8px 0", fontSize: 16, fontWeight: 700 }, children: "Reception Front-Desk Guide" }),
       /* @__PURE__ */ t("p", { style: { fontSize: 13, color: "var(--ink-2)", lineHeight: 1.6 }, children: [
         "Use ",
@@ -11794,8 +11836,8 @@ function wr({
       ] })
     ] })
   ] });
-  if (Q) return d;
-  const z = v[0].items.find((E) => E.id === u);
+  if (Y) return h;
+  const u = re[0].items.find((f) => f.id === m);
   return /* @__PURE__ */ t(
     st,
     {
@@ -11804,40 +11846,40 @@ function wr({
       brandTitle: a?.name || "Clinic HMS",
       brandSub: "Reception Desk",
       brandMark: "CL",
-      navGroups: v,
-      activeNav: u,
+      navGroups: re,
+      activeNav: m,
       onSelectNav: _,
       breadcrumbRoot: "Clinic Management",
-      activeNavLabel: z?.label || "Reception desk",
+      activeNavLabel: u?.label || "Reception desk",
       roleLabel: "Staff / Receptionist",
       currentUser: n,
       tenant: a,
       activeRole: s,
       canViewClinicAdmin: l,
-      canViewSuperAdmin: c,
+      canViewSuperAdmin: d,
       onSwitchRole: i,
-      isOnline: I,
+      isOnline: M,
       offlineQueueCount: p,
-      onSyncOffline: C,
-      onOpenProfileModal: g,
+      onSyncOffline: A,
+      onOpenProfileModal: y,
       onOpenInstallModal: F,
-      onLogout: k,
+      onLogout: w,
       theme: H,
-      onToggleTheme: D,
-      quickSearchItems: v[0].items.map((E) => ({ label: E.label, group: "Reception", onRun: () => _(E.id) })),
+      onToggleTheme: E,
+      quickSearchItems: re[0].items.map((f) => ({ label: f.label, group: "Reception", onRun: () => _(f.id) })),
       children: [
         /* @__PURE__ */ e("div", { className: "dn12-page-head", children: /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("h1", { className: "dn12-page-title", children: z?.label || "Reception desk" }),
+          /* @__PURE__ */ e("h1", { className: "dn12-page-title", children: u?.label || "Reception desk" }),
           /* @__PURE__ */ e("p", { className: "dn12-page-sub", children: "Patient check-in, MRN registration, OPD token queue, and billing collection." })
         ] }) }),
-        d
+        h
       ]
     }
   );
 }
 function Sr(a) {
   const { tenant: n, activeRole: s } = a, l = Ft(n);
-  return String(s || "STAFF").toUpperCase() === "STAFF" ? l === "RESTAURANT" ? /* @__PURE__ */ e(fa, { ...a }) : l === "PHARMACY" ? /* @__PURE__ */ e(ai, { ...a }) : l === "CLINIC_HMS" ? /* @__PURE__ */ e(wr, { ...a }) : /* @__PURE__ */ e(ti, { ...a }) : l === "RESTAURANT" ? /* @__PURE__ */ e(vr, { ...a }) : l === "PHARMACY" ? /* @__PURE__ */ e(Nr, { ...a }) : l === "CLINIC_HMS" ? /* @__PURE__ */ e(kr, { ...a }) : /* @__PURE__ */ e(xr, { ...a });
+  return String(s || "STAFF").toUpperCase() === "STAFF" ? l === "RESTAURANT" ? /* @__PURE__ */ e(va, { ...a }) : l === "PHARMACY" ? /* @__PURE__ */ e(ai, { ...a }) : l === "CLINIC_HMS" ? /* @__PURE__ */ e(wr, { ...a }) : /* @__PURE__ */ e(ti, { ...a }) : l === "RESTAURANT" ? /* @__PURE__ */ e(vr, { ...a }) : l === "PHARMACY" ? /* @__PURE__ */ e(Nr, { ...a }) : l === "CLINIC_HMS" ? /* @__PURE__ */ e(kr, { ...a }) : /* @__PURE__ */ e(xr, { ...a });
 }
 const Cr = [
   { id: "Retail Mart / General Store", label: "Retail POS", sub: "Barcode, inventory & shifts", fee: "Rs. 4,999/mo" },
@@ -11850,19 +11892,19 @@ function Ar({
   onRegisterClinic: n,
   onRequestPasswordReset: s,
   onOpenInstall: l,
-  isAdminRoute: c = !1
+  isAdminRoute: d = !1
 }) {
-  const [i, m] = r(() => {
+  const [i, c] = r(() => {
     try {
       return new URLSearchParams(window.location.search).get("mode") === "register" ? "REGISTER" : "LOGIN";
     } catch {
       return "LOGIN";
     }
-  }), [b, o] = r(""), [A, y] = r(""), [M, f] = r(!1), [N, x] = r(""), [I, p] = r(!1), [C, g] = r(() => {
-    let T = "Retail Mart / General Store";
+  }), [g, o] = r(""), [P, v] = r(""), [T, x] = r(!1), [k, N] = r(""), [M, p] = r(!1), [A, y] = r(() => {
+    let D = "Retail Mart / General Store";
     try {
-      const G = (new URLSearchParams(window.location.search).get("sector") || localStorage.getItem("digitalsnova_active_sector") || "").toUpperCase();
-      G.includes("REST") ? T = "Restaurants, Cafes & Food Outlets" : G.includes("PHARM") ? T = "Pharmacy & Medical Store" : G.includes("CLIN") && (T = "Clinic / Hospital");
+      const V = (new URLSearchParams(window.location.search).get("sector") || localStorage.getItem("digitalsnova_active_sector") || "").toUpperCase();
+      V.includes("REST") ? D = "Restaurants, Cafes & Food Outlets" : V.includes("PHARM") ? D = "Pharmacy & Medical Store" : V.includes("CLIN") && (D = "Clinic / Hospital");
     } catch {
     }
     return {
@@ -11875,93 +11917,93 @@ function Ar({
       address: "",
       planType: "TRIAL_3_DAYS",
       activationKey: "",
-      businessType: T
+      businessType: D
     };
-  }), [F, k] = r(null), [H, D] = r(!1), [Q, u] = r(null), [_, O] = r("REQUEST"), [re, K] = r(""), [U, R] = r(""), [q, w] = r(""), [se, te] = r("");
+  }), [F, w] = r(null), [H, E] = r(!1), [Y, m] = r(null), [_, z] = r("REQUEST"), [se, G] = r(""), [U, I] = r(""), [q, S] = r(""), [ne, Z] = r("");
   Se(() => {
     try {
-      const G = new URLSearchParams(window.location.search).get("verify_email");
-      if (!G) return;
-      fetch(`/api/sync.php?action=verify_email&token=${encodeURIComponent(G)}`).then((ie) => ie.json()).then((ie) => {
-        if (ie?.success) {
-          u({ ok: !0, msg: `Email verified (${ie.email}). You can sign in to your workspace below.` });
-          const ee = new URL(window.location.href);
-          ee.searchParams.delete("verify_email"), window.history.replaceState({}, "", ee.toString());
+      const V = new URLSearchParams(window.location.search).get("verify_email");
+      if (!V) return;
+      fetch(`/api/sync.php?action=verify_email&token=${encodeURIComponent(V)}`).then((ee) => ee.json()).then((ee) => {
+        if (ee?.success) {
+          m({ ok: !0, msg: `Email verified (${ee.email}). You can sign in to your workspace below.` });
+          const Q = new URL(window.location.href);
+          Q.searchParams.delete("verify_email"), window.history.replaceState({}, "", Q.toString());
         } else
-          u({ ok: !1, msg: ie?.error || "Verification link expired or invalid." });
+          m({ ok: !1, msg: ee?.error || "Verification link expired or invalid." });
       }).catch(() => {
       });
     } catch {
     }
   }, []);
-  const X = async (T) => {
-    T.preventDefault(), x(""), p(!0);
+  const X = async (D) => {
+    D.preventDefault(), N(""), p(!0);
     try {
-      await a(b, A);
-    } catch (G) {
-      x(G?.message || "Unable to sign in. Check username and password.");
+      await a(g, P);
+    } catch (V) {
+      N(V?.message || "Unable to sign in. Check username and password.");
     } finally {
       p(!1);
     }
-  }, h = async (T) => {
-    T.preventDefault(), x(""), p(!0);
+  }, b = async (D) => {
+    D.preventDefault(), N(""), p(!0);
     try {
-      const G = (C.clinicName || "store").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 22) || "store", ie = {
-        ...C,
-        subdomain: G,
-        adminUsername: C.adminUsername.trim() || `admin.${G}`
-      }, ee = await n(ie);
-      k({
-        store: C.clinicName,
-        username: ee?.user?.username || ie.adminUsername,
-        email: C.email,
-        subdomain: ee?.tenant?.subdomain || G,
-        message: ee?.message || "Workspace provisioned!"
+      const V = (A.clinicName || "store").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 22) || "store", ee = {
+        ...A,
+        subdomain: V,
+        adminUsername: A.adminUsername.trim() || `admin.${V}`
+      }, Q = await n(ee);
+      w({
+        store: A.clinicName,
+        username: Q?.user?.username || ee.adminUsername,
+        email: A.email,
+        subdomain: Q?.tenant?.subdomain || V,
+        message: Q?.message || "Workspace provisioned!"
       });
-    } catch (G) {
-      x(G?.message || "Registration failed.");
+    } catch (V) {
+      N(V?.message || "Registration failed.");
     } finally {
       p(!1);
     }
   }, j = async () => {
     if (!(!F?.email && !F?.subdomain)) {
-      D(!0);
+      E(!0);
       try {
         await fetch("/api/sync.php?action=resend_verification", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: F.email, subdomain: F.subdomain })
-        }), u({ ok: !0, msg: `Verification email re-sent to ${F.email}.` });
+        }), m({ ok: !0, msg: `Verification email re-sent to ${F.email}.` });
       } catch {
       }
-      D(!1);
+      E(!1);
     }
-  }, ne = async (T) => {
-    T.preventDefault(), x(""), p(!0);
+  }, ae = async (D) => {
+    D.preventDefault(), N(""), p(!0);
     try {
-      const G = await fetch("/api/sync.php?action=forgot_password", {
+      const V = await fetch("/api/sync.php?action=send_recovery_otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: re.trim() })
-      }), ie = await G.json();
-      !G.ok || ie?.success === !1 ? (s && await s({ username: re.trim() }), te("If your account matches, a recovery request or 6-digit code was sent.")) : (te(ie?.message || "6-digit verification code sent."), O("VERIFY"));
+        body: JSON.stringify({ identifier: se.trim() })
+      }), ee = await V.json();
+      !V.ok || ee?.success === !1 ? ee?.noEmail ? Z(ee.error || "Admin password reset request created.") : N(ee?.error || "Could not find matching account for recovery.") : (Z(ee?.message || "6-digit verification code sent."), z("VERIFY"));
     } catch {
-      x("Could not request recovery code.");
+      N("Could not request recovery code.");
     } finally {
       p(!1);
     }
-  }, P = async (T) => {
-    T.preventDefault(), x(""), p(!0);
+  }, R = async (D) => {
+    D.preventDefault(), N(""), p(!0);
     try {
-      const G = await fetch("/api/sync.php?action=verify_recovery_otp", {
+      const V = await fetch("/api/sync.php?action=verify_recovery_otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: re.trim(), otp: U.trim(), newPassword: q })
-      }), ie = await G.json();
-      if (!G.ok || !ie?.success) throw new Error(ie?.error || "Invalid or expired code.");
-      m("LOGIN"), O("REQUEST"), u({ ok: !0, msg: "Password updated cleanly. Sign in with your new password." });
-    } catch (G) {
-      x(G?.message || "Verification failed.");
+        body: JSON.stringify({ identifier: se.trim(), otp: U.trim(), newPassword: q })
+      }), ee = await V.json();
+      if (!V.ok || !ee?.success) throw new Error(ee?.error || "Invalid or expired code.");
+      c("LOGIN"), z("REQUEST"), m({ ok: !0, msg: "Password updated cleanly. Sign in with your new password." });
+    } catch (V) {
+      N(V?.message || "Verification failed.");
     } finally {
       p(!1);
     }
@@ -11972,7 +12014,7 @@ function Ar({
         /* @__PURE__ */ e("span", { style: { width: 38, height: 38, borderRadius: 11, background: "#101d34", color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 14 }, children: "DN" }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 15.5, lineHeight: 1.15 }, children: "DigitalsNova Cloud" }),
-          /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "#64748b" }, children: c ? "Platform Owner & Super Admin" : "Multi-Tenant POS & HMS Portal" })
+          /* @__PURE__ */ e("div", { style: { fontSize: 11.5, color: "#64748b" }, children: d ? "Platform Owner & Super Admin" : "Multi-Tenant POS & HMS Portal" })
         ] })
       ] }),
       l && /* @__PURE__ */ t("button", { type: "button", onClick: l, className: "dn12-btn dn12-btn-sm", children: [
@@ -11980,7 +12022,7 @@ function Ar({
         /* @__PURE__ */ e("span", { children: "Install App" })
       ] })
     ] }),
-    Q && /* @__PURE__ */ e("div", { className: "dn12-alert dn12-alert-info", style: { padding: "11px 14px", borderColor: Q.ok ? "#86efac" : "#fecaca", background: Q.ok ? "#f0fdf4" : "#fef2f2", color: Q.ok ? "#166534" : "#991b1b" }, children: /* @__PURE__ */ e("span", { style: { fontSize: 13, fontWeight: 600 }, children: Q.msg }) }),
+    Y && /* @__PURE__ */ e("div", { className: "dn12-alert dn12-alert-info", style: { padding: "11px 14px", borderColor: Y.ok ? "#86efac" : "#fecaca", background: Y.ok ? "#f0fdf4" : "#fef2f2", color: Y.ok ? "#166534" : "#991b1b" }, children: /* @__PURE__ */ e("span", { style: { fontSize: 13, fontWeight: 600 }, children: Y.msg }) }),
     /* @__PURE__ */ t("div", { className: "dn12-card", style: { padding: 26 }, children: [
       i !== "FORGOT" && /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, padding: 4, borderRadius: 10, background: "#f1f5f9", marginBottom: 20 }, children: [
         /* @__PURE__ */ e(
@@ -11988,7 +12030,7 @@ function Ar({
           {
             type: "button",
             onClick: () => {
-              m("LOGIN"), x("");
+              c("LOGIN"), N("");
             },
             className: "dn12-btn dn12-btn-sm",
             style: { border: "none", background: i === "LOGIN" ? "#ffffff" : "transparent", color: i === "LOGIN" ? "#111b2e" : "#64748b", boxShadow: i === "LOGIN" ? "0 1px 3px rgba(15,23,42,0.08)" : "none" },
@@ -12000,7 +12042,7 @@ function Ar({
           {
             type: "button",
             onClick: () => {
-              m("REGISTER"), x(""), k(null);
+              c("REGISTER"), N(""), w(null);
             },
             className: "dn12-btn dn12-btn-sm",
             style: { border: "none", background: i === "REGISTER" ? "#ffffff" : "transparent", color: i === "REGISTER" ? "#111b2e" : "#64748b", boxShadow: i === "REGISTER" ? "0 1px 3px rgba(15,23,42,0.08)" : "none" },
@@ -12008,92 +12050,92 @@ function Ar({
           }
         )
       ] }),
-      N && /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 9, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", fontSize: 12.5, fontWeight: 600, marginBottom: 14 }, children: [
-        /* @__PURE__ */ e(Na, { className: "w-4 h-4 shrink-0" }),
-        /* @__PURE__ */ e("span", { children: N })
+      k && /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 9, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", fontSize: 12.5, fontWeight: 600, marginBottom: 14 }, children: [
+        /* @__PURE__ */ e(ka, { className: "w-4 h-4 shrink-0" }),
+        /* @__PURE__ */ e("span", { children: k })
       ] }),
       i === "LOGIN" && /* @__PURE__ */ t("form", { onSubmit: X, style: { display: "flex", flexDirection: "column", gap: 13 }, children: [
         /* @__PURE__ */ t("div", { children: [
-          /* @__PURE__ */ e("h1", { style: { margin: 0, fontSize: 20, fontWeight: 700, color: "#111b2e" }, children: c ? "Super Admin Sign In" : "Sign in to your workspace" }),
+          /* @__PURE__ */ e("h1", { style: { margin: 0, fontSize: 20, fontWeight: 700, color: "#111b2e" }, children: d ? "Super Admin Sign In" : "Sign in to your workspace" }),
           /* @__PURE__ */ e("p", { style: { margin: "4px 0 0 0", fontSize: 12.5, color: "#64748b" }, children: "Enter your store username, staff username (e.g. cash.mystore), phone, or email." })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 5 }, children: "Username, Email, or Phone" }),
           /* @__PURE__ */ t("div", { style: { position: "relative" }, children: [
             /* @__PURE__ */ e(Li, { className: "w-4 h-4", style: { position: "absolute", left: 11, top: 10, color: "#64748b" } }),
-            /* @__PURE__ */ e("input", { required: !0, value: b, onChange: (T) => o(T.target.value), placeholder: "e.g. admin.mystore", className: "dn12-input", style: { paddingLeft: 34 } })
+            /* @__PURE__ */ e("input", { required: !0, value: g, onChange: (D) => o(D.target.value), placeholder: "e.g. admin.mystore", className: "dn12-input", style: { paddingLeft: 34 } })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 5 }, children: "Password" }),
           /* @__PURE__ */ t("div", { style: { position: "relative" }, children: [
             /* @__PURE__ */ e(zt, { className: "w-4 h-4", style: { position: "absolute", left: 11, top: 10, color: "#64748b" } }),
-            /* @__PURE__ */ e("input", { required: !0, type: M ? "text" : "password", value: A, onChange: (T) => y(T.target.value), placeholder: "Enter password", className: "dn12-input", style: { paddingLeft: 34, paddingRight: 36 } }),
-            /* @__PURE__ */ e("button", { type: "button", onClick: () => f((T) => !T), style: { position: "absolute", right: 8, top: 7, background: "none", border: "none", cursor: "pointer", color: "#64748b" }, children: M ? /* @__PURE__ */ e(Si, { className: "w-4 h-4" }) : /* @__PURE__ */ e(Sa, { className: "w-4 h-4" }) })
+            /* @__PURE__ */ e("input", { required: !0, type: T ? "text" : "password", value: P, onChange: (D) => v(D.target.value), placeholder: "Enter password", className: "dn12-input", style: { paddingLeft: 34, paddingRight: 36 } }),
+            /* @__PURE__ */ e("button", { type: "button", onClick: () => x((D) => !D), style: { position: "absolute", right: 8, top: 7, background: "none", border: "none", cursor: "pointer", color: "#64748b" }, children: T ? /* @__PURE__ */ e(Si, { className: "w-4 h-4" }) : /* @__PURE__ */ e(Ca, { className: "w-4 h-4" }) })
           ] })
         ] }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: I, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14, marginTop: 4 }, children: I ? "Signing in..." : "Sign In" }),
+        /* @__PURE__ */ e("button", { type: "submit", disabled: M, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14, marginTop: 4 }, children: M ? "Signing in..." : "Sign In" }),
         /* @__PURE__ */ t("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, paddingTop: 4 }, children: [
           /* @__PURE__ */ e("button", { type: "button", onClick: () => {
-            m("FORGOT"), x("");
+            c("FORGOT"), N("");
           }, style: { background: "none", border: "none", padding: 0, color: "#435ac2", fontWeight: 600, cursor: "pointer" }, children: "Forgot password?" }),
           /* @__PURE__ */ e("a", { href: "https://digitalsnova.com/contact/", style: { color: "#64748b", textDecoration: "none" }, children: "Support: 0349-2116670" })
         ] })
       ] }),
-      i === "REGISTER" && !F && /* @__PURE__ */ t("form", { onSubmit: h, style: { display: "flex", flexDirection: "column", gap: 13 }, children: [
+      i === "REGISTER" && !F && /* @__PURE__ */ t("form", { onSubmit: b, style: { display: "flex", flexDirection: "column", gap: 13 }, children: [
         /* @__PURE__ */ t("div", { children: [
           /* @__PURE__ */ e("h1", { style: { margin: 0, fontSize: 20, fontWeight: 700, color: "#111b2e" }, children: "Start your 3-Day Free Cloud POS Trial" }),
           /* @__PURE__ */ e("p", { style: { margin: "4px 0 0 0", fontSize: 12.5, color: "#64748b" }, children: "Select your software suite and receive instant access + email verification." })
         ] }),
-        /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: 8 }, children: Cr.map((T) => /* @__PURE__ */ t(
+        /* @__PURE__ */ e("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: 8 }, children: Cr.map((D) => /* @__PURE__ */ t(
           "button",
           {
             type: "button",
-            onClick: () => g({ ...C, businessType: T.id }),
-            className: `dn12-table-tile ${C.businessType === T.id ? "dn12-table-active" : ""}`,
+            onClick: () => y({ ...A, businessType: D.id }),
+            className: `dn12-table-tile ${A.businessType === D.id ? "dn12-table-active" : ""}`,
             style: { padding: 10 },
             children: [
-              /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 12.5, color: "#111b2e" }, children: T.label }),
-              /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "#64748b", marginTop: 2 }, children: T.sub }),
-              /* @__PURE__ */ e("div", { style: { fontSize: 11, fontWeight: 700, color: "#435ac2", marginTop: 5 }, children: T.fee })
+              /* @__PURE__ */ e("div", { style: { fontWeight: 700, fontSize: 12.5, color: "#111b2e" }, children: D.label }),
+              /* @__PURE__ */ e("div", { style: { fontSize: 11, color: "#64748b", marginTop: 2 }, children: D.sub }),
+              /* @__PURE__ */ e("div", { style: { fontSize: 11, fontWeight: 700, color: "#435ac2", marginTop: 5 }, children: D.fee })
             ]
           },
-          T.id
+          D.id
         )) }),
         /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Business Name *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: C.clinicName, onChange: (T) => g({ ...C, clinicName: T.target.value }), placeholder: "e.g. Crescent Mart", className: "dn12-input" })
+            /* @__PURE__ */ e("input", { required: !0, value: A.clinicName, onChange: (D) => y({ ...A, clinicName: D.target.value }), placeholder: "e.g. Crescent Mart", className: "dn12-input" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Owner Full Name *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: C.adminName, onChange: (T) => g({ ...C, adminName: T.target.value }), placeholder: "Your name", className: "dn12-input" })
+            /* @__PURE__ */ e("input", { required: !0, value: A.adminName, onChange: (D) => y({ ...A, adminName: D.target.value }), placeholder: "Your name", className: "dn12-input" })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Email Address *" }),
-            /* @__PURE__ */ e("input", { required: !0, type: "email", value: C.email, onChange: (T) => g({ ...C, email: T.target.value }), placeholder: "owner@business.com", className: "dn12-input" })
+            /* @__PURE__ */ e("input", { required: !0, type: "email", value: A.email, onChange: (D) => y({ ...A, email: D.target.value }), placeholder: "owner@business.com", className: "dn12-input" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Phone / WhatsApp *" }),
-            /* @__PURE__ */ e("input", { required: !0, value: C.phone, onChange: (T) => g({ ...C, phone: T.target.value }), placeholder: "0300-0000000", className: "dn12-input" })
+            /* @__PURE__ */ e("input", { required: !0, value: A.phone, onChange: (D) => y({ ...A, phone: D.target.value }), placeholder: "0300-0000000", className: "dn12-input" })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Preferred Username (optional)" }),
-            /* @__PURE__ */ e("input", { value: C.adminUsername, onChange: (T) => g({ ...C, adminUsername: T.target.value }), placeholder: "Auto-generated if blank", className: "dn12-input" })
+            /* @__PURE__ */ e("input", { value: A.adminUsername, onChange: (D) => y({ ...A, adminUsername: D.target.value }), placeholder: "Auto-generated if blank", className: "dn12-input" })
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Password *" }),
-            /* @__PURE__ */ e("input", { required: !0, type: "password", value: C.adminPassword, onChange: (T) => g({ ...C, adminPassword: T.target.value }), placeholder: "Min 6 characters", className: "dn12-input" })
+            /* @__PURE__ */ e("input", { required: !0, type: "password", value: A.adminPassword, onChange: (D) => y({ ...A, adminPassword: D.target.value }), placeholder: "Min 6 characters", className: "dn12-input" })
           ] })
         ] }),
         /* @__PURE__ */ t("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }, children: [
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Plan" }),
-            /* @__PURE__ */ t("select", { value: C.planType, onChange: (T) => g({ ...C, planType: T.target.value }), className: "dn12-select", children: [
+            /* @__PURE__ */ t("select", { value: A.planType, onChange: (D) => y({ ...A, planType: D.target.value }), className: "dn12-select", children: [
               /* @__PURE__ */ e("option", { value: "TRIAL_3_DAYS", children: "3-Day Free Trial" }),
               /* @__PURE__ */ e("option", { value: "MONTHLY", children: "Monthly Standard" }),
               /* @__PURE__ */ e("option", { value: "YEARLY", children: "Annual License" }),
@@ -12102,10 +12144,10 @@ function Ar({
           ] }),
           /* @__PURE__ */ t("div", { children: [
             /* @__PURE__ */ e("label", { style: { display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }, children: "Activation Key (if any)" }),
-            /* @__PURE__ */ e("input", { value: C.activationKey, onChange: (T) => g({ ...C, activationKey: T.target.value }), placeholder: "Optional license key", className: "dn12-input" })
+            /* @__PURE__ */ e("input", { value: A.activationKey, onChange: (D) => y({ ...A, activationKey: D.target.value }), placeholder: "Optional license key", className: "dn12-input" })
           ] })
         ] }),
-        /* @__PURE__ */ e("button", { type: "submit", disabled: I, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14 }, children: I ? "Provisioning Workspace..." : "Create My Business Portal" })
+        /* @__PURE__ */ e("button", { type: "submit", disabled: M, className: "dn12-btn dn12-btn-primary", style: { height: 42, fontSize: 14 }, children: M ? "Provisioning Workspace..." : "Create My Business Portal" })
       ] }),
       i === "REGISTER" && F && /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 13 }, children: [
         /* @__PURE__ */ t("div", { style: { display: "flex", alignItems: "center", gap: 10, color: "#15803d", fontWeight: 700, fontSize: 17 }, children: [
@@ -12133,25 +12175,25 @@ function Ar({
         ] }),
         /* @__PURE__ */ t("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" }, children: [
           /* @__PURE__ */ e("button", { type: "button", onClick: () => {
-            o(F.username), m("LOGIN");
+            o(F.username), c("LOGIN");
           }, className: "dn12-btn dn12-btn-primary", style: { flex: 1 }, children: "Continue to Sign In" }),
           /* @__PURE__ */ e("button", { type: "button", onClick: j, disabled: H, className: "dn12-btn", children: H ? "Sending..." : "Resend Email" })
         ] })
       ] }),
       i === "FORGOT" && /* @__PURE__ */ t("div", { style: { display: "flex", flexDirection: "column", gap: 13 }, children: [
-        /* @__PURE__ */ t("button", { type: "button", onClick: () => m("LOGIN"), style: { display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: 0, color: "#435ac2", fontWeight: 600, fontSize: 12.5, cursor: "pointer", width: "fit-content" }, children: [
+        /* @__PURE__ */ t("button", { type: "button", onClick: () => c("LOGIN"), style: { display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: 0, color: "#435ac2", fontWeight: 600, fontSize: 12.5, cursor: "pointer", width: "fit-content" }, children: [
           /* @__PURE__ */ e(yi, { className: "w-3.5 h-3.5" }),
           " Back to Sign In"
         ] }),
         /* @__PURE__ */ e("h2", { style: { margin: 0, fontSize: 18, fontWeight: 700 }, children: "Recover Password" }),
-        se && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-accent", style: { padding: "8px 12px", borderRadius: 8 }, children: se }),
-        _ === "REQUEST" ? /* @__PURE__ */ t("form", { onSubmit: ne, style: { display: "flex", flexDirection: "column", gap: 11 }, children: [
-          /* @__PURE__ */ e("input", { required: !0, value: re, onChange: (T) => K(T.target.value), placeholder: "Registered username, store ID, or email", className: "dn12-input" }),
-          /* @__PURE__ */ e("button", { type: "submit", disabled: I, className: "dn12-btn dn12-btn-primary", children: I ? "Sending..." : "Send 6-Digit Recovery Code" })
-        ] }) : /* @__PURE__ */ t("form", { onSubmit: P, style: { display: "flex", flexDirection: "column", gap: 11 }, children: [
-          /* @__PURE__ */ e("input", { required: !0, value: U, onChange: (T) => R(T.target.value), placeholder: "6-digit verification code", className: "dn12-input" }),
-          /* @__PURE__ */ e("input", { required: !0, type: "password", value: q, onChange: (T) => w(T.target.value), placeholder: "New password", className: "dn12-input" }),
-          /* @__PURE__ */ e("button", { type: "submit", disabled: I, className: "dn12-btn dn12-btn-primary", children: I ? "Updating..." : "Reset Password" })
+        ne && /* @__PURE__ */ e("div", { className: "dn12-pill dn12-pill-accent", style: { padding: "8px 12px", borderRadius: 8 }, children: ne }),
+        _ === "REQUEST" ? /* @__PURE__ */ t("form", { onSubmit: ae, style: { display: "flex", flexDirection: "column", gap: 11 }, children: [
+          /* @__PURE__ */ e("input", { required: !0, value: se, onChange: (D) => G(D.target.value), placeholder: "Registered username, store ID, or email", className: "dn12-input" }),
+          /* @__PURE__ */ e("button", { type: "submit", disabled: M, className: "dn12-btn dn12-btn-primary", children: M ? "Sending..." : "Send 6-Digit Recovery Code" })
+        ] }) : /* @__PURE__ */ t("form", { onSubmit: R, style: { display: "flex", flexDirection: "column", gap: 11 }, children: [
+          /* @__PURE__ */ e("input", { required: !0, value: U, onChange: (D) => I(D.target.value), placeholder: "6-digit verification code", className: "dn12-input" }),
+          /* @__PURE__ */ e("input", { required: !0, type: "password", value: q, onChange: (D) => S(D.target.value), placeholder: "New password", className: "dn12-input" }),
+          /* @__PURE__ */ e("button", { type: "submit", disabled: M, className: "dn12-btn dn12-btn-primary", children: M ? "Updating..." : "Reset Password" })
         ] })
       ] })
     ] })
@@ -12169,7 +12211,7 @@ typeof window < "u" && (window.__DN_ENTERPRISE_UI = {
   OLD_TO_NEW_NAV_MAP: Js,
   resolveSuperAdminPath: qt,
   resolveLegacyNavigationEvent: Rt,
-  getBreadcrumbForPage: Ta
+  getBreadcrumbForPage: Da
 });
 export {
   Wi as EnterpriseHeader,
@@ -12181,7 +12223,7 @@ export {
   St as SUPERADMIN_FLAT_ITEMS,
   Jt as SUPERADMIN_GROUPS,
   Ve as SUPERADMIN_PAGE_BY_ID,
-  Ta as getBreadcrumbForPage,
+  Da as getBreadcrumbForPage,
   Rt as resolveLegacyNavigationEvent,
   qt as resolveSuperAdminPath
 };
