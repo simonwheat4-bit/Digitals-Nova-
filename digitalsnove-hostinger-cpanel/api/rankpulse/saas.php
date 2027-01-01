@@ -314,11 +314,24 @@ function rpRegisterSaasUser(string $dataDir, string $name, string $email, string
     $user = ['id' => $id, 'email' => $emailClean, 'name' => $nameClean, 'role' => 'USER', 'plan' => 'free'];
     $token = rpIssueUserToken($user, $dataDir);
     rpSetUserCookie($token);
-    if (function_exists('dnNotifyOwnerSafely')) {
-        dnNotifyOwnerSafely($dataDir, 'RANKPULSE_REGISTER', 'New RankPulse AI SaaS User Signup',
-            '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;"><h2 style="color:#818cf8;margin-top:0;">New RankPulse SaaS User</h2><p><strong>User ID:</strong> ' . htmlspecialchars($id) . '<br><strong>Plan:</strong> Free Preview</p><p><a href="https://digitalsnova.com/admin/rankpulse/" style="color:#a5b4fc;">Open RankPulse Admin &rarr;</a></p></div>',
-            ['userId' => $id]
+    if (function_exists('dnSendTransactionalEmail') && function_exists('dnBuildTransactionalEmailHtml')) {
+        $rpCustHtml = dnBuildTransactionalEmailHtml(
+            'Welcome to RankPulse AI',
+            'Hello ' . $nameClean . ',',
+            [
+                'Your RankPulse AI SEO & GEO Workspace account has been created with monthly free preview audit credits.',
+                'Open the RankPulse AI workspace to run website intelligence audits and inspect SEO/AEO/GEO diagnostics.'
+            ],
+            ['Account Email' => $emailClean, 'Plan' => 'Free Preview', 'Monthly Credits' => (string)$free['monthlyCredits']],
+            ['label' => 'Open RankPulse AI', 'url' => 'https://digitalsnova.com/tools/rankpulse-ai/']
         );
+        dnSendTransactionalEmail($dataDir, 'RANKPULSE_WELCOME', $emailClean, 'Welcome to RankPulse AI by DigitalsNova', $rpCustHtml, ['userId' => $id]);
+    }
+    if (function_exists('dnNotifyOwnerSafely')) {
+        $rpOwnerHtml = function_exists('dnBuildTransactionalEmailHtml')
+            ? dnBuildTransactionalEmailHtml('New RankPulse AI SaaS User', 'New Signup Alert', ['A new user signed up for RankPulse AI.'], ['Name' => $nameClean, 'Email' => $emailClean, 'Plan' => 'Free Preview'], ['label' => 'Open RankPulse Admin', 'url' => 'https://digitalsnova.com/admin/rankpulse/'])
+            : '<p>New RankPulse user: ' . htmlspecialchars($emailClean) . '</p>';
+        dnNotifyOwnerSafely($dataDir, 'RANKPULSE_REGISTER', 'New RankPulse AI SaaS User Signup', $rpOwnerHtml, ['userId' => $id, 'replyToEmail' => $emailClean, 'replyToName' => $nameClean]);
     }
     return ['token' => $token, 'user' => $user];
 }

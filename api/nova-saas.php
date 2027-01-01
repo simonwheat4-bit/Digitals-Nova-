@@ -375,10 +375,25 @@ if ($action === 'register') {
         "{$company} ({$email}) registered on the 14-day Free Trial sandbox.",
         $orgId, '', 'customers', 'info', ['email' => $email, 'company' => $company]
     );
-    dnNotifyOwnerSafely($dataDir, 'NOVA_SAAS_REGISTER', "New NOVA SaaS Trial: {$company}",
-        '<div style="font-family:Arial,sans-serif;padding:20px;background:#0f172a;color:#f8fafc;border-radius:12px;"><h2 style="color:#818cf8;margin-top:0;">New NOVA SaaS Registration</h2><p><strong>Organization:</strong> ' . htmlspecialchars($company) . '<br><strong>Org ID:</strong> ' . htmlspecialchars($orgId) . '</p><p><a href="https://digitalsnova.com/admin" style="color:#a5b4fc;">Inspect in Super Admin &rarr;</a></p></div>',
-        ['orgId' => $orgId]
-    );
+    $vTok = function_exists('dnCreateEmailVerificationToken') ? dnCreateEmailVerificationToken($dataDir, 'nova_saas', $userId, $email, $userRow['name']) : '';
+    if (function_exists('dnSendTransactionalEmail') && function_exists('dnBuildTransactionalEmailHtml')) {
+        $verifyUrl = 'https://digitalsnova.com/nova-ai/studio/?verify_email=' . urlencode($vTok);
+        $custHtml = dnBuildTransactionalEmailHtml(
+            'Welcome to NOVA AI Studio',
+            'Hello ' . $userRow['name'] . ',',
+            [
+                'Your NOVA AI for Business workspace for ' . $company . ' is ready on the 14-Day Trial sandbox.',
+                'Verify your email below and open NOVA AI Studio to train your website assistant.'
+            ],
+            ['Organization' => $company, 'Account Email' => $email, 'Plan' => '14-Day Free Trial'],
+            ['label' => 'Verify Email & Open NOVA Studio', 'url' => $verifyUrl, 'secondaryUrl' => 'https://digitalsnova.com/nova-ai/studio/', 'secondaryLabel' => 'https://digitalsnova.com/nova-ai/studio/']
+        );
+        dnSendTransactionalEmail($dataDir, 'NOVA_WELCOME', $email, 'Welcome to NOVA AI Studio - Verify your email', $custHtml, ['orgId' => $orgId, 'userId' => $userId]);
+    }
+    $ownerHtml = function_exists('dnBuildTransactionalEmailHtml')
+        ? dnBuildTransactionalEmailHtml('New NOVA SaaS Registration', 'New Trial Signup', ['A new NOVA AI for Business trial organization registered.'], ['Organization' => $company, 'Email' => $email, 'Org ID' => $orgId], ['label' => 'Inspect in Super Admin', 'url' => 'https://digitalsnova.com/super-admin'])
+        : '<p>New NOVA SaaS Trial: ' . htmlspecialchars($company) . '</p>';
+    dnNotifyOwnerSafely($dataDir, 'NOVA_SAAS_REGISTER', "New NOVA SaaS Trial: {$company}", $ownerHtml, ['orgId' => $orgId, 'replyToEmail' => $email, 'replyToName' => $userRow['name']]);
     $tok = novaSaasIssueUserToken($userRow, $dataDir);
     echo json_encode([
         'ok' => true, 'token' => $tok,

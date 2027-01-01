@@ -26,21 +26,26 @@ export default function GlobalOverviewView({
   onRefreshAll,
   loadingSaas = false
 }) {
-  const activePosTenants = safeTenants.filter((t) => (t?.subscription?.state || 'ACTIVE') === 'ACTIVE');
-  const trialPosTenants = safeTenants.filter((t) => String(t?.planType || '').toUpperCase().includes('TRIAL'));
-  const paidPosTenants = safeTenants.filter((t) => (t?.subscription?.state || 'ACTIVE') === 'ACTIVE' && !String(t?.planType || '').toUpperCase().includes('TRIAL'));
-  const suspendedPosTenants = safeTenants.filter((t) => ['LOCKED', 'GRACE_PERIOD', 'SUSPENDED'].includes(String(t?.subscription?.state || '').toUpperCase()));
+  const [productFilter, setProductFilter] = React.useState('ALL');
+  const filteredPosTenants = productFilter === 'ALL'
+    ? safeTenants
+    : safeTenants.filter((t) => String(t?.vertical || '').toUpperCase() === productFilter);
+
+  const activePosTenants = filteredPosTenants.filter((t) => (t?.subscription?.state || 'ACTIVE') === 'ACTIVE');
+  const trialPosTenants = filteredPosTenants.filter((t) => String(t?.planType || '').toUpperCase().includes('TRIAL'));
+  const paidPosTenants = filteredPosTenants.filter((t) => (t?.subscription?.state || 'ACTIVE') === 'ACTIVE' && !String(t?.planType || '').toUpperCase().includes('TRIAL'));
+  const suspendedPosTenants = filteredPosTenants.filter((t) => ['LOCKED', 'GRACE_PERIOD', 'SUSPENDED'].includes(String(t?.subscription?.state || '').toUpperCase()));
   const posMrrPkr = paidPosTenants.reduce((sum, t) => sum + Number(t?.monthlyFee || 0), 0);
 
   const cm = saasOverview?.commercialMetrics || {};
   const recentPurchases = Array.isArray(saasOverview?.recentPurchases) ? saasOverview.recentPurchases : [];
   const recentNotifs = Array.isArray(saasOverview?.recentNotifications) ? saasOverview.recentNotifications : [];
 
-  const totalRegisteredBusinesses = safeTenants.length + Number(cm.totalCustomers || 0);
-  const totalActiveCustomers = activePosTenants.length + Number(cm.activePaidCustomers || 0) + Number(cm.freeTrialCustomers || 0);
-  const totalPaidSubscriptions = paidPosTenants.length + Number(cm.activePaidCustomers || 0);
-  const totalFreeTrials = trialPosTenants.length + Number(cm.freeTrialCustomers || 0);
-  const totalSuspended = suspendedPosTenants.length + Number(cm.expiredSubscriptions || 0) + Number(cm.cancelledSubscriptions || 0);
+  const totalRegisteredBusinesses = productFilter === 'ALL' ? (safeTenants.length + Number(cm.totalCustomers || 0)) : filteredPosTenants.length;
+  const totalActiveCustomers = productFilter === 'ALL' ? (activePosTenants.length + Number(cm.activePaidCustomers || 0) + Number(cm.freeTrialCustomers || 0)) : activePosTenants.length;
+  const totalPaidSubscriptions = productFilter === 'ALL' ? (paidPosTenants.length + Number(cm.activePaidCustomers || 0)) : paidPosTenants.length;
+  const totalFreeTrials = productFilter === 'ALL' ? (trialPosTenants.length + Number(cm.freeTrialCustomers || 0)) : trialPosTenants.length;
+  const totalSuspended = productFilter === 'ALL' ? (suspendedPosTenants.length + Number(cm.expiredSubscriptions || 0) + Number(cm.cancelledSubscriptions || 0)) : suspendedPosTenants.length;
   const systemAlertsCount = Number(cm.unreadNotifications || 0) + Number(cm.pendingPaymentsCount || 0) + Number(pendingResetCount || 0);
 
   const chartSeries = Array.isArray(cm.chartSeries) ? cm.chartSeries : [];
@@ -88,6 +93,43 @@ export default function GlobalOverviewView({
       />
 
       {/* 8 Executive KPI Cards (Separated currencies clearly) */}
+      {/* Unified Product Switcher Bar across all 4 POS/HMS Suites + AI Platforms */}
+      <div className="dn-ent-card p-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { id: 'ALL', label: 'All Platform', count: safeTenants.length },
+            { id: 'RESTAURANT', label: 'Restaurant POS', count: sectorCounts.RESTAURANT },
+            { id: 'RETAIL_MART', label: 'Retail POS', count: sectorCounts.RETAIL_MART },
+            { id: 'PHARMACY', label: 'Pharmacy POS', count: sectorCounts.PHARMACY },
+            { id: 'CLINIC_HMS', label: 'Clinic HMS', count: sectorCounts.CLINIC_HMS }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setProductFilter(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition inline-flex items-center gap-1.5 ${
+                productFilter === tab.id
+                  ? 'bg-[#435ac2] text-white shadow-xs'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${productFilter === tab.id ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}`}>
+                {tab.count}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button type="button" onClick={() => onNavigate('saas-overview')} className="px-2.5 py-1.5 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer">
+            NOVA AI SaaS
+          </button>
+          <a href="/admin/rankpulse/" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg text-xs font-semibold dn-ent-btn-secondary cursor-pointer no-underline">
+            RankPulse Admin ↗
+          </a>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Total Registered Businesses"

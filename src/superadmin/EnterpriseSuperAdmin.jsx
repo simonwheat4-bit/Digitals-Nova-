@@ -7,6 +7,7 @@ import {
 import GlobalOverviewView from './views/GlobalOverviewView.jsx';
 import SoftwarePreviewView from './views/SoftwarePreviewView.jsx';
 import NotificationCenterView from './views/NotificationCenterView.jsx';
+import SystemBackupsView from './views/SystemBackupsView.jsx';
 import { PosBusinessesView, PosPricingView, PosLicensesView } from './views/PosHmsViews.jsx';
 import {
   NovaBusinessProductView,
@@ -574,6 +575,10 @@ export default function EnterpriseSuperAdmin({
 
       {activePage === 'platform-webhooks-cron' && (
         <WebhooksAndCronView safeCronLogs={safeCronLogs} onTriggerMidnightCron={onTriggerMidnightCron} />
+      )}
+
+      {activePage === 'platform-backups' && (
+        <SystemBackupsView onRefreshAll={handleRefreshAll} />
       )}
 
       {activePage === 'platform-settings' && (

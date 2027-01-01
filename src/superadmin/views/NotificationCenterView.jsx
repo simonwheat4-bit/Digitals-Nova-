@@ -39,6 +39,8 @@ export default function NotificationCenterView({
   const [activeTab, setActiveTab] = useState('ALERTS');
   const [leads, setLeads] = useState([]);
   const [emailQueue, setEmailQueue] = useState([]);
+  const [transactionalQueue, setTransactionalQueue] = useState([]);
+  const [smtpMeta, setSmtpMeta] = useState({ configured: null, provider: '', from: '', host: '', port: 0 });
   const [smtpConfigured, setSmtpConfigured] = useState(null);
   const [ownerEmail, setOwnerEmail] = useState('digitalsnovaofficial@gmail.com');
   const [loadingLeads, setLoadingLeads] = useState(false);
@@ -71,7 +73,15 @@ export default function NotificationCenterView({
       if (d?.success) {
         setLeads(Array.isArray(d.leads) ? d.leads : []);
         setEmailQueue(Array.isArray(d.queue) ? d.queue : []);
+        setTransactionalQueue(Array.isArray(d.transactionalQueue) ? d.transactionalQueue : []);
         if (typeof d.smtpConfigured === 'boolean') setSmtpConfigured(d.smtpConfigured);
+        setSmtpMeta({
+          configured: d.smtpConfigured,
+          provider: d.smtpProvider || 'gmail_smtp',
+          from: d.smtpFrom || '',
+          host: d.smtpHost || '',
+          port: Number(d.smtpPort || 0)
+        });
         if (d.ownerEmail) setOwnerEmail(d.ownerEmail);
       }
     } catch {}
@@ -275,11 +285,12 @@ export default function NotificationCenterView({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-900 dark:text-white">Owner Notification Inbox: {ownerEmail}</span>
                 <StatusBadge tone={smtpConfigured ? 'emerald' : 'amber'}>
-                  {smtpConfigured === null ? 'Checking SMTP...' : smtpConfigured ? 'SMTP Configured (.env)' : 'Missing DIGITALSNOVA_SMTP_PASS'}
+                  {smtpConfigured === null ? 'Checking SMTP...' : smtpConfigured ? `SMTP Ready (${smtpMeta.provider || 'configured'})` : 'Missing DIGITALSNOVA_SMTP_PASS'}
                 </StatusBadge>
+                {smtpMeta.from && <StatusBadge tone="neutral">From: {smtpMeta.from}</StatusBadge>}
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Sent: {emailQueue.filter((q) => q.status === 'sent').length} • Failed / Queued for Retry: {emailQueue.filter((q) => q.status === 'failed').length}
+                Owner Alerts — Sent: {emailQueue.filter((q) => q.status === 'sent').length} • Failed: {emailQueue.filter((q) => q.status === 'failed').length} &nbsp;|&nbsp; Customer Transactional — Sent: {transactionalQueue.filter((q) => q.status === 'sent').length} • Failed: {transactionalQueue.filter((q) => q.status === 'failed').length}
               </p>
               {retryFeedback && <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">{retryFeedback}</p>}
             </div>
@@ -327,6 +338,42 @@ export default function NotificationCenterView({
                         <td className="py-2.5">
                           <StatusBadge tone={ld.emailDeliveryStatus === 'sent' ? 'emerald' : 'rose'}>
                             {ld.emailDeliveryStatus || 'queued'}
+                          </StatusBadge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="dn-ent-card p-4 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Customer Transactional Email Log ({transactionalQueue.length})</h3>
+            {transactionalQueue.length === 0 ? (
+              <StateNotice kind="empty" title="No customer transactional emails yet" description="Customer welcome, email verification, staff invite and OTP recovery emails appear here." />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th className="py-2 pr-3 font-semibold">Time</th>
+                      <th className="py-2 pr-3 font-semibold">Recipient</th>
+                      <th className="py-2 pr-3 font-semibold">Event</th>
+                      <th className="py-2 pr-3 font-semibold">Subject</th>
+                      <th className="py-2 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    {transactionalQueue.slice(0, 60).map((q) => (
+                      <tr key={q.id}>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">{String(q.lastAttemptAt || q.createdAt || '').slice(0, 16).replace('T', ' ')}</td>
+                        <td className="py-2.5 pr-3 font-medium text-slate-900 dark:text-white">{q.recipient}</td>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">{q.eventType}</td>
+                        <td className="py-2.5 pr-3 max-w-xs truncate text-slate-700 dark:text-slate-200">{q.subject}</td>
+                        <td className="py-2.5">
+                          <StatusBadge tone={q.status === 'sent' ? 'emerald' : 'rose'}>
+                            {q.status === 'sent' ? 'sent' : `failed${q.lastError ? ` (${q.lastError})` : ''}`}
                           </StatusBadge>
                         </td>
                       </tr>
